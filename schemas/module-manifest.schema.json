@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://molink.local/schemas/module-manifest.schema.json",
+  "title": "MOLINK Module Contract v0 (ABI 0.1)",
+  "type": "object",
+  "required": ["abi_version", "name", "version", "kind", "physics", "buffers", "stages", "variants", "scheduling", "compatibility"],
+  "properties": {
+    "abi_version": {"const": "0.1"},
+    "name": {"type": "string", "minLength": 1},
+    "version": {"type": "string"},
+    "kind": {"enum": ["force_provider"]},
+    "physics": {
+      "type": "object",
+      "required": ["result", "force_semantics", "evaluation_stage", "time_policy", "update_interval_steps", "precision_policy", "energy_units", "force_units", "position_units"],
+      "properties": {
+        "result": {"type": "array", "items": {"enum": ["energy", "forces", "virial", "param_deriv"]}},
+        "force_semantics": {"enum": ["conservative_gradient", "explicit_force"]},
+        "evaluation_stage": {"type": "string"},
+        "time_policy": {"enum": ["same_step"], "description": "ARCH 5: using previous-step forces is forbidden"},
+        "update_interval_steps": {"type": "integer", "minimum": 1},
+        "precision_policy": {"type": "string"},
+        "energy_units": {"type": "string"},
+        "force_units": {"type": "string"},
+        "position_units": {"type": "string"},
+        "rng": {"type": ["string", "null"]}
+      }
+    },
+    "buffers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["owner", "access", "location"],
+        "properties": {
+          "owner": {"enum": ["openmm", "runtime", "module"]},
+          "access": {"enum": ["read", "write", "readwrite"]},
+          "location": {"enum": ["device", "host", "external"]},
+          "invalidates_on": {"type": "string"}
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "outputs"],
+        "properties": {
+          "id": {"type": "string"},
+          "needs": {"type": "array", "items": {"type": "string"}},
+          "outputs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "side_effects": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "device", "source"],
+        "properties": {
+          "id": {"type": "string"},
+          "device": {"enum": ["cuda", "cpu", "external"]},
+          "source": {"type": "string"},
+          "supports_graph_capture": {"type": "boolean"},
+          "transfer_requirements": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "scheduling": {
+      "type": "object",
+      "properties": {
+        "allow_global_reschedule": {"type": "boolean"},
+        "allow_buffer_aliasing": {"type": "boolean"},
+        "allow_cross_module_fusion": {"type": "boolean"},
+        "required_sync": {"type": "array", "items": {"type": "string"}},
+        "static_shapes": {"type": "boolean"},
+        "exported_cost_probes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "side_effects": {
+      "type": "object",
+      "description": "ARCH 5.1 contract; any missing field forces opaque mode",
+      "required": ["atom_order", "pbc", "neighbor_policy", "force_accumulation", "collectives", "determinism", "cuda_graph_invalidation"],
+      "additionalProperties": {
+        "$comment": "a declared-but-null/empty value counts as undeclared; the Python validator demotes such modules to opaque",
+        "not": {"enum": [null, ""]}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "required": ["openmm_min", "backend"],
+      "properties": {
+        "openmm_min": {"type": "string"},
+        "backend": {"type": "array", "items": {"type": "string"}},
+        "compute_capability": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

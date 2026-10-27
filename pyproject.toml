@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "molink"
+version = "0.1.0"
+description = "MOLINK: relinkable heterogeneous scheduling runtime for OpenMM (research scaffold)"
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=5.4"]
+
+[project.optional-dependencies]
+validate = ["jsonschema>=4"]
+openmm = ["openmm>=8.1", "openmm-torch"]
+ml = ["torch>=2.2"]
+
+[project.scripts]
+molink = "molink.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["molink*"]

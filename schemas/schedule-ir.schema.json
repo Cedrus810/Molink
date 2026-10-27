@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://molink.local/schemas/schedule-ir.schema.json",
+  "title": "MOLINK Scheduling IR / Execution Plan v0.1",
+  "oneOf": [
+    {"$ref": "#/definitions/graph"},
+    {"$ref": "#/definitions/plan"}
+  ],
+  "definitions": {
+    "ir_version": {"const": "0.1"},
+    "plan_version": {"const": "0.1"},
+    "edge_type": {"enum": ["RAW", "WAR", "WAW", "EVENT", "PHYSICAL", "COLLECTIVE"]},
+    "graph": {
+      "type": "object",
+      "required": ["ir_version", "buffers", "tasks", "edges"],
+      "properties": {
+        "ir_version": {"$ref": "#/definitions/ir_version"},
+        "buffers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "owner", "memory_space"],
+            "properties": {
+              "name": {"type": "string"},
+              "dtype": {"type": "string"},
+              "shape": {"type": ["array", "null"]},
+              "owner": {"enum": ["openmm", "runtime", "module"]},
+              "memory_space": {"enum": ["device", "host", "external"]},
+              "lifetime": {"type": "string"},
+              "version": {"type": "integer"},
+              "alias_policy": {"type": "string"}
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "inputs", "outputs", "device"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"enum": ["compute", "transfer", "reduce", "external"]},
+              "inputs": {"type": "array", "items": {"type": "string"}},
+              "outputs": {"type": "array", "items": {"type": "string"}},
+              "device": {"enum": ["cuda", "cpu", "external"]},
+              "variants": {"type": "array"},
+              "side_effects": {"type": "array", "items": {"type": "string"}},
+              "module": {"type": ["string", "null"]},
+              "opaque": {"type": "boolean"},
+              "is_capturable": {"type": "boolean"}
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["src", "dst", "type"],
+            "properties": {
+              "src": {"type": "string"},
+              "dst": {"type": "string"},
+              "type": {"$ref": "#/definitions/edge_type"}
+            }
+          }
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": ["plan_version", "streams", "events", "variants"],
+      "properties": {
+        "plan_version": {"$ref": "#/definitions/plan_version"},
+        "streams": {
+          "type": "object",
+          "additionalProperties": {"type": "array", "items": {"type": "string"}}
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "after", "before"],
+            "properties": {
+              "id": {"type": "string"},
+              "after": {"type": "string"},
+              "before": {"type": "string"}
+            }
+          }
+        },
+        "variants": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    }
+  }
+}

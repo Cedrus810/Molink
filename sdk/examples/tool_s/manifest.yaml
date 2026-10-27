@@ -1,0 +1,66 @@
+# MOLINK Module Contract v0 — Tool S (harmonic correction example)
+# 扩展自 ARCH §5 示例：补齐 §5.1 side_effects，使其成为非 opaque 的合法 manifest。
+abi_version: "0.1"
+name: tool_s
+version: "0.1.0"
+kind: force_provider
+
+physics:
+  result: [energy, forces]
+  force_semantics: conservative_gradient   # F = -k (r - r0)
+  evaluation_stage: force_evaluation
+  time_policy: same_step
+  update_interval_steps: 1
+  precision_policy: double_with_reference_check
+  energy_units: kJ/mol
+  force_units: kJ/mol/nm
+  position_units: nm
+  rng: none
+
+buffers:
+  positions: {owner: openmm, access: read, location: device}
+  box:       {owner: openmm, access: read, location: device}
+  neighbors: {owner: runtime, access: read, location: device, invalidates_on: neighbor_rebuild}
+  ref_positions: {owner: runtime, access: read, location: device}
+  forces_s:  {owner: module, access: write, location: device}
+  energy_s:  {owner: module, access: write, location: device}
+
+stages:
+  - {id: preprocess, outputs: [descriptors], needs: []}
+  - {id: evaluate,   outputs: [energy_s],    needs: [preprocess]}
+  - {id: forces,     outputs: [forces_s],    needs: [evaluate]}
+
+variants:
+  - id: native_cuda
+    device: cuda
+    source: tool_s_cuda.cu
+    supports_graph_capture: true
+  - id: cpu_vectorized
+    device: cpu
+    source: tool_s_cpu.cpp
+    transfer_requirements: [descriptors]
+  - id: legacy
+    device: external
+    source: tool_s_original.so
+
+scheduling:
+  allow_global_reschedule: true
+  allow_buffer_aliasing: false
+  allow_cross_module_fusion: true
+  required_sync: []
+  static_shapes: false
+  exported_cost_probes: [preprocess, evaluate, forces]
+
+side_effects:            # ARCH §5.1 — 全部声明，缺任何一项 => opaque
+  atom_order: "openmm_order_preserved"
+  pbc: "triclinic_minimum_image_supported_but_unused"   # harmonic 用裸坐标
+  neighbor_policy: {cutoff_nm: null, skin_nm: null, invalidates_on: "never"}
+  force_accumulation: "write_into_own_buffer_no_sharing"
+  collectives: "none"
+  determinism: "not_guaranteed_bitwise_across_reduction_orders"
+  cuda_graph_invalidation: "on_ref_positions_update"
+
+compatibility:
+  openmm_min: "8.1"      # 占位：发布时固定实际范围
+  backend: [cuda, cpu]
+  compute_capability: [sm_86, sm_89]
