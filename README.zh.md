@@ -1,0 +1,62 @@
+# MOLINK — 可重链接的 OpenMM 异构调度运行时(研究脚手架)
+
+[English](README.md) | [简体中文](README.zh.md)
+
+MOLINK 探索分子模拟的 CPU/GPU 异构执行:把体系切成模块(例如 GPU 上的 ML 区 + 其余的经典 MM 区),用 module manifest 描述、编译成调度 IR、做合法性检查、再调度让独立区域重叠执行。Python 侧(manifest / 调度 IR / legality / scheduler / CLI / 缓存)已实现并有单测;OpenMM/Torch 通路与 CUDA 侧是可编译骨架,等上 GPU 机器修。
+
+- 架构设计:`MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
+- 施工计划:`MOLINK_CONSTRUCTION_PLAN_v0.1.md`
+- 交付物与审计:`docs/`(基线审计、AOT 依赖实证、OpenMM hook 侦察、交接执行计划)
+
+## 目录
+
+```
+molink/     Python 包:manifest、调度 IR、legality、scheduler、cache、CLI
+schemas/    module-manifest / schedule-ir 的 JSON Schema
+sdk/        C ABI 头文件 + Tool S(harmonic)示例模块(CPU 参考 + CUDA 骨架)
+adapters/   OpenMM 插件骨架(Tier 0,SKELETON 状态)
+bench/      harness:workload 生成、run.py(变体 M/A/B/C/D/E)、nsys 分析
+compiler/   占位(IR 暂住 molink 包;MLIR 决策推迟到 G3 评审,ADR-002)
+runtime/    占位(执行引擎在 Phase 3;plan 的 dry-run 走 `molink plan replay`)
+tests/      unittest(无 GPU 可跑全部纯 Python 测试)
+demos/      一条命令演示
+docs/       交付物
+env/        版本锁定表(Day 0)
+```
+
+## 快速验证(登录节点,无需 GPU)
+
+```bash
+PYTHONPATH=. python -m unittest discover -s tests -v
+# 端到端:manifest 校验 → 合并 IR → legality → 调度 → plan.json → dry-run 重放
+PYTHONPATH=. python -m molink.cli module inspect sdk/examples/tool_s/manifest.yaml
+PYTHONPATH=. python -m molink.cli build --modules sdk/examples/tool_s/manifest.yaml --out build/
+PYTHONPATH=. python -m molink.cli plan replay build/plan.json
+bash demos/demo.sh
+```
+
+## bench(需 OpenMM 机器)
+
+```bash
+python bench/workloads/generate.py --preset water_1k --out bench/workloads/water_1k
+python bench/run.py --workload bench/workloads/water_1k --variant M --steps 2000
+python bench/analyze.py report.nsys-rep --out runs/analysis.json
+```
+
+## 状态要点(2026-10-25)
+
+- manifest / IR / legality / scheduler / cache / CLI:48 个单测全绿,demo 通过。
+- C ABI 通路(ctypes 驱动真实 `.so`):能量 rel < 1e-12、力 < 1e-6 对照 oracle;负向测试通过。
+- Tool S CUDA `.so`:编译通过(sm_86+sm_89);数值验证待 GPU 节点。
+- bench 变体 M:Reference 22.2 steps/s;CPU 平台 534 steps/s @ water_1k。
+- bench 变体 A(openmm-torch 1.5 TorchForce):Reference 21.2 steps/s(插件税 ~4.5%)。
+- bench 变体 A2(MM+MLP 混合,openmmml MACE 跑 30 原子 ML 区):Reference 2.1 steps/s——MACE 主导、无重叠,Tier 0 形态的实测印证;修出两个真 bug(混合系统上 `Context.setState` 段错误、`returnEnergyType='energy'`)。
+- 锚点 2 descriptor MLP 金标准:numpy 手写 VJP == torch autograd(3.7e-16)== 有限差分(1.3e-10)三方咬合。
+- AOTInductor 依赖实证:纯 C++ 加载器跑通 anchor2.pt2(无 Python 进程,对 numpy 金标准偏差 4e-15);产物无 libpython 依赖但硬链 libtorch——见 `docs/AOT_DEPENDENCY_AUDIT.md`。
+- 变体 B(CUDA Graphs)与 C/D/E:待 GPU 节点 / 后续阶段。OpenMM 插件 adapters 仍是骨架。
+
+GPU 节点任务包(T7)见 `docs/HANDOFF_EXECUTION_PLAN.md` §3-T7。
+
+## 许可证
+
+MIT——见 [LICENSE](LICENSE)。
