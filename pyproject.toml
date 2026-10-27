@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "molink"
 version = "0.1.0"
 description = "MOLINK: relinkable heterogeneous scheduling runtime for OpenMM (research scaffold)"
+license = {text = "MIT"}
 requires-python = ">=3.10"
 dependencies = ["pyyaml>=5.4"]
 
