@@ -1,0 +1,19 @@
+{
+  "preset": "water_1k",
+  "waters": 340,
+  "atoms": 1020,
+  "seed": 20261025,
+  "forcefield": "amber14/tip3p.xml",
+  "constraints": "HBonds",
+  "nonbonded": "PME",
+  "box_nm": 2.17,
+  "openmm_version": "8.5.2",
+  "geometry": {
+    "r_oh_nm": 0.09572,
+    "angle_hoh_deg": 104.52,
+    "max_oh_error_nm": 5.65052157841528e-10,
+    "max_angle_error_deg": 5.441241256676221e-06,
+    "initial_energy_kjmol": -2455.5509648431253,
+    "max_initial_force_kjmol_nm": 1494.6505165003357
+  }
+}

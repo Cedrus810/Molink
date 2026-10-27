@@ -1,0 +1,11 @@
+{
+  "preset": "water_1k",
+  "waters": 340,
+  "atoms": 1020,
+  "seed": 20261025,
+  "forcefield": "amber14/tip3p.xml",
+  "constraints": "HBonds",
+  "nonbonded": "PME",
+  "box_nm": 2.17,
+  "openmm_version": "8.5.2"
+}
