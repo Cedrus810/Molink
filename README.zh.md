@@ -4,6 +4,10 @@
 
 MOLINK 探索分子模拟的 CPU/GPU 异构执行:把体系切成模块(例如 GPU 上的 ML 区 + 其余的经典 MM 区),用 module manifest 描述、编译成调度 IR、做合法性检查、再调度让独立区域重叠执行。Python 侧(manifest / 调度 IR / legality / scheduler / CLI / 缓存)已实现并有单测;OpenMM/Torch 通路与 CUDA 侧是可编译骨架,等上 GPU 机器修。
 
+合并进展（2026-10-30）：正式 C++ OpenMM 插件在 `projects/openmm-kokkos/`；
+`adapters/openmm_plugin/` 是已停用的历史骨架。M1 搬迁验证为 CUDA 83/83；
+M2 抽公共层后仍未编译、未运行。验证入口见 `experiments/2026-10-30_M2_validation/README.md`。
+
 - 架构设计:`MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - 施工计划:`MOLINK_CONSTRUCTION_PLAN_v0.1.md`
 - 交付物与审计:`docs/`(基线审计、AOT 依赖实证、OpenMM hook 侦察、交接执行计划)
@@ -14,7 +18,8 @@ MOLINK 探索分子模拟的 CPU/GPU 异构执行:把体系切成模块(例如 G
 molink/     Python 包:manifest、调度 IR、legality、scheduler、cache、CLI
 schemas/    module-manifest / schedule-ir 的 JSON Schema
 sdk/        C ABI 头文件 + Tool S(harmonic)示例模块(CPU 参考 + CUDA 骨架)
-adapters/   OpenMM 插件骨架(Tier 0,SKELETON 状态)
+adapters/   已停用的 OpenMM 历史骨架(构建/加载入口关闭)
+projects/   正式 OpenMM 插件实现(openmm-kokkos 合并目录)
 bench/      harness:workload 生成、run.py(变体 M/A/B/C/D/E)、nsys 分析
 compiler/   占位(IR 暂住 molink 包;MLIR 决策推迟到 G3 评审,ADR-002)
 runtime/    占位(执行引擎在 Phase 3;plan 的 dry-run 走 `molink plan replay`)

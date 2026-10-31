@@ -5,6 +5,12 @@
 > 项目暂名：**MOLINK — Molecular Link-Time Runtime & Scheduler**  
 > 核心理念：**像 DKMS 管理内核模块一样管理科研算法；像 LTO 链接程序一样重新优化模块之间的调度。**
 
+> **修订（2026-10-29，用户说"加"）：** 模块契约升级到 v0.2，全文见 `docs/CONTRACT_v0.2.md`（下文 §5.2）。
+> v0.2 新增三种模块种类（同一步的力 / 段边界参数更新 / 迟到分析）、时序、进程、GPU 资源、适配器、生命周期、启动字段；v0.1 manifest 照旧有效。
+> 背景（用户 2026-10-27）：项目目标是"我们的runtime 要把他们沾到一起 别让我开发麻烦死"，见项目 `CLAUDE.md`。
+>
+> **修订（2026-10-29，用户说"加在一起MOLINKForce  因为未来 捏到一起"）：** 并入 openmm_kokkos，见下文 §8.1 与 `docs/MERGE_KOKKOS_PLAN.md`。OpenMM 插件名定为 `MOLINKForce`。本文其余章节未改。
+
 ---
 
 ## 0. 一页摘要
@@ -264,6 +270,15 @@ Module ABI 还必须描述：
 
 缺这些信息时，必须退回 opaque mode，不能“猜测”安全可重排。
 
+### 5.2 Module Contract v0.2（2026-10-29 并入）
+
+全文：`docs/CONTRACT_v0.2.md`。要点：
+
+- `kind`：`force_provider`（同一步的力）、`periodic_update`（段边界提交参数，如 openmm-ES）、`observer`（只读、可迟到，如 JAXPBSA online）。
+- `timing`：`same_step` / `segment_boundary`（strict 或 async_lagged）/ `lagged`；非 same_step 的结果一律在输出中标注，落实 §1.1 "不能……而不标注"。
+- `process`、`resources`、`adapter`、`lifecycle`、`startup`：进程模型、GPU 共享、框架适配器（框架类型只出现在适配器层）、checkpoint 与续跑、常驻进程与环境搬运。
+- 本节 §5 的 v0.1 契约仍有效，等价于 v0.2 中 `force_provider` + `same_step` + `in_process` + `native_c_abi`。
+
 ---
 
 ## 6. Scheduling IR：项目真正的核心
@@ -438,6 +453,15 @@ common force reduction
 - MOLINK 可优化**自己模块内部**的调度；对 OpenMM 内置 MM/PME 仍视为部分不透明。
 - 可以先证明去框架化、GPU buffer 接口、CUDA events、模块打包与稳定运行。
 - **无法宣称完全的 MM/MLP 跨模块融合或全局重排。**
+
+### 8.1 Tier 0 的设备层：并入 openmm_kokkos（2026-10-29）
+
+全文：`docs/MERGE_KOKKOS_PLAN.md`。合并后的正式代码：`projects/openmm-kokkos/`（从 M2 起在此开发，原项目冻结、不删；见 `projects/README.md`）。
+
+- **分工**：openmm_kokkos 提供"怎么接进 OpenMM 的设备层"（零拷贝读 `posq` / `atomIndex`、2^32 定点 SoA 写力缓冲、能量缓冲、reorder、force group、checkpoint、标准插件布局）；MOLINK 提供"模块怎么声明、怎么排"（契约、`abi.h`、IR / legality / scheduler）。
+- **插件**：`KokkosForce` 插件栈推广为 `MOLINKForce`，下挂多个后端（Kokkos 算子、`abi.h` native 模块，将来的编译型 JAX）。
+- **已实测的设备层事实**（kasuga01 2080 Ti，OpenMM 8.5.2.dev，`openmm_kokkos/results/P0-3`、`P1-4`）：Kokkos 每次 launch 都把当前 context 换成 primary context，OpenMM 用自建 context，两者之间每次力评估 GPU 空等约 216 µs；primary-context shim（`LD_PRELOAD`）可消除这部分，但会让同卡所有 OpenMM / Kokkos / Torch / JAX 共用一个 context。PythonForce 每步额外 1–5 ms，且工作线程路径偶发 NaN。
+- 这条事实回答了本文 §3 末尾"不允许假装 OpenMM 目前已提供全部所需 hook"的一部分：Tier 0 插件能零拷贝接设备 buffer，但 context 统一要靠 shim 或 Tier 1 级别的 OpenMM 改动（ADR-003）。
 
 ### Tier 1 — OpenMM CUDA backend 的受控增强（优先研究里程碑）
 

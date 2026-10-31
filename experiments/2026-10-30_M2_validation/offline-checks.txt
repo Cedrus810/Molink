@@ -1,0 +1,13 @@
+test_cuda_stops_before_activation_when_busy_or_query_fails (test_validation.EvidenceTests.test_cuda_stops_before_activation_when_busy_or_query_fails) ... ok
+test_failure_despite_success_footer (test_validation.EvidenceTests.test_failure_despite_success_footer) ... ok
+test_missing_case (test_validation.EvidenceTests.test_missing_case) ... ok
+test_reference_diagnostic_suffixes (test_validation.EvidenceTests.test_reference_diagnostic_suffixes) ... ok
+test_renames_and_diagnostic_changes (test_validation.EvidenceTests.test_renames_and_diagnostic_changes) ... ok
+test_runner_requires_explicit_mode (test_validation.EvidenceTests.test_runner_requires_explicit_mode) ... ok
+test_truncated_or_nonzero_exit (test_validation.EvidenceTests.test_truncated_or_nonzero_exit) ... ok
+test_wrong_section_or_step_count (test_validation.EvidenceTests.test_wrong_section_or_step_count) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.171s
+
+OK

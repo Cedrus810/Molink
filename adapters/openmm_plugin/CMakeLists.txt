@@ -1,7 +1,10 @@
-# OpenMM MOLINK plugin (Tier 0) — SKELETON.
-# Build on a machine with OpenMM installed:
-#   cmake -DOPENMM_DIR=/path/to/openmm -DCMAKE_INSTALL_PREFIX=$OPENMM_DIR ..
+# Retired OpenMM MOLINK skeleton. Active implementation: projects/openmm-kokkos.
+# Original build definitions below are retained only for historical reference.
 cmake_minimum_required(VERSION 3.18)
+message(FATAL_ERROR
+    "This MOLINKForce skeleton is retired. Build projects/openmm-kokkos instead "
+    "(see docs/MERGE_KOKKOS_PLAN.md and experiments/2026-10-30_M2_validation/README.md). "
+    "Do not build or install this incompatible same-name Force alongside that implementation.")
 project(openmm_molink LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)

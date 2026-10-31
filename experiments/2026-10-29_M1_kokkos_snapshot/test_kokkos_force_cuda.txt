@@ -1,0 +1,94 @@
+  [PASS] libOpenMMKokkosCuda.so loaded via plugin protocol
+  [PASS] CUDA platform has CalcKokkosForce factory
+[single, vacuum]
+  [PASS] initial both energy |dE| kokkos=4.796e-03 native=3.016e-03 tol=1.133e+00
+  [PASS] initial both forces max|dF| kokkos=2.944e-04 native=4.140e-04 tol=1.080e-03
+  [PASS] initial forces-only == both (max|dF| 0.000000)
+  [PASS] initial energy-only == both (|dE| 0.000000)
+  [PASS] after updateParametersInContext both energy |dE| kokkos=2.078e-03 native=1.828e-03 tol=1.133e+00
+  [PASS] after updateParametersInContext both forces max|dF| kokkos=2.944e-04 native=4.140e-04 tol=1.080e-03
+  [PASS] after updateParametersInContext forces-only == both (max|dF| 0.000000)
+  [PASS] after updateParametersInContext energy-only == both (|dE| 0.000000)
+  [PASS] after 500 steps both energy |dE| kokkos=1.938e-03 native=1.968e-03 tol=6.776e-01
+  [PASS] after 500 steps both forces max|dF| kokkos=2.325e-10 native=2.961e-04 tol=1.217e-03
+  [PASS] after 500 steps forces-only == both (max|dF| 0.000000)
+  [PASS] after 500 steps energy-only == both (|dE| 0.000000)
+[single, triclinic PBC + cutoff]
+  [PASS] initial both energy |dE| kokkos=9.210e-04 native=4.827e-03 tol=1.122e+00
+  [PASS] initial both forces max|dF| kokkos=2.350e-04 native=4.615e-04 tol=1.126e-03
+  [PASS] initial forces-only == both (max|dF| 0.000000)
+  [PASS] initial energy-only == both (|dE| 0.000000)
+  [PASS] after updateParametersInContext both energy |dE| kokkos=2.910e-03 native=9.967e-04 tol=1.141e+00
+  [PASS] after updateParametersInContext both forces max|dF| kokkos=2.350e-04 native=4.615e-04 tol=1.126e-03
+  [PASS] after updateParametersInContext forces-only == both (max|dF| 0.000000)
+  [PASS] after updateParametersInContext energy-only == both (|dE| 0.000000)
+  [PASS] after 500 steps both energy |dE| kokkos=1.869e-03 native=2.037e-03 tol=7.122e-01
+  [PASS] after 500 steps both forces max|dF| kokkos=2.323e-10 native=3.405e-04 tol=1.312e-03
+  [PASS] after 500 steps forces-only == both (max|dF| 0.000000)
+  [PASS] after 500 steps energy-only == both (|dE| 0.000000)
+[mixed, vacuum]
+  [PASS] initial both energy |dE| kokkos=0.000e+00 native=1.195e-03 tol=2.391e-03
+  [PASS] initial both forces max|dF| kokkos=2.321e-10 native=4.140e-04 tol=1.080e-03
+  [PASS] initial forces-only == both (max|dF| 0.000000)
+  [PASS] initial energy-only == both (|dE| 0.000000)
+  [PASS] after updateParametersInContext both energy |dE| kokkos=7.276e-12 native=9.615e-04 tol=1.923e-03
+  [PASS] after updateParametersInContext both forces max|dF| kokkos=2.321e-10 native=4.140e-04 tol=1.080e-03
+  [PASS] after updateParametersInContext forces-only == both (max|dF| 0.000000)
+  [PASS] after updateParametersInContext energy-only == both (|dE| 0.000000)
+  [PASS] after 500 steps both energy |dE| kokkos=2.183e-11 native=9.191e-04 tol=1.838e-03
+  [PASS] after 500 steps both forces max|dF| kokkos=2.327e-10 native=4.244e-04 tol=1.217e-03
+  [PASS] after 500 steps forces-only == both (max|dF| 0.000000)
+  [PASS] after 500 steps energy-only == both (|dE| 0.000000)
+[mixed, triclinic PBC + cutoff]
+  [PASS] initial both energy |dE| kokkos=1.927e-04 native=1.053e-03 tol=2.105e-03
+  [PASS] initial both forces max|dF| kokkos=1.869e-04 native=4.615e-04 tol=1.126e-03
+  [PASS] initial forces-only == both (max|dF| 0.000000)
+  [PASS] initial energy-only == both (|dE| 0.000000)
+  [PASS] after updateParametersInContext both energy |dE| kokkos=1.296e-04 native=1.272e-03 tol=2.544e-03
+  [PASS] after updateParametersInContext both forces max|dF| kokkos=1.869e-04 native=4.615e-04 tol=1.126e-03
+  [PASS] after updateParametersInContext forces-only == both (max|dF| 0.000000)
+  [PASS] after updateParametersInContext energy-only == both (|dE| 0.000000)
+  [PASS] after 500 steps both energy |dE| kokkos=7.276e-12 native=6.160e-04 tol=1.232e-03
+  [PASS] after 500 steps both forces max|dF| kokkos=2.328e-10 native=4.262e-04 tol=1.312e-03
+  [PASS] after 500 steps forces-only == both (max|dF| 0.000000)
+  [PASS] after 500 steps energy-only == both (|dE| 0.000000)
+[double, vacuum]
+  [PASS] initial both energy |dE| kokkos=1.455e-11 native=9.505e-04 tol=1.901e-03
+  [PASS] initial both forces max|dF| kokkos=2.321e-10 native=2.922e-04 tol=5.844e-04
+  [PASS] initial forces-only == both (max|dF| 0.000000)
+  [PASS] initial energy-only == both (|dE| 0.000000)
+  [PASS] after updateParametersInContext both energy |dE| kokkos=1.455e-11 native=6.999e-04 tol=1.400e-03
+  [PASS] after updateParametersInContext both forces max|dF| kokkos=2.321e-10 native=2.922e-04 tol=5.844e-04
+  [PASS] after updateParametersInContext forces-only == both (max|dF| 0.000000)
+  [PASS] after updateParametersInContext energy-only == both (|dE| 0.000000)
+  [PASS] after 500 steps both energy |dE| kokkos=7.276e-12 native=3.152e-04 tol=6.304e-04
+  [PASS] after 500 steps both forces max|dF| kokkos=2.327e-10 native=2.902e-04 tol=5.804e-04
+  [PASS] after 500 steps forces-only == both (max|dF| 0.000000)
+  [PASS] after 500 steps energy-only == both (|dE| 0.000000)
+[double, triclinic PBC + cutoff]
+  [PASS] initial both energy |dE| kokkos=1.455e-11 native=3.911e-04 tol=7.822e-04
+  [PASS] initial both forces max|dF| kokkos=2.325e-10 native=2.968e-04 tol=5.936e-04
+  [PASS] initial forces-only == both (max|dF| 0.000000)
+  [PASS] initial energy-only == both (|dE| 0.000000)
+  [PASS] after updateParametersInContext both energy |dE| kokkos=7.276e-12 native=3.421e-04 tol=6.841e-04
+  [PASS] after updateParametersInContext both forces max|dF| kokkos=2.325e-10 native=2.968e-04 tol=5.936e-04
+  [PASS] after updateParametersInContext forces-only == both (max|dF| 0.000000)
+  [PASS] after updateParametersInContext energy-only == both (|dE| 0.000000)
+  [PASS] after 500 steps both energy |dE| kokkos=4.366e-11 native=7.663e-04 tol=1.533e-03
+  [PASS] after 500 steps both forces max|dF| kokkos=2.319e-10 native=2.817e-04 tol=5.635e-04
+  [PASS] after 500 steps forces-only == both (max|dF| 0.000000)
+  [PASS] after 500 steps energy-only == both (|dE| 0.000000)
+[force group mixing, mixed precision]
+  [PASS] mixed-group total forces == separated groups total (max|dF| 0.000000)
+  [PASS] mixed-group total energy == separated (|dE| 0.000000, |E_R| 50208.286477)
+  [PASS] group-0-only: mixed minus separated == restraint energy (|diff| 0.000000)
+[multiple time step (r-RESPA), mixed precision]
+  [PASS] control (restraint wrongly in fast group) deviates: max|dx| 1.131e-03 nm = 172 x tol
+  [PASS] MTS 200 steps positions vs Reference: kokkos=2.483e-06 native=3.281e-06 tol=6.562e-06 nm
+[checkpoint, mixed precision, DeterministicForces]
+  [PASS] native CEF (control): restore into same Context, 100 steps bitwise identical (max|dx| 0.000000)
+  [PASS] native CEF (control): restore into new Context, 100 steps bitwise identical (max|dx| 0.000000)
+  [PASS] KokkosForce: restore into same Context, 100 steps bitwise identical (max|dx| 0.000000)
+  [PASS] KokkosForce: restore into new Context, 100 steps bitwise identical (max|dx| 0.000000)
+== test_kokkos_force_cuda: OK (0 failures)
+test exit=0

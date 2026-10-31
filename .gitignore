@@ -7,3 +7,15 @@ runs/
 .cache/
 nsys-reports/
 *.sqlite
+
+# internal local-agent working notes
+/CLAUDE.md
+/.commit_drafts/
+
+# experiment run artifacts (keep scripts, RESULTS.md and small evidence)
+/experiments/**/*.log
+/experiments/**/pids.txt
+/experiments/**/launch.txt
+/experiments/**/logs/
+/experiments/**/smoke_*/
+/experiments/**/full_*/

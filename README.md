@@ -9,6 +9,11 @@ checked for legality, and scheduled so independent regions can overlap.
 Python side is implemented and unit-tested; the OpenMM/Torch path and CUDA
 side are compilable skeletons awaiting GPU machines.
 
+Merge update (2026-10-30): the active C++ OpenMM plugin is in
+`projects/openmm-kokkos/`; `adapters/openmm_plugin/` is a retired skeleton.
+The M1 snapshot passed its 83 CUDA checks; the M2 common-layer refactor remains
+unbuilt and untested. See `experiments/2026-10-30_M2_validation/README.md`.
+
 - Architecture design: `MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - Construction plan: `MOLINK_CONSTRUCTION_PLAN_v0.1.md`
 - Deliverables and audits: `docs/` (baseline audit, AOT dependency audit,
@@ -20,7 +25,8 @@ side are compilable skeletons awaiting GPU machines.
 molink/     Python package: manifest, scheduling IR, legality, scheduler, cache, CLI
 schemas/    JSON Schema for module-manifest / schedule-ir
 sdk/        C ABI headers + Tool S (harmonic) example module (CPU reference + CUDA skeleton)
-adapters/   OpenMM plugin skeleton (Tier 0, SKELETON status)
+adapters/   retired OpenMM plugin skeleton (build/load entrypoints disabled)
+projects/   active OpenMM plugin implementation (openmm-kokkos merger)
 bench/      harness: workload generation, run.py (variants M/A/B/C/D/E), nsys analysis
 compiler/   placeholder (IR lives in the molink package; MLIR decision deferred to G3 review, ADR-002)
 runtime/    placeholder (execution engine in Phase 3; plan dry-run via `molink plan replay`)
