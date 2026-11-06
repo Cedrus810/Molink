@@ -1,0 +1,76 @@
+#ifndef OPENMM_MOLINK_CUDACALCMOLINKFORCEKERNEL_H_
+#define OPENMM_MOLINK_CUDACALCMOLINKFORCEKERNEL_H_
+
+/* CUDA 平台的 CalcMOLINKForceKernel: MOLINKForce 的公共层(docs/MERGE_KOKKOS_PLAN.md §3.1 M2)。
+ * 由 P1 的 CudaCalcKokkosForceKernel 拆出: 计算部分移入后端(backends/), 这里只留接 OpenMM 的部分。
+ *
+ * 数据通路(零复制, kokkos 设计文档 §2.2): 后端经 MolinkCudaBindings 直接包 OpenMM CudaContext 的
+ * posq(+mixed 的 posqCorrection)、atomIndex、getLongForceBuffer()、energyBuffer; 参数是 OpenMM CudaArray
+ * (numAtoms x numParams, 按用户原子索引), 随 OpenMM context 生灭。
+ *
+ * 执行(P0-3 结论的 CONDITIONAL 路线, openmm_kokkos/results/P0-3/kasuga01/CONCLUSIONS.md):
+ *   Kokkos 每次 CUDA 调用前 cudaSetDevice, 只能运行在 primary context(B3), 也不能挂到 OpenMM
+ *   的 stream 上(C1, OpenMM 用其 context 的 NULL stream)。因此 Kokkos 用自建 stream, 与 OpenMM
+ *   stream 之间双向 event 桥接(X1/X2), 全程不阻塞 host:
+ *     OpenMM stream: record ommEvent -> Kokkos stream: wait ommEvent, 后端 launch, record kokkosEvent
+ *     -> OpenMM stream: wait kokkosEvent
+ *   每次进入 Kokkos/runtime 调用前后保存并还原线程的当前 context, 以免破坏 OpenMM 的 context 栈。
+ *
+ * 2026-11-02(docs/MERGE_KOKKOS_PLAN.md §3.5): 后端 usesOpenMMContext() 为 true 时不走上面的桥接, 在 OpenMM context
+ * 里直接排在 OpenMM 当前 stream 上(abi.tool_s; DHFR mixed 每步额外开销 +281 -> +5.5 µs)。
+ */
+
+#include "MOLINKKernels.h"
+#include "MOLINKForce.h"
+#include "backends/MolinkCudaBackend.h"
+#include "kokkos/KokkosLifetime.h"
+#include "openmm/cuda/CudaArray.h"
+#include "openmm/cuda/CudaContext.h"
+#include "openmm/cuda/CudaPlatform.h"
+#include "openmm/internal/ContextImpl.h"
+#include <Kokkos_Core.hpp>
+#include <memory>
+#include <vector>
+
+namespace OpenMM {
+
+class CudaCalcMOLINKForceKernel : public CalcMOLINKForceKernel {
+public:
+    CudaCalcMOLINKForceKernel(std::string name, const Platform& platform, ContextImpl& context);
+    ~CudaCalcMOLINKForceKernel() override;
+    void initialize(const System& system, const MOLINKForce& force) override;
+    double execute(ContextImpl& context, bool includeForces, bool includeEnergy) override;
+    void copyParametersToContext(ContextImpl& context, const MOLINKForce& force, int firstParticle, int lastParticle) override;
+
+private:
+    void uploadParameters(const MOLINKForce& force, int first, int last);
+
+    CudaContext& cu;
+    int numAtoms;
+    int numParams;
+    bool periodic;
+    std::unique_ptr<MolinkCudaBackend> backend;
+    bool kokkosAcquired;  // 只有 Kokkos 后端(非 usesOpenMMContext)才初始化 Kokkos
+    // 按计划执行时的任务下标序列(M4); 空 = 后端手写顺序。
+    std::vector<int> taskOrder;
+    // (N, numParams), 按用户原子索引(非内部行序)。宿主副本供局部更新。
+    CudaArray params;
+    std::vector<double> hostParams;
+    // 全局槽: 当前值(未绑定的槽为槽默认值)与绑定的 Context 参数名(前 globalNames.size() 个槽)。
+    std::vector<double> globalValues;
+    std::vector<std::string> globalNames;
+    // 表(仅 "abi.module", docs/ABI_MODULE_LOADER_DESIGN.md §2.9): 全部表首尾相接; 至少 1 个元素, 免得 CudaArray 大小为 0。
+    CudaArray tables;
+    std::vector<double> hostTables;
+    size_t numTableValues;
+    // Kokkos 侧(primary context): 自建 stream、其上的执行实例、完成 event。
+    cudaStream_t kokkosStream;
+    cudaEvent_t kokkosEvent;
+    std::unique_ptr<Kokkos::Cuda> exec;
+    // OpenMM 侧(OpenMM context): 标记"OpenMM 已排队工作"的 event。
+    CUevent ommEvent;
+};
+
+} // namespace OpenMM
+
+#endif /*OPENMM_MOLINK_CUDACALCMOLINKFORCEKERNEL_H_*/

@@ -7,6 +7,7 @@ Working today (no GPU needed):
   molink build --modules m1.yaml,m2.yaml [--profile-json p.json] [--out DIR]
   molink plan validate <plan.json> [--graph graph.json]
   molink plan replay <plan.json>
+  molink plan plugin <tasks.json> --out DIR   (M4: MOLINKForce backend tasks)
   molink cache list
   molink cache invalidate <name|key>
 
@@ -21,6 +22,7 @@ import argparse
 import json
 import os
 import sys
+import time
 
 from . import __version__
 from .ir import Graph, combine, from_manifest
@@ -176,6 +178,49 @@ def cmd_plan_validate(args) -> int:
     return 0
 
 
+def cmd_plan_plugin(args) -> int:
+    """M4 (docs/MERGE_KOKKOS_PLAN.md §3.3): plan the internal tasks of one
+    MOLINKForce backend. Input is the IR JSON exported by the plugin's
+    `molink_backend_tasks <backend>` (tasks + read/write sets, no edges).
+    Single stream only: the plugin runs every task on its one Kokkos stream.
+    Writes graph.json (augmented), plan.json and order.txt (one task id per
+    line, consumed by MOLINKForce::setExecutionOrder)."""
+    with open(args.graph, "r", encoding="utf-8") as fh:
+        g = Graph.from_json(json.load(fh))
+    t0 = time.perf_counter()
+    rep = legality_check(g, {})
+    t1 = time.perf_counter()
+    print(rep.summary())
+    if not rep.ok:
+        print("plan aborted: legality errors (no plan written)", file=sys.stderr)
+        return 1
+    plan_graph = rep.graph
+    try:
+        plan = make_plan(plan_graph, n_streams=1)
+    except Exception as exc:
+        print(f"scheduling failed: {exc}", file=sys.stderr)
+        return 1
+    t2 = time.perf_counter()
+    issues = validate_plan(plan, plan_graph)
+    if issues:
+        for i in issues:
+            print(f"PLAN VIOLATION: {i}", file=sys.stderr)
+        return 1
+    order = plan.streams.get(0, [])
+
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "graph.json"), "w", encoding="utf-8") as fh:
+        json.dump(plan_graph.to_json(), fh, indent=2)
+    with open(os.path.join(args.out, "plan.json"), "w", encoding="utf-8") as fh:
+        json.dump(plan.to_json(), fh, indent=2)
+    with open(os.path.join(args.out, "order.txt"), "w", encoding="utf-8") as fh:
+        fh.write("".join(f"{tid}\n" for tid in order))
+    print(f"plan OK: {len(order)} task(s) on 1 stream: {' -> '.join(order)}")
+    print(f"  scheduler time: legality {1e3 * (t1 - t0):.3f} ms, make_plan {1e3 * (t2 - t1):.3f} ms")
+    print(f"  wrote {os.path.join(args.out, 'order.txt')}")
+    return 0
+
+
 def cmd_plan_replay(args) -> int:
     with open(args.plan, "r", encoding="utf-8") as fh:
         plan = ExecutionPlan.from_json(json.load(fh))
@@ -253,6 +298,10 @@ def build_parser() -> argparse.ArgumentParser:
     q = spm.add_parser("replay")
     q.add_argument("plan")
     q.set_defaults(fn=cmd_plan_replay)
+    q = spm.add_parser("plugin")
+    q.add_argument("graph", help="IR JSON from molink_backend_tasks <backend>")
+    q.add_argument("--out", required=True)
+    q.set_defaults(fn=cmd_plan_plugin)
 
     sp = sub.add_parser("cache")
     scm = sp.add_subparsers(dest="sub", required=True)
