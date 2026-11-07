@@ -2,6 +2,10 @@
 
 [English](README.md) | [简体中文](README.zh.md)
 
+Project framing, design vocabulary, current scope, and paper evidence plan (2026-11-07):
+[Project positioning and paper narrative](docs/PROJECT_POSITIONING_AND_PAPER_NARRATIVE.md).
+The dated status sections below retain the earlier development snapshot.
+
 MOLINK explores CPU/GPU heterogeneous execution for molecular simulation: a
 system is split into modules (e.g. an ML region on GPU + classical MM
 elsewhere), described by a module manifest, compiled into a scheduling IR,

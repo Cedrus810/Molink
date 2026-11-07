@@ -2,6 +2,10 @@
 
 [English](README.md) | [简体中文](README.zh.md)
 
+项目定位、设计语言、当前能力边界与论文证据路线（2026-11-07）：
+[项目定位与论文主线](docs/PROJECT_POSITIONING_AND_PAPER_NARRATIVE.md)。
+下方带日期的状态段落保留早期开发快照。
+
 MOLINK 探索分子模拟的 CPU/GPU 异构执行:把体系切成模块(例如 GPU 上的 ML 区 + 其余的经典 MM 区),用 module manifest 描述、编译成调度 IR、做合法性检查、再调度让独立区域重叠执行。Python 侧(manifest / 调度 IR / legality / scheduler / CLI / 缓存)已实现并有单测;OpenMM/Torch 通路与 CUDA 侧是可编译骨架,等上 GPU 机器修。
 
 合并进展（2026-10-30）：正式 C++ OpenMM 插件在 `projects/openmm-kokkos/`；

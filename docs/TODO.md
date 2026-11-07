@@ -116,6 +116,7 @@ MOLINK 已有的代码（IR / legality / scheduler / native CUDA）对准的是"
   - `framework`：`openmm_force`（包一个现成的 TorchForce / CustomCVForce，Opaque 档）、`jax_worker`、`native_c_abi`。
   - 理由：两个项目的胶水大部分在这里，而且它们已经各自踩过坑（JAX 预分配、MPS 必须在 Context 创建前、env 必须在 Python 启动前）。把这些坑写进合同，下一个算法就不用再踩一遍。
 - [ ] **T3 第一个接入对象：JAXPBSA `AsyncPBSAReporter` 作为 `observer` + `sidecar`。**
+  - 2026-11-07 设计稿已写（用户："可以"）：`docs/JAXPBSA_OBSERVER_DESIGN.md`，待用户审；没改代码，没改 JAXPBSA。
   - JAXPBSA 源码可以改（用户 2026-10-27：三者都是用户开发的，都要动）。目标是把它现有的进程 / MPS / 背压胶水换成 MOLINK 提供的，而不是在外面再包一层。
   - 验收：同一帧的 ΔG 与 JAXPBSA 自己的同步入口一致（沿用它 ONLINE_PLAN §4 的"组合一致"测试）；overhead 不差于它自己的 MPS 30% 结果；记下改完后 JAXPBSA 里还剩多少行接入胶水。
   - 理由：它已经是独立进程 + 报告器，边界最清楚，最容易判断"MOLINK 包一层后是否真的更省事"。
