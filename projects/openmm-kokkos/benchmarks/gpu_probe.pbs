@@ -1,0 +1,8 @@
+#!/bin/bash
+#PBS -N kokkos_gpu_probe
+#PBS -l select=1:ncpus=1:ngpus=1
+#PBS -l walltime=00:02:00
+#PBS -j oe
+#PBS -o /home/ruigengji/molink/projects/openmm-kokkos/results/P0-0/
+hostname
+nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv

@@ -23,6 +23,7 @@
  */
 
 #include "backends/MolinkCudaBackend.h"
+#include "backends/NeighborPairsCuda.h"
 #include "MOLINKForce.h"
 #include "molink/abi.h"
 #include "openmm/OpenMMException.h"
@@ -129,7 +130,7 @@ public:
         return true;
     }
 
-    void initialize(const MOLINKForce& force, const System& system) override {
+    void initializeInContext(CudaContext& cu, const MOLINKForce& force, const System& system) override {
         if (force.usesPeriodicBoundaryConditions())
             throw OpenMMException("MOLINKForce: backend '" + name + "' has no minimum-image mode (" +
                                   (generic ? "C ABI modules get" : "Tool S uses") +
@@ -168,6 +169,8 @@ public:
         }
         check(selectFn(module, "native_cuda"), "select_variant(native_cuda)");
         numAtoms = system.getNumParticles();
+        if (generic)  // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md): 须在 OpenMM 的 NonbondedUtilities::initialize 之前注册, 这里赶得上
+            neighbors.initialize(cu, force, system);
         unwrap = system.usesPeriodicBoundaryConditions();
     }
 
@@ -222,7 +225,7 @@ private:
             // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3): positions / forces / energy 总是绑定;
             // globals(host, 本次力评估时的 Context 参数值)、particle_params(device, N x P, system 序)、
             // box(host, 当前盒矢量 a, b, c)、tables(device, 全部表首尾相接, §2.9)按实例绑定。
-            molink_buffer_slot slots[7];
+            molink_buffer_slot slots[9];
             size_t n = 0;
             slots[n++] = {"positions", molinkDevPtr(pos), (size_t) pos.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
             slots[n++] = {"forces", molinkDevPtr(forces), (size_t) forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
@@ -245,6 +248,14 @@ private:
             if (b.numTableValues > 0)
                 slots[n++] = {"tables", molinkDevPtr(b.tables), b.numTableValues * sizeof(double), MOLINK_LOC_DEVICE,
                               MOLINK_ACCESS_READ};
+            if (neighbors.active()) {
+                // 每次都从 OpenMM 当前的邻居表转换(不缓存, 设计稿 §2.2), 排在模块之前、同一条 stream。
+                neighbors.build(b.cu, b.stream);
+                slots[n++] = {"neighbor_pairs", neighbors.pairsPointer(), neighbors.pairsBytes(), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_READ};
+                slots[n++] = {"neighbor_counts", neighbors.countsPointer(), neighbors.countsBytes(), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_READ};
+            }
             molink_buffer_map map{slots, n};
             check(bindFn(module, &map), "bind_buffers");
             check(enqueueFn(module, (molink_stream) b.stream, nullptr, 0, nullptr), "enqueue");
@@ -340,6 +351,7 @@ private:
     int numAtoms = 0;
     bool unwrap = false;  // System 是周期体系: gather 还原 posCellOffsets 的平移
     CudaArray pos, forces, energy, cellOffsets;
+    MolinkNeighborPairs neighbors;  // 只有 "abi.module" 且声明了邻居表时 active
     std::vector<mm_int4> hostCellOffsets;  // 上次上传的内容
 };
 
@@ -366,11 +378,20 @@ std::string OpenMM::molinkModuleCreateJson(const MOLINKForce& force, const Syste
                   shape + "], \"offset\": " + std::to_string(offset) + "}";
         offset += size;
     }
+    // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.3): 名字、两组大小、d_max; 对在缓冲里的位置每次经 neighbor_counts 给出。
+    std::string lists;
+    for (int l = 0; l < force.getNumNeighborLists(); ++l) {
+        char dmax[32];
+        std::snprintf(dmax, sizeof(dmax), "%.17g", force.getNeighborListCutoff(l));
+        lists += (l ? ", " : "") + std::string("{\"name\": ") + jsonString(force.getNeighborListName(l)) +
+                 ", \"n_a\": " + std::to_string(force.getNeighborListGroupA(l).size()) +
+                 ", \"n_b\": " + std::to_string(force.getNeighborListGroupB(l).size()) + ", \"d_max\": " + dmax + "}";
+    }
     const std::string& config = force.getModuleConfig();
     return "{\"molink_abi_module\": 1, \"n_atoms\": " + std::to_string(system.getNumParticles()) +
            ", \"periodic\": " + (system.usesPeriodicBoundaryConditions() ? "true" : "false") +
            ", \"globals\": [" + globals + "], \"per_particle\": [" + perParticle + "], \"tables\": [" + tables +
-           "], \"config\": " + (config.empty() ? std::string("{}") : config) + "}";
+           "], \"neighbor_lists\": [" + lists + "], \"config\": " + (config.empty() ? std::string("{}") : config) + "}";
 }
 
 std::unique_ptr<MolinkCudaBackend> OpenMM::createAbiToolSCudaBackend() {

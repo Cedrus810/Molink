@@ -3,6 +3,7 @@
 #include "openmm/OpenMMException.h"
 #include "openmm/internal/ContextImpl.h"
 #include "openmm/reference/ReferencePlatform.h"
+#include <cmath>
 #include <dlfcn.h>
 #include <string>
 
@@ -49,7 +50,8 @@ HostCalcMOLINKForceKernel::~HostCalcMOLINKForceKernel() {
     PushContext push(cudaContext);
     if (module != nullptr && destroyFn != nullptr)
         destroyFn(module);
-    for (void* p : {(void*) posDevice, (void*) forcesDevice, (void*) energyDevice, (void*) paramsDevice, (void*) tablesDevice})
+    for (void* p : {(void*) posDevice, (void*) forcesDevice, (void*) energyDevice, (void*) paramsDevice, (void*) tablesDevice,
+                    (void*) pairsDevice, (void*) countsDevice})
         if (p != nullptr)
             cudaFree(p);
     if (stream != nullptr)
@@ -81,6 +83,16 @@ void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
     for (int i = 0; i < force.getNumGlobalParameters(); ++i)
         globalNames.push_back(force.getGlobalParameterName(i));
     globalValues.assign(globalNames.size(), 0.0);
+    for (int l = 0; l < force.getNumNeighborLists(); ++l) {
+        nbGroupA.push_back(force.getNeighborListGroupA(l));
+        nbGroupB.push_back(force.getNeighborListGroupB(l));
+        nbCutoff.push_back(force.getNeighborListCutoff(l));
+        for (const std::vector<int>* g : {&nbGroupA.back(), &nbGroupB.back()})
+            for (int i : *g)
+                if (i >= numAtoms)
+                    throw OpenMMException("MOLINKForce: neighbor list '" + force.getNeighborListName(l) + "' has atom " +
+                                          std::to_string(i) + " >= the number of particles");
+    }
 
     // 记下当前 context: 初始化 runtime 后取当前的(有当前 context 就是它, 否则是设备的 primary context)。
     checkRt(cudaFree(nullptr), "CUDA runtime initialization");
@@ -131,7 +143,61 @@ void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
     hostTables.assign(numTableValues, 0.0);
     if (!hostTables.empty())
         checkRt(cudaMalloc(&tablesDevice, hostTables.size() * sizeof(double)), "cudaMalloc tables");
+    if (!nbCutoff.empty())
+        checkRt(cudaMalloc(&countsDevice, 2 * nbCutoff.size() * sizeof(int)), "cudaMalloc neighbor_counts");
     uploadParameters(force);
+}
+
+void HostCalcMOLINKForceKernel::buildNeighborPairs(const std::vector<Vec3>& positions) {
+    // 最小镜像: 分数坐标取整(与 abi_probe 同一做法); 非周期体系直接取差。
+    Vec3 a(hostBox[0], hostBox[1], hostBox[2]), b(hostBox[3], hostBox[4], hostBox[5]), c(hostBox[6], hostBox[7], hostBox[8]);
+    Vec3 ia, ib, ic;
+    if (periodic) {
+        const Vec3 bxc = b.cross(c), cxa = c.cross(a), axb = a.cross(b);
+        const double inv = 1.0 / a.dot(bxc);
+        ia = bxc * inv;
+        ib = cxa * inv;
+        ic = axb * inv;
+    }
+    auto close = [&](int i, int j, double cut2) {
+        Vec3 d = positions[i] - positions[j];
+        if (periodic) {
+            double fx = ia.dot(d), fy = ib.dot(d), fz = ic.dot(d);
+            fx -= std::rint(fx);
+            fy -= std::rint(fy);
+            fz -= std::rint(fz);
+            d = a * fx + b * fy + c * fz;
+        }
+        return d.dot(d) < cut2;
+    };
+    hostPairs.clear();
+    hostCounts.assign(2 * nbCutoff.size(), 0);
+    for (size_t l = 0; l < nbCutoff.size(); ++l) {
+        const double cut2 = nbCutoff[l] * nbCutoff[l];
+        const std::vector<int>& ga = nbGroupA[l];
+        const std::vector<int>& gb = nbGroupB[l];
+        hostCounts[2 * l] = (int) (hostPairs.size() / 2);
+        for (size_t p = 0; p < ga.size(); ++p) {
+            if (gb.empty()) {
+                for (size_t q = p + 1; q < ga.size(); ++q)
+                    if (close(ga[p], ga[q], cut2))
+                        hostPairs.insert(hostPairs.end(), {ga[p], ga[q]});
+            }
+            else
+                for (int j : gb)
+                    if (j != ga[p] && close(ga[p], j, cut2))
+                        hostPairs.insert(hostPairs.end(), {ga[p], j});
+        }
+        hostCounts[2 * l + 1] = (int) (hostPairs.size() / 2) - hostCounts[2 * l];
+    }
+    if (hostPairs.empty())
+        hostPairs.assign(2, 0);  // 缓冲至少一对, 免得大小为 0
+    if (hostPairs.size() > pairsDeviceCapacity) {
+        if (pairsDevice != nullptr)
+            checkRt(cudaFree(pairsDevice), "cudaFree neighbor_pairs");
+        pairsDeviceCapacity = hostPairs.size();
+        checkRt(cudaMalloc(&pairsDevice, pairsDeviceCapacity * sizeof(int)), "cudaMalloc neighbor_pairs");
+    }
 }
 
 void HostCalcMOLINKForceKernel::uploadParameters(const MOLINKForce& force) {
@@ -187,7 +253,7 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
         checkRt(cudaMemcpyAsync(posDevice, hostPos.data(), hostPos.size() * sizeof(float), cudaMemcpyHostToDevice, stream),
                 "upload positions");
         // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3), 与 CUDA 后端绑定同一组名字。
-        molink_buffer_slot slots[7];
+        molink_buffer_slot slots[9];
         size_t n = 0;
         slots[n++] = {"positions", posDevice, hostPos.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
         slots[n++] = {"forces", forcesDevice, hostForces.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
@@ -200,6 +266,15 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
             slots[n++] = {"box", hostBox, sizeof(hostBox), MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
         if (tablesDevice != nullptr)
             slots[n++] = {"tables", tablesDevice, hostTables.size() * sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+        if (!nbCutoff.empty()) {
+            buildNeighborPairs(positions);
+            checkRt(cudaMemcpyAsync(pairsDevice, hostPairs.data(), hostPairs.size() * sizeof(int), cudaMemcpyHostToDevice,
+                                    stream), "upload neighbor_pairs");
+            checkRt(cudaMemcpyAsync(countsDevice, hostCounts.data(), hostCounts.size() * sizeof(int), cudaMemcpyHostToDevice,
+                                    stream), "upload neighbor_counts");
+            slots[n++] = {"neighbor_pairs", pairsDevice, pairsDeviceCapacity * sizeof(int), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+            slots[n++] = {"neighbor_counts", countsDevice, hostCounts.size() * sizeof(int), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+        }
         molink_buffer_map map{slots, n};
         check(bindFn(module, &map), "bind_buffers");
         check(enqueueFn(module, (molink_stream) stream, nullptr, 0, nullptr), "enqueue");

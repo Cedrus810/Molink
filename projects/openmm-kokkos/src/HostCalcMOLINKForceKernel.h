@@ -18,6 +18,7 @@
 #include "molink/abi.h"
 #include <cuda.h>
 #include <cuda_runtime.h>
+#include "openmm/Vec3.h"
 #include <string>
 #include <vector>
 
@@ -33,6 +34,7 @@ public:
 
 private:
     void uploadParameters(const MOLINKForce& force);
+    void buildNeighborPairs(const std::vector<Vec3>& positions);
     void check(molink_status s, const char* what);
 
     int numAtoms = 0;
@@ -59,6 +61,14 @@ private:
     std::vector<std::string> globalNames;
     std::vector<double> globalValues;
     double hostBox[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+    // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.7): 宿主上按 d_max 暴力建对表(最小镜像), 只为兜底, 不求快。
+    std::vector<std::vector<int>> nbGroupA, nbGroupB;
+    std::vector<double> nbCutoff;
+    std::vector<int> hostPairs;   // 2·C
+    std::vector<int> hostCounts;  // 2·L: (offset, count)
+    int* pairsDevice = nullptr;
+    int* countsDevice = nullptr;
+    size_t pairsDeviceCapacity = 0;  // int 个数
 };
 
 } // namespace OpenMM

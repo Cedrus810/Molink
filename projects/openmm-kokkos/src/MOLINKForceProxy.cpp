@@ -65,6 +65,20 @@ public:
             for (double v : values)
                 vals.createChildNode("V").setDoubleProperty("v", v);
         }
+        // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md); 旧的 XML 没有这个节点, 读的时候按"没有"处理。
+        SerializationNode& lists = node.createChildNode("NeighborLists");
+        for (int l = 0; l < f.getNumNeighborLists(); ++l) {
+            SerializationNode& list = lists.createChildNode("NeighborList")
+                                          .setStringProperty("name", f.getNeighborListName(l))
+                                          .setDoubleProperty("dMax", f.getNeighborListCutoff(l))
+                                          .setIntProperty("capacity", f.getNeighborListInitialCapacity(l));
+            SerializationNode& a = list.createChildNode("GroupA");
+            for (int i : f.getNeighborListGroupA(l))
+                a.createChildNode("I").setIntProperty("i", i);
+            SerializationNode& b = list.createChildNode("GroupB");
+            for (int i : f.getNeighborListGroupB(l))
+                b.createChildNode("I").setIntProperty("i", i);
+        }
     }
 
     void* deserialize(const SerializationNode& node) const override {
@@ -106,6 +120,19 @@ public:
                 for (const SerializationNode& v : table.getChildNode("Values").getChildren())
                     values.push_back(v.getDoubleProperty("v"));
                 f->setTableValues(f->addTable(table.getStringProperty("name"), shape), values);
+            }
+            for (const SerializationNode& child : node.getChildren()) {
+                if (child.getName() != "NeighborLists")
+                    continue;
+                for (const SerializationNode& list : child.getChildren()) {
+                    std::vector<int> a, b;
+                    for (const SerializationNode& i : list.getChildNode("GroupA").getChildren())
+                        a.push_back(i.getIntProperty("i"));
+                    for (const SerializationNode& i : list.getChildNode("GroupB").getChildren())
+                        b.push_back(i.getIntProperty("i"));
+                    const int l = f->addNeighborList(list.getStringProperty("name"), a, b, list.getDoubleProperty("dMax"));
+                    f->setNeighborListInitialCapacity(l, list.getIntProperty("capacity"));
+                }
             }
         }
         catch (...) {

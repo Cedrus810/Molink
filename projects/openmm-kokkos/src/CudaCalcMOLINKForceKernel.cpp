@@ -128,7 +128,7 @@ void CudaCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
     if (backend->usesOpenMMContext()) {
         // 不初始化 Kokkos、不建 primary context、不建桥接用的 stream / event。
         ContextSelector selector(cu);
-        backend->initialize(force, system);
+        backend->initializeInContext(cu, force, system);
     }
     else {
         {
@@ -145,7 +145,7 @@ void CudaCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
         checkRt(cudaStreamCreateWithFlags(&kokkosStream, cudaStreamNonBlocking), "cudaStreamCreateWithFlags");
         checkRt(cudaEventCreateWithFlags(&kokkosEvent, cudaEventDisableTiming), "cudaEventCreateWithFlags");
         exec.reset(new Kokkos::Cuda(kokkosStream));
-        backend->initialize(force, system);
+        backend->initializeInContext(cu, force, system);
     }
     uploadParameters(force, 0, force.getNumParticles() - 1);
 }

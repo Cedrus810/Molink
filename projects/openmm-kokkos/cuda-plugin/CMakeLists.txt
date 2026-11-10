@@ -52,6 +52,7 @@ add_library(OpenMMMOLINKCuda SHARED
     ../src/backends/KokkosRestraintCuda.cpp
     ../src/backends/NativeRestraintCuda.cpp
     ../src/backends/AbiToolSCuda.cpp
+    ../src/backends/NeighborPairsCuda.cpp
     ../src/registerCuda.cpp)
 # MOLINK 模块 C ABI 头文件(molink/sdk/include/molink/abi.h), C ABI 后端用 dlopen 装载模块。
 set(MOLINK_SDK_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../../../sdk/include" CACHE PATH "molink sdk/include")
@@ -96,6 +97,17 @@ target_compile_definitions(test_abi_module_cuda PRIVATE
     KOKKOS_PLUGIN_DIR="${CMAKE_CURRENT_BINARY_DIR}/plugins")
 add_dependencies(test_abi_module_cuda OpenMMMOLINKCuda)
 set_target_properties(test_abi_module_cuda PROPERTIES
+    BUILD_RPATH "${OPENMM_DIR}/lib;${CMAKE_CURRENT_BINARY_DIR}")
+
+# 邻居表(docs/NEIGHBOR_LIST_DESIGN.md): abi_probe 的对势, 邻居表 vs 全部对暴力枚举, 逐位相等。
+add_executable(test_neighbor_pairs_cuda ../tests/test_neighbor_pairs_cuda.cpp)
+target_include_directories(test_neighbor_pairs_cuda PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src ${OPENMM_DIR}/include)
+target_link_libraries(test_neighbor_pairs_cuda PRIVATE OpenMMMOLINK ${OPENMM_LIBRARY})
+target_compile_definitions(test_neighbor_pairs_cuda PRIVATE
+    KOKKOS_PLUGIN_DIR="${CMAKE_CURRENT_BINARY_DIR}/plugins")
+add_dependencies(test_neighbor_pairs_cuda OpenMMMOLINKCuda)
+set_target_properties(test_neighbor_pairs_cuda PROPERTIES
     BUILD_RPATH "${OPENMM_DIR}/lib;${CMAKE_CURRENT_BINARY_DIR}")
 
 # MOLINKForce 的 XML 序列化(src/MOLINKForceProxy.cpp): 存 -> 读 -> 再存、字段、读回后数值逐位相同。

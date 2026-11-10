@@ -204,6 +204,28 @@ public:
     void getTableValues(int index, std::vector<double>& values) const;
 
     /**
+     * 仅 "abi.module": 声明一张邻居表(docs/NEIGHBOR_LIST_DESIGN.md)。runtime 每次力评估从 OpenMM 自己的 nonbonded
+     * 邻居表里挑出 groupA × groupB 的对(groupB 为空 = groupA 内部的对), 换成 system 序, 经标准缓冲区 neighbor_pairs /
+     * neighbor_counts 交给模块。对表是超集: 模块自己按 dMax 查距离(周期体系用 box 做最小镜像)。
+     * 要求: System 里有用 cutoff 的 NonbondedForce, 且 dMax <= 它的 cutoff(否则建 Context 时报错); CV 的开关函数在 dMax
+     * 处函数值与导数都为 0。须在建 Context 之前调用。返回表下标。
+     */
+    int addNeighborList(const std::string& name, const std::vector<int>& groupA, const std::vector<int>& groupB, double dMax);
+    int getNumNeighborLists() const {
+        return (int) neighborNames.size();
+    }
+    const std::string& getNeighborListName(int index) const;
+    const std::vector<int>& getNeighborListGroupA(int index) const;
+    const std::vector<int>& getNeighborListGroupB(int index) const;
+    double getNeighborListCutoff(int index) const;
+    /**
+     * 对表的初始容量(对数); 0 = 自动估。装不下时 runtime 自动扩容并重算本次力(同 OpenMM 自己的邻居表), 这里只影响初值
+     * (测试与调优用)。
+     */
+    void setNeighborListInitialCapacity(int index, int pairs);
+    int getNeighborListInitialCapacity(int index) const;
+
+    /**
      * 把 setParticleParameters() / setTableValues() 的修改同步进已存在的 Context(不 reinitialize), 下一次力评估生效。
      * 与 CustomExternalForce::updateParametersInContext 同语义: 只更新参数与表的值, 不能增减粒子、不能改表的形状。
      */
@@ -229,6 +251,10 @@ private:
     std::vector<std::string> tableNames;
     std::vector<std::vector<int>> tableShapes;
     std::vector<std::vector<double>> tableValues;
+    std::vector<std::string> neighborNames;
+    std::vector<std::vector<int>> neighborGroupA, neighborGroupB;
+    std::vector<double> neighborCutoffs;
+    std::vector<int> neighborCapacities;
     std::string variant;
     std::vector<std::string> executionOrder;
     // 第 i 个绑定到后端第 i 个全局槽。

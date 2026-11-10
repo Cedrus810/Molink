@@ -87,6 +87,11 @@ public:
     const std::string& getModuleConfig() const;
 
     int getNumTables() const;
+    int getNumNeighborLists() const;
+    const std::string& getNeighborListName(int index) const;
+    double getNeighborListCutoff(int index) const;
+    void setNeighborListInitialCapacity(int index, int pairs);
+    int getNeighborListInitialCapacity(int index) const;
     const std::string& getTableName(int index) const;
     void setTableValues(int index, const std::vector<double>& values);
 
@@ -107,6 +112,41 @@ public:
                 throw OpenMM::OpenMMException("MOLINKForce.addTable: shape must be a sequence of ints");
             }
             return self->addTable(name, dims);
+        }
+
+        // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md)。groupB 传空序列 = groupA 内部的对。
+        int addNeighborList(const std::string& name, PyObject* groupA, PyObject* groupB, double dMax) {
+            std::vector<int> g[2];
+            PyObject* src[2] = {groupA, groupB};
+            for (int k = 0; k < 2; ++k) {
+                PyObject* seq = PySequence_Fast(src[k], "atom groups must be sequences of ints");
+                if (seq == NULL)
+                    throw OpenMM::OpenMMException("MOLINKForce.addNeighborList: atom groups must be sequences of ints");
+                for (Py_ssize_t i = 0; i < PySequence_Fast_GET_SIZE(seq); ++i)
+                    g[k].push_back((int) PyLong_AsLong(PySequence_Fast_GET_ITEM(seq, i)));
+                Py_DECREF(seq);
+                if (PyErr_Occurred()) {
+                    PyErr_Clear();
+                    throw OpenMM::OpenMMException("MOLINKForce.addNeighborList: atom groups must be sequences of ints");
+                }
+            }
+            return self->addNeighborList(name, g[0], g[1], dMax);
+        }
+
+        PyObject* getNeighborListGroupA(int index) const {
+            const std::vector<int>& v = self->getNeighborListGroupA(index);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(v[i]));
+            return list;
+        }
+
+        PyObject* getNeighborListGroupB(int index) const {
+            const std::vector<int>& v = self->getNeighborListGroupB(index);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(v[i]));
+            return list;
         }
 
         PyObject* getTableShape(int index) const {

@@ -2,6 +2,7 @@
 #include "MOLINKForceImpl.h"
 #include "openmm/OpenMMException.h"
 #include <algorithm>
+#include <cmath>
 #include <map>
 
 using namespace OpenMM;
@@ -205,6 +206,67 @@ void MOLINKForce::setTableValues(int index, const std::vector<double>& values) {
 void MOLINKForce::getTableValues(int index, std::vector<double>& values) const {
     checkTableIndex(index, getNumTables());
     values = tableValues[index];
+}
+
+int MOLINKForce::addNeighborList(const std::string& name, const std::vector<int>& groupA, const std::vector<int>& groupB,
+                                 double dMax) {
+    if (!backendInfo(backend).instanceParameters)
+        throw OpenMMException("MOLINKForce: addNeighborList is only for 'abi.module'");
+    if (!(dMax > 0.0) || !std::isfinite(dMax))
+        throw OpenMMException("MOLINKForce: neighbor list '" + name + "' needs a positive finite d_max");
+    if (groupA.empty())
+        throw OpenMMException("MOLINKForce: neighbor list '" + name + "' has an empty group A");
+    for (const std::vector<int>* g : {&groupA, &groupB}) {
+        std::vector<int> sorted(*g);
+        std::sort(sorted.begin(), sorted.end());
+        if (!sorted.empty() && sorted.front() < 0)
+            throw OpenMMException("MOLINKForce: neighbor list '" + name + "' has a negative atom index");
+        if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
+            throw OpenMMException("MOLINKForce: neighbor list '" + name + "' repeats an atom within a group");
+    }
+    neighborNames.push_back(name);
+    neighborGroupA.push_back(groupA);
+    neighborGroupB.push_back(groupB);
+    neighborCutoffs.push_back(dMax);
+    neighborCapacities.push_back(0);
+    return (int) neighborNames.size() - 1;
+}
+
+static void checkNeighborIndex(int index, int numLists) {
+    if (index < 0 || index >= numLists)
+        throw OpenMMException("MOLINKForce: neighbor list index out of range");
+}
+
+const std::string& MOLINKForce::getNeighborListName(int index) const {
+    checkNeighborIndex(index, getNumNeighborLists());
+    return neighborNames[index];
+}
+
+const std::vector<int>& MOLINKForce::getNeighborListGroupA(int index) const {
+    checkNeighborIndex(index, getNumNeighborLists());
+    return neighborGroupA[index];
+}
+
+const std::vector<int>& MOLINKForce::getNeighborListGroupB(int index) const {
+    checkNeighborIndex(index, getNumNeighborLists());
+    return neighborGroupB[index];
+}
+
+double MOLINKForce::getNeighborListCutoff(int index) const {
+    checkNeighborIndex(index, getNumNeighborLists());
+    return neighborCutoffs[index];
+}
+
+void MOLINKForce::setNeighborListInitialCapacity(int index, int pairs) {
+    checkNeighborIndex(index, getNumNeighborLists());
+    if (pairs < 0)
+        throw OpenMMException("MOLINKForce: neighbor list capacity must be >= 0 (0 = automatic)");
+    neighborCapacities[index] = pairs;
+}
+
+int MOLINKForce::getNeighborListInitialCapacity(int index) const {
+    checkNeighborIndex(index, getNumNeighborLists());
+    return neighborCapacities[index];
 }
 
 void MOLINKForce::checkIndex(int index) const {

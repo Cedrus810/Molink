@@ -66,6 +66,10 @@ public:
     // 公共层 initialize 时调用一次(已在 primary context、Kokkos 存活)。默认什么也不做。
     virtual void initialize(const MOLINKForce& force, const System& system) {
     }
+    // 公共层实际调用的入口: 带上 OpenMM 的 CudaContext(需要它的后端覆盖, 例如 "abi.module" 注册邻居表); 默认转给 initialize。
+    virtual void initializeInContext(CudaContext& cu, const MOLINKForce& force, const System& system) {
+        initialize(force, system);
+    }
     // 在 exec(Kokkos 自建 stream, primary context)上按手写顺序排队全部任务; 不得同步 host。
     virtual void launch(const Kokkos::Cuda* exec, const MolinkCudaBindings& b, bool includeForces, bool includeEnergy) = 0;
     // 只排队第 task 个任务(下标对应 MOLINKForce::getBackendTasks), 供按计划执行(M4); 约束同 launch。
