@@ -19,3 +19,24 @@ nsys-reports/
 /experiments/**/logs/
 /experiments/**/smoke_*/
 /experiments/**/full_*/
+
+# 2026-11-11: plugin subproject local builds, third-party sources, benchmark artifacts and versioned backups
+/projects/openmm-kokkos/build-k01/
+/projects/openmm-kokkos/third_party/
+/projects/openmm-kokkos/kokkos-5.2.2.tar.gz
+/projects/openmm-kokkos/results/
+/projects/openmm-kokkos/benchmarks/systems/
+/projects/**/CLAUDE.md
+/experiments/**/*.so
+/experiments/**/*.out
+/experiments/**/*.console
+/experiments/**/*.pstats
+/experiments/**/*.nsys-rep
+/experiments/**/*.npz
+/experiments/**/*.dat
+/experiments/**/*.before*
+/experiments/**/*.py.[0-9]*
+/experiments/**/*.cu.[0-9]*
+/experiments/2026-11-05_molink_m2_spline/probe
+/experiments/2026-11-05_spline_mt/bench_mt
+/experiments/2026-11-05_spline_mt/bench_stages
