@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KERNELCRAFT step spec v0",
+  "description": "唯一规范形态(05 §0;SS-1)。值级语义(单位集/精度/积分器/epoch 语法/接线)由前端 P1 层负责(docs/KERNELCRAFT_STEP_SPEC_V0.md §5);本 schema 管结构。consumed by compiler/kernelcraft/api/schema_check.py(draft-07 子集)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_identity", "system", "contract", "operators", "integrator", "execution", "validation"],
+  "properties": {
+    "schema_version": {"const": "0"},
+    "run_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n_particles", "pbc", "topology", "masses", "initial_state"],
+      "properties": {
+        "n_particles": {"type": "integer", "minimum": 1},
+        "pbc": {"type": "boolean"},
+        "box": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "topology": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bonds", "exclusions"],
+          "properties": {
+            "bonds": {
+              "type": "array",
+              "items": {
+                "type": "array", "minItems": 2, "maxItems": 2,
+                "items": {"type": "integer", "minimum": 0}
+              }
+            },
+            "exclusions": {"const": "1-2"}
+          }
+        },
+        "masses": {
+          "type": "object", "additionalProperties": false, "required": ["file"],
+          "properties": {"file": {"type": "string", "minLength": 1}}
+        },
+        "initial_state": {
+          "type": "object", "additionalProperties": false, "required": ["file"],
+          "properties": {"file": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["units", "precision", "operators_declared"],
+      "properties": {
+        "units": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["length", "energy", "time"],
+          "properties": {
+            "length": {"type": "string"},
+            "energy": {"type": "string"},
+            "time": {"type": "string"}
+          }
+        },
+        "precision": {
+          "type": "object", "additionalProperties": false, "required": ["policy"],
+          "properties": {"policy": {"enum": ["float64", "mixed"]}}
+        },
+        "operators_declared": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "operators": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type", "kind", "params", "inputs", "outputs"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["force_provider", "observer", "integrate"]},
+          "params": {"type": "object"},
+          "inputs": {"type": "array", "items": {"$ref": "#/definitions/viewIn"}},
+          "outputs": {"type": "array", "items": {"$ref": "#/definitions/viewOut"}}
+        }
+      }
+    },
+    "integrator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "dt_ps"],
+      "properties": {
+        "type": {"type": "string"},
+        "dt_ps": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trace", "determinism_level"],
+      "properties": {
+        "trace": {
+          "type": "object", "additionalProperties": false,
+          "required": ["dot", "json_ir", "timeline", "buffer_lifetimes", "write_counts"],
+          "properties": {
+            "dot": {"type": "boolean"},
+            "json_ir": {"type": "boolean"},
+            "timeline": {"type": "boolean"},
+            "buffer_lifetimes": {"type": "boolean"},
+            "write_counts": {"type": "boolean"}
+          }
+        },
+        "determinism_level": {"const": "run_to_run"}
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["oracle", "nve_steps", "tolerance_policy", "compare_intermediates"],
+      "properties": {
+        "oracle": {
+          "type": "array", "minItems": 1,
+          "items": {"enum": ["cpu_fp64", "openmm_aligned"]}
+        },
+        "nve_steps": {"type": "integer", "minimum": 1},
+        "tolerance_policy": {
+          "type": "object", "additionalProperties": false, "required": ["path", "version"],
+          "properties": {
+            "path": {"type": "string", "minLength": 1},
+            "version": {"type": "string", "minLength": 1}
+          }
+        },
+        "compare_intermediates": {"const": true}
+      }
+    }
+  },
+  "definitions": {
+    "viewIn": {
+      "type": "object", "additionalProperties": false,
+      "required": ["buffer", "epoch"],
+      "properties": {
+        "buffer": {"type": "string", "minLength": 1},
+        "epoch": {"type": "string", "minLength": 1}
+      }
+    },
+    "viewOut": {
+      "type": "object", "additionalProperties": false,
+      "required": ["buffer", "epoch", "mode"],
+      "properties": {
+        "buffer": {"type": "string", "minLength": 1},
+        "epoch": {"type": "string", "minLength": 1},
+        "mode": {"enum": ["write", "zero", "atomic_add"]}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"system": {"properties": {"pbc": {"const": true}}}},
+        "required": ["system"]
+      },
+      "then": {"properties": {"system": {"required": ["box"]}}}
+    }
+  ]
+}
