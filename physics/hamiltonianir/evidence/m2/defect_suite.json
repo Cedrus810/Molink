@@ -1,0 +1,109 @@
+{
+  "defects": [
+    {
+      "detected": true,
+      "expected_rule_ids": [
+        "force_gradient_consistency"
+      ],
+      "failure_class": "force/energy inconsistency",
+      "false_positive_on_clean": false,
+      "id": "force_sign_reversal",
+      "localized_to": [
+        "force_gradient_consistency"
+      ],
+      "seed": 42,
+      "smallest_known_case": "n=4 seed=42 periodic=True lambda=True"
+    },
+    {
+      "detected": true,
+      "expected_rule_ids": [
+        "units_consistency"
+      ],
+      "failure_class": "unit mismatch",
+      "false_positive_on_clean": false,
+      "id": "unit_dimension_mismatch",
+      "localized_to": [
+        "bonds",
+        "units_consistency"
+      ],
+      "seed": 42,
+      "smallest_known_case": "n=4 seed=42 periodic=True lambda=True"
+    },
+    {
+      "detected": true,
+      "expected_rule_ids": [
+        "parameter_refs_resolved"
+      ],
+      "failure_class": "model composition error",
+      "false_positive_on_clean": false,
+      "id": "dangling_parameter_reference",
+      "localized_to": "parameter reference",
+      "seed": 7,
+      "smallest_known_case": "rejection at document load"
+    },
+    {
+      "detected": true,
+      "expected_rule_ids": [
+        "lambda_gradient_consistency"
+      ],
+      "failure_class": "lambda endpoint error",
+      "false_positive_on_clean": false,
+      "id": "lambda_value_out_of_range",
+      "localized_to": "lambda parameter q",
+      "seed": 11,
+      "smallest_known_case": "evaluate(lambdas={'q': 1.5})"
+    },
+    {
+      "detected": null,
+      "expected_rule_ids": [],
+      "failure_class": "electrostatics convention conflict",
+      "false_positive_on_clean": null,
+      "id": "missing_1_4_scaling",
+      "localized_to": null,
+      "note": "M0 has no 1-4 scaling concept; detectable once scaling conventions enter the IR (post-M0)",
+      "seed": null,
+      "smallest_known_case": null
+    },
+    {
+      "detected": null,
+      "expected_rule_ids": [],
+      "failure_class": "electrostatics convention conflict",
+      "false_positive_on_clean": null,
+      "id": "pme_cutoff_semantic_conflict",
+      "localized_to": null,
+      "note": "M0 electrostatics is direct/no-cutoff only",
+      "seed": null,
+      "smallest_known_case": null
+    },
+    {
+      "detected": null,
+      "expected_rule_ids": [],
+      "failure_class": "stale state reuse",
+      "false_positive_on_clean": null,
+      "id": "cache_reuse_across_lambda_states",
+      "localized_to": null,
+      "note": "needs M3 pass registry + cache keys; the reference interpreter has no caches by design",
+      "seed": null,
+      "smallest_known_case": null
+    },
+    {
+      "detected": null,
+      "expected_rule_ids": [],
+      "failure_class": "unit mismatch (magnitude)",
+      "false_positive_on_clean": null,
+      "id": "angstrom_number_in_nm_slot",
+      "localized_to": null,
+      "note": "dimensional analysis cannot catch this; needs physical plausibility bounds (out of M0 scope, documented)",
+      "seed": null,
+      "smallest_known_case": null
+    }
+  ],
+  "schema_version": "0.1",
+  "summary": {
+    "claimable_in_m0": 4,
+    "deferred_to_future_capability": 4,
+    "detected": 4,
+    "false_positives_on_clean": 0,
+    "total_defined": 8
+  }
+}

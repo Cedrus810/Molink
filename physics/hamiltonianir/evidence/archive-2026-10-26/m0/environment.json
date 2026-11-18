@@ -1,0 +1,17 @@
+{
+  "implementation": "CPython",
+  "machine": "x86_64",
+  "packages": {
+    "click": "8.5.0",
+    "hypothesis": "6.170.9",
+    "jax": "0.11.1",
+    "numpy": "2.4.6",
+    "openmm": "8.5.2",
+    "pint": "0.25.3",
+    "pydantic": "2.13.5",
+    "pytest": "9.1.1",
+    "pyyaml": "6.0.3",
+    "scipy": "1.18.1"
+  },
+  "python": "3.12.13"
+}

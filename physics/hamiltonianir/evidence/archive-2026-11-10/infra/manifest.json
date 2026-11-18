@@ -1,0 +1,8 @@
+{
+  "files": {
+    "autotuner_report.json": "8ef89081a4a4ec5acb3f87b0dd2517f831e7eb2cd009666941506f10979cc9ad",
+    "jax_cache_report.json": "dc2bbc5a03855a556b25a6b515d791bfda7320b934c7b9e3a95c724e3db2f309",
+    "mir_execution.json": "9d949b6730d1dd2723d3006128bc1f781176c5e774bb6aef124c0729516ed119",
+    "oracle_crosscheck.json": "ce700cfe4c69ee5c26d103b104b1480777fc305c4e78e464711fb2110bd5d697"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "policy_id": "autotune_gate_v1",
+  "description": "Correctness gate every autotuner candidate must pass before its timing counts: total energy and forces vs the NumPy reference on the tuning positions",
+  "energy_metric": "|E_candidate - E_ref| / max(|E_ref|, 1.0 kJ/mol)",
+  "force_metric": "max |F_candidate - F_ref| / max(max|F_ref|, 1.0 kJ/mol/nm)",
+  "energy_threshold": 1e-08,
+  "force_threshold": 1e-06,
+  "calibrated_on": "real backends measured at 5.6e-17..2.3e-13 residuals (2026-10-26); gate is ~1e5x above real-backend residuals so only genuinely wrong candidates are rejected",
+  "fallback_backend": "numpy_ref",
+  "notes": "fallback selection is unconditional: if no candidate passes, numpy_ref is chosen and the decision is recorded as fallback"
+}

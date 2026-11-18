@@ -1,0 +1,80 @@
+{
+  "autotuner_cached_gate_bypasses_new_lambda": {
+    "endpoint_choice": "jax/jit",
+    "midpoint_cache_hit": true,
+    "midpoint_cached_choice": "jax/jit",
+    "midpoint_cached_status": "ok",
+    "midpoint_fresh_fallback": true,
+    "midpoint_fresh_status": "rejected_by_gate"
+  },
+  "fingerprint_omits_charges_and_box": {
+    "all_fingerprints_equal": true,
+    "fingerprints": [
+      "cf456b2ccfbc2dd1ccecbfaedfc51125884b7005a3f9b4cefe617c2e780fb58d",
+      "cf456b2ccfbc2dd1ccecbfaedfc51125884b7005a3f9b4cefe617c2e780fb58d",
+      "cf456b2ccfbc2dd1ccecbfaedfc51125884b7005a3f9b4cefe617c2e780fb58d"
+    ],
+    "reference_energies": [
+      -173.66931999999997,
+      -347.33863999999994,
+      -115.77954666666666
+    ]
+  },
+  "harmonic_overflow_returns_nonfinite": {
+    "energy_is_finite": false,
+    "forces_are_finite": false,
+    "raised": false
+  },
+  "historical_hash_integrity": {
+    "evidence/infra/manifest.json": {
+      "entries": 4,
+      "mismatches": []
+    },
+    "evidence/m0/manifest.json": {
+      "entries": 8,
+      "mismatches": []
+    },
+    "evidence/summary.json": {
+      "entries": 16,
+      "mismatches": []
+    }
+  },
+  "jit_cache_reuses_wrong_charge_model": {
+    "changed_charge_jit_energy": -555.741824,
+    "changed_charge_reference_energy": -1111.483648,
+    "first_jit_energy": -555.741824,
+    "wrong_artifact_reused": true
+  },
+  "jit_interpolates_parameters_instead_of_energies": {
+    "jit_energy": 0.6249999999999997,
+    "jit_force_A_x": 24.999999999999993,
+    "matches": false,
+    "reference_energy": 1.6249999999999998,
+    "reference_force_A_x": -4.9999999999999964
+  },
+  "lambda_endpoint_validation": {
+    "exception": "SemanticsError",
+    "message": "lambda 'q' = -6.055454452393343e-06 outside [0.0, 1.0]"
+  },
+  "mir_at_in_term_name": {
+    "accepted_by_schema": true,
+    "message": "'coul@custom'",
+    "mir_exception": "KeyError",
+    "reference_energy": -555.741824
+  },
+  "nan_forces_marked_pass": {
+    "nonfinite_residuals": {
+      "__total__": true,
+      "coul": true
+    },
+    "status": "pass"
+  },
+  "pass_gate_ignores_lambda_derivative": {
+    "energy_equal": true,
+    "equivalence": "bitwise_identical",
+    "force_equal": true,
+    "new_dudlambda": -6.75,
+    "old_dudlambda": 6.75,
+    "pass_accepted": true
+  }
+}

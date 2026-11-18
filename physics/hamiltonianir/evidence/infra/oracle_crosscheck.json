@@ -1,0 +1,54 @@
+{
+  "all_pass": true,
+  "fuzz_cases": [
+    {
+      "energy_residual": 1.585692253763441e-16,
+      "pass": true,
+      "seed": 3
+    },
+    {
+      "energy_residual": 1.1354416512089333e-16,
+      "pass": true,
+      "seed": 17
+    },
+    {
+      "energy_residual": 0.0,
+      "pass": true,
+      "seed": 91
+    }
+  ],
+  "helper_cases": [
+    {
+      "case": "random_2_0_True_False",
+      "energy_residual": 0.0,
+      "force_fd_residual": 7.04609953263223e-11,
+      "pass": true
+    },
+    {
+      "case": "random_4_42_False_False",
+      "energy_residual": 0.0,
+      "force_fd_residual": 2.1429891007164637e-11,
+      "pass": true
+    },
+    {
+      "case": "random_5_33_True_True",
+      "energy_residual": 0.0,
+      "force_fd_residual": 6.278067470926324e-11,
+      "pass": true
+    },
+    {
+      "case": "random_6_99_True_False",
+      "energy_residual": 0.0,
+      "force_fd_residual": 3.47308157798827e-10,
+      "pass": true
+    },
+    {
+      "case": "random_6_7_False_True",
+      "energy_residual": 0.0,
+      "force_fd_residual": 7.015525200660762e-10,
+      "pass": true
+    }
+  ],
+  "note": "tests/oracle.py has no imports from the package under test; anchors the shared generator against same-source-same-error",
+  "schema_version": "0.1"
+}

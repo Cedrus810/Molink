@@ -1,0 +1,287 @@
+{
+  "boundary_protocol": {
+    "hamiltonian_ir_settles": [
+      "term inventory with physical channels (one inventory for native and plugin terms)",
+      "displacement: which terms no longer exist in the workload",
+      "per-term role as DECLARED (dynamics/reweighting/observable), enforced at evaluation, not advisory",
+      "electrostatics computed exactly once (admission audit)",
+      "canonical units; callables only ever see canonical float64",
+      "per-plugin F=-grad U verified by oracle (5-point FD, tolerance policy + measured residuals attached)",
+      "bitwise determinism and PBC minimum-image invariance",
+      "fixed accumulation order (native declaration order, then plugins by name)",
+      "content hashes: system and each plugin declaration, so any later stage can re-verify it holds the same workload"
+    ],
+    "runtime_decides": [
+      "execution ordering and dependency edges at runtime level",
+      "device, stream and memory-residency placement",
+      "fusion / implementation version selection / codegen",
+      "evaluation frequency and placement of reporting-only terms",
+      "stepping/integration — owned by NOBODY in the current stack (HamiltonianIR has no integrator; honest gap, CONSTRUCTION_PLAN §8 known limitations)"
+    ],
+    "what_this_artifact_is": "verified physics facts and composition constraints for an execution runtime (MOLINK-shaped)",
+    "what_this_artifact_is_not": "a schedule: no ordering, device, stream, memory or placement decisions are emitted — the runtime owns the final schedule (molink ARCH §4.1); emitting one would repeat the reading the user rejected (design discussion §3 #2)"
+  },
+  "composition": {
+    "accumulation_order": [
+      "bonds",
+      "lj",
+      "coulomb_minimage_replacement",
+      "gaussian_pair_bias"
+    ],
+    "displaced_terms": [
+      "coulomb"
+    ],
+    "dynamics_terms": [
+      "bonds",
+      "lj",
+      "coulomb_minimage_replacement"
+    ],
+    "note_roles_semantics": "observable terms are reported but excluded from total energy/forces; reweighting terms enter totals in the current P2 semantics (semantics.md §7a)",
+    "observable_only_terms": [],
+    "reweighting_terms": [
+      "gaussian_pair_bias"
+    ]
+  },
+  "constraints_for_the_runtime": [
+    {
+      "constraint": "must_not_be_scheduled",
+      "reason": "displaced by admitted plugin coulomb_minimage_replacement; the term no longer exists in this workload",
+      "term": "coulomb"
+    },
+    {
+      "channel": "electrostatics",
+      "constraint": "at_most_one_claimant",
+      "current_claimant": "coulomb_minimage_replacement",
+      "reason": "admission audit guarantees single counting; adding another electrostatics claimant requires re-admission of the whole composition"
+    },
+    {
+      "constraint": "reporting_only",
+      "reason": null,
+      "term": "gaussian_pair_bias"
+    }
+  ],
+  "contract_version": "0.1-probe",
+  "producer": "experiments/2026-11-13_molink_boundary_probe/boundary_probe.py",
+  "system": {
+    "boundary": {
+      "box_lengths_nm": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "type": "periodic"
+    },
+    "content_hash": "f72a804cf4347ab709d70eb62513f9aa6a77b6a77e11e3fb98a15bd9762a89cd",
+    "lambda_parameters": [
+      "q"
+    ],
+    "lambda_values_used": {
+      "q": 0.5
+    },
+    "n_particles": 4,
+    "name": "m0_demo_water_plus_lj",
+    "particle_ids": [
+      "H1",
+      "H2",
+      "O",
+      "W"
+    ],
+    "schema_version": "0.1"
+  },
+  "terms": [
+    {
+      "differentiability": "analytic",
+      "energy_channel": "bonded",
+      "lambda_coupling": null,
+      "operator": "harmonic_bond",
+      "parameter_refs": [
+        "bond_k",
+        "bond_r0"
+      ],
+      "provides_dudlambda": false,
+      "provides_forces": true,
+      "role_in_hamiltonian": "dynamics",
+      "selection_kind": "topology_bonds",
+      "source": "native",
+      "term": "bonds"
+    },
+    {
+      "differentiability": "analytic",
+      "energy_channel": "dispersion",
+      "lambda_coupling": {
+        "endpoints_a": [
+          "lj_sigma",
+          "lj_eps_off"
+        ],
+        "endpoints_b": [
+          "lj_sigma",
+          "lj_eps_on"
+        ],
+        "lambda_name": "q"
+      },
+      "operator": "lennard_jones",
+      "parameter_refs": [],
+      "provides_dudlambda": "native_linear_interpolation",
+      "provides_forces": true,
+      "role_in_hamiltonian": "dynamics",
+      "selection_kind": "all_pairs",
+      "source": "native",
+      "term": "lj"
+    },
+    {
+      "differentiability": "analytic",
+      "energy_channel": "electrostatics",
+      "lambda_coupling": null,
+      "operator": "coulomb_direct",
+      "parameter_refs": [],
+      "provides_dudlambda": false,
+      "provides_forces": true,
+      "role_in_hamiltonian": "dynamics",
+      "selection_kind": "all_pairs",
+      "source": "native",
+      "term": "coulomb"
+    },
+    {
+      "admission_anchor": {
+        "declaration_hash": "eb95d3b6263256fe22c6f9c67f63f4a045af254b33d64be414ae04d0ee3ec568",
+        "measured": {
+          "max_scaled_force_residual": 1.6823694462278758e-11,
+          "minimum_image_relative_shift_axis0": 0.0,
+          "minimum_image_relative_shift_axis1": 0.0,
+          "minimum_image_relative_shift_axis2": 0.0,
+          "translation_relative_shift": 0.0
+        },
+        "stage_reached": "oracle",
+        "system_hash": "f72a804cf4347ab709d70eb62513f9aa6a77b6a77e11e3fb98a15bd9762a89cd",
+        "tolerance_policy_id": "plugin_oracle_v1",
+        "verdict": "admitted"
+      },
+      "differentiability": "analytic",
+      "displaces_terms": [
+        "coulomb"
+      ],
+      "energy_channel": "electrostatics",
+      "has_external_state": false,
+      "lambda_namespace": [],
+      "param_contract": [
+        {
+          "description": "charge H1",
+          "name": "q1",
+          "unit": "e"
+        },
+        {
+          "description": "charge H2",
+          "name": "q2",
+          "unit": "e"
+        },
+        {
+          "description": "charge O",
+          "name": "q3",
+          "unit": "e"
+        },
+        {
+          "description": "charge W",
+          "name": "q4",
+          "unit": "e"
+        }
+      ],
+      "provides_dudlambda": false,
+      "provides_forces": true,
+      "role_in_hamiltonian": "dynamics",
+      "selection_atoms": [],
+      "source": "plugin",
+      "term": "coulomb_minimage_replacement"
+    },
+    {
+      "admission_anchor": {
+        "declaration_hash": "8016325e356c592efe758bd9a19d9a0dc67f72cbdf0b2dcf37120776553eedcc",
+        "measured": {
+          "max_scaled_force_residual": 1.6261148870973888e-11,
+          "minimum_image_relative_shift_axis0": 0.0,
+          "minimum_image_relative_shift_axis1": 0.0,
+          "minimum_image_relative_shift_axis2": 0.0,
+          "translation_relative_shift": 0.0
+        },
+        "stage_reached": "oracle",
+        "system_hash": "f72a804cf4347ab709d70eb62513f9aa6a77b6a77e11e3fb98a15bd9762a89cd",
+        "tolerance_policy_id": "plugin_oracle_v1",
+        "verdict": "admitted"
+      },
+      "differentiability": "analytic",
+      "displaces_terms": [],
+      "energy_channel": "bias",
+      "has_external_state": false,
+      "lambda_namespace": [],
+      "param_contract": [
+        {
+          "description": "well depth",
+          "name": "k",
+          "unit": "kJ/mol"
+        },
+        {
+          "description": "restraint center distance",
+          "name": "r0",
+          "unit": "nm"
+        },
+        {
+          "description": "gaussian width",
+          "name": "w",
+          "unit": "nm"
+        }
+      ],
+      "provides_dudlambda": false,
+      "provides_forces": true,
+      "role_in_hamiltonian": "reweighting",
+      "selection_atoms": [
+        "H1",
+        "H2"
+      ],
+      "source": "plugin",
+      "term": "gaussian_pair_bias"
+    }
+  ],
+  "verification_anchors": {
+    "plugins": [
+      {
+        "declaration_hash": "eb95d3b6263256fe22c6f9c67f63f4a045af254b33d64be414ae04d0ee3ec568",
+        "measured": {
+          "max_scaled_force_residual": 1.6823694462278758e-11,
+          "minimum_image_relative_shift_axis0": 0.0,
+          "minimum_image_relative_shift_axis1": 0.0,
+          "minimum_image_relative_shift_axis2": 0.0,
+          "translation_relative_shift": 0.0
+        },
+        "stage_reached": "oracle",
+        "system_hash": "f72a804cf4347ab709d70eb62513f9aa6a77b6a77e11e3fb98a15bd9762a89cd",
+        "tolerance_policy_id": "plugin_oracle_v1",
+        "verdict": "admitted"
+      },
+      {
+        "declaration_hash": "8016325e356c592efe758bd9a19d9a0dc67f72cbdf0b2dcf37120776553eedcc",
+        "measured": {
+          "max_scaled_force_residual": 1.6261148870973888e-11,
+          "minimum_image_relative_shift_axis0": 0.0,
+          "minimum_image_relative_shift_axis1": 0.0,
+          "minimum_image_relative_shift_axis2": 0.0,
+          "translation_relative_shift": 0.0
+        },
+        "stage_reached": "oracle",
+        "system_hash": "f72a804cf4347ab709d70eb62513f9aa6a77b6a77e11e3fb98a15bd9762a89cd",
+        "tolerance_policy_id": "plugin_oracle_v1",
+        "verdict": "admitted"
+      }
+    ],
+    "replacement_differential_check": {
+      "abs_delta": 0.0,
+      "native_energy_kj_mol": 159.11433298197258,
+      "native_term": "coulomb",
+      "plugin": "coulomb_minimage_replacement",
+      "plugin_energy_kj_mol": 159.11433298197258
+    },
+    "totals_check": {
+      "abs_delta": 0.0,
+      "expected_total_kj_mol": 160.55405702355156,
+      "merged_total_kj_mol": 160.55405702355156
+    }
+  }
+}

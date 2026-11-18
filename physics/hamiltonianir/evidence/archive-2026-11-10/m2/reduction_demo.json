@@ -1,0 +1,145 @@
+{
+  "expected_rules": [
+    "force_gradient_consistency"
+  ],
+  "inject_defect": "sign_flip:bonds",
+  "lambdas": {
+    "q": 0.3
+  },
+  "n_particles": 2,
+  "n_terms": 1,
+  "positions": [
+    [
+      1.6446470869543524,
+      1.202726963938641,
+      2.2105920917683606
+    ],
+    [
+      0.7897693326197479,
+      0.7199844157260432,
+      2.1139866785772217
+    ]
+  ],
+  "reduction_history": [
+    "drop_particle[0]",
+    "drop_particle[0]",
+    "drop_particle[0]",
+    "drop_particle[0]",
+    "drop_term[1]",
+    "drop_term[1]"
+  ],
+  "schema_version": "0.1",
+  "system": {
+    "boundary": {
+      "box_lengths": [
+        [
+          2.5,
+          "nm"
+        ],
+        [
+          2.5,
+          "nm"
+        ],
+        [
+          2.5,
+          "nm"
+        ]
+      ],
+      "type": "periodic"
+    },
+    "energy_terms": [
+      {
+        "name": "bonds",
+        "operator": "harmonic_bond",
+        "parameter_refs": [
+          "bond_k",
+          "bond_r0"
+        ],
+        "selection": {
+          "kind": "topology_bonds"
+        }
+      }
+    ],
+    "lambda_parameters": [
+      {
+        "name": "q"
+      }
+    ],
+    "name": "random_6_42_p_l",
+    "parameters": [
+      {
+        "name": "bond_k",
+        "value": [
+          800.0,
+          "kJ/mol/nm**2"
+        ]
+      },
+      {
+        "name": "bond_r0",
+        "value": [
+          0.25,
+          "nm"
+        ]
+      },
+      {
+        "name": "lj_s",
+        "value": [
+          0.3,
+          "nm"
+        ]
+      },
+      {
+        "name": "lj_e_on",
+        "value": [
+          0.1,
+          "kJ/mol"
+        ]
+      },
+      {
+        "name": "lj_e_off",
+        "value": [
+          0.0,
+          "kJ/mol"
+        ]
+      }
+    ],
+    "particles": [
+      {
+        "charge": [
+          0.3,
+          "e"
+        ],
+        "id": "P04",
+        "mass": [
+          14.0,
+          "u"
+        ],
+        "species": "X"
+      },
+      {
+        "charge": [
+          -0.3,
+          "e"
+        ],
+        "id": "P05",
+        "mass": [
+          15.0,
+          "u"
+        ],
+        "species": "X"
+      }
+    ],
+    "schema_version": "0.1",
+    "semantics": {
+      "periodicity": "orthorhombic_min_image"
+    },
+    "topology": {
+      "bonds": [
+        {
+          "a": "P04",
+          "b": "P05"
+        }
+      ]
+    }
+  }
+}

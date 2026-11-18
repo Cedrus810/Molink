@@ -1,0 +1,589 @@
+{
+  "summary": {
+    "max_energy_residual": 1.0257634689651828e-13,
+    "max_force_residual": 6.556455603444726e-15,
+    "max_fd_residual": 1.6436836714272392e-09,
+    "n_parity_rows": 60,
+    "n_fd_rows": 43,
+    "openmm_version": "8.5.2"
+  },
+  "parity": [
+    {
+      "case": "S4_geom0",
+      "force": "HarmonicBondForce",
+      "energy": 4.174976618720384e-16,
+      "force_res": 6.486448539593804e-17
+    },
+    {
+      "case": "S4_geom0",
+      "force": "HarmonicAngleForce",
+      "energy": 1.5878718569512303e-15,
+      "force_res": 5.662509820852849e-15
+    },
+    {
+      "case": "S4_geom0",
+      "force": "PeriodicTorsionForce",
+      "energy": 1.2787405903246956e-15,
+      "force_res": 6.556455603444726e-15
+    },
+    {
+      "case": "S4_geom0",
+      "force": "NonbondedForce",
+      "energy": 7.1597315784813e-15,
+      "force_res": 1.609268044419607e-15
+    },
+    {
+      "case": "S4_geom1",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 9.527441690421384e-17
+    },
+    {
+      "case": "S4_geom1",
+      "force": "HarmonicAngleForce",
+      "energy": 1.5883579066786213e-15,
+      "force_res": 1.872520369404813e-15
+    },
+    {
+      "case": "S4_geom1",
+      "force": "PeriodicTorsionForce",
+      "energy": 1.2763204140620725e-15,
+      "force_res": 3.1077846453467187e-15
+    },
+    {
+      "case": "S4_geom1",
+      "force": "NonbondedForce",
+      "energy": 4.988408220607307e-14,
+      "force_res": 1.787398246614229e-15
+    },
+    {
+      "case": "S4_geom2",
+      "force": "HarmonicBondForce",
+      "energy": 2.0474622497424767e-16,
+      "force_res": 6.979892258724308e-17
+    },
+    {
+      "case": "S4_geom2",
+      "force": "HarmonicAngleForce",
+      "energy": 2.084322017217412e-15,
+      "force_res": 1.9149716650841842e-15
+    },
+    {
+      "case": "S4_geom2",
+      "force": "PeriodicTorsionForce",
+      "energy": 5.704757855271711e-16,
+      "force_res": 2.6990369338622077e-15
+    },
+    {
+      "case": "S4_geom2",
+      "force": "NonbondedForce",
+      "energy": 1.0257634689651828e-13,
+      "force_res": 2.0819084021081517e-15
+    },
+    {
+      "case": "S4_geom3",
+      "force": "HarmonicBondForce",
+      "energy": 1.901112665572546e-15,
+      "force_res": 1.6419185089433866e-16
+    },
+    {
+      "case": "S4_geom3",
+      "force": "HarmonicAngleForce",
+      "energy": 8.3810835851971e-16,
+      "force_res": 1.6922934631864247e-15
+    },
+    {
+      "case": "S4_geom3",
+      "force": "PeriodicTorsionForce",
+      "energy": 1.4220974526315438e-16,
+      "force_res": 1.4636560444754216e-15
+    },
+    {
+      "case": "S4_geom3",
+      "force": "NonbondedForce",
+      "energy": 2.7222340961953823e-14,
+      "force_res": 1.863331350154879e-15
+    },
+    {
+      "case": "S4_geom4",
+      "force": "HarmonicBondForce",
+      "energy": 9.031223523752378e-16,
+      "force_res": 1.5139214404997988e-16
+    },
+    {
+      "case": "S4_geom4",
+      "force": "HarmonicAngleForce",
+      "energy": 1.3844484027929985e-15,
+      "force_res": 2.161057954953206e-15
+    },
+    {
+      "case": "S4_geom4",
+      "force": "PeriodicTorsionForce",
+      "energy": 1.411779194115529e-16,
+      "force_res": 2.555528973066339e-15
+    },
+    {
+      "case": "S4_geom4",
+      "force": "NonbondedForce",
+      "energy": 5.3724094883516507e-14,
+      "force_res": 1.9574194640823507e-15
+    },
+    {
+      "case": "synthetic_0",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_0",
+      "force": "HarmonicAngleForce",
+      "energy": 0.0,
+      "force_res": 1.5080604111069306e-16
+    },
+    {
+      "case": "synthetic_0",
+      "force": "PeriodicTorsionForce",
+      "energy": 1.4179831124780005e-16,
+      "force_res": 1.0981349457317896e-15
+    },
+    {
+      "case": "synthetic_0",
+      "force": "NonbondedForce",
+      "energy": 4.2983956121985593e-16,
+      "force_res": 3.434626717371085e-16
+    },
+    {
+      "case": "synthetic_1",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_1",
+      "force": "HarmonicAngleForce",
+      "energy": 0.0,
+      "force_res": 1.4577351607210784e-15
+    },
+    {
+      "case": "synthetic_1",
+      "force": "PeriodicTorsionForce",
+      "energy": 3.3415516374688175e-16,
+      "force_res": 8.981090318673096e-16
+    },
+    {
+      "case": "synthetic_1",
+      "force": "NonbondedForce",
+      "energy": 6.7576727826280565e-15,
+      "force_res": 1.6908363625656314e-15
+    },
+    {
+      "case": "synthetic_2",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_2",
+      "force": "HarmonicAngleForce",
+      "energy": 2.995789744302988e-16,
+      "force_res": 4.136006389365939e-16
+    },
+    {
+      "case": "synthetic_2",
+      "force": "PeriodicTorsionForce",
+      "energy": 0.0,
+      "force_res": 1.301601611386727e-15
+    },
+    {
+      "case": "synthetic_2",
+      "force": "NonbondedForce",
+      "energy": 1.0305315653249727e-15,
+      "force_res": 3.3301373835744923e-16
+    },
+    {
+      "case": "synthetic_3",
+      "force": "HarmonicBondForce",
+      "energy": 1.4713244567117882e-16,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_3",
+      "force": "HarmonicAngleForce",
+      "energy": 6.60869436145241e-16,
+      "force_res": 4.1166245127940446e-16
+    },
+    {
+      "case": "synthetic_3",
+      "force": "PeriodicTorsionForce",
+      "energy": 2.984906073376097e-16,
+      "force_res": 1.0941076704058547e-15
+    },
+    {
+      "case": "synthetic_3",
+      "force": "NonbondedForce",
+      "energy": 1.3482743311775925e-16,
+      "force_res": 2.5684670445559005e-16
+    },
+    {
+      "case": "synthetic_4",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_4",
+      "force": "HarmonicAngleForce",
+      "energy": 1.4175386322539345e-16,
+      "force_res": 8.403068877405963e-16
+    },
+    {
+      "case": "synthetic_4",
+      "force": "PeriodicTorsionForce",
+      "energy": 1.957196607230396e-16,
+      "force_res": 2.0670035566143484e-16
+    },
+    {
+      "case": "synthetic_4",
+      "force": "NonbondedForce",
+      "energy": 6.243873208525808e-16,
+      "force_res": 3.9945395062391615e-16
+    },
+    {
+      "case": "synthetic_5",
+      "force": "HarmonicBondForce",
+      "energy": 3.24148377148942e-16,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_5",
+      "force": "HarmonicAngleForce",
+      "energy": 0.0,
+      "force_res": 5.739125204696393e-16
+    },
+    {
+      "case": "synthetic_5",
+      "force": "PeriodicTorsionForce",
+      "energy": 2.694319191688213e-16,
+      "force_res": 1.174779148706248e-15
+    },
+    {
+      "case": "synthetic_5",
+      "force": "NonbondedForce",
+      "energy": 1.0118381588164428e-15,
+      "force_res": 6.521628342438818e-16
+    },
+    {
+      "case": "synthetic_6",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_6",
+      "force": "HarmonicAngleForce",
+      "energy": 2.1505632722989073e-16,
+      "force_res": 5.549145567288967e-16
+    },
+    {
+      "case": "synthetic_6",
+      "force": "PeriodicTorsionForce",
+      "energy": 2.640078317411806e-16,
+      "force_res": 2.2614551593623972e-15
+    },
+    {
+      "case": "synthetic_6",
+      "force": "NonbondedForce",
+      "energy": 2.000893240350082e-16,
+      "force_res": 3.088724628333948e-16
+    },
+    {
+      "case": "synthetic_7",
+      "force": "HarmonicBondForce",
+      "energy": 1.8338701977846562e-16,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_7",
+      "force": "HarmonicAngleForce",
+      "energy": 6.337102420454163e-16,
+      "force_res": 1.2138502124028916e-15
+    },
+    {
+      "case": "synthetic_7",
+      "force": "PeriodicTorsionForce",
+      "energy": 2.4240586216309154e-16,
+      "force_res": 2.1863494974185181e-16
+    },
+    {
+      "case": "synthetic_7",
+      "force": "NonbondedForce",
+      "energy": 3.9128197181100697e-16,
+      "force_res": 3.110610379458605e-16
+    },
+    {
+      "case": "synthetic_8",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_8",
+      "force": "HarmonicAngleForce",
+      "energy": 2.6529792856384807e-16,
+      "force_res": 1.4051049418699695e-15
+    },
+    {
+      "case": "synthetic_8",
+      "force": "PeriodicTorsionForce",
+      "energy": 2.419934154466013e-16,
+      "force_res": 1.0450166226253165e-15
+    },
+    {
+      "case": "synthetic_8",
+      "force": "NonbondedForce",
+      "energy": 8.59659515261691e-16,
+      "force_res": 1.0041240218890121e-15
+    },
+    {
+      "case": "synthetic_9",
+      "force": "HarmonicBondForce",
+      "energy": 0.0,
+      "force_res": 0.0
+    },
+    {
+      "case": "synthetic_9",
+      "force": "HarmonicAngleForce",
+      "energy": 3.954067277949381e-16,
+      "force_res": 8.306761952023918e-16
+    },
+    {
+      "case": "synthetic_9",
+      "force": "PeriodicTorsionForce",
+      "energy": 3.6122641884254843e-16,
+      "force_res": 1.3828968921986441e-15
+    },
+    {
+      "case": "synthetic_9",
+      "force": "NonbondedForce",
+      "energy": 8.235349439291781e-16,
+      "force_res": 1.2315253141877424e-15
+    }
+  ],
+  "fd": [
+    {
+      "case": "S4_subset12",
+      "term": "bonds_1",
+      "fd_residual": 3.719634859254336e-11
+    },
+    {
+      "case": "S4_subset12",
+      "term": "angles_1",
+      "fd_residual": 1.5183121663451646e-10
+    },
+    {
+      "case": "S4_subset12",
+      "term": "torsions_1",
+      "fd_residual": 1.6436836714272392e-09
+    },
+    {
+      "case": "synthetic_0",
+      "term": "bonds_1",
+      "fd_residual": 2.5413813995855612e-11
+    },
+    {
+      "case": "synthetic_0",
+      "term": "angles_1",
+      "fd_residual": 2.8471238024711132e-11
+    },
+    {
+      "case": "synthetic_0",
+      "term": "torsions_1",
+      "fd_residual": 1.7566613071220546e-10
+    },
+    {
+      "case": "synthetic_0",
+      "term": "nonbonded_1",
+      "fd_residual": 2.5861922116317533e-11
+    },
+    {
+      "case": "synthetic_1",
+      "term": "bonds_1",
+      "fd_residual": 3.0302239956287145e-11
+    },
+    {
+      "case": "synthetic_1",
+      "term": "angles_1",
+      "fd_residual": 3.337688126003986e-11
+    },
+    {
+      "case": "synthetic_1",
+      "term": "torsions_1",
+      "fd_residual": 8.265587578272272e-11
+    },
+    {
+      "case": "synthetic_1",
+      "term": "nonbonded_1",
+      "fd_residual": 2.7693433815340008e-11
+    },
+    {
+      "case": "synthetic_2",
+      "term": "bonds_1",
+      "fd_residual": 1.7141362824867605e-11
+    },
+    {
+      "case": "synthetic_2",
+      "term": "angles_1",
+      "fd_residual": 2.804981629203299e-11
+    },
+    {
+      "case": "synthetic_2",
+      "term": "torsions_1",
+      "fd_residual": 1.3291341010551451e-10
+    },
+    {
+      "case": "synthetic_2",
+      "term": "nonbonded_1",
+      "fd_residual": 9.684573998527545e-11
+    },
+    {
+      "case": "synthetic_3",
+      "term": "bonds_1",
+      "fd_residual": 3.086124557297355e-11
+    },
+    {
+      "case": "synthetic_3",
+      "term": "angles_1",
+      "fd_residual": 3.376823961188411e-11
+    },
+    {
+      "case": "synthetic_3",
+      "term": "torsions_1",
+      "fd_residual": 2.7787374301721455e-11
+    },
+    {
+      "case": "synthetic_3",
+      "term": "nonbonded_1",
+      "fd_residual": 1.278448852896549e-10
+    },
+    {
+      "case": "synthetic_4",
+      "term": "bonds_1",
+      "fd_residual": 2.381798405155118e-11
+    },
+    {
+      "case": "synthetic_4",
+      "term": "angles_1",
+      "fd_residual": 5.716931625689573e-11
+    },
+    {
+      "case": "synthetic_4",
+      "term": "torsions_1",
+      "fd_residual": 2.284814379398495e-11
+    },
+    {
+      "case": "synthetic_4",
+      "term": "nonbonded_1",
+      "fd_residual": 3.0596391718864474e-10
+    },
+    {
+      "case": "synthetic_5",
+      "term": "bonds_1",
+      "fd_residual": 2.3837394547169968e-11
+    },
+    {
+      "case": "synthetic_5",
+      "term": "angles_1",
+      "fd_residual": 2.9591273902180364e-11
+    },
+    {
+      "case": "synthetic_5",
+      "term": "torsions_1",
+      "fd_residual": 2.4260143928949898e-11
+    },
+    {
+      "case": "synthetic_5",
+      "term": "nonbonded_1",
+      "fd_residual": 1.5412057023721124e-10
+    },
+    {
+      "case": "synthetic_6",
+      "term": "bonds_1",
+      "fd_residual": 2.168902656623484e-11
+    },
+    {
+      "case": "synthetic_6",
+      "term": "angles_1",
+      "fd_residual": 3.943755558045538e-11
+    },
+    {
+      "case": "synthetic_6",
+      "term": "torsions_1",
+      "fd_residual": 5.93796517082443e-11
+    },
+    {
+      "case": "synthetic_6",
+      "term": "nonbonded_1",
+      "fd_residual": 1.7235752647830144e-10
+    },
+    {
+      "case": "synthetic_7",
+      "term": "bonds_1",
+      "fd_residual": 2.4798401548960778e-11
+    },
+    {
+      "case": "synthetic_7",
+      "term": "angles_1",
+      "fd_residual": 7.756275260179216e-11
+    },
+    {
+      "case": "synthetic_7",
+      "term": "torsions_1",
+      "fd_residual": 7.38125801612851e-11
+    },
+    {
+      "case": "synthetic_7",
+      "term": "nonbonded_1",
+      "fd_residual": 2.2832712274443906e-10
+    },
+    {
+      "case": "synthetic_8",
+      "term": "bonds_1",
+      "fd_residual": 4.029311848722028e-11
+    },
+    {
+      "case": "synthetic_8",
+      "term": "angles_1",
+      "fd_residual": 2.6440679335880238e-11
+    },
+    {
+      "case": "synthetic_8",
+      "term": "torsions_1",
+      "fd_residual": 9.395734003728329e-11
+    },
+    {
+      "case": "synthetic_8",
+      "term": "nonbonded_1",
+      "fd_residual": 1.1660951437824115e-10
+    },
+    {
+      "case": "synthetic_9",
+      "term": "bonds_1",
+      "fd_residual": 2.2793658906287463e-11
+    },
+    {
+      "case": "synthetic_9",
+      "term": "angles_1",
+      "fd_residual": 3.2286999246149155e-11
+    },
+    {
+      "case": "synthetic_9",
+      "term": "torsions_1",
+      "fd_residual": 1.0181792858702658e-10
+    },
+    {
+      "case": "synthetic_9",
+      "term": "nonbonded_1",
+      "fd_residual": 3.324045161971664e-11
+    }
+  ]
+}

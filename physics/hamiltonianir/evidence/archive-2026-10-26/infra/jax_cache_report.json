@@ -1,0 +1,10 @@
+{
+  "aot_serialization_available": false,
+  "available": true,
+  "compilations": 1,
+  "jax_version": "0.10.2",
+  "jit_energy_matches_reference": true,
+  "key_fields_present": true,
+  "process_hits": 2,
+  "schema_version": "0.1"
+}

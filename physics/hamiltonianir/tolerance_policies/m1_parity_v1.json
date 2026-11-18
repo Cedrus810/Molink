@@ -1,0 +1,11 @@
+{
+  "policy_id": "m1_parity_v1",
+  "description": "NumPy reference vs OpenMM (CPU platform) cross-backend parity, per-term and total",
+  "energy_metric": "max over terms |E_ref - E_omm| / max(|E_ref|, 1.0 kJ/mol)",
+  "force_metric": "max over components |F_ref - F_omm| / max(max|F_ref|, 1.0 kJ/mol/nm)",
+  "threshold": 1e-10,
+  "calibrated_on": "corpus + demo (lambda 0/0.5/1) + randomized systems, vacuum and PBC (2026-10-26), openmm 8.5.2 CPU platform, CustomBondForce pairwise adapter (ADR-002)",
+  "measured_max_energy_residual": 5.55e-17,
+  "measured_max_force_residual": 1.22e-15,
+  "notes": "adapter enumerates selected pairs one-per-bond with per-pair minimum imaging, mirroring kernel arithmetic; residuals at machine-epsilon level. Threshold has ~1e5x headroom"
+}

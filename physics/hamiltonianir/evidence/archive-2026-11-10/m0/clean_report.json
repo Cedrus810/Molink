@@ -1,0 +1,96 @@
+{
+  "backend": "numpy_ref",
+  "backend_version": "hamiltonianir=0.0.1 numpy=2.4.6",
+  "checks": [
+    {
+      "applicable": true,
+      "message": "",
+      "metrics": {
+        "checked_terms": 3
+      },
+      "rule": "units_consistency",
+      "status": "pass",
+      "tolerance_policy_id": null
+    },
+    {
+      "applicable": true,
+      "message": "",
+      "metrics": {
+        "checked_terms": 3
+      },
+      "rule": "parameter_refs_resolved",
+      "status": "pass",
+      "tolerance_policy_id": null
+    },
+    {
+      "applicable": true,
+      "message": "",
+      "metrics": {
+        "failing": {},
+        "nonfinite_observables": [],
+        "residuals": {
+          "__total__": 1.5916862943541285e-11,
+          "bonds": 1.6540102620865582e-12,
+          "coulomb": 1.682347748873724e-11,
+          "lj": 8.759659664292485e-13
+        },
+        "threshold": 1e-06
+      },
+      "rule": "force_gradient_consistency",
+      "status": "pass",
+      "tolerance_policy_id": "force_fd_v1"
+    },
+    {
+      "applicable": true,
+      "message": "",
+      "metrics": {
+        "failing": {},
+        "nonfinite_observables": [],
+        "residuals": {
+          "lj": 9.236361675490912e-14
+        },
+        "threshold": 1e-06
+      },
+      "rule": "lambda_gradient_consistency",
+      "status": "pass",
+      "tolerance_policy_id": "force_fd_v1"
+    },
+    {
+      "applicable": true,
+      "message": "",
+      "metrics": {
+        "energy_rel_diff": 0.0,
+        "force_rel_diff": 1.308925291020063e-15,
+        "thresholds": {
+          "energy": 1e-10,
+          "force": 1e-08
+        }
+      },
+      "rule": "translation_invariance",
+      "status": "pass",
+      "tolerance_policy_id": null
+    }
+  ],
+  "environment": {
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "packages": {
+      "click": "8.4.2",
+      "hypothesis": "6.170.9",
+      "jax": "0.11.1",
+      "numpy": "2.4.6",
+      "openmm": "8.5.2",
+      "pint": "0.25.3",
+      "pydantic": "2.13.5",
+      "pytest": "9.1.1",
+      "pyyaml": "6.0.3",
+      "scipy": "1.17.1"
+    },
+    "python": "3.12.13"
+  },
+  "environment_id": "ce412a08abd0d0d3627e8f3e35fd2b9469f317f7b258778ea9530ae676751c88",
+  "physical_ir_hash": "f72a804cf4347ab709d70eb62513f9aa6a77b6a77e11e3fb98a15bd9762a89cd",
+  "precision_policy": "float64",
+  "schema_version": "0.1",
+  "status": "pass"
+}

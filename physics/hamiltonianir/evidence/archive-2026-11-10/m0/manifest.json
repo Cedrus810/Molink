@@ -1,0 +1,12 @@
+{
+  "files": {
+    "clean_report.json": "146070db2835e6d3e337ba3bb9d8414152185c2d245a19fec4ee17259c1848ee",
+    "defect_report.json": "0494d6d052161f388353d55923c319e0597609256a6808f55a2f59a0d14e384f",
+    "environment.json": "20260eb2331848ff0cc0b4d8a6aa02c91f6ef2bbc9264073340597049b1c9086",
+    "evaluate_report.json": "4f19d5d39ad8909543ece59ccbcf3f4dfde8551cbc5cdd5d1542648467f4701e",
+    "gradient_report.json": "9bef3ecf11b4b1da37e53bd9419b3b33dc9d3369ac4b048a105975e050ae1eb3",
+    "reproducers/case_0001.json": "f9139c99093d0b622d16f9712b35788a1293afd4d5698cc990a057f2606b0308",
+    "reproducers/case_0002.json": "f8d392af3c7ff2737edc75b3e5a3e94e5adb2c6530ee44b37e4ae2e63d8e99d7",
+    "test_summary.json": "e348c567bab424d6ffc6cb69c5f0a447a5ed190cea597580fe725e8daf7d6271"
+  }
+}

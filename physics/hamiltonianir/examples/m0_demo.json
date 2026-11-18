@@ -1,0 +1,59 @@
+{
+  "schema_version": "0.1",
+  "name": "m0_demo_water_plus_lj",
+  "particles": [
+    {"id": "H1", "species": "H", "mass": [1.008, "u"], "charge": [0.417, "e"]},
+    {"id": "H2", "species": "H", "mass": [1.008, "u"], "charge": [0.417, "e"]},
+    {"id": "O", "species": "O", "mass": [15.999, "u"], "charge": [-0.834, "e"]},
+    {"id": "W", "species": "Ar", "mass": [39.948, "u"], "charge": [0.0, "e"]}
+  ],
+  "parameters": [
+    {"name": "bond_k", "value": [2500.0, "kJ/mol/nm**2"]},
+    {"name": "bond_r0", "value": [0.096, "nm"]},
+    {"name": "lj_sigma", "value": [0.315, "nm"]},
+    {"name": "lj_eps_on", "value": [0.635, "kJ/mol"]},
+    {"name": "lj_eps_off", "value": [0.0, "kJ/mol"]}
+  ],
+  "topology": {
+    "bonds": [
+      {"a": "O", "b": "H1"},
+      {"a": "O", "b": "H2"}
+    ]
+  },
+  "boundary": {
+    "type": "periodic",
+    "box_lengths": [[2.5, "nm"], [2.5, "nm"], [2.5, "nm"]]
+  },
+  "energy_terms": [
+    {
+      "name": "bonds",
+      "operator": "harmonic_bond",
+      "selection": {"kind": "topology_bonds"},
+      "parameter_refs": ["bond_k", "bond_r0"]
+    },
+    {
+      "name": "lj",
+      "operator": "lennard_jones",
+      "selection": {
+        "kind": "all_pairs",
+        "exclude": [["O", "H1"], ["O", "H2"], ["H1", "H2"]]
+      },
+      "lambda_scaling": {
+        "lambda_name": "q",
+        "endpoints_a": ["lj_sigma", "lj_eps_off"],
+        "endpoints_b": ["lj_sigma", "lj_eps_on"]
+      }
+    },
+    {
+      "name": "coulomb",
+      "operator": "coulomb_direct",
+      "selection": {
+        "kind": "all_pairs",
+        "exclude": [["O", "H1"], ["O", "H2"]]
+      },
+      "parameter_refs": []
+    }
+  ],
+  "lambda_parameters": [{"name": "q"}],
+  "semantics": {"periodicity": "orthorhombic_min_image"}
+}

@@ -1,0 +1,572 @@
+{
+  "$defs": {
+    "BondDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "title": "A",
+          "type": "string"
+        },
+        "b": {
+          "title": "B",
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "title": "BondDoc",
+      "type": "object"
+    },
+    "BoundaryDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "box_lengths": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Box Lengths"
+        },
+        "type": {
+          "enum": [
+            "vacuum",
+            "periodic"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "BoundaryDoc",
+      "type": "object"
+    },
+    "EnergyTermDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "lambda_scaling": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LambdaScalingDoc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "operator": {
+          "title": "Operator",
+          "type": "string"
+        },
+        "parameter_refs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter Refs"
+        },
+        "selection": {
+          "$ref": "#/$defs/SelectionDoc"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableDoc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "operator",
+        "selection"
+      ],
+      "title": "EnergyTermDoc",
+      "type": "object"
+    },
+    "LambdaParameterDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "default": 0.0,
+          "title": "Lower",
+          "type": "number"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "upper": {
+          "default": 1.0,
+          "title": "Upper",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "LambdaParameterDoc",
+      "type": "object"
+    },
+    "LambdaScalingDoc": {
+      "additionalProperties": false,
+      "description": "Linear lambda interpolation: U(lambda) = (1-t)U_A + t U_B with\nt = lambda. M0 locks endpoints so that t in [0, 1] applies directly.",
+      "properties": {
+        "endpoints_a": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Endpoints A",
+          "type": "array"
+        },
+        "endpoints_b": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Endpoints B",
+          "type": "array"
+        },
+        "lambda_name": {
+          "title": "Lambda Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lambda_name",
+        "endpoints_a",
+        "endpoints_b"
+      ],
+      "title": "LambdaScalingDoc",
+      "type": "object"
+    },
+    "ParameterDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "ParameterDoc",
+      "type": "object"
+    },
+    "ParticleDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "charge": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Charge",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "lj_epsilon": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lj Epsilon"
+        },
+        "lj_sigma": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lj Sigma"
+        },
+        "mass": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Mass",
+          "type": "array"
+        },
+        "species": {
+          "title": "Species",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "species",
+        "mass",
+        "charge"
+      ],
+      "title": "ParticleDoc",
+      "type": "object"
+    },
+    "SelectionDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "atoms": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Atoms",
+          "type": "array"
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Exclude",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "all_pairs",
+            "topology_bonds",
+            "pair_list",
+            "atom_list",
+            "table_entries"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pairs": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Pairs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "SelectionDoc",
+      "type": "object"
+    },
+    "SemanticsDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "charge_unit": {
+          "const": "e",
+          "default": "e",
+          "title": "Charge Unit",
+          "type": "string"
+        },
+        "coordinate_unit": {
+          "const": "nm",
+          "default": "nm",
+          "title": "Coordinate Unit",
+          "type": "string"
+        },
+        "cutoff_policy": {
+          "const": "none",
+          "default": "none",
+          "title": "Cutoff Policy",
+          "type": "string"
+        },
+        "electrostatics": {
+          "const": "direct_no_cutoff",
+          "default": "direct_no_cutoff",
+          "title": "Electrostatics",
+          "type": "string"
+        },
+        "energy_unit": {
+          "const": "kJ/mol",
+          "default": "kJ/mol",
+          "title": "Energy Unit",
+          "type": "string"
+        },
+        "periodicity": {
+          "default": "vacuum",
+          "enum": [
+            "vacuum",
+            "orthorhombic_min_image"
+          ],
+          "title": "Periodicity",
+          "type": "string"
+        }
+      },
+      "title": "SemanticsDoc",
+      "type": "object"
+    },
+    "TableDoc": {
+      "additionalProperties": false,
+      "description": "Per-entry parameter table (v0.2). Row r applies `values[r]` to the\nparticle tuple `atoms[r]`; `columns` are (name, unit) pairs in the\norder the operator's table contract expects.",
+      "properties": {
+        "atoms": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Atoms",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "atoms",
+        "values"
+      ],
+      "title": "TableDoc",
+      "type": "object"
+    },
+    "TopologyDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "bonds": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BondDoc"
+          },
+          "title": "Bonds",
+          "type": "array"
+        }
+      },
+      "title": "TopologyDoc",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "boundary": {
+      "$ref": "#/$defs/BoundaryDoc"
+    },
+    "energy_terms": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EnergyTermDoc"
+      },
+      "title": "Energy Terms",
+      "type": "array"
+    },
+    "lambda_parameters": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/LambdaParameterDoc"
+      },
+      "title": "Lambda Parameters",
+      "type": "array"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "parameters": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ParameterDoc"
+      },
+      "title": "Parameters",
+      "type": "array"
+    },
+    "particles": {
+      "items": {
+        "$ref": "#/$defs/ParticleDoc"
+      },
+      "title": "Particles",
+      "type": "array"
+    },
+    "schema_version": {
+      "enum": [
+        "0.1",
+        "0.2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "semantics": {
+      "$ref": "#/$defs/SemanticsDoc"
+    },
+    "topology": {
+      "$ref": "#/$defs/TopologyDoc"
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "particles",
+    "boundary"
+  ],
+  "title": "PhysicalSystemDoc",
+  "type": "object"
+}

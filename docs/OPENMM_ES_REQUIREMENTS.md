@@ -14,7 +14,7 @@
 | `openmm-ES/docs/protocol.md` | esc.v2：消息、序号、续跑重放、背压、/dev/shm、多 walker |
 | `openmm-ES/docs/STATUS.md` | 现在做到哪、性能账本数字、已知问题 |
 | `openmm-ES/docs/design_performance_repair_2026-11-01.md` | 该项目自己正在做的性能修复方案（与 MOLINK 的性能目标有交集） |
-| `docs/CONTRACT_v0.2.md`、`docs/TODO.md` §2.3 / §2.5 | MOLINK 已为 openmm-ES 写过的契约字段与"为什么接不进来"表；本文逐条对照 |
+| `docs/CONTRACT_v0.2.md`、`docs/archive/docs/TODO.md` §2.3 / §2.5 | MOLINK 已为 openmm-ES 写过的契约字段与"为什么接不进来"表；本文逐条对照 |
 
 ## 0. 用户原话
 

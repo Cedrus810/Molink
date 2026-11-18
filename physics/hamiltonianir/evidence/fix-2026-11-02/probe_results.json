@@ -1,0 +1,109 @@
+{
+  "autotuner_cached_gate_bypasses_new_lambda": {
+    "endpoint_choice": "jax/jit",
+    "midpoint_cache_hit": true,
+    "midpoint_cached_choice": "jax/jit",
+    "midpoint_cached_status": "ok",
+    "midpoint_fresh_fallback": false,
+    "midpoint_fresh_status": "ok"
+  },
+  "fingerprint_omits_charges_and_box": {
+    "all_fingerprints_equal": false,
+    "fingerprints": [
+      "202c44d523baf6f88faa68a71a3a8d0c29184f40b589681d0a5db6b0d3bd8930",
+      "724663ba66b07f519a1cc30e7b8c2aa493d0059126b3feeaa0c710e746de45c2",
+      "316253cbcefc614a822c2a06d69a1e50448bcc82f5950731d8e1c456727c083b"
+    ],
+    "reference_energies": [
+      -173.66931999999997,
+      -347.33863999999994,
+      -115.77954666666666
+    ]
+  },
+  "harmonic_overflow_returns_nonfinite": {
+    "exception": "EvaluationError",
+    "message": "harmonic_bond energy: non-finite value encountered (pair distance -> 0 or overflow; see docs/semantics.md singularity policy)"
+  },
+  "historical_hash_integrity": {
+    "evidence/infra/manifest.json": {
+      "entries": 4,
+      "mismatches": []
+    },
+    "evidence/m0/manifest.json": {
+      "entries": 8,
+      "mismatches": []
+    },
+    "evidence/summary.json": {
+      "entries": 16,
+      "mismatches": []
+    }
+  },
+  "jit_cache_reuses_wrong_charge_model": {
+    "changed_charge_jit_energy": -1111.483648,
+    "changed_charge_reference_energy": -1111.483648,
+    "first_jit_energy": -555.741824,
+    "wrong_artifact_reused": false
+  },
+  "jit_interpolates_parameters_instead_of_energies": {
+    "jit_energy": 1.6249999999999998,
+    "jit_force_A_x": -4.9999999999999964,
+    "matches": true,
+    "reference_energy": 1.6249999999999998,
+    "reference_force_A_x": -4.9999999999999964
+  },
+  "lambda_endpoint_validation": {
+    "0.0": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "bond": 6.445155520811327e-11
+          },
+          "threshold": 1e-06
+        },
+        "rule": "lambda_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      }
+    ],
+    "1.0": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "bond": 5.7818638765973035e-12
+          },
+          "threshold": 1e-06
+        },
+        "rule": "lambda_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      }
+    ]
+  },
+  "mir_at_in_term_name": {
+    "mir_energy": -555.741824,
+    "reference_energy": -555.741824
+  },
+  "nan_forces_marked_pass": {
+    "nonfinite_residuals": {
+      "__total__": true,
+      "coul": true
+    },
+    "status": "fail"
+  },
+  "pass_gate_ignores_lambda_derivative": {
+    "energy_equal": true,
+    "equivalence": "",
+    "force_equal": true,
+    "new_dudlambda": -6.75,
+    "old_dudlambda": 6.75,
+    "pass_accepted": false
+  }
+}

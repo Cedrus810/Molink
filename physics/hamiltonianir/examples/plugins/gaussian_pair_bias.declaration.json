@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1",
+  "name": "gaussian_pair_bias",
+  "kind": "energy_term",
+  "entry_point": "examples/plugins/gaussian_pair_bias.py:gaussian_pair_bias",
+  "selection_atoms": ["H1", "H2"],
+  "param_contract": [
+    {"name": "k", "unit": "kJ/mol", "description": "well depth"},
+    {"name": "r0", "unit": "nm", "description": "restraint center distance"},
+    {"name": "w", "unit": "nm", "description": "gaussian width"}
+  ],
+  "provides_forces": true,
+  "differentiability": "analytic",
+  "role_in_hamiltonian": "reweighting",
+  "energy_channel": "bias",
+  "lambda_namespace": []
+}

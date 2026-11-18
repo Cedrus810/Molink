@@ -268,7 +268,7 @@
 ## 5. 不做（建议）
 
 - CPU offload bonded：已有负结论（§1.1 最后一行）。
-- FP64 物理门 / Tool S 改 FP64（用户 2026-11-01 决定不做，MD 以 fp32 为主；见 `docs/TODO.md`）。
+- FP64 物理门 / Tool S 改 FP64（用户 2026-11-01 决定不做，MD 以 fp32 为主；见 `docs/archive/docs/TODO.md`）。
 - 完整 `KokkosPlatform`（kokkos 设计稿 §4-P5 路线 C）。
 - 改 OpenMM 源码（kokkos 设计稿路线 B / MOLINK Tier 1）：要用户先定。
 - HIP、多 GPU、5090 等其他卡：kokkos 也还没做。

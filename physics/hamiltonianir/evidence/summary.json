@@ -1,0 +1,46 @@
+{
+  "file_hashes": {
+    "m0/clean_report.json": "9c7dd6a6d2c99d8320a562528bd03ecf0069deedeb58817d41afcf084970b86e",
+    "m0/defect_report.json": "813a93ddeef5648f71d3986cdbb3506d74305c400e712f43372cc9e8fa17fea7",
+    "m0/environment.json": "20260eb2331848ff0cc0b4d8a6aa02c91f6ef2bbc9264073340597049b1c9086",
+    "m0/evaluate_report.json": "2207cd41c5401984bf1aee0ba5001e5fdf7bd93ee7fa5ed96d0f91bb56be3579",
+    "m0/gradient_report.json": "ef52856cffde9280c7c927373ac974203889108902bbc70b64bf6571d1275676",
+    "m0/reproducers/case_0001.json": "b7f5d1e3b20159db762b11a29a970e942855fe9b9d16a19c3f191d14ec6f145e",
+    "m0/reproducers/case_0002.json": "a522aeda9d4831be77ee7cec9859dc44d207b8f77ccefa7a0fb3aa30eaef287b",
+    "m0/test_summary.json": "55eff2f2c0fe8c9ef39c9ff48ac0ce42c64e03ade213b941ba8826be2589fb20",
+    "m1/capability_matrix.json": "b9c4da4c23468bcd1d5ecc2bb7ca057cd0adaaf2f4bb9e66b644dcbf322e09c2",
+    "m1/parity_report.json": "8c926134ee827397c54ac63ad579810e43729830ca69b3a872f94e2c530ba38b",
+    "m2/defect_suite.json": "d89d94d14ebe39fcfc4576cd088bc47e1ebe287b2f7649347d851fa5065e3cef",
+    "m2/fuzz_campaign.json": "3246d032b154be800f98206d4ab4cf13dca268af0ee8c5b17e5aef7d4129ae3d",
+    "m2/reduction_demo.json": "fe0e12c06d417532119892cb48ec7d5d6a1c3448f3db5345f0f420032a0f87e1",
+    "m3/mir_graph.json": "01c198f28a65da2feb0bc64455e117224e9d2c742a9f8794a05d041524abb02f",
+    "m3/pass_provenance.json": "aae53354a7e8b4919297cf3bc28ecf2534bfbc47a14e4a95dc3e134882a64598",
+    "m4/jax_parity_report.json": "f6af3c66a93000c3e1bea5dac1a91edba32d7c29f789edf1f8794ba4e2e6b867"
+  },
+  "m0": "evidence/m0/ (see M0 gate report)",
+  "m1_openmm_parity": {
+    "all_pass": true,
+    "cases": 10,
+    "worst_energy": 3.016904040199388e-16,
+    "worst_force": 1.2212453270876722e-15
+  },
+  "m2_validation_engine": {
+    "clean_false_positives": 0,
+    "defects_claimed": 4,
+    "defects_detected": 4,
+    "fuzz_cases": 100,
+    "fuzz_findings": 0
+  },
+  "m3_mir_passes": "evidence/m3/{mir_graph,pass_provenance}.json",
+  "m4_jax": {
+    "all_pass": true,
+    "autograd_all_pass": true,
+    "cases": 10
+  },
+  "pytest": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 244
+  },
+  "schema_version": "0.1"
+}

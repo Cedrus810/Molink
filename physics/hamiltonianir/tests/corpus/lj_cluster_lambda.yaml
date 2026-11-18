@@ -1,0 +1,52 @@
+schema_version: "0.1"
+name: lj_cluster_lambda
+particles:
+  - {id: P0, species: X, mass: [20.0, u], charge: [0.3, e]}
+  - {id: P1, species: X, mass: [21.0, u], charge: [-0.3, e]}
+  - {id: P2, species: X, mass: [22.0, u], charge: [0.3, e]}
+  - {id: P3, species: X, mass: [23.0, u], charge: [-0.3, e]}
+  - {id: P4, species: X, mass: [24.0, u], charge: [0.3, e]}
+  - {id: P5, species: X, mass: [25.0, u], charge: [-0.3, e]}
+  - {id: P6, species: X, mass: [26.0, u], charge: [0.3, e]}
+  - {id: P7, species: X, mass: [27.0, u], charge: [-0.3, e]}
+parameters:
+  - {name: bond_k, value: [600.0, kJ/mol/nm**2]}
+  - {name: bond_r0, value: [0.3, nm]}
+  - {name: lj_sigma, value: [0.3, nm]}
+  - {name: lj_eps_on, value: [0.15, kJ/mol]}
+  - {name: lj_eps_off, value: [0.0, kJ/mol]}
+topology:
+  bonds:
+    - {a: P0, b: P1}
+    - {a: P1, b: P2}
+    - {a: P2, b: P3}
+    - {a: P3, b: P4}
+    - {a: P4, b: P5}
+    - {a: P5, b: P6}
+    - {a: P6, b: P7}
+boundary:
+  type: periodic
+  box_lengths: [[2.5, nm], [2.5, nm], [2.5, nm]]
+semantics: {periodicity: orthorhombic_min_image}
+energy_terms:
+  - name: bonds
+    operator: harmonic_bond
+    selection: {kind: topology_bonds}
+    parameter_refs: [bond_k, bond_r0]
+  - name: lj
+    operator: lennard_jones
+    selection:
+      kind: all_pairs
+      exclude: [[P0, P1], [P1, P2], [P2, P3], [P3, P4], [P4, P5], [P5, P6], [P6, P7]]
+    lambda_scaling:
+      lambda_name: q
+      endpoints_a: [lj_sigma, lj_eps_off]
+      endpoints_b: [lj_sigma, lj_eps_on]
+  - name: coul
+    operator: coulomb_direct
+    selection:
+      kind: all_pairs
+      exclude: [[P0, P1], [P1, P2], [P2, P3], [P3, P4], [P4, P5], [P5, P6], [P6, P7]]
+    parameter_refs: []
+lambda_parameters:
+  - {name: q}

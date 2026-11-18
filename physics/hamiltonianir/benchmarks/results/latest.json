@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "packages": {
+      "click": "8.5.0",
+      "hypothesis": "6.170.9",
+      "jax": "0.11.1",
+      "numpy": "2.4.6",
+      "openmm": "8.5.2",
+      "pint": "0.25.3",
+      "pydantic": "2.13.5",
+      "pytest": "9.1.1",
+      "pyyaml": "6.0.3",
+      "scipy": "1.18.1"
+    },
+    "python": "3.12.13"
+  },
+  "note": "measurement infrastructure only; NO performance claims (plan rule 9): systems are below meaningful MD scale",
+  "rows": [
+    {
+      "backends": {
+        "jax_cpu": {
+          "iqr_s": 7.658731192350388e-05,
+          "median_s": 0.009130654856562614,
+          "repeats": 30
+        },
+        "numpy_ref": {
+          "iqr_s": 8.485279977321625e-06,
+          "median_s": 0.00028216373175382614,
+          "repeats": 30
+        },
+        "openmm_cpu": {
+          "iqr_s": 2.7504749596118927e-05,
+          "median_s": 0.00048317015171051025,
+          "repeats": 30
+        }
+      },
+      "case": "random_4_42_pbc_lambda",
+      "ir_hash_class": "tests.helpers.build_case (same generator as corpus)",
+      "n_particles": 4
+    },
+    {
+      "backends": {
+        "jax_cpu": {
+          "iqr_s": 0.00010251672938466072,
+          "median_s": 0.009201475884765387,
+          "repeats": 30
+        },
+        "numpy_ref": {
+          "iqr_s": 7.526250556111336e-06,
+          "median_s": 0.00030511990189552307,
+          "repeats": 30
+        },
+        "openmm_cpu": {
+          "iqr_s": 5.051936022937298e-05,
+          "median_s": 0.0005189860239624977,
+          "repeats": 30
+        }
+      },
+      "case": "random_8_42_pbc_lambda",
+      "ir_hash_class": "tests.helpers.build_case (same generator as corpus)",
+      "n_particles": 8
+    },
+    {
+      "backends": {
+        "jax_cpu": {
+          "iqr_s": 0.0001493471208959818,
+          "median_s": 0.009287645108997822,
+          "repeats": 30
+        },
+        "numpy_ref": {
+          "iqr_s": 7.836613804101944e-06,
+          "median_s": 0.00040206220000982285,
+          "repeats": 30
+        },
+        "openmm_cpu": {
+          "iqr_s": 2.9978109523653984e-05,
+          "median_s": 0.0005450844764709473,
+          "repeats": 30
+        }
+      },
+      "case": "random_16_42_pbc_lambda",
+      "ir_hash_class": "tests.helpers.build_case (same generator as corpus)",
+      "n_particles": 16
+    }
+  ],
+  "schema_version": "0.1"
+}

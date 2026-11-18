@@ -1,0 +1,16 @@
+{
+  "policy_id": "force_fd_v1",
+  "description": "F = -grad_q U consistency check against five-point central finite differences, float64",
+  "step_rule": "h = cbrt(machine_eps) * max(|q|, 0.1 nm)",
+  "metric": "max_scaled_residual",
+  "metric_definition": "max_ij |F_analytic + grad_fd U|_ij / max(max_ij |F_analytic|_ij, 1.0 kJ/mol/nm)",
+  "threshold": 1e-06,
+  "lambda_metric_definition": "|dU/dlambda_analytic - dU/dlambda_fd| / max(|dU/dlambda_fd|, 1.0 kJ/mol)",
+  "lambda_threshold": 1e-06,
+  "lambda_step_rule": "h = cbrt(machine_eps) * max(|lambda|, 1.0)",
+  "stencil_history": "3-point stencil replaced by 5-point on 2026-10-26: 3-point truncation (h^2 * U''' ~ 1e-6) exceeded threshold near equilibrium geometries with short bonds (sqrt nonlinearity), independent of kernel correctness",
+  "calibrated_on": "sweep n=2..6, seeds {0,7,42,1234,99999}, vacuum+PBC, with/without lambda, plus examples/m0_demo (near-equilibrium O-H bonds) and tests/corpus/lj_cluster_lambda (2026-10-26), openmm_dev env: numpy 2.4.6",
+  "measured_max_residual": 8.41e-10,
+  "measured_max_lambda_residual": 5.22e-13,
+  "notes": "threshold set with >1000x headroom over measured residuals; recalibrate during M1 cross-backend comparison before tightening"
+}

@@ -1,0 +1,88 @@
+{
+  "accumulate": {
+    "inputs": [
+      "bonds",
+      "lj",
+      "coulomb"
+    ],
+    "node_id": "acc_9aa5ebc81830"
+  },
+  "lambda_mixes": [
+    {
+      "children": [
+        "pk_363085df014e",
+        "pk_f4fcab217f17"
+      ],
+      "lambda_name": "q",
+      "node_id": "mix_13875de6b2ad",
+      "term_name": "lj"
+    }
+  ],
+  "pair_kernels": [
+    {
+      "assumptions": [
+        "r0 >= 0; k > 0 expected physically but not enforced"
+      ],
+      "differentiability": "smooth",
+      "expression": "U = sum_bonds k (r - r0)^2",
+      "n_pairs": 2,
+      "node_id": "pk_5f25061c2f83",
+      "operator": "harmonic_bond",
+      "params": {
+        "k": 2500.0,
+        "r0": 0.096
+      },
+      "term_name": "bonds"
+    },
+    {
+      "assumptions": [
+        "single (sigma, epsilon) per term: no mixing rules in M0",
+        "no cutoff: every selected pair is summed (min-image under PBC)",
+        "repulsive divergence at r -> 0 raises HI-EVL-002 on overflow"
+      ],
+      "differentiability": "smooth for r > 0; singular as r -> 0",
+      "expression": "U = 4 epsilon [(sigma/r)^12 - (sigma/r)^6]",
+      "n_pairs": 3,
+      "node_id": "pk_363085df014e",
+      "operator": "lennard_jones",
+      "params": {
+        "epsilon": 0.0,
+        "sigma": 0.315
+      },
+      "term_name": "lj@a"
+    },
+    {
+      "assumptions": [
+        "single (sigma, epsilon) per term: no mixing rules in M0",
+        "no cutoff: every selected pair is summed (min-image under PBC)",
+        "repulsive divergence at r -> 0 raises HI-EVL-002 on overflow"
+      ],
+      "differentiability": "smooth for r > 0; singular as r -> 0",
+      "expression": "U = 4 epsilon [(sigma/r)^12 - (sigma/r)^6]",
+      "n_pairs": 3,
+      "node_id": "pk_f4fcab217f17",
+      "operator": "lennard_jones",
+      "params": {
+        "epsilon": 0.635,
+        "sigma": 0.315
+      },
+      "term_name": "lj@b"
+    },
+    {
+      "assumptions": [
+        "direct pairwise sum with minimum image; NO lattice/PME summation",
+        "no cutoff, no screening, no dielectric scaling",
+        "k_e = 138.935456 kJ nm / (mol e^2) (matches OpenMM)"
+      ],
+      "differentiability": "smooth for r > 0; singular as r -> 0",
+      "expression": "U = sum_pairs k_e q_i q_j / r",
+      "n_pairs": 4,
+      "node_id": "pk_8ca0ed4c0b88",
+      "operator": "coulomb_direct",
+      "params": {},
+      "term_name": "coulomb"
+    }
+  ],
+  "schema_version": "0.1",
+  "system": "m0_demo_water_plus_lj"
+}

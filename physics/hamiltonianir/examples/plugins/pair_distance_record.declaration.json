@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.2",
+  "name": "pair_distance_record",
+  "kind": "observable_record",
+  "entry_point": "examples/plugins/pair_distance_record.py:build",
+  "selection_atoms": ["H1", "H2"],
+  "param_contract": [{"name": "r_cut", "unit": "nm"}],
+  "outputs": [
+    {"name": "r", "kind": "quantity", "unit": "nm"},
+    {"name": "r_angstrom", "kind": "quantity", "unit": "angstrom"},
+    {"name": "n_within", "kind": "count"},
+    {"name": "close", "kind": "flag"},
+    {"name": "note", "kind": "text", "nullable": true}
+  ],
+  "config": {"label": "H1-H2"}
+}

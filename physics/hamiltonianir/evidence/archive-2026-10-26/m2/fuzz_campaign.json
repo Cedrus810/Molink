@@ -1,0 +1,8 @@
+{
+  "all_pass": 100,
+  "cases": 100,
+  "findings": [],
+  "schema_version": "0.1",
+  "seeds": "range(100)",
+  "skipped": []
+}

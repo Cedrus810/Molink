@@ -1,0 +1,14 @@
+{
+  "policy_id": "plugin_oracle_v1",
+  "description": "Black-box plugin admission oracle: forces vs five-point central FD, translation invariance, minimum-image invariance (PBC), bitwise determinism, finiteness",
+  "step_rule": "h = cbrt(machine_eps) * max(|q|, 0.1 nm)",
+  "metric": "max_scaled_residual",
+  "metric_definition": "max_ij |F_plugin + grad_fd U|_ij / max(max_ij |F_plugin|_ij, 1.0 kJ/mol/nm)",
+  "threshold": 1e-06,
+  "translation_rel_tol": 1e-10,
+  "determinism": "bitwise",
+  "calibrated_on": "examples/plugins/gaussian_pair_bias demo plugin, 40 random 2-atom geometries (seed 20261110, q in [0.3, 0.7] nm^3), vacuum and orthorhombic 2 nm PBC, 2026-11-10, openmm_dev env: numpy 2.4.6",
+  "measured_max_residual": 4.28e-11,
+  "measured_max_translation_shift": 3.7e-15,
+  "notes": "thresholds carry >20000x headroom over the measured demo-plugin residuals; recalibrate when the first external (non-demo) plugin is admitted, keeping the ADR-003 >100x-headroom rule"
+}

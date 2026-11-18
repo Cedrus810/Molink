@@ -1,0 +1,15 @@
+schema_version: "0.1"
+name: lj_dimer
+particles:
+  - {id: Ar1, species: Ar, mass: [39.948, u], charge: [0.0, e]}
+  - {id: Ar2, species: Ar, mass: [39.948, u], charge: [0.0, e]}
+parameters:
+  - {name: lj_sigma, value: [0.35, nm]}
+  - {name: lj_epsilon, value: [0.25, kJ/mol]}
+topology: {}
+boundary: {type: vacuum}
+energy_terms:
+  - name: lj
+    operator: lennard_jones
+    selection: {kind: all_pairs}
+    parameter_refs: [lj_sigma, lj_epsilon]

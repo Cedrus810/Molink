@@ -2,6 +2,13 @@
 
 记录日期：2026-11-07（Asia/Tokyo）。来源：本轮项目审查及随后关于“怎么向别人介绍、怎么写文章”的讨论。
 
+> **2026-11-17 更新（v2 叙事；本文旧文作 11-07 记录保留，不整体改写）**：三层分工已定并落地代码——HamiltonianIR（物理准入 / 插件库，`physics/hamiltonianir/`，244 passed）+ MOLINK（接入·调度·资源底座，`molink/`，含 `observer/`）+ KERNELCRAFT（step 内 GPU 组合编译，`compiler/kernelcraft/`）（用户 2026-11-16 原话，ADR 草稿 `docs/ADR_2026-11-16_THREE_LAYER_SPLIT.md`；openmm-kokkos、HamiltonianIR 原仓均已并入并冻结）。本文通篇是 **两层口径**（只有 MOLINK 底座 + 应用层），与三层叙事冲突之处一律以 `docs/PAPER_DRAFT_v2.md`（2026-11-17）为准。已知差异：§4.1 层表缺"准入层"一行；§5 表不含 observer 通路实测（JAXPBSA 已接入 `molink/observer/`）与 HamiltonianIR；§7 题名与贡献按下方 v2 块重述。本文其余内容（T_step 成本分解、用语纪律、相关工作比较语言、写作边界）仍然有效。
+>
+> **v2 的题名与贡献（覆盖 §7 候选）**：
+> - 题名新增候选："Admission, Integration, Composition: a Three-Layer Infrastructure for Composable Molecular Simulation"（全部 4 条候选见 `PAPER_DRAFT_v2.md` Title 节）。
+> - 贡献在原三项之上加第 4 项：*physical admission of declared compositions*（声明自洽、重复/遗漏、实现等于声明；准入-重验-退出生命周期为设计——首例 JAXPBSA 走通的是底座接入，**未过准入**，三缺口如实标注）。
+> - 三层一句话：HamiltonianIR 判"物理上能不能合"，MOLINK 管"谁、何时、哪个进程、什么资源"，KERNELCRAFT 决定"step 内在 GPU 上怎么合"。
+
 本文保存项目的研究逻辑、对外表述和论文证据路线。它与现行架构设计、模块契约配合使用；新增契约字段、Context 所有权、协议迁移和计算实验的决定仍沿用各自设计文件。本次落盘没有启动这些实现或实验。
 
 ## 1. 一句话介绍
@@ -163,6 +170,8 @@ MOLINK／TorchForce 循环计时含 Sidecar、换表和后台 checkpoint；PLUME
 候选题名：
 
 > **MOLINK: Low-Overhead Modular Algorithm Integration for OpenMM**
+
+*（2026-11-17 注：此为 11-07 两层口径的候选；v2 三层叙事的候选见顶部更新块与 `docs/PAPER_DRAFT_v2.md`。）*
 
 候选主张：
 

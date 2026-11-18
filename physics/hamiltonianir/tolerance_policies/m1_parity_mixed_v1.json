@@ -1,0 +1,16 @@
+{
+  "policy_id": "m1_parity_mixed_v1",
+  "description": "NumPy float64 reference vs OpenMM GPU platforms (CUDA, OpenCL) under the declared 'mixed' precision policy (OpenMM Precision=mixed: forces/energies computed in fp32), per-term",
+  "energy_metric": "max over terms |E_ref - E_omm| / max(|E_ref|, 1.0 kJ/mol)",
+  "force_metric": "max over components |F_ref - F_omm| / max(max|F_ref|, 1.0 kJ/mol/nm)",
+  "energy_threshold": 2e-05,
+  "force_threshold": 2e-04,
+  "noise_scale": "fp32 machine epsilon 1.19e-7; LJ (sigma/r)^12 amplifies the relative error of r by ~12x, and per-particle forces are sums of pair forces with cancellation, so force residuals sit well above eps32",
+  "calibrated_on": "21 cases: tests/cross_backend parity_cases (10) + tests/helpers.build_case n in {8,12,16}, seeds 1-5, vacuum and PBC, with lambda (11); openmm 8.5.2, RTX 2080 Ti (kasuga01), 2026-11-02",
+  "measured_max_energy_residual": {"CUDA_mixed": 1.91e-06, "OpenCL_mixed": 1.91e-06, "CUDA_single": 1.81e-06, "CUDA_double": 1.79e-07},
+  "measured_max_force_residual": {"CUDA_mixed": 2.09e-05, "OpenCL_mixed": 2.09e-05, "CUDA_single": 2.09e-05, "CUDA_double": 5.11e-06},
+  "threshold_rule": "about 10x the measured worst mixed residual (energy 1.91e-6 -> 2e-5, force 2.09e-5 -> 2e-4)",
+  "scope": "tiny systems (n <= 16, direct pair sums). Error grows with the number of accumulated pair terms; recalibrate before using on larger systems",
+  "status": "threshold proposed by Claude, approved by user on 2026-11-02",
+  "notes": "Even Precision=double on these platforms leaves ~1e-7 relative energy error (fp64 only at the final step), so GPU platforms are never compared under the float64 contract (m1_parity_v1, 1e-10)"
+}

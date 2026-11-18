@@ -18,8 +18,16 @@ Merge update (2026-10-30): the active C++ OpenMM plugin is in
 The M1 snapshot passed its 83 CUDA checks; the M2 common-layer refactor remains
 unbuilt and untested. See `experiments/2026-10-30_M2_validation/README.md`.
 
+Update (2026-11-11): the openmm-kokkos plugin source is now tracked in the repository
+(`projects/openmm-kokkos/` — neighbor-pair CUDA backend, kernel registration, reference
+backends, tests and bench scripts; third-party sources, builds and benchmark artifacts stay
+local). Neighbor-list design in `docs/NEIGHBOR_LIST_DESIGN.md`; neighbor pairs/perf RESULTS
+under `experiments/`.
+
 - Architecture design: `MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - Construction plan: `MOLINK_CONSTRUCTION_PLAN_v0.1.md`
+- KERNELCRAFT design suite (intra-step GPU execution-graph compiler;
+  design stage, zero code): `docs/KERNELCRAFT_DESIGN_SUITE.md`
 - Deliverables and audits: `docs/` (baseline audit, AOT dependency audit,
   OpenMM hook map, handoff execution plan)
 
@@ -71,7 +79,7 @@ python bench/analyze.py report.nsys-rep --out runs/analysis.json
 - AOTInductor dependency audit: a pure C++ loader runs anchor2.pt2 with no Python process (4e-15 vs the numpy gold standard); artifacts have no libpython dependency but hard-link libtorch — see `docs/AOT_DEPENDENCY_AUDIT.md`.
 - Variants B (CUDA Graphs) and C/D/E: pending GPU nodes / later phases. OpenMM plugin adapters remain skeletons.
 
-GPU-node task package (T7) lives in `docs/HANDOFF_EXECUTION_PLAN.md` §3-T7.
+GPU-node task package (T7) lives in `docs/archive/handoffs/HANDOFF_EXECUTION_PLAN.md` §3-T7 (sealed 2026-11-16; current status: `docs/INDEX.md`).
 
 ## License
 

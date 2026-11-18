@@ -12,8 +12,14 @@ MOLINK 探索分子模拟的 CPU/GPU 异构执行:把体系切成模块(例如 G
 `adapters/openmm_plugin/` 是已停用的历史骨架。M1 搬迁验证为 CUDA 83/83；
 M2 抽公共层后仍未编译、未运行。验证入口见 `experiments/2026-10-30_M2_validation/README.md`。
 
+更新（2026-11-11）:openmm-kokkos 插件源码已入库（`projects/openmm-kokkos/`——neighbor-pair
+CUDA 后端、kernel 注册、reference 后端、测试与基准脚本;第三方源码、构建产物与基准体系留本地）。
+邻居表设计见 `docs/NEIGHBOR_LIST_DESIGN.md`;neighbor pairs/perf 的 RESULTS 在 `experiments/`。
+
 - 架构设计:`MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - 施工计划:`MOLINK_CONSTRUCTION_PLAN_v0.1.md`
+- KERNELCRAFT 设计套件(step 内 GPU 执行图编译器;仅设计阶段,零代码):
+  `docs/KERNELCRAFT_DESIGN_SUITE.md`
 - 交付物与审计:`docs/`(基线审计、AOT 依赖实证、OpenMM hook 侦察、交接执行计划)
 
 ## 目录
@@ -64,7 +70,7 @@ python bench/analyze.py report.nsys-rep --out runs/analysis.json
 - AOTInductor 依赖实证:纯 C++ 加载器跑通 anchor2.pt2(无 Python 进程,对 numpy 金标准偏差 4e-15);产物无 libpython 依赖但硬链 libtorch——见 `docs/AOT_DEPENDENCY_AUDIT.md`。
 - 变体 B(CUDA Graphs)与 C/D/E:待 GPU 节点 / 后续阶段。OpenMM 插件 adapters 仍是骨架。
 
-GPU 节点任务包(T7)见 `docs/HANDOFF_EXECUTION_PLAN.md` §3-T7。
+GPU 节点任务包(T7)见 `docs/archive/handoffs/HANDOFF_EXECUTION_PLAN.md` §3-T7(2026-11-16 已封存;现状见 `docs/INDEX.md`)。
 
 ## 许可证
 

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+cache/
+.venv/
+*.egg-info/
+
+# 2026-11-11: local drafts, run logs and preprint drafts (paper material stays local)
+.commit_drafts/
+experiments/**/*.log
+evidence/**/*.log
+docs/PREPRINT_*

@@ -1,0 +1,14 @@
+{
+  "policy_id": "m4_parity_v1",
+  "description": "NumPy reference vs JAX (CPU, x64) cross-backend parity, per-term and total; includes autograd force consistency",
+  "energy_metric": "max over terms |E_ref - E_jax| / max(|E_ref|, 1.0 kJ/mol)",
+  "force_metric": "max over components |F_ref - F_jax| / max(max|F_ref|, 1.0 kJ/mol/nm)",
+  "threshold": 1e-09,
+  "autograd_metric": "max |F_jax + jax.grad(U)(q)| / max(max|F_jax|, 1.0)",
+  "autograd_threshold": 1e-08,
+  "calibrated_on": "corpus + demo (lambda 0/0.5/1) + randomized systems, vacuum and PBC (2026-10-26), jax 0.10.2 CPU x64",
+  "measured_max_energy_residual": 1.32e-15,
+  "measured_max_force_residual": 1.05e-15,
+  "measured_max_autograd_residual": 2.12e-16,
+  "notes": "calibrated over n=2..6 randomized systems (vacuum+PBC, with/without lambda); residuals at machine-epsilon level"
+}

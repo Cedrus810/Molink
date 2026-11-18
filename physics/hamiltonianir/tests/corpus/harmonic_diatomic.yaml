@@ -1,0 +1,17 @@
+schema_version: "0.1"
+name: harmonic_diatomic
+particles:
+  - {id: A, species: X, mass: [10.0, u], charge: [0.0, e]}
+  - {id: B, species: Y, mass: [12.0, u], charge: [0.0, e]}
+parameters:
+  - {name: bond_k, value: [500.0, kJ/mol/nm**2]}
+  - {name: bond_r0, value: [0.15, nm]}
+topology:
+  bonds:
+    - {a: A, b: B}
+boundary: {type: vacuum}
+energy_terms:
+  - name: bond
+    operator: harmonic_bond
+    selection: {kind: topology_bonds}
+    parameter_refs: [bond_k, bond_r0]

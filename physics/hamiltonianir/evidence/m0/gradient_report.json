@@ -1,0 +1,188 @@
+{
+  "cases": {
+    "harmonic_diatomic": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "__total__": 2.355567592837927e-11,
+            "bond": 2.355567592837927e-11
+          },
+          "threshold": 1e-06
+        },
+        "rule": "force_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": false,
+        "message": "system declares no lambda-scaled terms",
+        "metrics": {},
+        "rule": "lambda_gradient_consistency",
+        "status": "not_applicable",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "energy_rel_diff": 3.700743415417189e-15,
+          "force_rel_diff": 1.7763568394002505e-15,
+          "thresholds": {
+            "energy": 1e-10,
+            "force": 1e-08
+          }
+        },
+        "rule": "translation_invariance",
+        "status": "pass",
+        "tolerance_policy_id": null
+      }
+    ],
+    "lj_cluster_lambda": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "__total__": 1.4253737407945098e-10,
+            "bonds": 1.3196552483438565e-10,
+            "coul": 6.209329962907243e-11,
+            "lj": 4.591302338319281e-11
+          },
+          "threshold": 1e-06
+        },
+        "rule": "force_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "lj": 9.414691248821327e-13
+          },
+          "threshold": 1e-06
+        },
+        "rule": "lambda_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "energy_rel_diff": 0.0,
+          "force_rel_diff": 1.7800024405626897e-16,
+          "thresholds": {
+            "energy": 1e-10,
+            "force": 1e-08
+          }
+        },
+        "rule": "translation_invariance",
+        "status": "pass",
+        "tolerance_policy_id": null
+      }
+    ],
+    "lj_dimer": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "__total__": 1.1458915195315714e-11,
+            "lj": 1.1458915195315714e-11
+          },
+          "threshold": 1e-06
+        },
+        "rule": "force_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": false,
+        "message": "system declares no lambda-scaled terms",
+        "metrics": {},
+        "rule": "lambda_gradient_consistency",
+        "status": "not_applicable",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "energy_rel_diff": 0.0,
+          "force_rel_diff": 0.0,
+          "thresholds": {
+            "energy": 1e-10,
+            "force": 1e-08
+          }
+        },
+        "rule": "translation_invariance",
+        "status": "pass",
+        "tolerance_policy_id": null
+      }
+    ],
+    "m0_demo": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "__total__": 1.690976809309575e-11,
+            "bonds": 1.6540102620865582e-12,
+            "coulomb": 1.7816348203842375e-11,
+            "lj": 8.759659664292485e-13
+          },
+          "threshold": 1e-06
+        },
+        "rule": "force_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "lj": 9.236361675490912e-14
+          },
+          "threshold": 1e-06
+        },
+        "rule": "lambda_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "energy_rel_diff": 0.0,
+          "force_rel_diff": 1.3089252755276334e-15,
+          "thresholds": {
+            "energy": 1e-10,
+            "force": 1e-08
+          }
+        },
+        "rule": "translation_invariance",
+        "status": "pass",
+        "tolerance_policy_id": null
+      }
+    ]
+  },
+  "randomized_worst_scaled_residual": 5.860017427919346e-10,
+  "tolerance_policy": "tolerance_policies/force_fd_v1.json"
+}

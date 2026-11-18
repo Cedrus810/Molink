@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hamiltonianir"
+version = "0.0.1"
+description = "A compilable, verifiable molecular simulation system centered on a physical-semantics IR"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "pydantic>=2",
+    "pyyaml",
+    "pint",
+    "click",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis"]
+
+# NOTE (construction plan §1.2): zero-install development mode.
+# The package is NEVER installed into the shared conda env; tests import it
+# via pythonpath=src below, and the CLI runs via PYTHONPATH=src or ./hamir.
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"

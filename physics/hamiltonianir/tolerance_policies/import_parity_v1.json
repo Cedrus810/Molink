@@ -1,0 +1,16 @@
+{
+  "policy_id": "import_parity_v1",
+  "description": "ADR-005 imported OpenMM System: NumPy reference evaluation of the table operators vs the same System on the OpenMM Reference platform (float64), per force",
+  "energy_metric": "|E_omm - E_ours| / max(|E_omm|, 1.0 kJ/mol)",
+  "force_metric": "max over components |F_omm - F_ours| / max(max|F_omm|, 1.0 kJ/mol/nm)",
+  "energy_threshold": 1e-10,
+  "force_threshold": 1e-10,
+  "noise_scale": "float64 eps 2.2e-16; the nonbonded term of S4 sums ~1.68e6 pair contributions with strong cancellation (|E| ~ 2.3e4 kJ/mol), so the measured energy residual sits near 1e-13",
+  "calibrated_on": "S4 (JAXPBSA, 1835 atoms) canonical geometry + 4 Gaussian-perturbed geometries (sigma 0.005 nm, seed 20261116) and 10 synthetic chains (tests/openmm_synthetic.py, seeds 0-9, random torsion phases); openmm 8.5.2 Reference, kasuga01, 2026-11-16; experiments/2026-11-16_adr005_import/results.json",
+  "measured_max_energy_residual": 1.03e-13,
+  "measured_max_force_residual": 6.56e-15,
+  "measured_max_fd_residual": 1.64e-09,
+  "threshold_rule": "about 1000x the measured worst energy residual; the same 1e-10 as m1_parity_v1",
+  "scope": "vacuum, NoCutoff, the four ADR-005 v0.1 force kinds, systems up to ~2e3 atoms; recalibrate for larger systems or new force kinds",
+  "notes": "the imported nonbonded term declares OpenMM's own Coulomb constant (138.93545764438198 in 8.5.2), which since 2026-11-16 is also the project constant (it was 138.935456 before)"
+}

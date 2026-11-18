@@ -1,0 +1,62 @@
+{
+  "passes": [
+    {
+      "after_ir_hash": "13d0898df5ca6e5a4728b7b2909ba11f49460cb685f30886f799831b356d6b2b",
+      "applied": true,
+      "before_ir_hash": "13d0898df5ca6e5a4728b7b2909ba11f49460cb685f30886f799831b356d6b2b",
+      "details": {
+        "removed_terms": []
+      },
+      "numerical_notes": "verified bitwise-identical on provided positions",
+      "pass_id": "dead_term_elimination",
+      "pass_version": "1.0",
+      "refused_reason": null,
+      "reversible": true,
+      "semantic_equivalence": "bitwise_identical",
+      "validation_suite_ids": [
+        "tests/unit/test_passes.py",
+        "tests/properties/test_force_gradient.py"
+      ]
+    },
+    {
+      "after_ir_hash": "13d0898df5ca6e5a4728b7b2909ba11f49460cb685f30886f799831b356d6b2b",
+      "applied": true,
+      "before_ir_hash": "13d0898df5ca6e5a4728b7b2909ba11f49460cb685f30886f799831b356d6b2b",
+      "details": {
+        "deduped_exclusion_entries": 0
+      },
+      "numerical_notes": "verified bitwise-identical on provided positions",
+      "pass_id": "exclusion_dedup",
+      "pass_version": "1.0",
+      "refused_reason": null,
+      "reversible": true,
+      "semantic_equivalence": "bitwise_identical",
+      "validation_suite_ids": [
+        "tests/unit/test_passes.py",
+        "tests/properties/test_force_gradient.py"
+      ]
+    },
+    {
+      "after_ir_hash": "13d0898df5ca6e5a4728b7b2909ba11f49460cb685f30886f799831b356d6b2b",
+      "applied": true,
+      "before_ir_hash": "13d0898df5ca6e5a4728b7b2909ba11f49460cb685f30886f799831b356d6b2b",
+      "details": {
+        "reordered_terms": [
+          "lj",
+          "coulomb"
+        ]
+      },
+      "numerical_notes": "verified bitwise-identical on provided positions",
+      "pass_id": "pair_order_canonicalization",
+      "pass_version": "1.0",
+      "refused_reason": null,
+      "reversible": true,
+      "semantic_equivalence": "bitwise_identical",
+      "validation_suite_ids": [
+        "tests/unit/test_passes.py",
+        "tests/properties/test_force_gradient.py"
+      ]
+    }
+  ],
+  "schema_version": "0.1"
+}

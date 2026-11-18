@@ -1,0 +1,107 @@
+{
+  "passes": [
+    {
+      "after_ir_hash": "969d203a32418dcf8420f806c938406d4f73904bc230215dd5518cd2cbc5929f",
+      "applied": true,
+      "before_ir_hash": "969d203a32418dcf8420f806c938406d4f73904bc230215dd5518cd2cbc5929f",
+      "details": {
+        "equivalence_evidence": {
+          "kind": "structural_argument_plus_numeric_witness",
+          "lambda_points": [
+            {
+              "q": 0.5
+            },
+            {
+              "q": 0.0
+            },
+            {
+              "q": 1.0
+            }
+          ],
+          "n_position_sets": 1
+        },
+        "removed_terms": []
+      },
+      "numerical_notes": "verified bitwise-identical (energy, forces, per-term, dU/dlambda) at the provided positions and 3 lambda point(s) incl. endpoints",
+      "pass_id": "dead_term_elimination",
+      "pass_version": "1.0",
+      "refused_reason": null,
+      "reversible": true,
+      "semantic_equivalence": "bitwise_identical",
+      "validation_suite_ids": [
+        "tests/unit/test_passes.py",
+        "tests/properties/test_force_gradient.py"
+      ]
+    },
+    {
+      "after_ir_hash": "969d203a32418dcf8420f806c938406d4f73904bc230215dd5518cd2cbc5929f",
+      "applied": true,
+      "before_ir_hash": "969d203a32418dcf8420f806c938406d4f73904bc230215dd5518cd2cbc5929f",
+      "details": {
+        "deduped_exclusion_entries": 0,
+        "equivalence_evidence": {
+          "kind": "structural_argument_plus_numeric_witness",
+          "lambda_points": [
+            {
+              "q": 0.5
+            },
+            {
+              "q": 0.0
+            },
+            {
+              "q": 1.0
+            }
+          ],
+          "n_position_sets": 1
+        }
+      },
+      "numerical_notes": "verified bitwise-identical (energy, forces, per-term, dU/dlambda) at the provided positions and 3 lambda point(s) incl. endpoints",
+      "pass_id": "exclusion_dedup",
+      "pass_version": "1.0",
+      "refused_reason": null,
+      "reversible": true,
+      "semantic_equivalence": "bitwise_identical",
+      "validation_suite_ids": [
+        "tests/unit/test_passes.py",
+        "tests/properties/test_force_gradient.py"
+      ]
+    },
+    {
+      "after_ir_hash": "969d203a32418dcf8420f806c938406d4f73904bc230215dd5518cd2cbc5929f",
+      "applied": true,
+      "before_ir_hash": "969d203a32418dcf8420f806c938406d4f73904bc230215dd5518cd2cbc5929f",
+      "details": {
+        "equivalence_evidence": {
+          "kind": "structural_argument_plus_numeric_witness",
+          "lambda_points": [
+            {
+              "q": 0.5
+            },
+            {
+              "q": 0.0
+            },
+            {
+              "q": 1.0
+            }
+          ],
+          "n_position_sets": 1
+        },
+        "reordered_terms": [
+          "lj",
+          "coulomb"
+        ]
+      },
+      "numerical_notes": "verified bitwise-identical (energy, forces, per-term, dU/dlambda) at the provided positions and 3 lambda point(s) incl. endpoints",
+      "pass_id": "pair_order_canonicalization",
+      "pass_version": "1.0",
+      "refused_reason": null,
+      "reversible": true,
+      "semantic_equivalence": "bitwise_identical",
+      "validation_suite_ids": [
+        "tests/unit/test_passes.py",
+        "tests/properties/test_force_gradient.py"
+      ]
+    }
+  ],
+  "schema_version": "0.1"
+}

@@ -1,0 +1,191 @@
+{
+  "backend": "openmm 8.5.2 CPU, CustomBondForce pairwise adapter (ADR-002)",
+  "cases": [
+    {
+      "case": "m0_demo_pbc",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "coulomb": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "lj": {
+          "energy": 0.0,
+          "force": 2.7755575615628914e-17
+        }
+      },
+      "worst_energy_residual": 0.0,
+      "worst_force_residual": 2.7755575615628914e-17
+    },
+    {
+      "case": "m0_demo_lam0",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "coulomb": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "lj": {
+          "energy": 0.0,
+          "force": 0.0
+        }
+      },
+      "worst_energy_residual": 0.0,
+      "worst_force_residual": 0.0
+    },
+    {
+      "case": "m0_demo_lam1",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "coulomb": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "lj": {
+          "energy": 0.0,
+          "force": 5.551115123125783e-17
+        }
+      },
+      "worst_energy_residual": 0.0,
+      "worst_force_residual": 5.551115123125783e-17
+    },
+    {
+      "case": "harmonic_diatomic",
+      "pass": true,
+      "per_term": {
+        "bond": {
+          "energy": 5.551115123125783e-17,
+          "force": 1.1842378929335003e-16
+        }
+      },
+      "worst_energy_residual": 5.551115123125783e-17,
+      "worst_force_residual": 1.1842378929335003e-16
+    },
+    {
+      "case": "lj_dimer",
+      "pass": true,
+      "per_term": {
+        "lj": {
+          "energy": 2.7755575615628914e-17,
+          "force": 1.2212453270876722e-15
+        }
+      },
+      "worst_energy_residual": 2.7755575615628914e-17,
+      "worst_force_residual": 1.2212453270876722e-15
+    },
+    {
+      "case": "lj_cluster_lambda",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 2.17203603973561e-16
+        },
+        "coul": {
+          "energy": 0.0,
+          "force": 4.2481444253413566e-17
+        },
+        "lj": {
+          "energy": 0.0,
+          "force": 3.7470027081099033e-16
+        }
+      },
+      "worst_energy_residual": 0.0,
+      "worst_force_residual": 3.7470027081099033e-16
+    },
+    {
+      "case": "random_2_0_True_False",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "coul": {
+          "energy": 0.0,
+          "force": 1.2151809218436304e-16
+        },
+        "lj": {
+          "energy": 2.710505431213761e-20,
+          "force": 2.168404344971009e-19
+        }
+      },
+      "worst_energy_residual": 2.710505431213761e-20,
+      "worst_force_residual": 1.2151809218436304e-16
+    },
+    {
+      "case": "random_3_11_True_True",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 3.8664211530727816e-17
+        },
+        "coul": {
+          "energy": 0.0,
+          "force": 7.453832037615323e-17
+        },
+        "lj": {
+          "energy": 1.3552527156068805e-20,
+          "force": 1.3552527156068805e-20
+        }
+      },
+      "worst_energy_residual": 1.3552527156068805e-20,
+      "worst_force_residual": 7.453832037615323e-17
+    },
+    {
+      "case": "random_5_5_False_False",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 1.0758384693838769e-16
+        },
+        "coul": {
+          "energy": 0.0,
+          "force": 0.0
+        },
+        "lj": {
+          "energy": 1.3877787807814457e-17,
+          "force": 1.1102230246251565e-16
+        }
+      },
+      "worst_energy_residual": 1.3877787807814457e-17,
+      "worst_force_residual": 1.1102230246251565e-16
+    },
+    {
+      "case": "random_6_99_True_False",
+      "pass": true,
+      "per_term": {
+        "bonds": {
+          "energy": 0.0,
+          "force": 9.675298607995886e-17
+        },
+        "coul": {
+          "energy": 0.0,
+          "force": 1.2526565004919717e-16
+        },
+        "lj": {
+          "energy": 8.673617379884035e-19,
+          "force": 8.673617379884035e-19
+        }
+      },
+      "worst_energy_residual": 8.673617379884035e-19,
+      "worst_force_residual": 1.2526565004919717e-16
+    }
+  ],
+  "policy": "tolerance_policies/m1_parity_v1.json",
+  "schema_version": "0.1"
+}

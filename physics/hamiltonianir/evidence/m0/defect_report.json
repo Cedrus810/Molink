@@ -1,0 +1,202 @@
+{
+  "schema_version": "0.1",
+  "sign_flip_report": {
+    "backend": "numpy_ref",
+    "backend_version": "hamiltonianir=0.0.1 numpy=2.4.6",
+    "checks": [
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "checked_terms": 3
+        },
+        "rule": "units_consistency",
+        "status": "pass",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "checked_terms": 3
+        },
+        "rule": "parameter_refs_resolved",
+        "status": "pass",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "F = -grad U violated",
+        "metrics": {
+          "failing": {
+            "__total__": 0.0003101136762421584,
+            "bonds": 0.3249670075724952
+          },
+          "nonfinite_observables": [],
+          "residuals": {
+            "__total__": 0.0003101136762421584,
+            "bonds": 0.3249670075724952,
+            "coulomb": 1.7816348203842375e-11,
+            "lj": 8.759659664292485e-13
+          },
+          "threshold": 1e-06
+        },
+        "rule": "force_gradient_consistency",
+        "status": "fail",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "failing": {},
+          "nonfinite_observables": [],
+          "residuals": {
+            "lj": 9.236361675490912e-14
+          },
+          "threshold": 1e-06
+        },
+        "rule": "lambda_gradient_consistency",
+        "status": "pass",
+        "tolerance_policy_id": "force_fd_v1"
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "energy_rel_diff": 0.0,
+          "force_rel_diff": 1.3088089360601889e-15,
+          "thresholds": {
+            "energy": 1e-10,
+            "force": 1e-08
+          }
+        },
+        "rule": "translation_invariance",
+        "status": "pass",
+        "tolerance_policy_id": null
+      }
+    ],
+    "environment": {
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "packages": {
+        "click": "8.4.2",
+        "hypothesis": "6.170.9",
+        "jax": "0.11.1",
+        "numpy": "2.4.6",
+        "openmm": "8.5.2",
+        "pint": "0.25.3",
+        "pydantic": "2.13.5",
+        "pytest": "9.1.1",
+        "pyyaml": "6.0.3",
+        "scipy": "1.17.1"
+      },
+      "python": "3.12.13"
+    },
+    "environment_id": "ce412a08abd0d0d3627e8f3e35fd2b9469f317f7b258778ea9530ae676751c88",
+    "physical_ir_hash": "06d23f2124244fcb3a071b6f058f177aa64615c27bef54eddfaaafa85cc5e23e",
+    "precision_policy": "float64",
+    "schema_version": "0.1",
+    "status": "fail"
+  },
+  "summary": {
+    "defect_A_force_sign_flip": {
+      "detected": true,
+      "injection": "sign_flip:bonds",
+      "localized_to": "bonds"
+    },
+    "defect_B_unit_dimension": {
+      "detected": true,
+      "error_code": "HI-UNT-001",
+      "injection": "unit_dim:bond_k=kJ/mol"
+    },
+    "defect_C_dangling_reference": {
+      "code": "HI-REF-001",
+      "detected": true,
+      "message": "term 'bonds': unknown parameter 'ghost'"
+    },
+    "false_positive_control": {
+      "clean_system_all_pass": true
+    }
+  },
+  "unit_dim_report": {
+    "backend": "numpy_ref",
+    "backend_version": "hamiltonianir=0.0.1 numpy=2.4.6",
+    "checks": [
+      {
+        "applicable": true,
+        "message": "one or more terms fail their operator contract",
+        "metrics": {
+          "errors": {
+            "bonds": {
+              "code": "HI-UNT-001",
+              "message": "term 'bonds' parameter 'bond_k' (contract 'k'): unit 'kJ/mol' has dimension [mass] * [length] ** 2 / [time] ** 2 / [substance], expected the dimension of 'kJ/mol/nm**2' ([mass] / [time] ** 2 / [substance])"
+            }
+          },
+          "failing_terms": [
+            "bonds"
+          ]
+        },
+        "rule": "units_consistency",
+        "status": "fail",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "",
+        "metrics": {
+          "checked_terms": 3
+        },
+        "rule": "parameter_refs_resolved",
+        "status": "pass",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "structural rules failed; physical rules not run",
+        "metrics": {},
+        "rule": "force_gradient_consistency",
+        "status": "not_applicable",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "structural rules failed; physical rules not run",
+        "metrics": {},
+        "rule": "lambda_gradient_consistency",
+        "status": "not_applicable",
+        "tolerance_policy_id": null
+      },
+      {
+        "applicable": true,
+        "message": "structural rules failed; physical rules not run",
+        "metrics": {},
+        "rule": "translation_invariance",
+        "status": "not_applicable",
+        "tolerance_policy_id": null
+      }
+    ],
+    "environment": {
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "packages": {
+        "click": "8.4.2",
+        "hypothesis": "6.170.9",
+        "jax": "0.11.1",
+        "numpy": "2.4.6",
+        "openmm": "8.5.2",
+        "pint": "0.25.3",
+        "pydantic": "2.13.5",
+        "pytest": "9.1.1",
+        "pyyaml": "6.0.3",
+        "scipy": "1.17.1"
+      },
+      "python": "3.12.13"
+    },
+    "environment_id": "ce412a08abd0d0d3627e8f3e35fd2b9469f317f7b258778ea9530ae676751c88",
+    "physical_ir_hash": "06d23f2124244fcb3a071b6f058f177aa64615c27bef54eddfaaafa85cc5e23e",
+    "precision_policy": "float64",
+    "schema_version": "0.1",
+    "status": "fail"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "matrix": {
+    "angles/dihedrals": "not supported anywhere (HI-CAP-001 at doc load)",
+    "coulomb_direct": {
+      "jax": "full (direct, no PME)",
+      "numpy_ref": "full (direct, no PME)",
+      "openmm": "full (direct, no PME)"
+    },
+    "cutoffs/switch/PME/1-4 scaling": "not supported (HI-CAP-001/003/004)",
+    "harmonic_bond": {
+      "jax": "full",
+      "numpy_ref": "full",
+      "openmm": "full"
+    },
+    "lennard_jones": {
+      "jax": "full (no cutoff)",
+      "numpy_ref": "full (no cutoff)",
+      "openmm": "full (no cutoff, pairwise CustomBondForce)"
+    },
+    "linear_lambda": {
+      "jax": "full (endpoint mix)",
+      "numpy_ref": "full",
+      "openmm": "full (endpoint mix)"
+    },
+    "orthorhombic_min_image_pbc": {
+      "jax": "full (round() min-image)",
+      "numpy_ref": "full",
+      "openmm": "full (usesPBC per-pair)"
+    },
+    "softcore lambda": "not supported (HI-CAP-002)",
+    "triclinic cells": "not supported (HI-SEM-001)",
+    "vacuum": {
+      "jax": "full",
+      "numpy_ref": "full",
+      "openmm": "full"
+    }
+  },
+  "refusal_error_codes": {
+    "doc_load": "HI-CAP-001",
+    "jax": "HI-CAP-004",
+    "numpy_ref": null,
+    "openmm": "HI-CAP-003"
+  },
+  "schema_version": "0.1"
+}

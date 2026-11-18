@@ -1,0 +1,56 @@
+# CI for HamiltonianIR.
+# NOTE: this repository has no git remote yet (construction ran without any
+# git operations per user rule). This workflow activates automatically once
+# the repo is pushed to GitHub; nothing here was executed locally.
+# Dependency note: openmm and jax are installed from PyPI (manylinux wheels).
+# If the openmm wheel is unavailable for a runner image, switch that install
+# line to conda-forge via micromamba.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  JAX_PLATFORMS: cpu          # CI runners have no GPU; keep jax on CPU
+  FORCE_COLOR: "0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies (no package install of hamiltonianir itself)
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy pydantic pyyaml pint click pytest hypothesis
+          pip install openmm || echo "openmm wheel unavailable; cross_backend tests will skip"
+          pip install "jax[cpu]" || pip install jax || echo "jax unavailable; jax tests will skip"
+
+      - name: Full test suite (zero-install, pythonpath=src)
+        run: python -m pytest tests -q
+
+      - name: Schema export drift guard
+        run: python scripts/export_schema.py --check
+
+      - name: Evidence determinism (build M0 evidence twice, expect identical)
+        run: |
+          python scripts/make_m0_evidence.py
+          cp evidence/m0/manifest.json /tmp/manifest_run1.json
+          python scripts/make_m0_evidence.py
+          diff /tmp/manifest_run1.json evidence/m0/manifest.json
+
+      - name: Environment fingerprint determinism
+        run: |
+          python scripts/env_fingerprint.py
+          cp reproducibility/manifest.json /tmp/fp1.json
+          python scripts/env_fingerprint.py
+          diff /tmp/fp1.json reproducibility/manifest.json

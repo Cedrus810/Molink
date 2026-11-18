@@ -1,0 +1,38 @@
+{
+  "expected_failure": {
+    "rule": "force_gradient_consistency",
+    "term": "bonds"
+  },
+  "inject_defect": "sign_flip:bonds",
+  "lambdas": {
+    "q": 0.5
+  },
+  "positions": [
+    [
+      1.2759182,
+      1.3088007,
+      1.25
+    ],
+    [
+      1.1240818,
+      1.3088007,
+      1.25
+    ],
+    [
+      1.2,
+      1.25,
+      1.25
+    ],
+    [
+      2.0,
+      1.25,
+      1.25
+    ]
+  ],
+  "rules": [
+    "force_gradient_consistency"
+  ],
+  "schema_version": "0.1",
+  "system_file": "/home/ruigengji/HamiltonianIR/examples/m0_demo.json",
+  "system_hash": "06d23f2124244fcb3a071b6f058f177aa64615c27bef54eddfaaafa85cc5e23e"
+}

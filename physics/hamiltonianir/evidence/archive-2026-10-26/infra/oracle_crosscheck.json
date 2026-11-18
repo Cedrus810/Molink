@@ -1,0 +1,54 @@
+{
+  "all_pass": true,
+  "fuzz_cases": [
+    {
+      "energy_residual": 3.1713845075268813e-16,
+      "pass": true,
+      "seed": 3
+    },
+    {
+      "energy_residual": 0.0,
+      "pass": true,
+      "seed": 17
+    },
+    {
+      "energy_residual": 1.9274745986104577e-16,
+      "pass": true,
+      "seed": 91
+    }
+  ],
+  "helper_cases": [
+    {
+      "case": "random_2_0_True_False",
+      "energy_residual": 0.0,
+      "force_fd_residual": 8.713808846413068e-11,
+      "pass": true
+    },
+    {
+      "case": "random_4_42_False_False",
+      "energy_residual": 1.9765262117695172e-16,
+      "force_fd_residual": 2.8748908472057827e-11,
+      "pass": true
+    },
+    {
+      "case": "random_5_33_True_True",
+      "energy_residual": 2.0402746240067102e-16,
+      "force_fd_residual": 5.300241809230594e-10,
+      "pass": true
+    },
+    {
+      "case": "random_6_99_True_False",
+      "energy_residual": 1.9199328891494329e-16,
+      "force_fd_residual": 8.734392752157532e-10,
+      "pass": true
+    },
+    {
+      "case": "random_6_7_False_True",
+      "energy_residual": 2.0189077920210441e-16,
+      "force_fd_residual": 5.869014879238868e-10,
+      "pass": true
+    }
+  ],
+  "note": "tests/oracle.py has no imports from the package under test; anchors the shared generator against same-source-same-error",
+  "schema_version": "0.1"
+}

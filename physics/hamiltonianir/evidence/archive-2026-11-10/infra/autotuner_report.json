@@ -1,0 +1,52 @@
+{
+  "broken_candidate_rejected": true,
+  "decision_reproducible": true,
+  "first_run": {
+    "cache_hit": false,
+    "cache_key": "a2c72dc3639b069a5decbb3203e82fead40e5e7a0af30c6942c2770d53345266",
+    "candidates": [
+      {
+        "energy_residual": 1.0,
+        "force_residual": 2.0,
+        "name": "broken_fast_probe",
+        "status": "rejected_by_gate"
+      },
+      {
+        "energy_residual": 0.0,
+        "force_residual": 0.0,
+        "name": "numpy_ref",
+        "status": "ok"
+      },
+      {
+        "energy_residual": 0.0,
+        "force_residual": 8.485595013564477e-17,
+        "name": "openmm/CPU",
+        "status": "ok"
+      },
+      {
+        "energy_residual": 0.0,
+        "force_residual": 8.485595013564477e-17,
+        "name": "openmm/Reference",
+        "status": "ok"
+      },
+      {
+        "energy_residual": 4.0805492480134214e-16,
+        "force_residual": 1.6971190027128954e-16,
+        "name": "jax/eager",
+        "status": "ok"
+      },
+      {
+        "energy_residual": 2.0402746240067107e-16,
+        "force_residual": 2.1213987533911193e-16,
+        "name": "jax/jit",
+        "status": "ok"
+      }
+    ],
+    "chosen": "openmm/Reference",
+    "fallback_used": false
+  },
+  "gate_policy": "tolerance_policies/autotune_gate_v1.json",
+  "note": "timing values are measurements (kept in cache/autotune/decisions.json), not evidence",
+  "schema_version": "0.1",
+  "second_run_cache_hit": true
+}
