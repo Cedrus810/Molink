@@ -4,17 +4,17 @@
 > `RFC §n`)+ 套件索引([KERNELCRAFT_DESIGN_SUITE.md](KERNELCRAFT_DESIGN_SUITE.md),
 > 词汇一律对齐 MOLINK)。本文把 RFC PART II/PART V 落到 **V0 可开工粒度**。
 >
-> 状态:设计稿,零代码。
+> 状态:已实现(批次 0–6,2026-11-12/13);验收见 `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。
 
 ## 0. 定位与边界
 
 - **输入**:已定义好的物理任务(Hamiltonian、状态变量、积分器、观测)+ 算子
   能力声明。V0 阶段以**手工对齐的 typed step spec**(JSON/YAML)进入;
   从 MOLINK module manifest 自动导出属后续版本,不阻塞 V0。
-- **输出**:单个 MD step 的设备端执行计划(提案)+ 可执行 trace。
-- **调度权**(套件索引 §2):KERNELCRAFT 产出提案,MOLINK 链接器持有
-  最终调度权;V0 独立原型阶段自己解释自己的提案(见 §3),接入 MOLINK
-  Scheduling IR 是 V1+ 的事,但 V0 的 IR 节点必须**可无损映射**到
+- **输出**:单个 MD step 的设备端执行计划 + 可执行 trace。
+- **在 MOLINK 中的位置**(套件索引 §2):KERNELCRAFT 是 MOLINK 的一个模块,
+  无主从(用户 2026-11-13)。V0 自带最小执行循环执行自己的计划(见 §3),
+  接入 MOLINK Scheduling IR 是 V1+ 的事,但 V0 的 IR 节点必须**可无损映射**到
   Task/Edge/Buffer(ARCH §6.2)。
 - **非目标**(RFC §0.1):重定义势能、替换 HamiltonianIR、复刻完整
   OpenMM/GROMACS、仅仅包装 CUDA Graphs。
@@ -94,7 +94,7 @@ Parse/Import                        [V0 ✓ step spec JSON/YAML]
 全量树见 RFC §12;V0 只建以下子集,其余目录到对应版本再建:
 
 ```text
-kernelcraft/                   # V0 建议落点 compiler/kernelcraft/(待用户确认)
+kernelcraft/                   # 落点 compiler/kernelcraft/(已定,ADR O-1)
   api/                         # typed step spec、算子注册表、IR 节点、诊断码(05)
   frontends/                   # step spec parser(含 L0 contract 块;05)
   ir/                          # Step IR / Operator IR 节点定义(06 §1)
@@ -118,7 +118,7 @@ kernelcraft/                   # V0 建议落点 compiler/kernelcraft/(待用户
 | A-5 | Python 不进每-step 关键路径 | RFC §12.1 |
 | A-6 | 不建 LLVM/MLIR/Triton 多套同义实现(与 molink ADR-002 同方向) | RFC §12.1;molink compiler/ 占位说明 |
 | A-7 | `CUDA_ARCHITECTURES` 可配置;构建/缓存键含架构、toolkit、编译器、IR/pass 版本、精度策略(对齐 ARCH §9.3) | RFC §12.1 |
-| A-8 | V0 的 IR/分析/Verifier 实现语言:**开放决策**(建议 Python,见套件索引 §4.2),执行器 CUDA C++;定案须 ADR | 冲突清单 2 |
+| A-8 | V0 的 IR/分析/Verifier 实现语言:**已定 Python**,执行器 CUDA C++(用户 2026-11-12,`docs/ADR_2026-11-12_KERNELCRAFT_V0_KICKOFF.md` O-2) | 冲突清单 2 |
 
 ## 7. 与后续版本的接口预留
 

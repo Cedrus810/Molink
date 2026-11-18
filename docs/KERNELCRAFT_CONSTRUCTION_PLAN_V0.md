@@ -4,7 +4,21 @@
 > step spec [05](KERNELCRAFT_STEP_SPEC_V0.md)、IR/pass [06](KERNELCRAFT_IR_MODEL_V0.md)。
 > 本文是 RFC V0 的执行展开,体例沿本仓 `MOLINK_CONSTRUCTION_PLAN_v0.1.md`。
 >
-> 状态:**施工中**(批次 0–2 完成,2026-11-12/13;批次 3/4/6 等 §2 GPU 前提)。
+> 状态:**施工中**(批次 0–2 完成,2026-11-12/13;批次 3 完成 2026-11-13:CPU
+> float64 oracle `<kc>/operators/oracle/`、CUDA kernel `<kc>/backends/cuda/`(sm_75/86/89/120
+> 一架构一份),测试 `<kc>/tests/oracle/`、`<kc>/tests/kernels/`,已在 sm_75(2080 Ti)
+> 与 sm_120(5090)上运行通过,sm_86/89 只编译,证据 `experiments/2026-11-13_kernelcraft_v0_batch3/RESULTS.md`;
+> 批次 4 完成 2026-11-13:执行器 `kc_exec_run`(C++ 多步循环)+ `<kc>/runtime/{executor,trace}.py`
+> + `<kc>/tools/trace_print.py`,测试 `<kc>/tests/md/test_nve_short.py`,2080 Ti / 5090 通过,
+> 证据 `experiments/2026-11-13_kernelcraft_v0_batch4/RESULTS.md`;
+> 批次 5 完成 2026-11-13:`<kc>/verification/{oracle_harness,openmm_oracle,tolerance,nve_drift,
+> systems,env_fingerprint}.py`、容差策略 `tolerance/kernelcraft-v0/base.json` 0.1.0、
+> `<kc>/tests/verification/`;OpenMM 8.6.1 用 `openmm_8.6_dev`(Reference 轨道;CUDA 轨道
+> 协议未通过,原因未查明),证据 `experiments/2026-11-13_kernelcraft_v0_batch5/RESULTS.md`;
+> 另:动能观测 `kinetic_energy` 已加进 IR(用户 2026-11-13);
+> 批次 6 完成 2026-11-13:`benchmarks/kernelcraft/{run_c0c3,report}.py`,181 2080 Ti 与 fulda 5090
+> 各 12 组(C0–C3 × N 1000/4096/10648 × 3 次),证据 `experiments/2026-11-13_kernelcraft_v0_batch6/RESULTS.md`
+> (基线数字,不是加速声明);§5 Gate 尚未做正式验收)。
 
 ## 1. 锁定决策与开放决策
 
@@ -41,9 +55,9 @@ IR/分析/Verifier 为 Python;执行器与 kernel 为 CUDA C++。批次 0 已开
 | 前提 | 状态 | 说明 |
 |---|---|---|
 | 登录节点 CPU 侧开发/测试 | **可用** | 批次 0–2 与 5 的 oracle 部分不需要 GPU;体例同 molink"无 GPU 可跑全部纯 Python 测试" |
-| GPU 节点(CUDA 编译+运行) | **未定** | 批次 3–4、6 需 GPU;与 molink T7(`docs/HANDOFF_EXECUTION_PLAN.md` §3-T7)同一约束,建议共用同一批机器与等待策略 |
+| GPU 节点(CUDA 编译+运行) | **未定** | 批次 3–4、6 需 GPU;与 molink T7(`docs/archive/handoffs/HANDOFF_EXECUTION_PLAN.md` §3-T7(已封存))同一约束,建议共用同一批机器与等待策略 |
 | CUDA toolkit / OpenMM 8.6.1 / `openmm_dev` | **已存在,只读** | 不装不卸不升级;OpenMM 从 `openmm_dev` 只读调用作 oracle |
-| sm 架构目标 | 待用户给 | 影响预编译 kernel 的 `CUDA_ARCHITECTURES`(molink Tool S 先例:sm_86+sm_89) |
+| sm 架构目标 | **已定**(用户 2026-11-13) | 用户原话:"2080ti 3090 3080 4080 4090 5090手边都有 。。。都编。。。"、"75 一直编译到120 （一人一份）"。→ sm_75 / sm_86 / sm_89 / sm_120,**每个架构单独一份 .so**(`build/kernelcraft/sm_<arch>/`);sm_80/90/100 无对应卡,暂不编 |
 
 ## 3. 批次拆分(V0;按依赖排序,验收先行)
 
@@ -101,12 +115,6 @@ IR/分析/Verifier 为 Python;执行器与 kernel 为 CUDA C++。批次 0 已开
 | `<kc>/tests/verifier/test_rules_positive.py` | 合法形态零误报(02 §4.1 各条防误报项) |
 | `<kc>/tests/verifier/defect_injection/nt01…nt09` | IR 层注入构造器(06 §6) |
 | `<kc>/tests/verifier/test_injection_matrix.py` | NT 矩阵全落网断言 |
-
-### 批次 2 · Verifier 规则书
-
-- 产物:R-01…R-09(02 §4)逐条实现 + 诊断码 + 可读诊断输出。
-- 验收:04 §3 缺陷注入基线**全数落网**(每条注入至少被一条规则捕获,
-  且给出正确规则号);合法 spec 零误报。
 
 ### 批次 3 · 内建算子与 oracle kernel
 

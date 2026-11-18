@@ -1,11 +1,12 @@
 # KERNELCRAFT 设计文档套件(索引)
 
-> **状态:纯设计阶段,零代码。** 本目录所有 KERNELCRAFT 文档描述设计与计划,
-> 不是已实现系统。任何性能陈述均为规划目标或待测项目,不是实测结果。
+> **状态:V0 已实现(批次 0–6,2026-11-12/13)**,代码 `compiler/kernelcraft/`,验收
+> `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。V0 之外(V1–V4)仍是设计与计划;
+> 性能数字只有 `experiments/2026-11-13_kernelcraft_v0_batch6/` 的 V0 基线实测,不是加速声明。
 >
 > **来源与决定(2026-11-12,用户)**:RFC 原独立成文,用户确认
 > "KERNELCRAFT 归入 MOLINK 生态"——设计文档迁入本仓库,词汇向 MOLINK 对齐,
-> 不另造平行术语。上游愿景全文:`../KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md`(下称"RFC")。
+> 不另造平行术语。KERNELCRAFT 设计稿(RFC)全文:`../KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md`(下称"RFC")。
 
 ## 1. KERNELCRAFT 是什么
 
@@ -18,31 +19,38 @@
 的数值近似换性能;**opaque kernel 也是合法编译单元**;不宣称所有 workload
 都更快(必须证明何时不值得编译);保留逐层 fallback。
 
-## 2. 与 MOLINK 的分层关系(主从裁决)
+## 2. 在 MOLINK 中的位置
 
-MOLINK 与 KERNELCRAFT 不是竞争关系,是**两层**:
+**用户决定(2026-11-13)**:"他俩直接合并到一个项目了  就没有主从了 就是
+其中一部分模块了"。→ KERNELCRAFT 是 MOLINK 的一个模块,两者之间没有主从关系。
+
+下图只表示**分工**(KERNELCRAFT 管 step 内部在设备上怎么跑,MOLINK 其余部分
+管 step 之间与模块之间),不表示主从:
 
 ```text
 HamiltonianIR(算什么/是否物理等价)
       │  physical contract
       ▼
-MOLINK(模块级:谁何时跑、算法怎么接入、跨模块 overlap)——最终调度权在这层
+MOLINK 模块级部分(谁何时跑、算法怎么接入、跨模块 overlap)
       │  module manifest + Scheduling IR + 全局 DAG(ARCH §6)
       ▼
-KERNELCRAFT(step 内部:一个编译单元在 GPU 上怎么跑)——产出局部计划"提案"
+KERNELCRAFT 模块(step 内部:一个编译单元在 GPU 上怎么跑)
       │  L1–L4 step IR(RFC §1)
       ▼
 设备执行(CUDA kernels / CUDA Graphs / cuFFT)
 ```
 
-- **MOLINK 管 step 之间与模块之间**:module manifest、全局 DAG、合法性、
-  overlap、进程/背压/checkpoint(ARCH §0.2)。最终调度权在 MOLINK 链接器
-  (ARCH §4.1:"模块带调度,但不带最终调度权")。
-- **KERNELCRAFT 管 step 之内、设备之上**:把一个编译单元(某个 Compilable
+- **MOLINK 模块级部分管 step 之间与模块之间**:module manifest、全局 DAG、
+  合法性、overlap、进程/背压/checkpoint(ARCH §0.2)。
+- **KERNELCRAFT 模块管 step 之内、设备之上**:把一个编译单元(某个 Compilable
   模块的算子群,乃至整个 step 的 force/integrate 管线)编译成局部执行计划。
-- **KERNELCRAFT 的输出是提案,不是命令**:它生成的计划以 MOLINK Scheduling
-  IR(Task/Edge/Buffer,ARCH §6.2)可表达的形式交给 MOLINK 链接器采纳、
-  修改或拒绝;自身永不持有跨模块最终调度权。
+- **接口要求**:KERNELCRAFT 的计划必须能以 MOLINK Scheduling IR
+  (Task/Edge/Buffer,ARCH §6.2)无损表达(06 §4),同一项目内两部分共用这套表示。
+
+> **已作废(用户 2026-11-13,见本节开头原话)**:原 §2 标题"与 MOLINK 的分层关系
+> (主从裁决)"及以下表述——"最终调度权在 MOLINK 链接器(ARCH §4.1:'模块带调度,
+> 但不带最终调度权')";"KERNELCRAFT 的输出是提案,不是命令……交给 MOLINK 链接器
+> 采纳、修改或拒绝;自身永不持有跨模块最终调度权"。
 - 生态入口一致:spilopelia、JAXPBSA、SEXTANT/MLP 等按 MOLINK 契约接入
   (observer / force_provider / periodic_update);KERNELCRAFT 只对其中
   声明了内核级细节的 Schedulable/Compilable 模块做 step 内编译,
@@ -75,7 +83,7 @@ KERNELCRAFT(step 内部:一个编译单元在 GPU 上怎么跑)——产出局�
 
 | 编号 | 文档 | 内容 |
 |---|---|---|
-| 00 | [../KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md](../KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md) | 上游愿景:总体设计、V0–V4 版本、算法、验证与论文设计、prior-art(PART IX 外部链接齐全) |
+| 00 | [../KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md](../KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md) | KERNELCRAFT 设计稿(RFC):总体设计、V0–V4 版本、算法、验证与论文设计、prior-art(PART IX 外部链接齐全) |
 | 01 | [KERNELCRAFT_ARCHITECTURE_V0.md](KERNELCRAFT_ARCHITECTURE_V0.md) | 五层 IR 与 V0 落地范围、pipeline 取舍、执行模型、模块划分、技术选型 |
 | 02 | [KERNELCRAFT_SEMANTICS_V0.md](KERNELCRAFT_SEMANTICS_V0.md) | 状态 epoch、算子效应模型(对齐契约字段)、Verifier 规则书 R-01…(§4.1 逐条实施细则)、数值语义 |
 | 03 | [KERNELCRAFT_CONSTRUCTION_PLAN_V0.md](KERNELCRAFT_CONSTRUCTION_PLAN_V0.md) | 锁定决策、环境前提(阻塞项)、批次拆分(含文件清单)、Work Package、Gate、风险 |
