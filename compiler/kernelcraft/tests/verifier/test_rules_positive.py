@@ -75,3 +75,22 @@ def test_all_rule_ids_reported():
         diags = rules.verify(ir)
         assert diags, f"{iid}: 注入未被捕获"
         assert all(x.ref.startswith("R-") for x in diags), iid
+
+
+@pytest.mark.parametrize("kind", ["c0", "rmsd", "contact"])
+@pytest.mark.parametrize("name", ["forces", "velocities"])
+def test_r02_liveness_allows_disjoint_epochs(kind, name):
+    """V1-5 liveness 版 R-02 防误报:forces@t 在 vv_v_half 用完后 forces@t+1 才清零;velocities@t 在
+    vv_v_half 用完后 velocities@t+1 才由 vv_v_half2 写出——两个 epoch 区间不相交,共用存储合法。"""
+    ir = build_step_ir(SPECS[kind])
+    next(b for b in ir["buffers"] if b["name"] == name)["alias_policy"] = "epochs_share_storage"
+    assert [x for x in rules.verify(ir) if x.code == "KC-E002"] == []
+
+
+@pytest.mark.parametrize("kind", ["c0", "rmsd"])
+def test_r02_liveness_rejects_positions(kind):
+    """positions@t 与 positions@t+1 在 vv_x 同节点读旧写新(c0),rmsd 还在之后读旧版:都必须拒。"""
+    ir = build_step_ir(SPECS[kind])
+    next(b for b in ir["buffers"] if b["name"] == "positions")["alias_policy"] = \
+        "epochs_share_storage"
+    assert {x.code for x in rules.verify(ir)} == {"KC-E002"}

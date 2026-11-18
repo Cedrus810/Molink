@@ -1,0 +1,364 @@
+{
+  "buffer_lifetimes": {
+    "box@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 0,
+      "lifetime_class": "persistent_state"
+    },
+    "cv_value.cvc1@t+1": {
+      "carried_in": false,
+      "def": 6,
+      "last_use": 6,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc3@t+1": {
+      "carried_in": false,
+      "def": 8,
+      "last_use": 8,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc5@t+1": {
+      "carried_in": false,
+      "def": 10,
+      "last_use": 10,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc7@t+1": {
+      "carried_in": false,
+      "def": 12,
+      "last_use": 12,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd0@t+1": {
+      "carried_in": false,
+      "def": 5,
+      "last_use": 5,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd2@t+1": {
+      "carried_in": false,
+      "def": 7,
+      "last_use": 7,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd4@t+1": {
+      "carried_in": false,
+      "def": 9,
+      "last_use": 9,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd6@t+1": {
+      "carried_in": false,
+      "def": 11,
+      "last_use": 11,
+      "lifetime_class": "host_visible_output"
+    },
+    "energy_partial_op0@t+1": {
+      "carried_in": false,
+      "def": 3,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op1@t+1": {
+      "carried_in": false,
+      "def": 4,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op2@t+1": {
+      "carried_in": false,
+      "def": 5,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op3@t+1": {
+      "carried_in": false,
+      "def": 6,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op4@t+1": {
+      "carried_in": false,
+      "def": 7,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op5@t+1": {
+      "carried_in": false,
+      "def": 8,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op6@t+1": {
+      "carried_in": false,
+      "def": 9,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op7@t+1": {
+      "carried_in": false,
+      "def": 10,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op8@t+1": {
+      "carried_in": false,
+      "def": 11,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op9@t+1": {
+      "carried_in": false,
+      "def": 12,
+      "last_use": 14,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_total@t+1": {
+      "carried_in": false,
+      "def": 14,
+      "last_use": 14,
+      "lifetime_class": "host_visible_output"
+    },
+    "forces@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 0,
+      "lifetime_class": "persistent_state"
+    },
+    "forces@t+1": {
+      "carried_in": false,
+      "def": 2,
+      "last_use": 13,
+      "lifetime_class": "persistent_state"
+    },
+    "kinetic_energy@t+1": {
+      "carried_in": false,
+      "def": 15,
+      "last_use": 15,
+      "lifetime_class": "host_visible_output"
+    },
+    "positions@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 1,
+      "lifetime_class": "persistent_state"
+    },
+    "positions@t+1": {
+      "carried_in": false,
+      "def": 1,
+      "last_use": 12,
+      "lifetime_class": "persistent_state"
+    },
+    "velocities@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 0,
+      "lifetime_class": "persistent_state"
+    },
+    "velocities@t+1": {
+      "carried_in": false,
+      "def": 13,
+      "last_use": 15,
+      "lifetime_class": "persistent_state"
+    },
+    "velocities_half@t": {
+      "carried_in": false,
+      "def": 0,
+      "last_use": 13,
+      "lifetime_class": "temporary_stage"
+    }
+  },
+  "launch_counts": {
+    "op-0000": 2200,
+    "op-0001": 2200,
+    "op-0002": 2200,
+    "op-0003": 2200,
+    "op-0004": 2200,
+    "op-0005": 2200,
+    "op-0006": 2200,
+    "op-0007": 2200,
+    "op-0008": 2200,
+    "op-0009": 2200,
+    "op-0010": 2200,
+    "op-0011": 2200,
+    "op-0012": 2200,
+    "op-0013": 2200,
+    "op-0014": 2200,
+    "op-0015": 2200
+  },
+  "sync_count": 2201,
+  "timeline": [
+    {
+      "done_ms": 0.0035520000383257866,
+      "op_id": "op-0010",
+      "step": 0,
+      "submit_ms": 0.00038400001358240843,
+      "type": "vv_v_half"
+    },
+    {
+      "done_ms": 0.009440000168979168,
+      "op_id": "op-0011",
+      "step": 0,
+      "submit_ms": 0.004352000076323748,
+      "type": "vv_x"
+    },
+    {
+      "done_ms": 0.013535999692976475,
+      "op_id": "op-0012",
+      "step": 0,
+      "submit_ms": 0.010591999627649784,
+      "type": "force_zero"
+    },
+    {
+      "done_ms": 0.022752000018954277,
+      "op_id": "op-0000",
+      "step": 0,
+      "submit_ms": 0.014688000082969666,
+      "type": "harmonic_bond"
+    },
+    {
+      "done_ms": 1.061087965965271,
+      "op_id": "op-0001",
+      "step": 0,
+      "submit_ms": 0.024288000538945198,
+      "type": "lj_cutoff"
+    },
+    {
+      "done_ms": 1.0672320127487183,
+      "op_id": "op-0002",
+      "step": 0,
+      "submit_ms": 1.06278395652771,
+      "type": "cv_distance_bias"
+    },
+    {
+      "done_ms": 1.0815680027008057,
+      "op_id": "op-0003",
+      "step": 0,
+      "submit_ms": 1.0675840377807617,
+      "type": "cv_contact_bias"
+    },
+    {
+      "done_ms": 1.0856640338897705,
+      "op_id": "op-0004",
+      "step": 0,
+      "submit_ms": 1.0819200277328491,
+      "type": "cv_distance_bias"
+    },
+    {
+      "done_ms": 1.100000023841858,
+      "op_id": "op-0005",
+      "step": 0,
+      "submit_ms": 1.086016058921814,
+      "type": "cv_contact_bias"
+    },
+    {
+      "done_ms": 1.1040960550308228,
+      "op_id": "op-0006",
+      "step": 0,
+      "submit_ms": 1.1003520488739014,
+      "type": "cv_distance_bias"
+    },
+    {
+      "done_ms": 1.1184320449829102,
+      "op_id": "op-0007",
+      "step": 0,
+      "submit_ms": 1.1044479608535767,
+      "type": "cv_contact_bias"
+    },
+    {
+      "done_ms": 1.1225279569625854,
+      "op_id": "op-0008",
+      "step": 0,
+      "submit_ms": 1.118783950805664,
+      "type": "cv_distance_bias"
+    },
+    {
+      "done_ms": 1.1368639469146729,
+      "op_id": "op-0009",
+      "step": 0,
+      "submit_ms": 1.122879981994629,
+      "type": "cv_contact_bias"
+    },
+    {
+      "done_ms": 1.1389119625091553,
+      "op_id": "op-0013",
+      "step": 0,
+      "submit_ms": 1.1372159719467163,
+      "type": "vv_v_half2"
+    },
+    {
+      "done_ms": 1.1430079936981201,
+      "op_id": "op-0014",
+      "step": 0,
+      "submit_ms": 1.139296054840088,
+      "type": "energy_reduce"
+    },
+    {
+      "done_ms": 1.1491520404815674,
+      "op_id": "op-0015",
+      "step": 0,
+      "submit_ms": 1.1433600187301636,
+      "type": "kinetic_energy"
+    }
+  ],
+  "write_counts": {
+    "actual": {
+      "cv_value.cvc1@t+1": 2201,
+      "cv_value.cvc3@t+1": 2201,
+      "cv_value.cvc5@t+1": 2201,
+      "cv_value.cvc7@t+1": 2201,
+      "cv_value.cvd0@t+1": 2201,
+      "cv_value.cvd2@t+1": 2201,
+      "cv_value.cvd4@t+1": 2201,
+      "cv_value.cvd6@t+1": 2201,
+      "energy_partial_op0@t+1": 2201,
+      "energy_partial_op1@t+1": 2201,
+      "energy_partial_op2@t+1": 2201,
+      "energy_partial_op3@t+1": 2201,
+      "energy_partial_op4@t+1": 2201,
+      "energy_partial_op5@t+1": 2201,
+      "energy_partial_op6@t+1": 2201,
+      "energy_partial_op7@t+1": 2201,
+      "energy_partial_op8@t+1": 2201,
+      "energy_partial_op9@t+1": 2201,
+      "energy_total@t+1": 2200,
+      "forces@t": 11,
+      "forces@t+1": 24200,
+      "kinetic_energy@t+1": 2200,
+      "positions@t": 0,
+      "positions@t+1": 2200,
+      "velocities@t": 0,
+      "velocities@t+1": 2200,
+      "velocities_half@t": 2200
+    },
+    "expected": {
+      "cv_value.cvc1@t+1": 2201,
+      "cv_value.cvc3@t+1": 2201,
+      "cv_value.cvc5@t+1": 2201,
+      "cv_value.cvc7@t+1": 2201,
+      "cv_value.cvd0@t+1": 2201,
+      "cv_value.cvd2@t+1": 2201,
+      "cv_value.cvd4@t+1": 2201,
+      "cv_value.cvd6@t+1": 2201,
+      "energy_partial_op0@t+1": 2201,
+      "energy_partial_op1@t+1": 2201,
+      "energy_partial_op2@t+1": 2201,
+      "energy_partial_op3@t+1": 2201,
+      "energy_partial_op4@t+1": 2201,
+      "energy_partial_op5@t+1": 2201,
+      "energy_partial_op6@t+1": 2201,
+      "energy_partial_op7@t+1": 2201,
+      "energy_partial_op8@t+1": 2201,
+      "energy_partial_op9@t+1": 2201,
+      "energy_total@t+1": 2200,
+      "forces@t": 11,
+      "forces@t+1": 24200,
+      "kinetic_energy@t+1": 2200,
+      "positions@t+1": 2200,
+      "velocities@t+1": 2200,
+      "velocities_half@t": 2200
+    },
+    "mismatches": {}
+  }
+}

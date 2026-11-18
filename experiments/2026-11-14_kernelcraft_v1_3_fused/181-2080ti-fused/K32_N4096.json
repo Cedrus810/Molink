@@ -1,0 +1,125 @@
+{
+  "box_nm": 6.4,
+  "config": "K32",
+  "fused": true,
+  "fusion_groups": [
+    [
+      "batch",
+      "cv_distance_bias",
+      16,
+      "kc_tpl_distance_batch"
+    ],
+    [
+      "batch",
+      "cv_contact_bias",
+      16,
+      "kc_tpl_contact_batch"
+    ],
+    [
+      "chain",
+      "vv_v_half",
+      2,
+      "kc_tpl_kick_drift"
+    ]
+  ],
+  "kernel_launches_per_step": 14,
+  "logical_launches_per_step": 9,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "基线数字,不是加速声明(V0 无 fusion、无 CUDA Graph)",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias"
+  ],
+  "p50_ms_median_over_repeats": 3.229742,
+  "p50_ms_range": [
+    3.2209885,
+    3.247071
+  ],
+  "p95_ms_median_over_repeats": 3.2709628,
+  "planned_device_bytes": 895932,
+  "repeats": 3,
+  "runs": [
+    {
+      "mean_ms": 3.2226322714999998,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.0041599273681640625,
+        "fg-001:kc_tpl_contact_batch": 0.0204160213470459,
+        "fg-002:kc_tpl_kick_drift": 0.027584001421928406,
+        "op-0000:harmonic_bond": 0.018432002514600754,
+        "op-0001:lj_cutoff": 3.0893118381500244,
+        "op-0036:force_zero": 0.011999998241662979,
+        "op-0037:vv_v_half2": 0.0025599002838134766,
+        "op-0038:energy_reduce": 0.004096031188964844,
+        "op-0039:kinetic_energy": 0.008192062377929688
+      },
+      "p50_ms": 3.2209885,
+      "p95_ms": 3.2709628
+    },
+    {
+      "mean_ms": 3.2269598580000003,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.004479885101318359,
+        "fg-001:kc_tpl_contact_batch": 0.020447969436645508,
+        "fg-002:kc_tpl_kick_drift": 0.022144000977277756,
+        "op-0000:harmonic_bond": 0.016095999628305435,
+        "op-0001:lj_cutoff": 3.086911916732788,
+        "op-0036:force_zero": 0.009184001013636589,
+        "op-0037:vv_v_half2": 0.003039836883544922,
+        "op-0038:energy_reduce": 0.004096031188964844,
+        "op-0039:kinetic_energy": 0.008192062377929688
+      },
+      "p50_ms": 3.229742,
+      "p95_ms": 3.26661695
+    },
+    {
+      "mean_ms": 3.2402076245,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.0042879581451416016,
+        "fg-001:kc_tpl_contact_batch": 0.020447969436645508,
+        "fg-002:kc_tpl_kick_drift": 0.006304000038653612,
+        "op-0000:harmonic_bond": 0.01228799857199192,
+        "op-0001:lj_cutoff": 3.1088640689849854,
+        "op-0036:force_zero": 0.0040960004553198814,
+        "op-0037:vv_v_half2": 0.002752065658569336,
+        "op-0038:energy_reduce": 0.004032135009765625,
+        "op-0039:kinetic_energy": 0.00796818733215332
+      },
+      "p50_ms": 3.247071,
+      "p95_ms": 3.3002368
+    }
+  ],
+  "warmup_steps": 200
+}

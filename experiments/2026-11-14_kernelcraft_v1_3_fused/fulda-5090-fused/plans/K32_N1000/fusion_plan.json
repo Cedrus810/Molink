@@ -1,0 +1,101 @@
+{
+  "accepted": [
+    {
+      "id": "fg-000",
+      "kind": "batch",
+      "lowering": "kc_tpl_distance_batch",
+      "members": [
+        "op-0002",
+        "op-0004",
+        "op-0006",
+        "op-0008",
+        "op-0010",
+        "op-0012",
+        "op-0014",
+        "op-0016",
+        "op-0018",
+        "op-0020",
+        "op-0022",
+        "op-0024",
+        "op-0026",
+        "op-0028",
+        "op-0030",
+        "op-0032"
+      ],
+      "types": [
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias",
+        "cv_distance_bias"
+      ]
+    },
+    {
+      "id": "fg-001",
+      "kind": "batch",
+      "lowering": "kc_tpl_contact_batch",
+      "members": [
+        "op-0003",
+        "op-0005",
+        "op-0007",
+        "op-0009",
+        "op-0011",
+        "op-0013",
+        "op-0015",
+        "op-0017",
+        "op-0019",
+        "op-0021",
+        "op-0023",
+        "op-0025",
+        "op-0027",
+        "op-0029",
+        "op-0031",
+        "op-0033"
+      ],
+      "types": [
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias",
+        "cv_contact_bias"
+      ]
+    },
+    {
+      "id": "fg-002",
+      "kind": "chain",
+      "lowering": "kc_tpl_kick_drift",
+      "members": [
+        "op-0034",
+        "op-0035"
+      ],
+      "types": [
+        "vv_v_half",
+        "vv_x"
+      ]
+    }
+  ],
+  "not_lowerable": [],
+  "rejected": []
+}

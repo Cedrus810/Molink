@@ -1,0 +1,88 @@
+{
+  "box_nm": 6.4,
+  "config": "K0",
+  "fused": false,
+  "fusion_groups": [],
+  "graph": "instantiate",
+  "graph_kernel_nodes_expected": 11,
+  "kernel_launches_per_step": 11,
+  "logical_launches_per_step": 8,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "B1/B2/B3/B4 对照组之一;单独一组数字不是加速声明",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff"
+  ],
+  "p50_ms_median_over_repeats": 3.168623,
+  "p50_ms_range": [
+    3.1681045,
+    3.169144
+  ],
+  "p95_ms_median_over_repeats": 3.2017111,
+  "planned_device_bytes": 884796,
+  "repeats": 3,
+  "runs": [
+    {
+      "first_step_ms": 3.131768,
+      "graph": {
+        "capture_ms": 0.056257,
+        "instantiate_ms": 0.07778499999999999,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          11,
+          11
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 3.1663190189999995,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.168623,
+      "p95_ms": 3.20098035,
+      "warmup_total_ms": 622.927441
+    },
+    {
+      "first_step_ms": 3.1272,
+      "graph": {
+        "capture_ms": 0.052878999999999995,
+        "instantiate_ms": 0.078468,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          11,
+          11
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 3.1664360335,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.1681045,
+      "p95_ms": 3.2017111,
+      "warmup_total_ms": 622.961798
+    },
+    {
+      "first_step_ms": 3.12936,
+      "graph": {
+        "capture_ms": 0.049331,
+        "instantiate_ms": 0.063588,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          11,
+          11
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 3.1671286530000002,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.169144,
+      "p95_ms": 3.20232765,
+      "warmup_total_ms": 622.992333
+    }
+  ],
+  "warmup_steps": 200
+}

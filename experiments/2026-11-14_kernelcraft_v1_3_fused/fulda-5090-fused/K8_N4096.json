@@ -1,0 +1,101 @@
+{
+  "box_nm": 6.4,
+  "config": "K8",
+  "fused": true,
+  "fusion_groups": [
+    [
+      "batch",
+      "cv_distance_bias",
+      4,
+      "kc_tpl_distance_batch"
+    ],
+    [
+      "batch",
+      "cv_contact_bias",
+      4,
+      "kc_tpl_contact_batch"
+    ],
+    [
+      "chain",
+      "vv_v_half",
+      2,
+      "kc_tpl_kick_drift"
+    ]
+  ],
+  "kernel_launches_per_step": 14,
+  "logical_launches_per_step": 9,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "基线数字,不是加速声明(V0 无 fusion、无 CUDA Graph)",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias"
+  ],
+  "p50_ms_median_over_repeats": 1.0877495000000001,
+  "p50_ms_range": [
+    1.087603,
+    1.0877835
+  ],
+  "p95_ms_median_over_repeats": 1.09800125,
+  "planned_device_bytes": 887580,
+  "repeats": 3,
+  "runs": [
+    {
+      "mean_ms": 1.086961329,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.0047359466552734375,
+        "fg-001:kc_tpl_contact_batch": 0.013983964920043945,
+        "fg-002:kc_tpl_kick_drift": 0.0036800000816583633,
+        "op-0000:harmonic_bond": 0.010400000959634781,
+        "op-0001:lj_cutoff": 1.0369598865509033,
+        "op-0012:force_zero": 0.0032639997079968452,
+        "op-0013:vv_v_half2": 0.0017279386520385742,
+        "op-0014:energy_reduce": 0.0037120580673217773,
+        "op-0015:kinetic_energy": 0.005791902542114258
+      },
+      "p50_ms": 1.0877835,
+      "p95_ms": 1.0978656
+    },
+    {
+      "mean_ms": 1.0868782854999999,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.004448056221008301,
+        "fg-001:kc_tpl_contact_batch": 0.013983964920043945,
+        "fg-002:kc_tpl_kick_drift": 0.003871999680995941,
+        "op-0000:harmonic_bond": 0.010783999226987362,
+        "op-0001:lj_cutoff": 1.0374399423599243,
+        "op-0012:force_zero": 0.002591999713331461,
+        "op-0013:vv_v_half2": 0.0017279386520385742,
+        "op-0014:energy_reduce": 0.0037119388580322266,
+        "op-0015:kinetic_energy": 0.005792021751403809
+      },
+      "p50_ms": 1.0877495000000001,
+      "p95_ms": 1.0980595
+    },
+    {
+      "mean_ms": 1.086937142,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.004672050476074219,
+        "fg-001:kc_tpl_contact_batch": 0.013983964920043945,
+        "fg-002:kc_tpl_kick_drift": 0.004127999767661095,
+        "op-0000:harmonic_bond": 0.008160000666975975,
+        "op-0001:lj_cutoff": 1.0369279384613037,
+        "op-0012:force_zero": 0.0024640001356601715,
+        "op-0013:vv_v_half2": 0.0016959905624389648,
+        "op-0014:energy_reduce": 0.0037440061569213867,
+        "op-0015:kinetic_energy": 0.005792021751403809
+      },
+      "p50_ms": 1.087603,
+      "p95_ms": 1.09800125
+    }
+  ],
+  "warmup_steps": 200
+}

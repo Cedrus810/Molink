@@ -1,0 +1,578 @@
+[
+  {
+    "arch": "sm_75",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 11,
+    "logical_launches_per_step": 8,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.3000455,
+    "p50_ms_range": [
+      0.29643299999999995,
+      0.3002715
+    ],
+    "p95_ms_median_over_repeats": 0.30888604999999997,
+    "planned_device_bytes": 216060,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 16,
+    "logical_launches_per_step": 10,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.3210455,
+    "p50_ms_range": [
+      0.3168,
+      0.3219725
+    ],
+    "p95_ms_median_over_repeats": 0.32617185000000004,
+    "planned_device_bytes": 216668,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 31,
+    "logical_launches_per_step": 16,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.3870265,
+    "p50_ms_range": [
+      0.3850115,
+      0.387258
+    ],
+    "p95_ms_median_over_repeats": 0.3918107,
+    "planned_device_bytes": 218492,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 91,
+    "logical_launches_per_step": 40,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.6580604999999999,
+    "p50_ms_range": [
+      0.6498065,
+      0.66211
+    ],
+    "p95_ms_median_over_repeats": 0.6677316999999999,
+    "planned_device_bytes": 225788,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 11,
+    "logical_launches_per_step": 8,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.1535849999999996,
+    "p50_ms_range": [
+      3.1431945,
+      3.1559530000000002
+    ],
+    "p95_ms_median_over_repeats": 3.20709235,
+    "planned_device_bytes": 884796,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 16,
+    "logical_launches_per_step": 10,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.1880185,
+    "p50_ms_range": [
+      3.1718945,
+      3.19972
+    ],
+    "p95_ms_median_over_repeats": 3.23454605,
+    "planned_device_bytes": 885404,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 31,
+    "logical_launches_per_step": 16,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.2859154999999998,
+    "p50_ms_range": [
+      3.285164,
+      3.3010295
+    ],
+    "p95_ms_median_over_repeats": 3.3322306,
+    "planned_device_bytes": 887228,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 91,
+    "logical_launches_per_step": 40,
+    "machine": "181-2080ti",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.5625039999999997,
+    "p50_ms_range": [
+      3.558834,
+      3.5669744999999997
+    ],
+    "p95_ms_median_over_repeats": 3.7063102,
+    "planned_device_bytes": 894524,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 10,
+    "logical_launches_per_step": 7,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.300979,
+    "p50_ms_range": [
+      0.29719850000000003,
+      0.3030675
+    ],
+    "p95_ms_median_over_repeats": 0.310868,
+    "planned_device_bytes": 216060,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 15,
+    "logical_launches_per_step": 9,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.3270705,
+    "p50_ms_range": [
+      0.32490600000000003,
+      0.32719450000000005
+    ],
+    "p95_ms_median_over_repeats": 0.3417891,
+    "planned_device_bytes": 216668,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.3278435,
+    "p50_ms_range": [
+      0.3252115,
+      0.32823800000000003
+    ],
+    "p95_ms_median_over_repeats": 0.3428941,
+    "planned_device_bytes": 218844,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.333084,
+    "p50_ms_range": [
+      0.331403,
+      0.33377999999999997
+    ],
+    "p95_ms_median_over_repeats": 0.34391785,
+    "planned_device_bytes": 227196,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 10,
+    "logical_launches_per_step": 7,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.199879,
+    "p50_ms_range": [
+      3.17516,
+      3.206257
+    ],
+    "p95_ms_median_over_repeats": 3.23912645,
+    "planned_device_bytes": 884796,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 15,
+    "logical_launches_per_step": 9,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.210188,
+    "p50_ms_range": [
+      3.209702,
+      3.228361
+    ],
+    "p95_ms_median_over_repeats": 3.255727,
+    "planned_device_bytes": 885404,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.22032,
+    "p50_ms_range": [
+      3.2037775,
+      3.2285709999999996
+    ],
+    "p95_ms_median_over_repeats": 3.2626911,
+    "planned_device_bytes": 887580,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_75",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "181-2080ti-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 3.229742,
+    "p50_ms_range": [
+      3.2209885,
+      3.247071
+    ],
+    "p95_ms_median_over_repeats": 3.2709628,
+    "planned_device_bytes": 895932,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 11,
+    "logical_launches_per_step": 8,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.1152115,
+    "p50_ms_range": [
+      0.1151895,
+      0.1152405
+    ],
+    "p95_ms_median_over_repeats": 0.11820605000000001,
+    "planned_device_bytes": 216060,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 16,
+    "logical_launches_per_step": 10,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.1302605,
+    "p50_ms_range": [
+      0.130245,
+      0.1303395
+    ],
+    "p95_ms_median_over_repeats": 0.13252905,
+    "planned_device_bytes": 216668,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 31,
+    "logical_launches_per_step": 16,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.1752545,
+    "p50_ms_range": [
+      0.175239,
+      0.175277
+    ],
+    "p95_ms_median_over_repeats": 0.1791342,
+    "planned_device_bytes": 218492,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 91,
+    "logical_launches_per_step": 40,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.356514,
+    "p50_ms_range": [
+      0.35644750000000003,
+      0.356656
+    ],
+    "p95_ms_median_over_repeats": 0.35979524999999996,
+    "planned_device_bytes": 225788,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 11,
+    "logical_launches_per_step": 8,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.0741135,
+    "p50_ms_range": [
+      1.073879,
+      1.0741635
+    ],
+    "p95_ms_median_over_repeats": 1.0857663000000002,
+    "planned_device_bytes": 884796,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 16,
+    "logical_launches_per_step": 10,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.0893745,
+    "p50_ms_range": [
+      1.08934,
+      1.089463
+    ],
+    "p95_ms_median_over_repeats": 1.0964087,
+    "planned_device_bytes": 885404,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 31,
+    "logical_launches_per_step": 16,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.1335725,
+    "p50_ms_range": [
+      1.13353,
+      1.133587
+    ],
+    "p95_ms_median_over_repeats": 1.1436133,
+    "planned_device_bytes": 887228,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 91,
+    "logical_launches_per_step": 40,
+    "machine": "fulda-5090",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.3157405,
+    "p50_ms_range": [
+      1.3151465,
+      1.315908
+    ],
+    "p95_ms_median_over_repeats": 1.32773505,
+    "planned_device_bytes": 894524,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 10,
+    "logical_launches_per_step": 7,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.1142165,
+    "p50_ms_range": [
+      0.11421100000000001,
+      0.1142545
+    ],
+    "p95_ms_median_over_repeats": 0.11712175,
+    "planned_device_bytes": 216060,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 15,
+    "logical_launches_per_step": 9,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.12922650000000002,
+    "p50_ms_range": [
+      0.12919950000000002,
+      0.12926749999999998
+    ],
+    "p95_ms_median_over_repeats": 0.1313261,
+    "planned_device_bytes": 216668,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.129564,
+    "p50_ms_range": [
+      0.1295595,
+      0.1295825
+    ],
+    "p95_ms_median_over_repeats": 0.1334228,
+    "planned_device_bytes": 218844,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 1000,
+    "p50_ms_median_over_repeats": 0.13232549999999998,
+    "p50_ms_range": [
+      0.1323165,
+      0.132332
+    ],
+    "p95_ms_median_over_repeats": 0.13548525,
+    "planned_device_bytes": 227196,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K0",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 10,
+    "logical_launches_per_step": 7,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.0731929999999998,
+    "p50_ms_range": [
+      1.0728425,
+      1.073377
+    ],
+    "p95_ms_median_over_repeats": 1.0847129500000001,
+    "planned_device_bytes": 884796,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K2",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 15,
+    "logical_launches_per_step": 9,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.088224,
+    "p50_ms_range": [
+      1.0881555,
+      1.0882355000000001
+    ],
+    "p95_ms_median_over_repeats": 1.09521695,
+    "planned_device_bytes": 885404,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K8",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.0877495000000001,
+    "p50_ms_range": [
+      1.087603,
+      1.0877835
+    ],
+    "p95_ms_median_over_repeats": 1.09800125,
+    "planned_device_bytes": 887580,
+    "repeats": 3
+  },
+  {
+    "arch": "sm_120",
+    "config": "K32",
+    "gpu": "NVIDIA GeForce RTX 5090, 12.0, 615.71.09",
+    "kernel_launches_per_step": 14,
+    "logical_launches_per_step": 9,
+    "machine": "fulda-5090-fused",
+    "measured_steps": 2000,
+    "n_particles": 4096,
+    "p50_ms_median_over_repeats": 1.091987,
+    "p50_ms_range": [
+      1.0914735,
+      1.0920135
+    ],
+    "p95_ms_median_over_repeats": 1.1036906,
+    "planned_device_bytes": 895932,
+    "repeats": 3
+  }
+]

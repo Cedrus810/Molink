@@ -1,0 +1,250 @@
+[
+  {
+    "config": "C0",
+    "n": 10648,
+    "fused": false,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 2300028,
+    "allocations": 19,
+    "merged": [],
+    "measured_free_delta_bytes": 4194304
+  },
+  {
+    "config": "C0",
+    "n": 10648,
+    "fused": false,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 1662768,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 2097152
+  },
+  {
+    "config": "C0",
+    "n": 10648,
+    "fused": true,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 2300028,
+    "allocations": 19,
+    "merged": [],
+    "measured_free_delta_bytes": 4194304
+  },
+  {
+    "config": "C0",
+    "n": 10648,
+    "fused": true,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 1662768,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 2097152
+  },
+  {
+    "config": "K32",
+    "n": 10648,
+    "fused": false,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 2309756,
+    "allocations": 99,
+    "merged": [],
+    "measured_free_delta_bytes": 4194304
+  },
+  {
+    "config": "K32",
+    "n": 10648,
+    "fused": false,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 1664288,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 2097152
+  },
+  {
+    "config": "K32",
+    "n": 10648,
+    "fused": true,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 2311164,
+    "allocations": 27,
+    "merged": [],
+    "measured_free_delta_bytes": 4194304
+  },
+  {
+    "config": "K32",
+    "n": 10648,
+    "fused": true,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 1665824,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 2097152
+  },
+  {
+    "config": "C0",
+    "n": 110592,
+    "fused": false,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 23887932,
+    "allocations": 19,
+    "merged": [],
+    "measured_free_delta_bytes": 35651584
+  },
+  {
+    "config": "C0",
+    "n": 110592,
+    "fused": false,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 17252656,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 18874368
+  },
+  {
+    "config": "C0",
+    "n": 110592,
+    "fused": true,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 23887932,
+    "allocations": 19,
+    "merged": [],
+    "measured_free_delta_bytes": 35651584
+  },
+  {
+    "config": "C0",
+    "n": 110592,
+    "fused": true,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 17252656,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 18874368
+  },
+  {
+    "config": "K32",
+    "n": 110592,
+    "fused": false,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 23897660,
+    "allocations": 99,
+    "merged": [],
+    "measured_free_delta_bytes": 35651584
+  },
+  {
+    "config": "K32",
+    "n": 110592,
+    "fused": false,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 17254176,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 18874368
+  },
+  {
+    "config": "K32",
+    "n": 110592,
+    "fused": true,
+    "memory_plan": false,
+    "planned": false,
+    "allocated_bytes": 23899068,
+    "allocations": 27,
+    "merged": [],
+    "measured_free_delta_bytes": 35651584
+  },
+  {
+    "config": "K32",
+    "n": 110592,
+    "fused": true,
+    "memory_plan": true,
+    "planned": true,
+    "allocated_bytes": 17255712,
+    "allocations": 1,
+    "merged": [
+      [
+        "forces@t",
+        "forces@t+1"
+      ],
+      [
+        "velocities@t",
+        "velocities@t+1"
+      ]
+    ],
+    "measured_free_delta_bytes": 18874368
+  }
+]

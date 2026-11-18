@@ -1,0 +1,132 @@
+{
+  "policy_id": "kernelcraft-v1/base",
+  "version": "0.4.0",
+  "description": "KERNELCRAFT V1 新增对照容差(V1 优化 vs B1 基线;0.2.0 加 V1-4 graph 条目;0.3.0 加 V1-5 内存计划条目;0.4.0 fused 条目加 V1-6 单 block 模板标定)。每项单一 relative 模式;tau 取实测最坏残差 ~1e4 倍以上。V0 条目仍在 kernelcraft-v0/base.json。",
+  "items": {
+    "template_vs_unfused_force": {
+      "quantity": "同一组同 type 算子累加后的力(kJ/mol/nm),V1-1 模板批量 kernel vs B1 逐个 unfused kernel",
+      "metric": "max_component |F_tpl - F_unfused| / max_component |F_unfused|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-14",
+          "system": "tests/kernels/test_templates.py:X512(N=512),16 个 distance bias 与 8 个 contact bias(含组重叠),PBC 与真空",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 3.3e-16,
+          "note": "distance 批量与 unfused 力逐位相同;contact 3.3e-16(atomic 次序);三次重复同值"
+        }
+      ]
+    },
+    "fused_vs_unfused_record": {
+      "quantity": "连续 VV 的 record 与逐算子能量分量序列(kJ/mol;cv_value;rmsd nm),V1-3 融合计划 vs B1 unfused",
+      "metric": "max_t |r_fused(t) - r_unfused(t)| / max_t |r_unfused(t)|",
+      "mode": "relative",
+      "tau": 1e-09,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-14",
+          "system": "tests/md/test_fused_identity.py:md64 / md64+8cv / md64+32cv,200 步,dt 0.002",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 2.7e-15,
+          "note": "md64(只有 VV 链)逐位相同;8cv 1.1e-15、32cv 2.7e-15;含逐算子能量分量"
+        },
+        {
+          "date": "2026-11-15",
+          "system": "tests/md/test_cost_identity.py:md64+32cv,contact 批改用单 block 模板 kc_tpl_contact_block(V1-6),200 步",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 2.68e-15,
+          "note": "与 V1-3 三段模板同量级;差别来自力 atomic 次序引起的轨迹分叉"
+        }
+      ]
+    },
+    "fused_vs_unfused_state": {
+      "quantity": "连续 VV 末态坐标(nm)/速度(nm/ps),V1-3 融合计划 vs B1 unfused",
+      "metric": "max_component |s_fused - s_unfused| / max_component |s_unfused|",
+      "mode": "relative",
+      "tau": 1e-09,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-14",
+          "system": "tests/md/test_fused_identity.py:md64 / md64+8cv / md64+32cv,200 步,dt 0.002",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 5.8e-16,
+          "note": "md64 逐位相同;8cv 5.8e-16、32cv 3.1e-16"
+        },
+        {
+          "date": "2026-11-15",
+          "system": "同上",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 3.07e-16
+        }
+      ]
+    },
+    "graph_vs_nograph_record": {
+      "quantity": "连续 VV 的 record 与逐算子能量分量序列,V1-4 CUDA Graph replay vs 同一计划普通发射",
+      "metric": "max_t |r_graph(t) - r_launch(t)| / max_t |r_launch(t)|",
+      "mode": "relative",
+      "tau": 1e-09,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-15",
+          "system": "tests/md/test_graph_identity.py:md64 / md64+32cv × (B1 unfused, V1-3 融合计划) × (instantiate, update),200 步,dt 0.002",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 1.26e-16,
+          "note": "B1 计划两种 graph 路径都逐位相同;融合 32cv 1.26e-16(contact 批量 atomic 次序)"
+        }
+      ]
+    },
+    "graph_vs_nograph_state": {
+      "quantity": "连续 VV 末态坐标(nm)/速度(nm/ps),V1-4 CUDA Graph replay vs 同一计划普通发射",
+      "metric": "max_component |s_graph - s_launch| / max_component |s_launch|",
+      "mode": "relative",
+      "tau": 1e-09,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-15",
+          "system": "tests/md/test_graph_identity.py:md64 / md64+32cv × (B1 unfused, V1-3 融合计划) × (instantiate, update),200 步,dt 0.002",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 5.32e-17,
+          "note": "B1 计划逐位相同;融合 32cv 5.32e-17"
+        }
+      ]
+    },
+    "planned_vs_unplanned_record": {
+      "quantity": "连续 VV 的 record 与逐算子能量分量序列,V1-5 arena 内存计划 vs 逐槽分配(同一发射计划)",
+      "metric": "max_t |r_plan(t) - r_alloc(t)| / max_t |r_alloc(t)|",
+      "mode": "relative",
+      "tau": 1e-09,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-15",
+          "system": "tests/md/test_memory_identity.py:md64 / md64+32cv × (B1, V1-3 融合) × (普通发射, graph instantiate),200 步,dt 0.002",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 0.0,
+          "note": "八种组合 record 与逐算子能量分量全部逐位相同"
+        }
+      ]
+    },
+    "planned_vs_unplanned_state": {
+      "quantity": "连续 VV 末态坐标(nm)/速度(nm/ps),V1-5 arena 内存计划 vs 逐槽分配",
+      "metric": "max_component |s_plan - s_alloc| / max_component |s_alloc|",
+      "mode": "relative",
+      "tau": 1e-09,
+      "status": "calibrated",
+      "calibration_history": [
+        {
+          "date": "2026-11-15",
+          "system": "tests/md/test_memory_identity.py:md64 / md64+32cv × (B1, V1-3 融合) × (普通发射, graph instantiate),200 步,dt 0.002",
+          "machine": "181 RTX 2080 Ti sm_75",
+          "worst": 5.32e-17,
+          "note": "只有融合 32cv 非零(contact 批量 atomic 次序);其余逐位相同"
+        }
+      ]
+    }
+  }
+}

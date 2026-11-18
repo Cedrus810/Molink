@@ -1,0 +1,19 @@
+{
+  "accepted": [
+    {
+      "id": "fg-000",
+      "kind": "chain",
+      "lowering": "kc_tpl_kick_drift",
+      "members": [
+        "op-0002",
+        "op-0003"
+      ],
+      "types": [
+        "vv_v_half",
+        "vv_x"
+      ]
+    }
+  ],
+  "not_lowerable": [],
+  "rejected": []
+}

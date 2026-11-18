@@ -1,0 +1,96 @@
+{
+  "box_nm": 6.4,
+  "config": "K8",
+  "fused": false,
+  "fusion_groups": [],
+  "graph": "update",
+  "graph_kernel_nodes_expected": 31,
+  "kernel_launches_per_step": 31,
+  "logical_launches_per_step": 16,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "B1/B2/B3/B4 对照组之一;单独一组数字不是加速声明",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias"
+  ],
+  "p50_ms_median_over_repeats": 3.3059045,
+  "p50_ms_range": [
+    3.2824095,
+    3.3066744999999997
+  ],
+  "p95_ms_median_over_repeats": 3.3398049000000003,
+  "planned_device_bytes": 887228,
+  "repeats": 3,
+  "runs": [
+    {
+      "first_step_ms": 3.236928,
+      "graph": {
+        "capture_ms": 0.06839200000000001,
+        "instantiate_ms": 0.095504,
+        "mode": "update",
+        "nodes_per_graph": [
+          31,
+          31
+        ],
+        "phases": 2,
+        "update_ms": 11.409586000000038,
+        "updates": 2199
+      },
+      "mean_ms": 3.285055001,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.2824095,
+      "p95_ms": 3.3398049000000003,
+      "warmup_total_ms": 646.1116549999999
+    },
+    {
+      "first_step_ms": 3.263973,
+      "graph": {
+        "capture_ms": 0.08506,
+        "instantiate_ms": 0.077716,
+        "mode": "update",
+        "nodes_per_graph": [
+          31,
+          31
+        ],
+        "phases": 2,
+        "update_ms": 11.591789,
+        "updates": 2199
+      },
+      "mean_ms": 3.3043676095,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.3066744999999997,
+      "p95_ms": 3.33980935,
+      "warmup_total_ms": 650.9009759999999
+    },
+    {
+      "first_step_ms": 3.258121,
+      "graph": {
+        "capture_ms": 0.0605,
+        "instantiate_ms": 0.055249,
+        "mode": "update",
+        "nodes_per_graph": [
+          31,
+          31
+        ],
+        "phases": 2,
+        "update_ms": 11.194015000000007,
+        "updates": 2199
+      },
+      "mean_ms": 3.303951248,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.3059045,
+      "p95_ms": 3.3391272499999998,
+      "warmup_total_ms": 650.789225
+    }
+  ],
+  "warmup_steps": 200
+}

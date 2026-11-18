@@ -1,0 +1,7649 @@
+{
+  "accumulation_policies": {
+    "cv_value.cvc11@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc13@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc15@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc17@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc19@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc1@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc21@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc23@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc25@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc27@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc29@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc31@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc3@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc5@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc7@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvc9@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd0@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd10@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd12@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd14@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd16@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd18@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd20@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd22@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd24@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd26@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd28@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd2@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd30@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd4@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd6@t+1": [
+      "overwrite"
+    ],
+    "cv_value.cvd8@t+1": [
+      "overwrite"
+    ],
+    "energy_partial_op0@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op10@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op11@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op12@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op13@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op14@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op15@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op16@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op17@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op18@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op19@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op1@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op20@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op21@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op22@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op23@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op24@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op25@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op26@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op27@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op28@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op29@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op2@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op30@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op31@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op32@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op33@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op3@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op4@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op5@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op6@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op7@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op8@t+1": [
+      "split_reduce"
+    ],
+    "energy_partial_op9@t+1": [
+      "split_reduce"
+    ],
+    "energy_total@t+1": [
+      "overwrite"
+    ],
+    "forces@t+1": [
+      "atomic",
+      "zero"
+    ],
+    "kinetic_energy@t+1": [
+      "overwrite"
+    ],
+    "positions@t+1": [
+      "overwrite"
+    ],
+    "velocities@t+1": [
+      "overwrite"
+    ],
+    "velocities_half@t": [
+      "overwrite"
+    ]
+  },
+  "alias_same_instance_ops": [],
+  "buffers": [
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "persistent_state",
+      "memory_space": "device",
+      "name": "positions",
+      "owner": "runtime",
+      "shape": [
+        4096,
+        3
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "persistent_state",
+      "memory_space": "device",
+      "name": "velocities",
+      "owner": "runtime",
+      "shape": [
+        4096,
+        3
+      ],
+      "stride": "contiguous",
+      "unit": "nm/ps",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "persistent_state",
+      "memory_space": "device",
+      "name": "forces",
+      "owner": "runtime",
+      "shape": [
+        4096,
+        3
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol/nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "persistent_state",
+      "memory_space": "device",
+      "name": "box",
+      "owner": "runtime",
+      "shape": [
+        3
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "velocities_half",
+      "owner": "runtime",
+      "shape": [
+        4096,
+        3
+      ],
+      "stride": "contiguous",
+      "unit": "nm/ps",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op0",
+      "owner": "operator:bond",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op1",
+      "owner": "operator:lj",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd0",
+      "owner": "operator:cvd0",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op2",
+      "owner": "operator:cvd0",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc1",
+      "owner": "operator:cvc1",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op3",
+      "owner": "operator:cvc1",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd2",
+      "owner": "operator:cvd2",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op4",
+      "owner": "operator:cvd2",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc3",
+      "owner": "operator:cvc3",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op5",
+      "owner": "operator:cvc3",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd4",
+      "owner": "operator:cvd4",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op6",
+      "owner": "operator:cvd4",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc5",
+      "owner": "operator:cvc5",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op7",
+      "owner": "operator:cvc5",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd6",
+      "owner": "operator:cvd6",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op8",
+      "owner": "operator:cvd6",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc7",
+      "owner": "operator:cvc7",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op9",
+      "owner": "operator:cvc7",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd8",
+      "owner": "operator:cvd8",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op10",
+      "owner": "operator:cvd8",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc9",
+      "owner": "operator:cvc9",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op11",
+      "owner": "operator:cvc9",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd10",
+      "owner": "operator:cvd10",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op12",
+      "owner": "operator:cvd10",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc11",
+      "owner": "operator:cvc11",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op13",
+      "owner": "operator:cvc11",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd12",
+      "owner": "operator:cvd12",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op14",
+      "owner": "operator:cvd12",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc13",
+      "owner": "operator:cvc13",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op15",
+      "owner": "operator:cvc13",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd14",
+      "owner": "operator:cvd14",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op16",
+      "owner": "operator:cvd14",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc15",
+      "owner": "operator:cvc15",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op17",
+      "owner": "operator:cvc15",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd16",
+      "owner": "operator:cvd16",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op18",
+      "owner": "operator:cvd16",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc17",
+      "owner": "operator:cvc17",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op19",
+      "owner": "operator:cvc17",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd18",
+      "owner": "operator:cvd18",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op20",
+      "owner": "operator:cvd18",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc19",
+      "owner": "operator:cvc19",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op21",
+      "owner": "operator:cvc19",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd20",
+      "owner": "operator:cvd20",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op22",
+      "owner": "operator:cvd20",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc21",
+      "owner": "operator:cvc21",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op23",
+      "owner": "operator:cvc21",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd22",
+      "owner": "operator:cvd22",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op24",
+      "owner": "operator:cvd22",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc23",
+      "owner": "operator:cvc23",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op25",
+      "owner": "operator:cvc23",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd24",
+      "owner": "operator:cvd24",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op26",
+      "owner": "operator:cvd24",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc25",
+      "owner": "operator:cvc25",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op27",
+      "owner": "operator:cvc25",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd26",
+      "owner": "operator:cvd26",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op28",
+      "owner": "operator:cvd26",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc27",
+      "owner": "operator:cvc27",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op29",
+      "owner": "operator:cvc27",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd28",
+      "owner": "operator:cvd28",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op30",
+      "owner": "operator:cvd28",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc29",
+      "owner": "operator:cvc29",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op31",
+      "owner": "operator:cvc29",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvd30",
+      "owner": "operator:cvd30",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "nm",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op32",
+      "owner": "operator:cvd30",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "cv_value.cvc31",
+      "owner": "operator:cvc31",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "dimensionless",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "temporary_stage",
+      "memory_space": "device",
+      "name": "energy_partial_op33",
+      "owner": "operator:cvc31",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "energy_total",
+      "owner": "runtime",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    },
+    {
+      "alias_policy": null,
+      "dtype": "float64",
+      "lifetime_class": "host_visible_output",
+      "memory_space": "host_visible",
+      "name": "kinetic_energy",
+      "owner": "runtime",
+      "shape": [
+        1
+      ],
+      "stride": "contiguous",
+      "unit": "kJ/mol",
+      "version": null
+    }
+  ],
+  "diagnostics": [],
+  "edges": [
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0000",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0000",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op0@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0000",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0001",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0001",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op1@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0001",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0002",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0002",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op2@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0002",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0003",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0003",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op3@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0003",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0004",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0004",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op4@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0004",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0005",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0005",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op5@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0005",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0006",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0006",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op6@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0006",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0007",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0007",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op7@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0007",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0008",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0008",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op8@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0008",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0009",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0009",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op9@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0009",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0010",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0010",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op10@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0010",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0011",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0011",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op11@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0011",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0012",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0012",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op12@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0012",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0013",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0013",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op13@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0013",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0014",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0014",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op14@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0014",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0015",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0015",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op15@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0015",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0016",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0016",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op16@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0016",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0017",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0017",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op17@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0017",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0018",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0018",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op18@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0018",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0019",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0019",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op19@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0019",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0020",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0020",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op20@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0020",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0021",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0021",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op21@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0021",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0022",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0022",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op22@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0022",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0023",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0023",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op23@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0023",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0024",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0024",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op24@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0024",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0025",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0025",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op25@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0025",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0026",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0026",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op26@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0026",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0027",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0027",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op27@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0027",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0028",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0028",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op28@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0028",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0029",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0029",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op29@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0029",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0030",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0030",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op30@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0030",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0031",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0031",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op31@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0031",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0032",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0032",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op32@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0032",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0033",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0033",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0038",
+      "instance": "energy_partial_op33@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0033",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0035",
+      "instance": "velocities_half@t",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0034",
+      "state_epoch": "t",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "velocities_half@t",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0034",
+      "state_epoch": "t",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0000",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0001",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0002",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0003",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0004",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0005",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0006",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0007",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0008",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0009",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0010",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0011",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0012",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0013",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0014",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0015",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0016",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0017",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0018",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0019",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0020",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0021",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0022",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0023",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0024",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0025",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0026",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0027",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0028",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0029",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0030",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0031",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0032",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0033",
+      "instance": "positions@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0035",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0000",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0001",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0002",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0003",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0004",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0005",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0006",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0007",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0008",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0009",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0010",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0011",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0012",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0013",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0014",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0015",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0016",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0017",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0018",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0019",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0020",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0021",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0022",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0023",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0024",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0025",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0026",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0027",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0028",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0029",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0030",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0031",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0032",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0033",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": "force_boundary",
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "PHYSICAL"
+    },
+    {
+      "dst": "op-0037",
+      "instance": "forces@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0036",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    },
+    {
+      "dst": "op-0039",
+      "instance": "velocities@t+1",
+      "marker": null,
+      "required_memory_visibility": "kernel",
+      "src": "op-0037",
+      "state_epoch": "t+1",
+      "type": "RAW"
+    }
+  ],
+  "effect_matrix": {
+    "cv_value.cvc11@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0013"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc13@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0015"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc15@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0017"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc17@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0019"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc19@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0021"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc1@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0003"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc21@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0023"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc23@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0025"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc25@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0027"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc27@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0029"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc29@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0031"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc31@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0033"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc3@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0005"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc5@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0007"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc7@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0009"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvc9@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0011"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd0@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0002"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd10@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0012"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd12@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0014"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd14@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0016"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd16@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0018"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd18@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0020"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd20@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0022"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd22@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0024"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd24@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0026"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd26@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0028"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd28@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0030"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd2@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0004"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd30@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0032"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd4@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0006"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd6@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0008"
+      ],
+      "Zero": []
+    },
+    "cv_value.cvd8@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0010"
+      ],
+      "Zero": []
+    },
+    "energy_partial_op0@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0000"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op10@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0010"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op11@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0011"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op12@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0012"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op13@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0013"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op14@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0014"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op15@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0015"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op16@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0016"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op17@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0017"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op18@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0018"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op19@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0019"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op1@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0001"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op20@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0020"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op21@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0021"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op22@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0022"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op23@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0023"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op24@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0024"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op25@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0025"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op26@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0026"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op27@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0027"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op28@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0028"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op29@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0029"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op2@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0002"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op30@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0030"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op31@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0031"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op32@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0032"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op33@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0033"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op3@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0003"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op4@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0004"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op5@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0005"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op6@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0006"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op7@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0007"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op8@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0008"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_partial_op9@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0038"
+      ],
+      "Reduce": [
+        "op-0009"
+      ],
+      "W": [],
+      "Zero": []
+    },
+    "energy_total@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0038"
+      ],
+      "Zero": []
+    },
+    "forces@t": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0034"
+      ],
+      "Reduce": [],
+      "W": [],
+      "Zero": []
+    },
+    "forces@t+1": {
+      "AtomicAdd": [
+        "op-0000",
+        "op-0001",
+        "op-0002",
+        "op-0003",
+        "op-0004",
+        "op-0005",
+        "op-0006",
+        "op-0007",
+        "op-0008",
+        "op-0009",
+        "op-0010",
+        "op-0011",
+        "op-0012",
+        "op-0013",
+        "op-0014",
+        "op-0015",
+        "op-0016",
+        "op-0017",
+        "op-0018",
+        "op-0019",
+        "op-0020",
+        "op-0021",
+        "op-0022",
+        "op-0023",
+        "op-0024",
+        "op-0025",
+        "op-0026",
+        "op-0027",
+        "op-0028",
+        "op-0029",
+        "op-0030",
+        "op-0031",
+        "op-0032",
+        "op-0033"
+      ],
+      "R": [
+        "op-0037"
+      ],
+      "Reduce": [],
+      "W": [],
+      "Zero": [
+        "op-0036"
+      ]
+    },
+    "kinetic_energy@t+1": {
+      "AtomicAdd": [],
+      "R": [],
+      "Reduce": [],
+      "W": [
+        "op-0039"
+      ],
+      "Zero": []
+    },
+    "positions@t": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0035"
+      ],
+      "Reduce": [],
+      "W": [],
+      "Zero": []
+    },
+    "positions@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0000",
+        "op-0001",
+        "op-0002",
+        "op-0003",
+        "op-0004",
+        "op-0005",
+        "op-0006",
+        "op-0007",
+        "op-0008",
+        "op-0009",
+        "op-0010",
+        "op-0011",
+        "op-0012",
+        "op-0013",
+        "op-0014",
+        "op-0015",
+        "op-0016",
+        "op-0017",
+        "op-0018",
+        "op-0019",
+        "op-0020",
+        "op-0021",
+        "op-0022",
+        "op-0023",
+        "op-0024",
+        "op-0025",
+        "op-0026",
+        "op-0027",
+        "op-0028",
+        "op-0029",
+        "op-0030",
+        "op-0031",
+        "op-0032",
+        "op-0033"
+      ],
+      "Reduce": [],
+      "W": [
+        "op-0035"
+      ],
+      "Zero": []
+    },
+    "velocities@t": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0034"
+      ],
+      "Reduce": [],
+      "W": [],
+      "Zero": []
+    },
+    "velocities@t+1": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0039"
+      ],
+      "Reduce": [],
+      "W": [
+        "op-0037"
+      ],
+      "Zero": []
+    },
+    "velocities_half@t": {
+      "AtomicAdd": [],
+      "R": [
+        "op-0035",
+        "op-0037"
+      ],
+      "Reduce": [],
+      "W": [
+        "op-0034"
+      ],
+      "Zero": []
+    }
+  },
+  "epoch_table": {
+    "box@t": {
+      "consumers": [],
+      "kind": "carried_in",
+      "produced_by": []
+    },
+    "cv_value.cvc11@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0013"
+      ]
+    },
+    "cv_value.cvc13@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0015"
+      ]
+    },
+    "cv_value.cvc15@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0017"
+      ]
+    },
+    "cv_value.cvc17@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0019"
+      ]
+    },
+    "cv_value.cvc19@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0021"
+      ]
+    },
+    "cv_value.cvc1@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0003"
+      ]
+    },
+    "cv_value.cvc21@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0023"
+      ]
+    },
+    "cv_value.cvc23@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0025"
+      ]
+    },
+    "cv_value.cvc25@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0027"
+      ]
+    },
+    "cv_value.cvc27@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0029"
+      ]
+    },
+    "cv_value.cvc29@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0031"
+      ]
+    },
+    "cv_value.cvc31@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0033"
+      ]
+    },
+    "cv_value.cvc3@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0005"
+      ]
+    },
+    "cv_value.cvc5@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0007"
+      ]
+    },
+    "cv_value.cvc7@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0009"
+      ]
+    },
+    "cv_value.cvc9@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0011"
+      ]
+    },
+    "cv_value.cvd0@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0002"
+      ]
+    },
+    "cv_value.cvd10@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0012"
+      ]
+    },
+    "cv_value.cvd12@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0014"
+      ]
+    },
+    "cv_value.cvd14@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0016"
+      ]
+    },
+    "cv_value.cvd16@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0018"
+      ]
+    },
+    "cv_value.cvd18@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0020"
+      ]
+    },
+    "cv_value.cvd20@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0022"
+      ]
+    },
+    "cv_value.cvd22@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0024"
+      ]
+    },
+    "cv_value.cvd24@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0026"
+      ]
+    },
+    "cv_value.cvd26@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0028"
+      ]
+    },
+    "cv_value.cvd28@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0030"
+      ]
+    },
+    "cv_value.cvd2@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0004"
+      ]
+    },
+    "cv_value.cvd30@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0032"
+      ]
+    },
+    "cv_value.cvd4@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0006"
+      ]
+    },
+    "cv_value.cvd6@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0008"
+      ]
+    },
+    "cv_value.cvd8@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0010"
+      ]
+    },
+    "energy_partial_op0@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0000"
+      ]
+    },
+    "energy_partial_op10@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0010"
+      ]
+    },
+    "energy_partial_op11@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0011"
+      ]
+    },
+    "energy_partial_op12@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0012"
+      ]
+    },
+    "energy_partial_op13@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0013"
+      ]
+    },
+    "energy_partial_op14@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0014"
+      ]
+    },
+    "energy_partial_op15@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0015"
+      ]
+    },
+    "energy_partial_op16@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0016"
+      ]
+    },
+    "energy_partial_op17@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0017"
+      ]
+    },
+    "energy_partial_op18@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0018"
+      ]
+    },
+    "energy_partial_op19@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0019"
+      ]
+    },
+    "energy_partial_op1@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0001"
+      ]
+    },
+    "energy_partial_op20@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0020"
+      ]
+    },
+    "energy_partial_op21@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0021"
+      ]
+    },
+    "energy_partial_op22@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0022"
+      ]
+    },
+    "energy_partial_op23@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0023"
+      ]
+    },
+    "energy_partial_op24@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0024"
+      ]
+    },
+    "energy_partial_op25@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0025"
+      ]
+    },
+    "energy_partial_op26@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0026"
+      ]
+    },
+    "energy_partial_op27@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0027"
+      ]
+    },
+    "energy_partial_op28@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0028"
+      ]
+    },
+    "energy_partial_op29@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0029"
+      ]
+    },
+    "energy_partial_op2@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0002"
+      ]
+    },
+    "energy_partial_op30@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0030"
+      ]
+    },
+    "energy_partial_op31@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0031"
+      ]
+    },
+    "energy_partial_op32@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0032"
+      ]
+    },
+    "energy_partial_op33@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0033"
+      ]
+    },
+    "energy_partial_op3@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0003"
+      ]
+    },
+    "energy_partial_op4@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0004"
+      ]
+    },
+    "energy_partial_op5@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0005"
+      ]
+    },
+    "energy_partial_op6@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0006"
+      ]
+    },
+    "energy_partial_op7@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0007"
+      ]
+    },
+    "energy_partial_op8@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0008"
+      ]
+    },
+    "energy_partial_op9@t+1": {
+      "consumers": [
+        "op-0038"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0009"
+      ]
+    },
+    "energy_total@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0038"
+      ]
+    },
+    "forces@t": {
+      "consumers": [
+        "op-0034"
+      ],
+      "kind": "carried_in",
+      "produced_by": []
+    },
+    "forces@t+1": {
+      "consumers": [
+        "op-0037"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0000",
+        "op-0001",
+        "op-0002",
+        "op-0003",
+        "op-0004",
+        "op-0005",
+        "op-0006",
+        "op-0007",
+        "op-0008",
+        "op-0009",
+        "op-0010",
+        "op-0011",
+        "op-0012",
+        "op-0013",
+        "op-0014",
+        "op-0015",
+        "op-0016",
+        "op-0017",
+        "op-0018",
+        "op-0019",
+        "op-0020",
+        "op-0021",
+        "op-0022",
+        "op-0023",
+        "op-0024",
+        "op-0025",
+        "op-0026",
+        "op-0027",
+        "op-0028",
+        "op-0029",
+        "op-0030",
+        "op-0031",
+        "op-0032",
+        "op-0033",
+        "op-0036"
+      ]
+    },
+    "kinetic_energy@t+1": {
+      "consumers": [],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0039"
+      ]
+    },
+    "positions@t": {
+      "consumers": [
+        "op-0035"
+      ],
+      "kind": "carried_in",
+      "produced_by": []
+    },
+    "positions@t+1": {
+      "consumers": [
+        "op-0000",
+        "op-0001",
+        "op-0002",
+        "op-0003",
+        "op-0004",
+        "op-0005",
+        "op-0006",
+        "op-0007",
+        "op-0008",
+        "op-0009",
+        "op-0010",
+        "op-0011",
+        "op-0012",
+        "op-0013",
+        "op-0014",
+        "op-0015",
+        "op-0016",
+        "op-0017",
+        "op-0018",
+        "op-0019",
+        "op-0020",
+        "op-0021",
+        "op-0022",
+        "op-0023",
+        "op-0024",
+        "op-0025",
+        "op-0026",
+        "op-0027",
+        "op-0028",
+        "op-0029",
+        "op-0030",
+        "op-0031",
+        "op-0032",
+        "op-0033"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0035"
+      ]
+    },
+    "velocities@t": {
+      "consumers": [
+        "op-0034"
+      ],
+      "kind": "carried_in",
+      "produced_by": []
+    },
+    "velocities@t+1": {
+      "consumers": [
+        "op-0039"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0037"
+      ]
+    },
+    "velocities_half@t": {
+      "consumers": [
+        "op-0035",
+        "op-0037"
+      ],
+      "kind": "in_step",
+      "produced_by": [
+        "op-0034"
+      ]
+    }
+  },
+  "liveness": {
+    "box@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 0,
+      "lifetime_class": "persistent_state"
+    },
+    "cv_value.cvc11@t+1": {
+      "carried_in": false,
+      "def": 16,
+      "last_use": 16,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc13@t+1": {
+      "carried_in": false,
+      "def": 18,
+      "last_use": 18,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc15@t+1": {
+      "carried_in": false,
+      "def": 20,
+      "last_use": 20,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc17@t+1": {
+      "carried_in": false,
+      "def": 22,
+      "last_use": 22,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc19@t+1": {
+      "carried_in": false,
+      "def": 24,
+      "last_use": 24,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc1@t+1": {
+      "carried_in": false,
+      "def": 6,
+      "last_use": 6,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc21@t+1": {
+      "carried_in": false,
+      "def": 26,
+      "last_use": 26,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc23@t+1": {
+      "carried_in": false,
+      "def": 28,
+      "last_use": 28,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc25@t+1": {
+      "carried_in": false,
+      "def": 30,
+      "last_use": 30,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc27@t+1": {
+      "carried_in": false,
+      "def": 32,
+      "last_use": 32,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc29@t+1": {
+      "carried_in": false,
+      "def": 34,
+      "last_use": 34,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc31@t+1": {
+      "carried_in": false,
+      "def": 36,
+      "last_use": 36,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc3@t+1": {
+      "carried_in": false,
+      "def": 8,
+      "last_use": 8,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc5@t+1": {
+      "carried_in": false,
+      "def": 10,
+      "last_use": 10,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc7@t+1": {
+      "carried_in": false,
+      "def": 12,
+      "last_use": 12,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvc9@t+1": {
+      "carried_in": false,
+      "def": 14,
+      "last_use": 14,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd0@t+1": {
+      "carried_in": false,
+      "def": 5,
+      "last_use": 5,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd10@t+1": {
+      "carried_in": false,
+      "def": 15,
+      "last_use": 15,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd12@t+1": {
+      "carried_in": false,
+      "def": 17,
+      "last_use": 17,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd14@t+1": {
+      "carried_in": false,
+      "def": 19,
+      "last_use": 19,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd16@t+1": {
+      "carried_in": false,
+      "def": 21,
+      "last_use": 21,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd18@t+1": {
+      "carried_in": false,
+      "def": 23,
+      "last_use": 23,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd20@t+1": {
+      "carried_in": false,
+      "def": 25,
+      "last_use": 25,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd22@t+1": {
+      "carried_in": false,
+      "def": 27,
+      "last_use": 27,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd24@t+1": {
+      "carried_in": false,
+      "def": 29,
+      "last_use": 29,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd26@t+1": {
+      "carried_in": false,
+      "def": 31,
+      "last_use": 31,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd28@t+1": {
+      "carried_in": false,
+      "def": 33,
+      "last_use": 33,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd2@t+1": {
+      "carried_in": false,
+      "def": 7,
+      "last_use": 7,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd30@t+1": {
+      "carried_in": false,
+      "def": 35,
+      "last_use": 35,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd4@t+1": {
+      "carried_in": false,
+      "def": 9,
+      "last_use": 9,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd6@t+1": {
+      "carried_in": false,
+      "def": 11,
+      "last_use": 11,
+      "lifetime_class": "host_visible_output"
+    },
+    "cv_value.cvd8@t+1": {
+      "carried_in": false,
+      "def": 13,
+      "last_use": 13,
+      "lifetime_class": "host_visible_output"
+    },
+    "energy_partial_op0@t+1": {
+      "carried_in": false,
+      "def": 3,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op10@t+1": {
+      "carried_in": false,
+      "def": 13,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op11@t+1": {
+      "carried_in": false,
+      "def": 14,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op12@t+1": {
+      "carried_in": false,
+      "def": 15,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op13@t+1": {
+      "carried_in": false,
+      "def": 16,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op14@t+1": {
+      "carried_in": false,
+      "def": 17,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op15@t+1": {
+      "carried_in": false,
+      "def": 18,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op16@t+1": {
+      "carried_in": false,
+      "def": 19,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op17@t+1": {
+      "carried_in": false,
+      "def": 20,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op18@t+1": {
+      "carried_in": false,
+      "def": 21,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op19@t+1": {
+      "carried_in": false,
+      "def": 22,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op1@t+1": {
+      "carried_in": false,
+      "def": 4,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op20@t+1": {
+      "carried_in": false,
+      "def": 23,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op21@t+1": {
+      "carried_in": false,
+      "def": 24,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op22@t+1": {
+      "carried_in": false,
+      "def": 25,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op23@t+1": {
+      "carried_in": false,
+      "def": 26,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op24@t+1": {
+      "carried_in": false,
+      "def": 27,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op25@t+1": {
+      "carried_in": false,
+      "def": 28,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op26@t+1": {
+      "carried_in": false,
+      "def": 29,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op27@t+1": {
+      "carried_in": false,
+      "def": 30,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op28@t+1": {
+      "carried_in": false,
+      "def": 31,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op29@t+1": {
+      "carried_in": false,
+      "def": 32,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op2@t+1": {
+      "carried_in": false,
+      "def": 5,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op30@t+1": {
+      "carried_in": false,
+      "def": 33,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op31@t+1": {
+      "carried_in": false,
+      "def": 34,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op32@t+1": {
+      "carried_in": false,
+      "def": 35,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op33@t+1": {
+      "carried_in": false,
+      "def": 36,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op3@t+1": {
+      "carried_in": false,
+      "def": 6,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op4@t+1": {
+      "carried_in": false,
+      "def": 7,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op5@t+1": {
+      "carried_in": false,
+      "def": 8,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op6@t+1": {
+      "carried_in": false,
+      "def": 9,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op7@t+1": {
+      "carried_in": false,
+      "def": 10,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op8@t+1": {
+      "carried_in": false,
+      "def": 11,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_partial_op9@t+1": {
+      "carried_in": false,
+      "def": 12,
+      "last_use": 38,
+      "lifetime_class": "temporary_stage"
+    },
+    "energy_total@t+1": {
+      "carried_in": false,
+      "def": 38,
+      "last_use": 38,
+      "lifetime_class": "host_visible_output"
+    },
+    "forces@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 0,
+      "lifetime_class": "persistent_state"
+    },
+    "forces@t+1": {
+      "carried_in": false,
+      "def": 2,
+      "last_use": 37,
+      "lifetime_class": "persistent_state"
+    },
+    "kinetic_energy@t+1": {
+      "carried_in": false,
+      "def": 39,
+      "last_use": 39,
+      "lifetime_class": "host_visible_output"
+    },
+    "positions@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 1,
+      "lifetime_class": "persistent_state"
+    },
+    "positions@t+1": {
+      "carried_in": false,
+      "def": 1,
+      "last_use": 36,
+      "lifetime_class": "persistent_state"
+    },
+    "velocities@t": {
+      "carried_in": true,
+      "def": 0,
+      "last_use": 0,
+      "lifetime_class": "persistent_state"
+    },
+    "velocities@t+1": {
+      "carried_in": false,
+      "def": 37,
+      "last_use": 39,
+      "lifetime_class": "persistent_state"
+    },
+    "velocities_half@t": {
+      "carried_in": false,
+      "def": 0,
+      "last_use": 37,
+      "lifetime_class": "temporary_stage"
+    }
+  },
+  "meta": {
+    "created_by_pass_set": [
+      "elaborate@0",
+      "contract_check@0",
+      "epoch_ssa@0",
+      "effect_alias@0",
+      "dag@0",
+      "liveness@0",
+      "verifier@0"
+    ]
+  },
+  "operators": [
+    {
+      "accumulation": null,
+      "cost_model": null,
+      "domain": "PerParticle",
+      "effects": [
+        "Read",
+        "Write"
+      ],
+      "elaborated": true,
+      "energy_scratch": null,
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0034",
+      "inputs": [
+        {
+          "instance": "velocities@t",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "forces@t",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "integrate",
+      "module_ref": null,
+      "name": "vv_v_half",
+      "outputs": [
+        {
+          "instance": "velocities_half@t",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {},
+      "profiling_id": null,
+      "type": "vv_v_half"
+    },
+    {
+      "accumulation": null,
+      "cost_model": null,
+      "domain": "PerParticle",
+      "effects": [
+        "Read",
+        "Write"
+      ],
+      "elaborated": true,
+      "energy_scratch": null,
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0035",
+      "inputs": [
+        {
+          "instance": "positions@t",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "velocities_half@t",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "integrate",
+      "module_ref": null,
+      "name": "vv_x",
+      "outputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {},
+      "profiling_id": null,
+      "type": "vv_x"
+    },
+    {
+      "accumulation": null,
+      "cost_model": null,
+      "domain": "Global",
+      "effects": [
+        "Zero"
+      ],
+      "elaborated": true,
+      "energy_scratch": null,
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0036",
+      "inputs": [],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "force_zero",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "zero",
+          "range": "full"
+        }
+      ],
+      "params": {},
+      "profiling_id": null,
+      "type": "force_zero"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerBond",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op0",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0000",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "bond",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op0@t+1",
+          "mode": "reduce",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "k": 1000.0,
+        "r0": 0.4
+      },
+      "profiling_id": null,
+      "type": "harmonic_bond"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op1",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0001",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "lj",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op1@t+1",
+          "mode": "reduce",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "cutoff": 1.0,
+        "epsilon": 0.5,
+        "sigma": 0.32
+      },
+      "profiling_id": null,
+      "type": "lj_cutoff"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op2",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0002",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd0",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op2@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd0@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 0,
+        "j": 2048,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op3",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0003",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc1",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op3@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc1@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ]
+        },
+        "group_b": {
+          "indices": [
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op4",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0004",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd2",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op4@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd2@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 74,
+        "j": 2124,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op5",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0005",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc3",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op5@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc3@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        },
+        "group_b": {
+          "indices": [
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206,
+            207
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op6",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0006",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd4",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op6@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd4@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 148,
+        "j": 2200,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op7",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0007",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc5",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op7@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc5@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327
+          ]
+        },
+        "group_b": {
+          "indices": [
+            328,
+            329,
+            330,
+            331,
+            332,
+            333,
+            334,
+            335
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op8",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0008",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd6",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op8@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd6@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 222,
+        "j": 2276,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op9",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0009",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc7",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op9@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc7@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            448,
+            449,
+            450,
+            451,
+            452,
+            453,
+            454,
+            455
+          ]
+        },
+        "group_b": {
+          "indices": [
+            456,
+            457,
+            458,
+            459,
+            460,
+            461,
+            462,
+            463
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op10",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0010",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd8",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op10@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd8@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 296,
+        "j": 2352,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op11",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0011",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc9",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op11@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc9@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            576,
+            577,
+            578,
+            579,
+            580,
+            581,
+            582,
+            583
+          ]
+        },
+        "group_b": {
+          "indices": [
+            584,
+            585,
+            586,
+            587,
+            588,
+            589,
+            590,
+            591
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op12",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0012",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd10",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op12@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd10@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 370,
+        "j": 2428,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op13",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0013",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc11",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op13@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc11@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            704,
+            705,
+            706,
+            707,
+            708,
+            709,
+            710,
+            711
+          ]
+        },
+        "group_b": {
+          "indices": [
+            712,
+            713,
+            714,
+            715,
+            716,
+            717,
+            718,
+            719
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op14",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0014",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd12",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op14@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd12@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 444,
+        "j": 2504,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op15",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0015",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc13",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op15@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc13@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            832,
+            833,
+            834,
+            835,
+            836,
+            837,
+            838,
+            839
+          ]
+        },
+        "group_b": {
+          "indices": [
+            840,
+            841,
+            842,
+            843,
+            844,
+            845,
+            846,
+            847
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op16",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0016",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd14",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op16@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd14@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 518,
+        "j": 2580,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op17",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0017",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc15",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op17@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc15@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            960,
+            961,
+            962,
+            963,
+            964,
+            965,
+            966,
+            967
+          ]
+        },
+        "group_b": {
+          "indices": [
+            968,
+            969,
+            970,
+            971,
+            972,
+            973,
+            974,
+            975
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op18",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0018",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd16",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op18@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd16@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 592,
+        "j": 2656,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op19",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0019",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc17",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op19@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc17@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1088,
+            1089,
+            1090,
+            1091,
+            1092,
+            1093,
+            1094,
+            1095
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1096,
+            1097,
+            1098,
+            1099,
+            1100,
+            1101,
+            1102,
+            1103
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op20",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0020",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd18",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op20@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd18@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 666,
+        "j": 2732,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op21",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0021",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc19",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op21@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc19@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1216,
+            1217,
+            1218,
+            1219,
+            1220,
+            1221,
+            1222,
+            1223
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1224,
+            1225,
+            1226,
+            1227,
+            1228,
+            1229,
+            1230,
+            1231
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op22",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0022",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd20",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op22@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd20@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 740,
+        "j": 2808,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op23",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0023",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc21",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op23@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc21@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1344,
+            1345,
+            1346,
+            1347,
+            1348,
+            1349,
+            1350,
+            1351
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1352,
+            1353,
+            1354,
+            1355,
+            1356,
+            1357,
+            1358,
+            1359
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op24",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0024",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd22",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op24@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd22@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 814,
+        "j": 2884,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op25",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0025",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc23",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op25@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc23@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1472,
+            1473,
+            1474,
+            1475,
+            1476,
+            1477,
+            1478,
+            1479
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1480,
+            1481,
+            1482,
+            1483,
+            1484,
+            1485,
+            1486,
+            1487
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op26",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0026",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd24",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op26@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd24@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 888,
+        "j": 2960,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op27",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0027",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc25",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op27@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc25@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1600,
+            1601,
+            1602,
+            1603,
+            1604,
+            1605,
+            1606,
+            1607
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1608,
+            1609,
+            1610,
+            1611,
+            1612,
+            1613,
+            1614,
+            1615
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op28",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0028",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd26",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op28@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd26@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 962,
+        "j": 3036,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op29",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0029",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc27",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op29@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc27@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1728,
+            1729,
+            1730,
+            1731,
+            1732,
+            1733,
+            1734,
+            1735
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1736,
+            1737,
+            1738,
+            1739,
+            1740,
+            1741,
+            1742,
+            1743
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op30",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0030",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd28",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op30@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd28@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 1036,
+        "j": 3112,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op31",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0031",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc29",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op31@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc29@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1856,
+            1857,
+            1858,
+            1859,
+            1860,
+            1861,
+            1862,
+            1863
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1864,
+            1865,
+            1866,
+            1867,
+            1868,
+            1869,
+            1870,
+            1871
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op32",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0032",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvd30",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op32@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvd30@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "d0": 1.0,
+        "i": 1110,
+        "j": 3188,
+        "k": 10.0
+      },
+      "profiling_id": null,
+      "type": "cv_distance_bias"
+    },
+    {
+      "accumulation": "atomic",
+      "cost_model": null,
+      "domain": "PerPair",
+      "effects": [
+        "Read",
+        "AtomicAdd",
+        "Reduce"
+      ],
+      "elaborated": false,
+      "energy_scratch": "energy_partial_op33",
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0033",
+      "inputs": [
+        {
+          "instance": "positions@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "force_provider",
+      "module_ref": null,
+      "name": "cvc31",
+      "outputs": [
+        {
+          "instance": "forces@t+1",
+          "mode": "atomic_add",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op33@t+1",
+          "mode": "reduce",
+          "range": "full"
+        },
+        {
+          "instance": "cv_value.cvc31@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {
+        "c0": 2.0,
+        "group_a": {
+          "indices": [
+            1984,
+            1985,
+            1986,
+            1987,
+            1988,
+            1989,
+            1990,
+            1991
+          ]
+        },
+        "group_b": {
+          "indices": [
+            1992,
+            1993,
+            1994,
+            1995,
+            1996,
+            1997,
+            1998,
+            1999
+          ]
+        },
+        "k": 1.0,
+        "p": 6,
+        "r0": 0.5
+      },
+      "profiling_id": null,
+      "type": "cv_contact_bias"
+    },
+    {
+      "accumulation": null,
+      "cost_model": null,
+      "domain": "PerParticle",
+      "effects": [
+        "Read",
+        "Write"
+      ],
+      "elaborated": true,
+      "energy_scratch": null,
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0037",
+      "inputs": [
+        {
+          "instance": "velocities_half@t",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "forces@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "integrate",
+      "module_ref": null,
+      "name": "vv_v_half2",
+      "outputs": [
+        {
+          "instance": "velocities@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {},
+      "profiling_id": null,
+      "type": "vv_v_half2"
+    },
+    {
+      "accumulation": "split_reduce",
+      "cost_model": null,
+      "domain": "Global",
+      "effects": [
+        "Read",
+        "Reduce"
+      ],
+      "elaborated": true,
+      "energy_scratch": null,
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0038",
+      "inputs": [
+        {
+          "instance": "energy_partial_op0@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op1@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op2@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op3@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op4@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op5@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op6@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op7@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op8@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op9@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op10@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op11@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op12@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op13@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op14@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op15@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op16@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op17@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op18@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op19@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op20@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op21@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op22@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op23@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op24@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op25@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op26@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op27@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op28@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op29@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op30@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op31@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op32@t+1",
+          "mode": "read",
+          "range": "full"
+        },
+        {
+          "instance": "energy_partial_op33@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "observer",
+      "module_ref": null,
+      "name": "energy_reduce",
+      "outputs": [
+        {
+          "instance": "energy_total@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {},
+      "profiling_id": null,
+      "type": "energy_reduce"
+    },
+    {
+      "accumulation": null,
+      "cost_model": null,
+      "domain": "Global",
+      "effects": [
+        "Read",
+        "Reduce"
+      ],
+      "elaborated": true,
+      "energy_scratch": null,
+      "exec": {
+        "capturable": false,
+        "deterministic_level": "run_to_run",
+        "inlineable": false
+      },
+      "guards": null,
+      "id": "op-0039",
+      "inputs": [
+        {
+          "instance": "velocities@t+1",
+          "mode": "read",
+          "range": "full"
+        }
+      ],
+      "is_capturable": null,
+      "kernel_binding": {
+        "arch": null,
+        "symbol": null
+      },
+      "kind": "observer",
+      "module_ref": null,
+      "name": "kinetic_energy",
+      "outputs": [
+        {
+          "instance": "kinetic_energy@t+1",
+          "mode": "write",
+          "range": "full"
+        }
+      ],
+      "params": {},
+      "profiling_id": null,
+      "type": "kinetic_energy"
+    }
+  ],
+  "run_id": "kc-v0-bench-K32-n4096",
+  "schema_version": "0",
+  "topo_order": [
+    "op-0034",
+    "op-0035",
+    "op-0036",
+    "op-0000",
+    "op-0001",
+    "op-0002",
+    "op-0003",
+    "op-0004",
+    "op-0005",
+    "op-0006",
+    "op-0007",
+    "op-0008",
+    "op-0009",
+    "op-0010",
+    "op-0011",
+    "op-0012",
+    "op-0013",
+    "op-0014",
+    "op-0015",
+    "op-0016",
+    "op-0017",
+    "op-0018",
+    "op-0019",
+    "op-0020",
+    "op-0021",
+    "op-0022",
+    "op-0023",
+    "op-0024",
+    "op-0025",
+    "op-0026",
+    "op-0027",
+    "op-0028",
+    "op-0029",
+    "op-0030",
+    "op-0031",
+    "op-0032",
+    "op-0033",
+    "op-0037",
+    "op-0038",
+    "op-0039"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "box_nm": 6.4,
+  "config": "K0",
+  "fused": false,
+  "fusion_groups": [],
+  "graph": "instantiate",
+  "graph_kernel_nodes_expected": 11,
+  "kernel_launches_per_step": 11,
+  "logical_launches_per_step": 8,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "B1/B2/B3/B4 对照组之一;单独一组数字不是加速声明",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff"
+  ],
+  "p50_ms_median_over_repeats": 1.0720985,
+  "p50_ms_range": [
+    1.0719555,
+    1.0721280000000002
+  ],
+  "p95_ms_median_over_repeats": 1.0837742,
+  "planned_device_bytes": 884796,
+  "repeats": 3,
+  "runs": [
+    {
+      "first_step_ms": 1.062728,
+      "graph": {
+        "capture_ms": 0.01001,
+        "instantiate_ms": 0.019749000000000003,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          11,
+          11
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 1.0721493285,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 1.0721280000000002,
+      "p95_ms": 1.0837742,
+      "warmup_total_ms": 211.267805
+    },
+    {
+      "first_step_ms": 1.05832,
+      "graph": {
+        "capture_ms": 0.011008,
+        "instantiate_ms": 0.021418,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          11,
+          11
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 1.0715334080000003,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 1.0719555,
+      "p95_ms": 1.08355285,
+      "warmup_total_ms": 211.151321
+    },
+    {
+      "first_step_ms": 1.061435,
+      "graph": {
+        "capture_ms": 0.008301,
+        "instantiate_ms": 0.018438,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          11,
+          11
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 1.071443145,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 1.0720985,
+      "p95_ms": 1.08389495,
+      "warmup_total_ms": 211.304329
+    }
+  ],
+  "warmup_steps": 200
+}

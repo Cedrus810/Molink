@@ -1,0 +1,112 @@
+{
+  "box_nm": 6.4,
+  "config": "K8",
+  "fused": true,
+  "fusion_groups": [
+    [
+      "batch",
+      "cv_distance_bias",
+      4,
+      "kc_tpl_distance_batch"
+    ],
+    [
+      "batch",
+      "cv_contact_bias",
+      4,
+      "kc_tpl_contact_batch"
+    ],
+    [
+      "chain",
+      "vv_v_half",
+      2,
+      "kc_tpl_kick_drift"
+    ]
+  ],
+  "graph": null,
+  "graph_kernel_nodes_expected": 14,
+  "kernel_launches_per_step": 14,
+  "logical_launches_per_step": 9,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "B1/B2/B3/B4 对照组之一;单独一组数字不是加速声明",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias"
+  ],
+  "p50_ms_median_over_repeats": 1.087278,
+  "p50_ms_range": [
+    1.0871855,
+    1.087361
+  ],
+  "p95_ms_median_over_repeats": 1.09763415,
+  "planned_device_bytes": 887580,
+  "repeats": 3,
+  "runs": [
+    {
+      "first_step_ms": 1.104371,
+      "graph": null,
+      "mean_ms": 1.086423834,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.0047359466552734375,
+        "fg-001:kc_tpl_contact_batch": 0.013983964920043945,
+        "fg-002:kc_tpl_kick_drift": 0.0054720002226531506,
+        "op-0000:harmonic_bond": 0.008671999908983707,
+        "op-0001:lj_cutoff": 1.0370559692382812,
+        "op-0012:force_zero": 0.00419200025498867,
+        "op-0013:vv_v_half2": 0.001728057861328125,
+        "op-0014:energy_reduce": 0.003679990768432617,
+        "op-0015:kinetic_energy": 0.005792021751403809
+      },
+      "p50_ms": 1.087278,
+      "p95_ms": 1.09763415,
+      "warmup_total_ms": 214.475728
+    },
+    {
+      "first_step_ms": 1.094999,
+      "graph": null,
+      "mean_ms": 1.0865630885,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.0047359466552734375,
+        "fg-001:kc_tpl_contact_batch": 0.013983964920043945,
+        "fg-002:kc_tpl_kick_drift": 0.004575999919325113,
+        "op-0000:harmonic_bond": 0.007871999405324459,
+        "op-0001:lj_cutoff": 1.0329920053482056,
+        "op-0012:force_zero": 0.0025279996916651726,
+        "op-0013:vv_v_half2": 0.0016959905624389648,
+        "op-0014:energy_reduce": 0.0037440061569213867,
+        "op-0015:kinetic_energy": 0.005791902542114258
+      },
+      "p50_ms": 1.0871855,
+      "p95_ms": 1.09744255,
+      "warmup_total_ms": 214.408883
+    },
+    {
+      "first_step_ms": 1.098354,
+      "graph": null,
+      "mean_ms": 1.0865371355,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_distance_batch": 0.004768013954162598,
+        "fg-001:kc_tpl_contact_batch": 0.013983964920043945,
+        "fg-002:kc_tpl_kick_drift": 0.004639999940991402,
+        "op-0000:harmonic_bond": 0.01011199876666069,
+        "op-0001:lj_cutoff": 1.0370559692382812,
+        "op-0012:force_zero": 0.0019840002059936523,
+        "op-0013:vv_v_half2": 0.0016959905624389648,
+        "op-0014:energy_reduce": 0.0037440061569213867,
+        "op-0015:kinetic_energy": 0.005760073661804199
+      },
+      "p50_ms": 1.087361,
+      "p95_ms": 1.09789885,
+      "warmup_total_ms": 214.530584
+    }
+  ],
+  "warmup_steps": 200
+}

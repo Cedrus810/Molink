@@ -1,0 +1,75 @@
+{
+  "box_nm": 4.0,
+  "config": "K0",
+  "fused": true,
+  "fusion_groups": [
+    [
+      "chain",
+      "vv_v_half",
+      2,
+      "kc_tpl_kick_drift"
+    ]
+  ],
+  "kernel_launches_per_step": 10,
+  "logical_launches_per_step": 7,
+  "measured_steps": 2000,
+  "n_particles": 1000,
+  "note": "基线数字,不是加速声明(V0 无 fusion、无 CUDA Graph)",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff"
+  ],
+  "p50_ms_median_over_repeats": 0.1142165,
+  "p50_ms_range": [
+    0.11421100000000001,
+    0.1142545
+  ],
+  "p95_ms_median_over_repeats": 0.11712175,
+  "planned_device_bytes": 216060,
+  "repeats": 3,
+  "runs": [
+    {
+      "mean_ms": 0.11379178,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_kick_drift": 0.005504000000655651,
+        "op-0000:harmonic_bond": 0.00825599953532219,
+        "op-0001:lj_cutoff": 0.09120000153779984,
+        "op-0004:force_zero": 0.0028479997999966145,
+        "op-0005:vv_v_half2": 0.0028159990906715393,
+        "op-0006:energy_reduce": 0.0016959980130195618,
+        "op-0007:kinetic_energy": 0.005792006850242615
+      },
+      "p50_ms": 0.11421100000000001,
+      "p95_ms": 0.1170911
+    },
+    {
+      "mean_ms": 0.11380373349999999,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_kick_drift": 0.0053439997136592865,
+        "op-0000:harmonic_bond": 0.008031999692320824,
+        "op-0001:lj_cutoff": 0.09091199934482574,
+        "op-0004:force_zero": 0.002336000557988882,
+        "op-0005:vv_v_half2": 0.002656005322933197,
+        "op-0006:energy_reduce": 0.0016960054636001587,
+        "op-0007:kinetic_energy": 0.005791999399662018
+      },
+      "p50_ms": 0.1142165,
+      "p95_ms": 0.117145
+    },
+    {
+      "mean_ms": 0.1138134735,
+      "op_gpu_ms_step0": {
+        "fg-000:kc_tpl_kick_drift": 0.0044479998759925365,
+        "op-0000:harmonic_bond": 0.008128000423312187,
+        "op-0001:lj_cutoff": 0.09091199934482574,
+        "op-0004:force_zero": 0.0020800000056624413,
+        "op-0005:vv_v_half2": 0.002847999334335327,
+        "op-0006:energy_reduce": 0.0016959980130195618,
+        "op-0007:kinetic_energy": 0.005791999399662018
+      },
+      "p50_ms": 0.1142545,
+      "p95_ms": 0.11712175
+    }
+  ],
+  "warmup_steps": 200
+}

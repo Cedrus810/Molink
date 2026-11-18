@@ -1,0 +1,120 @@
+{
+  "box_nm": 6.4,
+  "config": "K32",
+  "fused": false,
+  "fusion_groups": [],
+  "graph": "update",
+  "graph_kernel_nodes_expected": 91,
+  "kernel_launches_per_step": 91,
+  "logical_launches_per_step": 40,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "B1/B2/B3/B4 对照组之一;单独一组数字不是加速声明",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "cv_distance_bias",
+    "cv_contact_bias"
+  ],
+  "p50_ms_median_over_repeats": 3.5774405,
+  "p50_ms_range": [
+    3.5769105,
+    3.578169
+  ],
+  "p95_ms_median_over_repeats": 3.6160584,
+  "planned_device_bytes": 894524,
+  "repeats": 3,
+  "runs": [
+    {
+      "first_step_ms": 3.519264,
+      "graph": {
+        "capture_ms": 0.212961,
+        "instantiate_ms": 0.26322,
+        "mode": "update",
+        "nodes_per_graph": [
+          91,
+          91
+        ],
+        "phases": 2,
+        "update_ms": 31.783480000000004,
+        "updates": 2199
+      },
+      "mean_ms": 3.574646941,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.5774405,
+      "p95_ms": 3.6155924,
+      "warmup_total_ms": 703.8614620000001
+    },
+    {
+      "first_step_ms": 3.520933,
+      "graph": {
+        "capture_ms": 0.172589,
+        "instantiate_ms": 0.156559,
+        "mode": "update",
+        "nodes_per_graph": [
+          91,
+          91
+        ],
+        "phases": 2,
+        "update_ms": 33.121471000000014,
+        "updates": 2199
+      },
+      "mean_ms": 3.575436573,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.578169,
+      "p95_ms": 3.6160584,
+      "warmup_total_ms": 704.02913
+    },
+    {
+      "first_step_ms": 3.516554,
+      "graph": {
+        "capture_ms": 0.153507,
+        "instantiate_ms": 0.140588,
+        "mode": "update",
+        "nodes_per_graph": [
+          91,
+          91
+        ],
+        "phases": 2,
+        "update_ms": 33.125307000000014,
+        "updates": 2199
+      },
+      "mean_ms": 3.5757665889999997,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.5769105,
+      "p95_ms": 3.61806275,
+      "warmup_total_ms": 703.89487
+    }
+  ],
+  "warmup_steps": 200
+}

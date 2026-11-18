@@ -72,6 +72,15 @@ def nt03(ir):
     return ir
 
 
+@injection("NT-03b", "rmsd", {"KC-E002"})
+def nt03b(ir):
+    """V1-5 liveness 版 R-02:positions 声明各 epoch 共用存储,但 positions@t 在 positions@t+1
+    产生之后仍被 rmsd 观测读(且 vv_x 同节点读旧写新)→ 区间相交 → R-02。"""
+    next(b for b in ir["buffers"] if b["name"] == "positions")["alias_policy"] = \
+        "epochs_share_storage"
+    return ir
+
+
 @injection("NT-04", "rmsd", {"KC-E001"})
 def nt04(ir):
     """observer 读从未写过的实例(非携带输入合法集)→ R-01。"""

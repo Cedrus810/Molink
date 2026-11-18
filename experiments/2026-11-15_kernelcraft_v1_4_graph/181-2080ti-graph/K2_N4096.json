@@ -1,0 +1,90 @@
+{
+  "box_nm": 6.4,
+  "config": "K2",
+  "fused": false,
+  "fusion_groups": [],
+  "graph": "instantiate",
+  "graph_kernel_nodes_expected": 16,
+  "kernel_launches_per_step": 16,
+  "logical_launches_per_step": 10,
+  "measured_steps": 2000,
+  "n_particles": 4096,
+  "note": "B1/B2/B3/B4 对照组之一;单独一组数字不是加速声明",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias"
+  ],
+  "p50_ms_median_over_repeats": 3.1911315,
+  "p50_ms_range": [
+    3.1909715,
+    3.211192
+  ],
+  "p95_ms_median_over_repeats": 3.2413899,
+  "planned_device_bytes": 885404,
+  "repeats": 3,
+  "runs": [
+    {
+      "first_step_ms": 3.150945,
+      "graph": {
+        "capture_ms": 0.044997,
+        "instantiate_ms": 0.090066,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          16,
+          16
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 3.188498446,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.1909715,
+      "p95_ms": 3.22236465,
+      "warmup_total_ms": 627.202918
+    },
+    {
+      "first_step_ms": 3.154243,
+      "graph": {
+        "capture_ms": 0.074467,
+        "instantiate_ms": 0.099426,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          16,
+          16
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 3.1950929025,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.1911315,
+      "p95_ms": 3.24322935,
+      "warmup_total_ms": 627.2440529999999
+    },
+    {
+      "first_step_ms": 3.172838,
+      "graph": {
+        "capture_ms": 0.042833,
+        "instantiate_ms": 0.073617,
+        "mode": "instantiate",
+        "nodes_per_graph": [
+          16,
+          16
+        ],
+        "phases": 2,
+        "update_ms": 0.0,
+        "updates": 0
+      },
+      "mean_ms": 3.2087261739999997,
+      "op_gpu_ms_step0": null,
+      "p50_ms": 3.211192,
+      "p95_ms": 3.2413899,
+      "warmup_total_ms": 632.0157039999999
+    }
+  ],
+  "warmup_steps": 200
+}

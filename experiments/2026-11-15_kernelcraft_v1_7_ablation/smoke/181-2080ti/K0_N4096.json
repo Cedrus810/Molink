@@ -1,0 +1,287 @@
+{
+  "compile_s": {
+    "build_step_ir": 0.0064688530983403325,
+    "fusion_and_cost_select": 0.0001202619168907404,
+    "lower": {
+      "B1": 0.005017908988520503,
+      "B2": 0.004638266051188111,
+      "B3": 0.0046275180066004395,
+      "B4": 0.00452972506172955,
+      "B5": 0.017234812024980783
+    }
+  },
+  "config": "K0",
+  "fusion_groups": [
+    [
+      "kc_tpl_kick_drift",
+      2
+    ]
+  ],
+  "measured_steps": 500,
+  "n_particles": 4096,
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff"
+  ],
+  "repeats": 1,
+  "variants": {
+    "B1": {
+      "final_record_rel_diff_vs_B1": 0.0,
+      "fused": false,
+      "graph": null,
+      "kernels_per_step": 11,
+      "logical_launches_per_step": 8,
+      "memory_plan": false,
+      "p50_ms_median": 3.0849415000000002,
+      "p50_ms_range": [
+        3.0849415000000002,
+        3.0849415000000002
+      ],
+      "p95_ms_median": 3.10767065,
+      "runs": [
+        {
+          "final_records": {
+            "energy_total@t+1": -5754.566338928752,
+            "kinetic_energy@t+1": 3119.924613734396
+          },
+          "first_step_ms": 3.099471,
+          "gpu_before": {
+            "mem_mhz": 6800.0,
+            "power_w": 66.33,
+            "sm_mhz": 1980.0,
+            "temp_c": 36.0,
+            "util": 84.0
+          },
+          "graph": null,
+          "mean_ms": 3.0877799759999998,
+          "memory": {
+            "allocated_bytes": 884796,
+            "allocations": 19,
+            "measured_free_delta_bytes": 0,
+            "merged": [],
+            "planned": false
+          },
+          "order_pos": 0,
+          "p50_ms": 3.0849415000000002,
+          "p95_ms": 3.10767065,
+          "warmup_total_ms": 307.66265300000003
+        }
+      ]
+    },
+    "B2": {
+      "final_record_rel_diff_vs_B1": 0.0,
+      "fused": false,
+      "graph": "instantiate",
+      "kernels_per_step": 11,
+      "logical_launches_per_step": 8,
+      "memory_plan": false,
+      "p50_ms_median": 3.0755005000000004,
+      "p50_ms_range": [
+        3.0755005000000004,
+        3.0755005000000004
+      ],
+      "p95_ms_median": 3.09920575,
+      "runs": [
+        {
+          "final_records": {
+            "energy_total@t+1": -5754.566338928752,
+            "kinetic_energy@t+1": 3119.924613734396
+          },
+          "first_step_ms": 3.108498,
+          "gpu_before": {
+            "mem_mhz": 6800.0,
+            "power_w": 122.24,
+            "sm_mhz": 1980.0,
+            "temp_c": 38.0,
+            "util": 100.0
+          },
+          "graph": {
+            "capture_ms": 0.06482199999999999,
+            "instantiate_ms": 0.130505,
+            "mode": "instantiate",
+            "nodes_per_graph": [
+              11,
+              11
+            ],
+            "phases": 2,
+            "update_ms": 0.0,
+            "updates": 0
+          },
+          "mean_ms": 3.078074764,
+          "memory": {
+            "allocated_bytes": 884796,
+            "allocations": 19,
+            "measured_free_delta_bytes": 0,
+            "merged": [],
+            "planned": false
+          },
+          "order_pos": 1,
+          "p50_ms": 3.0755005000000004,
+          "p95_ms": 3.09920575,
+          "warmup_total_ms": 306.868732
+        }
+      ]
+    },
+    "B3": {
+      "final_record_rel_diff_vs_B1": 0.0,
+      "fused": true,
+      "graph": null,
+      "kernels_per_step": 10,
+      "logical_launches_per_step": 7,
+      "memory_plan": false,
+      "p50_ms_median": 3.082179,
+      "p50_ms_range": [
+        3.082179,
+        3.082179
+      ],
+      "p95_ms_median": 3.10661895,
+      "runs": [
+        {
+          "final_records": {
+            "energy_total@t+1": -5754.566338928752,
+            "kinetic_energy@t+1": 3119.924613734396
+          },
+          "first_step_ms": 3.099053,
+          "gpu_before": {
+            "mem_mhz": 6800.0,
+            "power_w": 136.8,
+            "sm_mhz": 1980.0,
+            "temp_c": 39.0,
+            "util": 100.0
+          },
+          "graph": null,
+          "mean_ms": 3.084460756,
+          "memory": {
+            "allocated_bytes": 884796,
+            "allocations": 19,
+            "measured_free_delta_bytes": 0,
+            "merged": [],
+            "planned": false
+          },
+          "order_pos": 2,
+          "p50_ms": 3.082179,
+          "p95_ms": 3.10661895,
+          "warmup_total_ms": 307.55054299999995
+        }
+      ]
+    },
+    "B4": {
+      "final_record_rel_diff_vs_B1": 0.0,
+      "fused": true,
+      "graph": "instantiate",
+      "kernels_per_step": 10,
+      "logical_launches_per_step": 7,
+      "memory_plan": false,
+      "p50_ms_median": 3.07461,
+      "p50_ms_range": [
+        3.07461,
+        3.07461
+      ],
+      "p95_ms_median": 3.09882905,
+      "runs": [
+        {
+          "final_records": {
+            "energy_total@t+1": -5754.566338928752,
+            "kinetic_energy@t+1": 3119.924613734396
+          },
+          "first_step_ms": 3.089136,
+          "gpu_before": {
+            "mem_mhz": 6800.0,
+            "power_w": 136.74,
+            "sm_mhz": 1980.0,
+            "temp_c": 39.0,
+            "util": 100.0
+          },
+          "graph": {
+            "capture_ms": 0.05764,
+            "instantiate_ms": 0.115425,
+            "mode": "instantiate",
+            "nodes_per_graph": [
+              10,
+              10
+            ],
+            "phases": 2,
+            "update_ms": 0.0,
+            "updates": 0
+          },
+          "mean_ms": 3.077364592,
+          "memory": {
+            "allocated_bytes": 884796,
+            "allocations": 19,
+            "measured_free_delta_bytes": 0,
+            "merged": [],
+            "planned": false
+          },
+          "order_pos": 3,
+          "p50_ms": 3.07461,
+          "p95_ms": 3.09882905,
+          "warmup_total_ms": 306.6094949999999
+        }
+      ]
+    },
+    "B5": {
+      "final_record_rel_diff_vs_B1": 0.0,
+      "fused": true,
+      "graph": "instantiate",
+      "kernels_per_step": 10,
+      "logical_launches_per_step": 7,
+      "memory_plan": true,
+      "p50_ms_median": 3.0773055,
+      "p50_ms_range": [
+        3.0773055,
+        3.0773055
+      ],
+      "p95_ms_median": 3.1010521,
+      "runs": [
+        {
+          "final_records": {
+            "energy_total@t+1": -5754.566338928752,
+            "kinetic_energy@t+1": 3119.924613734396
+          },
+          "first_step_ms": 3.085346,
+          "gpu_before": {
+            "mem_mhz": 6800.0,
+            "power_w": 135.34,
+            "sm_mhz": 1980.0,
+            "temp_c": 39.0,
+            "util": 100.0
+          },
+          "graph": {
+            "capture_ms": 0.042905,
+            "instantiate_ms": 0.061817,
+            "mode": "instantiate",
+            "nodes_per_graph": [
+              10,
+              10
+            ],
+            "phases": 2,
+            "update_ms": 0.0,
+            "updates": 0
+          },
+          "mean_ms": 3.07884152,
+          "memory": {
+            "allocated_bytes": 639280,
+            "allocations": 1,
+            "measured_free_delta_bytes": 0,
+            "merged": [
+              [
+                "forces@t",
+                "forces@t+1"
+              ],
+              [
+                "velocities@t",
+                "velocities@t+1"
+              ]
+            ],
+            "planned": true
+          },
+          "order_pos": 4,
+          "p50_ms": 3.0773055,
+          "p95_ms": 3.1010521,
+          "warmup_total_ms": 306.827431
+        }
+      ]
+    }
+  },
+  "warmup_steps": 100
+}

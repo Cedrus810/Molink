@@ -1,0 +1,774 @@
+[
+  {
+    "workload": "K2_N1000",
+    "pred_us": {
+      "B1": 25.837280554696918,
+      "fuse_all_batch": 23.454240523278713,
+      "fuse_all_block": 23.454240523278713,
+      "cost_model": 17.618560697883368
+    },
+    "meas_p50_us": {
+      "B1": 316.716,
+      "fuse_all_batch": 313.773,
+      "fuse_all_block": 313.778,
+      "cost_model": 309.2025
+    },
+    "pred_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -2.3830400314182043,
+      "fuse_all_block": -2.3830400314182043,
+      "cost_model": -8.21871985681355
+    },
+    "meas_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -2.9429999999999836,
+      "fuse_all_block": -2.937999999999988,
+      "cost_model": -7.513500000000022
+    },
+    "measured_best": "cost_model",
+    "cost_model_groups": [
+      [
+        "kc_tpl_kick_drift",
+        2
+      ],
+      [
+        "kc_tpl_contact_block",
+        1
+      ]
+    ],
+    "decisions": [
+      {
+        "group": "fg-000",
+        "kind": "chain",
+        "members": [
+          "op-0004",
+          "op-0005"
+        ],
+        "options_us": {
+          "kc_tpl_kick_drift": 2.3830400314182043,
+          "unfused": 4.766080062836409
+        },
+        "chosen": "kc_tpl_kick_drift",
+        "why": "融合省一次发射与一次 v_half 读"
+      },
+      {
+        "group": "fs-op-0002",
+        "kind": "batch",
+        "type": "cv_distance_bias",
+        "members": [
+          "op-0002"
+        ],
+        "beam": 4,
+        "levels": 0,
+        "all_singleton_us": 2.3830400314182043,
+        "chosen_total_us": 2.3830400314182043,
+        "subgroups": [
+          {
+            "members": [
+              "op-0002"
+            ],
+            "sizes": [
+              1
+            ],
+            "options_us": {
+              "unfused": 2.3830400314182043
+            },
+            "chosen": "unfused"
+          }
+        ]
+      },
+      {
+        "group": "fs-op-0003",
+        "kind": "batch",
+        "type": "cv_contact_bias",
+        "members": [
+          "op-0003"
+        ],
+        "beam": 4,
+        "levels": 0,
+        "all_singleton_us": 12.852480635046959,
+        "chosen_total_us": 12.852480635046959,
+        "subgroups": [
+          {
+            "members": [
+              "op-0003"
+            ],
+            "sizes": [
+              64
+            ],
+            "options_us": {
+              "unfused": 18.688160460442305,
+              "kc_tpl_contact_block": 12.852480635046959
+            },
+            "chosen": "kc_tpl_contact_block"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "workload": "K8_N1000",
+    "pred_us": {
+      "B1": 89.05088203027844,
+      "fuse_all_batch": 21.07120049186051,
+      "fuse_all_block": 17.618560697883368,
+      "cost_model": 17.618560697883368
+    },
+    "meas_p50_us": {
+      "B1": 381.232,
+      "fuse_all_batch": 313.1185,
+      "fuse_all_block": 309.78700000000003,
+      "cost_model": 309.32550000000003
+    },
+    "pred_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -67.97968153841794,
+      "fuse_all_block": -71.43232133239508,
+      "cost_model": -71.43232133239508
+    },
+    "meas_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -68.11350000000004,
+      "fuse_all_block": -71.445,
+      "cost_model": -71.9065
+    },
+    "measured_best": "cost_model",
+    "cost_model_groups": [
+      [
+        "kc_tpl_kick_drift",
+        2
+      ],
+      [
+        "kc_tpl_distance_batch",
+        4
+      ],
+      [
+        "kc_tpl_contact_block",
+        4
+      ]
+    ],
+    "decisions": [
+      {
+        "group": "fg-000",
+        "kind": "batch",
+        "type": "cv_distance_bias",
+        "members": [
+          "op-0002",
+          "op-0004",
+          "op-0006",
+          "op-0008"
+        ],
+        "beam": 4,
+        "levels": 3,
+        "all_singleton_us": 9.532160125672817,
+        "chosen_total_us": 2.3830400314182043,
+        "subgroups": [
+          {
+            "members": [
+              "op-0002",
+              "op-0004",
+              "op-0006",
+              "op-0008"
+            ],
+            "sizes": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "options_us": {
+              "unfused": 9.532160125672817,
+              "kc_tpl_distance_batch": 2.3830400314182043
+            },
+            "chosen": "kc_tpl_distance_batch"
+          }
+        ]
+      },
+      {
+        "group": "fg-001",
+        "kind": "batch",
+        "type": "cv_contact_bias",
+        "members": [
+          "op-0003",
+          "op-0005",
+          "op-0007",
+          "op-0009"
+        ],
+        "beam": 4,
+        "levels": 3,
+        "all_singleton_us": 51.409922540187836,
+        "chosen_total_us": 12.852480635046959,
+        "subgroups": [
+          {
+            "members": [
+              "op-0003",
+              "op-0005",
+              "op-0007",
+              "op-0009"
+            ],
+            "sizes": [
+              64,
+              64,
+              64,
+              64
+            ],
+            "options_us": {
+              "unfused": 74.75264184176922,
+              "kc_tpl_contact_block": 12.852480635046959,
+              "kc_tpl_contact_batch": 16.3051204290241
+            },
+            "chosen": "kc_tpl_contact_block"
+          }
+        ]
+      },
+      {
+        "group": "fg-002",
+        "kind": "chain",
+        "members": [
+          "op-0010",
+          "op-0011"
+        ],
+        "options_us": {
+          "kc_tpl_kick_drift": 2.3830400314182043,
+          "unfused": 4.766080062836409
+        },
+        "chosen": "kc_tpl_kick_drift",
+        "why": "融合省一次发射与一次 v_half 读"
+      }
+    ]
+  },
+  {
+    "workload": "K32_N1000",
+    "pred_us": {
+      "B1": 341.90528793260455,
+      "fuse_all_batch": 21.07120049186051,
+      "fuse_all_block": 17.618560697883368,
+      "cost_model": 17.618560697883368
+    },
+    "meas_p50_us": {
+      "B1": 651.505,
+      "fuse_all_batch": 319.46799999999996,
+      "fuse_all_block": 315.99999999999994,
+      "cost_model": 316.12850000000003
+    },
+    "pred_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -320.83408744074404,
+      "fuse_all_block": -324.2867272347212,
+      "cost_model": -324.2867272347212
+    },
+    "meas_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -332.03700000000003,
+      "fuse_all_block": -335.50500000000005,
+      "cost_model": -335.37649999999996
+    },
+    "measured_best": "fuse_all_block",
+    "cost_model_groups": [
+      [
+        "kc_tpl_kick_drift",
+        2
+      ],
+      [
+        "kc_tpl_distance_batch",
+        16
+      ],
+      [
+        "kc_tpl_contact_block",
+        16
+      ]
+    ],
+    "decisions": [
+      {
+        "group": "fg-000",
+        "kind": "batch",
+        "type": "cv_distance_bias",
+        "members": [
+          "op-0002",
+          "op-0004",
+          "op-0006",
+          "op-0008",
+          "op-0010",
+          "op-0012",
+          "op-0014",
+          "op-0016",
+          "op-0018",
+          "op-0020",
+          "op-0022",
+          "op-0024",
+          "op-0026",
+          "op-0028",
+          "op-0030",
+          "op-0032"
+        ],
+        "beam": 4,
+        "levels": 15,
+        "all_singleton_us": 38.12864050269127,
+        "chosen_total_us": 2.3830400314182043,
+        "subgroups": [
+          {
+            "members": [
+              "op-0002",
+              "op-0004",
+              "op-0006",
+              "op-0008",
+              "op-0010",
+              "op-0012",
+              "op-0014",
+              "op-0016",
+              "op-0018",
+              "op-0020",
+              "op-0022",
+              "op-0024",
+              "op-0026",
+              "op-0028",
+              "op-0030",
+              "op-0032"
+            ],
+            "sizes": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "options_us": {
+              "unfused": 38.12864050269127,
+              "kc_tpl_distance_batch": 2.3830400314182043
+            },
+            "chosen": "kc_tpl_distance_batch"
+          }
+        ]
+      },
+      {
+        "group": "fg-001",
+        "kind": "batch",
+        "type": "cv_contact_bias",
+        "members": [
+          "op-0003",
+          "op-0005",
+          "op-0007",
+          "op-0009",
+          "op-0011",
+          "op-0013",
+          "op-0015",
+          "op-0017",
+          "op-0019",
+          "op-0021",
+          "op-0023",
+          "op-0025",
+          "op-0027",
+          "op-0029",
+          "op-0031",
+          "op-0033"
+        ],
+        "beam": 4,
+        "levels": 15,
+        "all_singleton_us": 205.63969016075134,
+        "chosen_total_us": 12.852480635046959,
+        "subgroups": [
+          {
+            "members": [
+              "op-0003",
+              "op-0005",
+              "op-0007",
+              "op-0009",
+              "op-0011",
+              "op-0013",
+              "op-0015",
+              "op-0017",
+              "op-0019",
+              "op-0021",
+              "op-0023",
+              "op-0025",
+              "op-0027",
+              "op-0029",
+              "op-0031",
+              "op-0033"
+            ],
+            "sizes": [
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64
+            ],
+            "options_us": {
+              "unfused": 299.0105673670769,
+              "kc_tpl_contact_block": 12.852480635046959,
+              "kc_tpl_contact_batch": 16.3051204290241
+            },
+            "chosen": "kc_tpl_contact_block"
+          }
+        ]
+      },
+      {
+        "group": "fg-002",
+        "kind": "chain",
+        "members": [
+          "op-0034",
+          "op-0035"
+        ],
+        "options_us": {
+          "kc_tpl_kick_drift": 2.3830400314182043,
+          "unfused": 4.766080062836409
+        },
+        "chosen": "kc_tpl_kick_drift",
+        "why": "融合省一次发射与一次 v_half 读"
+      }
+    ]
+  },
+  {
+    "workload": "skew256_N4096",
+    "pred_us": {
+      "B1": 471.6840067412704,
+      "fuse_all_batch": 186.59551977179945,
+      "fuse_all_block": 7951.819227775559,
+      "cost_model": 186.59551977179945
+    },
+    "meas_p50_us": {
+      "B1": 518.3285,
+      "fuse_all_batch": 231.50699999999998,
+      "fuse_all_block": 9133.517,
+      "cost_model": 231.519
+    },
+    "pred_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -285.088486969471,
+      "fuse_all_block": 7480.135221034288,
+      "cost_model": -285.088486969471
+    },
+    "meas_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -286.8215,
+      "fuse_all_block": 8615.1885,
+      "cost_model": -286.80949999999996
+    },
+    "measured_best": "fuse_all_batch",
+    "cost_model_groups": [
+      [
+        "kc_tpl_kick_drift",
+        2
+      ],
+      [
+        "kc_tpl_contact_batch",
+        16
+      ]
+    ],
+    "decisions": [
+      {
+        "group": "fg-000",
+        "kind": "batch",
+        "type": "cv_contact_bias",
+        "members": [
+          "op-0001",
+          "op-0002",
+          "op-0003",
+          "op-0004",
+          "op-0005",
+          "op-0006",
+          "op-0007",
+          "op-0008",
+          "op-0009",
+          "op-0010",
+          "op-0011",
+          "op-0012",
+          "op-0013",
+          "op-0014",
+          "op-0015",
+          "op-0016"
+        ],
+        "beam": 4,
+        "levels": 15,
+        "all_singleton_us": 379.38272929750383,
+        "chosen_total_us": 184.21247974038124,
+        "subgroups": [
+          {
+            "members": [
+              "op-0001",
+              "op-0002",
+              "op-0003",
+              "op-0004",
+              "op-0005",
+              "op-0006",
+              "op-0007",
+              "op-0008",
+              "op-0009",
+              "op-0010",
+              "op-0011",
+              "op-0012",
+              "op-0013",
+              "op-0014",
+              "op-0015",
+              "op-0016"
+            ],
+            "sizes": [
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              65536
+            ],
+            "options_us": {
+              "unfused": 466.917926678434,
+              "kc_tpl_contact_block": 7949.436187744141,
+              "kc_tpl_contact_batch": 184.21247974038124
+            },
+            "chosen": "kc_tpl_contact_batch"
+          }
+        ]
+      },
+      {
+        "group": "fg-001",
+        "kind": "chain",
+        "members": [
+          "op-0017",
+          "op-0018"
+        ],
+        "options_us": {
+          "kc_tpl_kick_drift": 2.3830400314182043,
+          "unfused": 4.766080062836409
+        },
+        "chosen": "kc_tpl_kick_drift",
+        "why": "融合省一次发射与一次 v_half 读"
+      }
+    ]
+  },
+  {
+    "workload": "skew512_N4096",
+    "pred_us": {
+      "B1": 984.9457086529583,
+      "fuse_all_batch": 699.8572216834873,
+      "fuse_all_block": 31784.610556205735,
+      "cost_model": 699.8572216834873
+    },
+    "meas_p50_us": {
+      "B1": 1049.8495,
+      "fuse_all_batch": 783.9495000000001,
+      "fuse_all_block": 36267.364,
+      "cost_model": 783.906
+    },
+    "pred_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -285.088486969471,
+      "fuse_all_block": 30799.664847552776,
+      "cost_model": -285.088486969471
+    },
+    "meas_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -265.9,
+      "fuse_all_block": 35217.514500000005,
+      "cost_model": -265.9435000000001
+    },
+    "measured_best": "cost_model",
+    "cost_model_groups": [
+      [
+        "kc_tpl_kick_drift",
+        2
+      ],
+      [
+        "kc_tpl_contact_batch",
+        16
+      ]
+    ],
+    "decisions": [
+      {
+        "group": "fg-000",
+        "kind": "batch",
+        "type": "cv_contact_bias",
+        "members": [
+          "op-0001",
+          "op-0002",
+          "op-0003",
+          "op-0004",
+          "op-0005",
+          "op-0006",
+          "op-0007",
+          "op-0008",
+          "op-0009",
+          "op-0010",
+          "op-0011",
+          "op-0012",
+          "op-0013",
+          "op-0014",
+          "op-0015",
+          "op-0016"
+        ],
+        "beam": 4,
+        "levels": 15,
+        "all_singleton_us": 892.6444312091917,
+        "chosen_total_us": 697.4741816520691,
+        "subgroups": [
+          {
+            "members": [
+              "op-0001",
+              "op-0002",
+              "op-0003",
+              "op-0004",
+              "op-0005",
+              "op-0006",
+              "op-0007",
+              "op-0008",
+              "op-0009",
+              "op-0010",
+              "op-0011",
+              "op-0012",
+              "op-0013",
+              "op-0014",
+              "op-0015",
+              "op-0016"
+            ],
+            "sizes": [
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              262144
+            ],
+            "options_us": {
+              "unfused": 980.1796285901219,
+              "kc_tpl_contact_block": 31782.227516174316,
+              "kc_tpl_contact_batch": 697.4741816520691
+            },
+            "chosen": "kc_tpl_contact_batch"
+          }
+        ]
+      },
+      {
+        "group": "fg-001",
+        "kind": "chain",
+        "members": [
+          "op-0017",
+          "op-0018"
+        ],
+        "options_us": {
+          "kc_tpl_kick_drift": 2.3830400314182043,
+          "unfused": 4.766080062836409
+        },
+        "chosen": "kc_tpl_kick_drift",
+        "why": "融合省一次发射与一次 v_half 读"
+      }
+    ]
+  },
+  {
+    "workload": "big256_N4096",
+    "pred_us": {
+      "B1": 191.36159983463585,
+      "fuse_all_batch": 188.97855980321765,
+      "fuse_all_block": 188.97855980321765,
+      "cost_model": 188.97855980321765
+    },
+    "meas_p50_us": {
+      "B1": 233.9615,
+      "fuse_all_batch": 231.6195,
+      "fuse_all_block": 232.176,
+      "cost_model": 232.323
+    },
+    "pred_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -2.3830400314182043,
+      "fuse_all_block": -2.3830400314182043,
+      "cost_model": -2.3830400314182043
+    },
+    "meas_delta_vs_B1_us": {
+      "B1": 0.0,
+      "fuse_all_batch": -2.342000000000013,
+      "fuse_all_block": -1.7855000000000132,
+      "cost_model": -1.6384999999999934
+    },
+    "measured_best": "fuse_all_batch",
+    "cost_model_groups": [
+      [
+        "kc_tpl_kick_drift",
+        2
+      ]
+    ],
+    "decisions": [
+      {
+        "group": "fg-000",
+        "kind": "chain",
+        "members": [
+          "op-0002",
+          "op-0003"
+        ],
+        "options_us": {
+          "kc_tpl_kick_drift": 2.3830400314182043,
+          "unfused": 4.766080062836409
+        },
+        "chosen": "kc_tpl_kick_drift",
+        "why": "融合省一次发射与一次 v_half 读"
+      },
+      {
+        "group": "fs-op-0001",
+        "kind": "batch",
+        "type": "cv_contact_bias",
+        "members": [
+          "op-0001"
+        ],
+        "beam": 4,
+        "levels": 0,
+        "all_singleton_us": 186.59551977179945,
+        "chosen_total_us": 186.59551977179945,
+        "subgroups": [
+          {
+            "members": [
+              "op-0001"
+            ],
+            "sizes": [
+              65536
+            ],
+            "options_us": {
+              "unfused": 186.59551977179945,
+              "kc_tpl_contact_block": 7949.436187744141
+            },
+            "chosen": "unfused"
+          }
+        ]
+      }
+    ]
+  }
+]
