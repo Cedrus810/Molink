@@ -1,0 +1,81 @@
+{
+  "box_nm": 4.0,
+  "config": "C3",
+  "kernel_launches_per_step": 17,
+  "logical_launches_per_step": 11,
+  "measured_steps": 2000,
+  "n_particles": 1000,
+  "note": "基线数字,不是加速声明(V0 无 fusion、无 CUDA Graph)",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias",
+    "cv_contact_bias",
+    "rmsd_observer"
+  ],
+  "p50_ms_median_over_repeats": 3.4748595,
+  "p50_ms_range": [
+    3.4748015,
+    3.475552
+  ],
+  "p95_ms_median_over_repeats": 3.6473228499999997,
+  "planned_device_bytes": 289956,
+  "repeats": 3,
+  "runs": [
+    {
+      "mean_ms": 3.49700731,
+      "op_gpu_ms_step0": {
+        "op-0000:harmonic_bond": 0.00870399922132492,
+        "op-0001:lj_cutoff": 2.654240131378174,
+        "op-0002:cv_distance_bias": 0.0027518272399902344,
+        "op-0003:cv_contact_bias": 0.038559913635253906,
+        "op-0004:rmsd_observer": 0.5208637714385986,
+        "op-0005:vv_v_half": 0.003807999659329653,
+        "op-0006:vv_x": 0.0034560002386569977,
+        "op-0007:force_zero": 0.0029440000653266907,
+        "op-0008:vv_v_half2": 0.002847909927368164,
+        "op-0009:energy_reduce": 0.001695871353149414,
+        "op-0010:kinetic_energy": 0.005791902542114258
+      },
+      "p50_ms": 3.4748015,
+      "p95_ms": 3.64631985
+    },
+    {
+      "mean_ms": 3.496622912,
+      "op_gpu_ms_step0": {
+        "op-0000:harmonic_bond": 0.009792000986635685,
+        "op-0001:lj_cutoff": 2.6532480716705322,
+        "op-0002:cv_distance_bias": 0.004640102386474609,
+        "op-0003:cv_contact_bias": 0.04060792922973633,
+        "op-0004:rmsd_observer": 0.4891200065612793,
+        "op-0005:vv_v_half": 0.0033599999733269215,
+        "op-0006:vv_x": 0.003200000151991844,
+        "op-0007:force_zero": 0.003295999951660633,
+        "op-0008:vv_v_half2": 0.0016961097717285156,
+        "op-0009:energy_reduce": 0.0016961097717285156,
+        "op-0010:kinetic_energy": 0.005791902542114258
+      },
+      "p50_ms": 3.4748595,
+      "p95_ms": 3.64738515
+    },
+    {
+      "mean_ms": 3.4964900470000004,
+      "op_gpu_ms_step0": {
+        "op-0000:harmonic_bond": 0.009439999237656593,
+        "op-0001:lj_cutoff": 2.649791955947876,
+        "op-0002:cv_distance_bias": 0.0027201175689697266,
+        "op-0003:cv_contact_bias": 0.038559913635253906,
+        "op-0004:rmsd_observer": 0.4891200065612793,
+        "op-0005:vv_v_half": 0.004479999653995037,
+        "op-0006:vv_x": 0.002720000222325325,
+        "op-0007:force_zero": 0.0030079996213316917,
+        "op-0008:vv_v_half2": 0.0016961097717285156,
+        "op-0009:energy_reduce": 0.0016961097717285156,
+        "op-0010:kinetic_energy": 0.005792140960693359
+      },
+      "p50_ms": 3.475552,
+      "p95_ms": 3.6473228499999997
+    }
+  ],
+  "warmup_steps": 200
+}

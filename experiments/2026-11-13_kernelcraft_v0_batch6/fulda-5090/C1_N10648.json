@@ -1,0 +1,73 @@
+{
+  "box_nm": 8.8,
+  "config": "C1",
+  "kernel_launches_per_step": 12,
+  "logical_launches_per_step": 9,
+  "measured_steps": 2000,
+  "n_particles": 10648,
+  "note": "基线数字,不是加速声明(V0 无 fusion、无 CUDA Graph)",
+  "operators": [
+    "harmonic_bond",
+    "lj_cutoff",
+    "cv_distance_bias"
+  ],
+  "p50_ms_median_over_repeats": 20.5104015,
+  "p50_ms_range": [
+    20.5095415,
+    20.5119115
+  ],
+  "p95_ms_median_over_repeats": 20.621735700000002,
+  "planned_device_bytes": 2300044,
+  "repeats": 3,
+  "runs": [
+    {
+      "mean_ms": 20.5095640215,
+      "op_gpu_ms_step0": {
+        "op-0000:harmonic_bond": 0.01104000024497509,
+        "op-0001:lj_cutoff": 20.414592742919922,
+        "op-0002:cv_distance_bias": 0.0027828216552734375,
+        "op-0003:vv_v_half": 0.003743999870494008,
+        "op-0004:vv_x": 0.002975999843329191,
+        "op-0005:force_zero": 0.0028800005093216896,
+        "op-0006:vv_v_half2": 0.001728057861328125,
+        "op-0007:energy_reduce": 0.003711700439453125,
+        "op-0008:kinetic_energy": 0.007839202880859375
+      },
+      "p50_ms": 20.5095415,
+      "p95_ms": 20.6216282
+    },
+    {
+      "mean_ms": 20.511416863500003,
+      "op_gpu_ms_step0": {
+        "op-0000:harmonic_bond": 0.009056000038981438,
+        "op-0001:lj_cutoff": 20.38617515563965,
+        "op-0002:cv_distance_bias": 0.00313568115234375,
+        "op-0003:vv_v_half": 0.0045439996756613255,
+        "op-0004:vv_x": 0.004191999789327383,
+        "op-0005:force_zero": 0.0026559997349977493,
+        "op-0006:vv_v_half2": 0.0037441253662109375,
+        "op-0007:energy_reduce": 0.0037441253662109375,
+        "op-0008:kinetic_energy": 0.007841110229492188
+      },
+      "p50_ms": 20.5119115,
+      "p95_ms": 20.62382555
+    },
+    {
+      "mean_ms": 20.511562172500003,
+      "op_gpu_ms_step0": {
+        "op-0000:harmonic_bond": 0.010304000228643417,
+        "op-0001:lj_cutoff": 20.47318458557129,
+        "op-0002:cv_distance_bias": 0.0031032562255859375,
+        "op-0003:vv_v_half": 0.003967999946326017,
+        "op-0004:vv_x": 0.0032960004173219204,
+        "op-0005:force_zero": 0.0017280001193284988,
+        "op-0006:vv_v_half2": 0.001728057861328125,
+        "op-0007:energy_reduce": 0.0037136077880859375,
+        "op-0008:kinetic_energy": 0.007841110229492188
+      },
+      "p50_ms": 20.5104015,
+      "p95_ms": 20.621735700000002
+    }
+  ],
+  "warmup_steps": 200
+}

@@ -4,7 +4,8 @@
 > 原则(RFC §21 末):第一批任何工作都应让编译器的某一种决定可以被
 > **单独检测、测量和否定**。
 >
-> 状态:设计稿,零代码。
+> 状态:已实现(批次 5/6,2026-11-13);证据 `experiments/2026-11-13_kernelcraft_v0_batch{5,6}/`,
+> 验收见 `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。
 
 ## 1. 四条证据链的 V0 落地(RFC §15)
 
