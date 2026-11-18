@@ -1,0 +1,31 @@
+{
+ "interval_steps": 500,
+ "max_pending": 2,
+ "on_backlog": "error",
+ "atoms": {
+  "indices_file": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/solute_idx.npy"
+ },
+ "outputs": {
+  "records": {
+   "path": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/out/e2e/A_admitted.csv"
+  }
+ },
+ "module": {
+  "config": {
+   "system_xml": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/system.xml",
+   "topology_pdb": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/topology.pdb",
+   "solute_idx": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/solute_idx.npy",
+   "ligand_local_idx": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/ligand_local_idx.npy",
+   "ref_coords": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/ref_coords.npy",
+   "analyzer_kwargs": {
+    "fluctuation_allowance": 3.79
+   }
+  }
+ },
+ "admission": {
+  "registry": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/registry",
+  "declaration": "/home/ruigengji/molink/molink/observer/manifests/jaxpbsa_hir_declaration.json",
+  "system_xml": "/home/ruigengji/molink/physics/hamiltonianir/tests/corpus/external/jaxpbsa_s4/S4_system.xml",
+  "structure": "/home/ruigengji/molink/physics/hamiltonianir/tests/corpus/external/jaxpbsa_s4/S4_complex.cif"
+ }
+}

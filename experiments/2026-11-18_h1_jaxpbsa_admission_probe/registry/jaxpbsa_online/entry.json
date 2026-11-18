@@ -1,0 +1,506 @@
+{
+ "admitted_at": "2026-11-18T16:55:26+0900",
+ "declaration": {
+  "config": {
+   "analyzer_kwargs": {
+    "fluctuation_allowance": 3.79
+   },
+   "ligand_local_idx": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/ligand_local_idx.npy",
+   "ref_coords": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/ref_coords.npy",
+   "solute_idx": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/solute_idx.npy",
+   "system_xml": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/system.xml",
+   "topology_pdb": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/topology.pdb"
+  },
+  "entry_point": "molink.observer.entries.jaxpbsa:build_hir",
+  "kind": "observable_record",
+  "name": "jaxpbsa_online",
+  "outputs": [
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "e_coul_rl",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "e_lj_rl",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "g_pb_complex",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "g_pb_receptor",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "g_pb_ligand",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "delta_g_pb",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "sasa_complex",
+    "nullable": false,
+    "unit": "angstrom**2"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "sasa_receptor",
+    "nullable": false,
+    "unit": "angstrom**2"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "sasa_ligand",
+    "nullable": false,
+    "unit": "angstrom**2"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "delta_g_sa",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "delta_g_mmpbsa",
+    "nullable": false,
+    "unit": "kcal/mol"
+   },
+   {
+    "description": "",
+    "kind": "count",
+    "name": "iter_c",
+    "nullable": false,
+    "unit": null
+   },
+   {
+    "description": "",
+    "kind": "count",
+    "name": "iter_r",
+    "nullable": false,
+    "unit": null
+   },
+   {
+    "description": "",
+    "kind": "count",
+    "name": "iter_l",
+    "nullable": false,
+    "unit": null
+   },
+   {
+    "description": "",
+    "kind": "flag",
+    "name": "converged",
+    "nullable": false,
+    "unit": null
+   },
+   {
+    "description": "",
+    "kind": "flag",
+    "name": "sa_ok",
+    "nullable": false,
+    "unit": null
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "margin_A",
+    "nullable": false,
+    "unit": "angstrom"
+   },
+   {
+    "description": "",
+    "kind": "quantity",
+    "name": "margin_lig_A",
+    "nullable": false,
+    "unit": "angstrom"
+   },
+   {
+    "description": "violation reason (PBSAReporter._violation); written by the MOLINK runtime as its own column",
+    "kind": "text",
+    "name": "flag",
+    "nullable": true,
+    "unit": null
+   }
+  ],
+  "param_contract": [],
+  "schema_version": "0.2",
+  "selection_atoms": []
+ },
+ "identity": {
+  "blocking": {
+   "config": {
+    "analyzer_kwargs": {
+     "fluctuation_allowance": 3.79
+    },
+    "ligand_local_idx": {
+     "path": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/ligand_local_idx.npy",
+     "size": 1568
+    },
+    "ref_coords": {
+     "path": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/ref_coords.npy",
+     "size": 44168
+    },
+    "solute_idx": {
+     "path": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/solute_idx.npy",
+     "size": 14808
+    },
+    "system_xml": {
+     "path": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/system.xml",
+     "size": 6196555
+    },
+    "topology_pdb": {
+     "path": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/inst/topology.pdb",
+     "size": 1932412
+    }
+   },
+   "declaration": {
+    "entry_point": "molink.observer.entries.jaxpbsa:build_hir",
+    "kind": "observable_record",
+    "name": "jaxpbsa_online",
+    "outputs": [
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "e_coul_rl",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "e_lj_rl",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "g_pb_complex",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "g_pb_receptor",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "g_pb_ligand",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "delta_g_pb",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "sasa_complex",
+      "nullable": false,
+      "unit": "angstrom**2"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "sasa_receptor",
+      "nullable": false,
+      "unit": "angstrom**2"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "sasa_ligand",
+      "nullable": false,
+      "unit": "angstrom**2"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "delta_g_sa",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "delta_g_mmpbsa",
+      "nullable": false,
+      "unit": "kcal/mol"
+     },
+     {
+      "description": "",
+      "kind": "count",
+      "name": "iter_c",
+      "nullable": false,
+      "unit": null
+     },
+     {
+      "description": "",
+      "kind": "count",
+      "name": "iter_r",
+      "nullable": false,
+      "unit": null
+     },
+     {
+      "description": "",
+      "kind": "count",
+      "name": "iter_l",
+      "nullable": false,
+      "unit": null
+     },
+     {
+      "description": "",
+      "kind": "flag",
+      "name": "converged",
+      "nullable": false,
+      "unit": null
+     },
+     {
+      "description": "",
+      "kind": "flag",
+      "name": "sa_ok",
+      "nullable": false,
+      "unit": null
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "margin_A",
+      "nullable": false,
+      "unit": "angstrom"
+     },
+     {
+      "description": "",
+      "kind": "quantity",
+      "name": "margin_lig_A",
+      "nullable": false,
+      "unit": "angstrom"
+     },
+     {
+      "description": "violation reason (PBSAReporter._violation); written by the MOLINK runtime as its own column",
+      "kind": "text",
+      "name": "flag",
+      "nullable": true,
+      "unit": null
+     }
+    ],
+    "param_contract": [],
+    "schema_version": "0.2",
+    "selection_atoms": []
+   },
+   "system": {
+    "boundary": "vacuum",
+    "n_particles": 1835,
+    "name": "S4_system",
+    "terms": [
+     {
+      "entries": 949,
+      "name": "bonds_1",
+      "operator": "harmonic_bond_table",
+      "selection": "table_entries"
+     },
+     {
+      "entries": 6270,
+      "name": "torsions_1",
+      "operator": "periodic_torsion_table",
+      "selection": "table_entries"
+     },
+     {
+      "entries": 10016,
+      "name": "nonbonded_1",
+      "operator": "nonbonded_lb_nocutoff",
+      "selection": "all_pairs"
+     },
+     {
+      "entries": 3337,
+      "name": "angles_1",
+      "operator": "harmonic_angle_table",
+      "selection": "table_entries"
+     }
+    ]
+   },
+   "tolerance_policy_id": "plugin_oracle_v1"
+  },
+  "recorded": {
+   "config_mtime_ns": {
+    "config.ligand_local_idx": 1794975287000000000,
+    "config.ref_coords": 1794975287000000000,
+    "config.solute_idx": 1794975287000000000,
+    "config.system_xml": 1794975287000000000,
+    "config.topology_pdb": 1794975287000000000
+   },
+   "entry_module": {
+    "mtime_ns": 1794977925000000000,
+    "path": "/home/ruigengji/molink/molink/observer/entries/jaxpbsa.py",
+    "size": 8815
+   },
+   "environment": {
+    "jax": "0.11.1",
+    "jaxlib": "0.10.2",
+    "numpy": "2.4.6",
+    "openmm": "8.5.2",
+    "pint": "0.25.3",
+    "pydantic": "2.13.5",
+    "python": "3.12.13"
+   }
+  }
+ },
+ "name": "jaxpbsa_online",
+ "report": {
+  "declaration_hash": "4d3210db7c0158ee61d627d92076ef37b923d63820382259d733a351fa557940",
+  "findings": [
+   {
+    "check": "selection_resolves",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "name_not_taken",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "param_contract_units",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "param_binding",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "output_units_parse",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "molink_manifest_fields",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "molink_manifest_units",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "callable_contract",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "finiteness",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "determinism",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "translation_invariance",
+    "code": null,
+    "message": "",
+    "metrics": {
+     "translation_rel_tol": 1e-10,
+     "translation_relative_shift": 3.798048715141392e-15
+    },
+    "stage": "oracle",
+    "status": "pass"
+   }
+  ],
+  "measured": {
+   "translation_relative_shift": 3.798048715141392e-15,
+   "translation_relative_shift_per_field": {
+    "delta_g_mmpbsa": 0.0,
+    "delta_g_pb": 0.0,
+    "delta_g_sa": 0.0,
+    "e_coul_rl": 0.0,
+    "e_lj_rl": 0.0,
+    "g_pb_complex": 0.0,
+    "g_pb_ligand": 0.0,
+    "g_pb_receptor": 0.0,
+    "margin_A": 3.798048715141392e-15,
+    "margin_lig_A": 1.3910892800425248e-15,
+    "sasa_complex": 0.0,
+    "sasa_ligand": 0.0,
+    "sasa_receptor": 0.0
+   }
+  },
+  "plugin_name": "jaxpbsa_online",
+  "stage_reached": "oracle",
+  "system_hash": "cd083de8645bcbcd89b75ef6e5952897c18f0d1aa338c89fe439da51ef2d5649",
+  "tolerance_policy_id": "plugin_oracle_v1",
+  "verdict": "admitted"
+ },
+ "retire_reason": "H1-6 end-to-end: not needed any more",
+ "retired_at": "2026-11-18T16:56:08+0900",
+ "status": "retired"
+}

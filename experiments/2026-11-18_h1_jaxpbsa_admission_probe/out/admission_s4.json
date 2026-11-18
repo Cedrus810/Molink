@@ -1,0 +1,119 @@
+{
+  "plugin_name": "jaxpbsa_online",
+  "verdict": "admitted",
+  "stage_reached": "oracle",
+  "declaration_hash": "4d3210db7c0158ee61d627d92076ef37b923d63820382259d733a351fa557940",
+  "system_hash": "cd083de8645bcbcd89b75ef6e5952897c18f0d1aa338c89fe439da51ef2d5649",
+  "findings": [
+    {
+      "stage": "static",
+      "check": "selection_resolves",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "name_not_taken",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "param_contract_units",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "param_binding",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "output_units_parse",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "molink_manifest_fields",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "molink_manifest_units",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "callable_contract",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "finiteness",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "determinism",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "translation_invariance",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {
+        "translation_relative_shift": 3.798048715141392e-15,
+        "translation_rel_tol": 1e-10
+      }
+    }
+  ],
+  "tolerance_policy_id": "plugin_oracle_v1",
+  "measured": {
+    "translation_relative_shift": 3.798048715141392e-15,
+    "translation_relative_shift_per_field": {
+      "e_coul_rl": 0.0,
+      "e_lj_rl": 0.0,
+      "g_pb_complex": 0.0,
+      "g_pb_receptor": 0.0,
+      "g_pb_ligand": 0.0,
+      "delta_g_pb": 0.0,
+      "sasa_complex": 0.0,
+      "sasa_receptor": 0.0,
+      "sasa_ligand": 0.0,
+      "delta_g_sa": 0.0,
+      "delta_g_mmpbsa": 0.0,
+      "margin_A": 3.798048715141392e-15,
+      "margin_lig_A": 1.3910892800425248e-15
+    }
+  }
+}

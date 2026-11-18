@@ -1,0 +1,73 @@
+{
+ "admission": {
+  "admitted_at": "2026-11-18T16:55:26+0900",
+  "plugin": "jaxpbsa_online",
+  "registry": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/registry",
+  "status": "admitted",
+  "warnings": []
+ },
+ "columns": [
+  "step",
+  "time_ps",
+  "e_coul_rl",
+  "e_lj_rl",
+  "g_pb_complex",
+  "g_pb_receptor",
+  "g_pb_ligand",
+  "delta_g_pb",
+  "sasa_complex",
+  "sasa_receptor",
+  "sasa_ligand",
+  "delta_g_sa",
+  "delta_g_mmpbsa",
+  "iter_c",
+  "iter_r",
+  "iter_l",
+  "converged",
+  "sa_ok",
+  "margin_A",
+  "margin_lig_A",
+  "collected_at_step",
+  "analysis_s",
+  "queue_wait_s",
+  "latency_s",
+  "flag"
+ ],
+ "entry": "molink.observer.entries.jaxpbsa:build",
+ "final": {
+  "max_latency_s": 0.6844653680018382,
+  "n_flagged": 0,
+  "n_reports": 2,
+  "n_skipped": 0,
+  "n_submitted": 2
+ },
+ "kind": "observer",
+ "manifest": {
+  "name": "jaxpbsa_online",
+  "version": "0.1.0"
+ },
+ "on_violation": "flag",
+ "run_id": "2e4d3a7ed5a94f2aa8a22c263d79a33e",
+ "sink": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/out/e2e/A_admitted.csv",
+ "startup": {
+  "analyzer_reused": false,
+  "reuse": "resident",
+  "worker_from_pool": false,
+  "worker_pid": 737585
+ },
+ "timing": {
+  "interval_steps": 500,
+  "max_pending": 2,
+  "on_backlog": "error",
+  "policy": "lagged"
+ },
+ "worker_config": {
+  "CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": null,
+  "CUDA_MPS_CLIENT_PRIORITY": null,
+  "CUDA_VISIBLE_DEVICES": null,
+  "MKL_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+ }
+}

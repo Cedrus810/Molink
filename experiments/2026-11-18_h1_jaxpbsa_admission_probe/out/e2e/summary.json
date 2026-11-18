@@ -1,0 +1,58 @@
+{
+ "admission": {
+  "verdict": "admitted",
+  "seconds": 14.9,
+  "translation_relative_shift": 3.798048715141392e-15
+ },
+ "run_A_exit": 0,
+ "run_B_exit": 0,
+ "frames": [
+  2,
+  2
+ ],
+ "compared_columns": [
+  "step",
+  "time_ps",
+  "e_coul_rl",
+  "e_lj_rl",
+  "g_pb_complex",
+  "g_pb_receptor",
+  "g_pb_ligand",
+  "delta_g_pb",
+  "sasa_complex",
+  "sasa_receptor",
+  "sasa_ligand",
+  "delta_g_sa",
+  "delta_g_mmpbsa",
+  "iter_c",
+  "iter_r",
+  "iter_l",
+  "converged",
+  "sa_ok",
+  "margin_A",
+  "margin_lig_A",
+  "flag"
+ ],
+ "A_vs_B_differences": [],
+ "meta_admission": {
+  "A": {
+   "admitted_at": "2026-11-18T16:55:26+0900",
+   "plugin": "jaxpbsa_online",
+   "registry": "/home/ruigengji/molink/experiments/2026-11-18_h1_jaxpbsa_admission_probe/registry",
+   "status": "admitted",
+   "warnings": []
+  },
+  "B": {
+   "status": "not_admitted"
+  }
+ },
+ "run_C_exit": 2,
+ "run_C_refusal": [
+  "refused by the plugin registry: HI-PLG-008: plugin 'jaxpbsa_online' was retired at 2026-11-18T16:56:08+0900: H1-6 end-to-end: not needed any more"
+ ],
+ "run_C_wrote_csv": false,
+ "history": [
+  "admitted",
+  "retired"
+ ]
+}

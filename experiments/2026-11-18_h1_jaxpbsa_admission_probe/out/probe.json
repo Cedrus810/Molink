@@ -1,0 +1,1729 @@
+{
+ "config": {
+  "analyzer_kwargs": {
+   "fluctuation_allowance": 3.79
+  },
+  "precision_bits": 32
+ },
+ "metadata": {
+  "sizing": {
+   "source": "\u53c2\u8003\u5e27 + fluctuation_allowance",
+   "fluctuation_allowance": 3.79,
+   "reach": 5.7,
+   "margin_min": 7.852581802737352,
+   "margin_flag": 0.7852581802737353,
+   "padding": 17.342581802737353,
+   "padding_lig": 11.642581802737352,
+   "grid": [
+    161,
+    161,
+    193
+   ],
+   "grid_lig": [
+    225,
+    193,
+    225
+   ],
+   "min_margin_on_sizing_frames": 14.707982152747793,
+   "min_margin_lig_on_sizing_frames": 8.55764590476559
+  },
+  "margin_flag": 0.7852581802737353
+ },
+ "build_s": 100.77139737000107,
+ "frames": {
+  "0": {
+   "call_s": 0.3532243230001768,
+   "deterministic": {
+    "e_coul_rl": true,
+    "e_lj_rl": true,
+    "g_pb_complex": true,
+    "g_pb_receptor": true,
+    "g_pb_ligand": true,
+    "delta_g_pb": true,
+    "sasa_complex": true,
+    "sasa_receptor": true,
+    "sasa_ligand": true,
+    "delta_g_sa": true,
+    "delta_g_mmpbsa": true,
+    "margin_A": true,
+    "margin_lig_A": true,
+    "iter_c": true,
+    "iter_r": true,
+    "iter_l": true,
+    "converged": true,
+    "sa_ok": true,
+    "flag": true
+   },
+   "base": {
+    "e_coul_rl": -808.3784356814296,
+    "e_lj_rl": -45.58132783022087,
+    "g_pb_complex": -1748.982841482428,
+    "g_pb_receptor": -1893.2545700610585,
+    "g_pb_ligand": -618.3367338753584,
+    "delta_g_pb": 762.6084624539889,
+    "sasa_complex": 7085.658482777646,
+    "sasa_receptor": 6567.344194996401,
+    "sasa_ligand": 1792.537326316109,
+    "delta_g_sa": -6.37111519267432,
+    "delta_g_mmpbsa": -97.72241625033587,
+    "margin_A": 11.224859748545619,
+    "margin_lig_A": 5.107815479236382,
+    "iter_c": 10,
+    "iter_r": 10,
+    "iter_l": 8,
+    "converged": true,
+    "sa_ok": true,
+    "flag": null
+   },
+   "shifts": [
+    {
+     "dir": "x",
+     "d_A": 0.01,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 7.105427357601002e-15,
+      "rel": 1.3910892800425248e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 0.1,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": -1.4210854715202004e-14,
+      "rel": -2.7821785600850495e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 0.25,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 7.105427357601002e-15,
+      "rel": 1.3910892800425248e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 0.5,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 1.0,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.01,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 3.552713678800501e-15,
+      "rel": 3.16504059595116e-16
+     },
+     "margin_lig_A": {
+      "abs": -1.4210854715202004e-14,
+      "rel": -2.7821785600850495e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.1,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": -4.973799150320701e-14,
+      "rel": -4.431056834331624e-15
+     },
+     "margin_lig_A": {
+      "abs": 7.105427357601002e-15,
+      "rel": 1.3910892800425248e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.25,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 6.394884621840902e-14,
+      "rel": 5.6970730727120876e-15
+     },
+     "margin_lig_A": {
+      "abs": 2.1316282072803006e-14,
+      "rel": 4.173267840127574e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.5,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 1.5276668818842154e-13,
+      "rel": 1.3609674562589987e-14
+     },
+     "margin_lig_A": {
+      "abs": 7.105427357601002e-15,
+      "rel": 1.3910892800425248e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 1.0,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 9.592326932761353e-14,
+      "rel": 8.545609609068132e-15
+     },
+     "margin_lig_A": {
+      "abs": 1.4210854715202004e-14,
+      "rel": 2.7821785600850495e-15
+     },
+     "iter_c": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_r": {
+      "base": 10,
+      "shifted": 10
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    }
+   ]
+  },
+  "9999": {
+   "call_s": 0.3285389696684433,
+   "deterministic": {
+    "e_coul_rl": true,
+    "e_lj_rl": true,
+    "g_pb_complex": true,
+    "g_pb_receptor": true,
+    "g_pb_ligand": true,
+    "delta_g_pb": true,
+    "sasa_complex": true,
+    "sasa_receptor": true,
+    "sasa_ligand": true,
+    "delta_g_sa": true,
+    "delta_g_mmpbsa": true,
+    "margin_A": true,
+    "margin_lig_A": true,
+    "iter_c": true,
+    "iter_r": true,
+    "iter_l": true,
+    "converged": true,
+    "sa_ok": true,
+    "flag": true
+   },
+   "base": {
+    "e_coul_rl": -813.4388652287099,
+    "e_lj_rl": -30.709054528680547,
+    "g_pb_complex": -1674.2682955546913,
+    "g_pb_receptor": -1824.340494248848,
+    "g_pb_ligand": -601.5272219151358,
+    "delta_g_pb": 751.5994206092925,
+    "sasa_complex": 7023.56337292905,
+    "sasa_receptor": 6309.750904437162,
+    "sasa_ligand": 1786.4200256144327,
+    "delta_g_sa": -5.363037785612721,
+    "delta_g_mmpbsa": -97.91153693371074,
+    "margin_A": 14.707981630455976,
+    "margin_lig_A": 8.557647526958089,
+    "iter_c": 9,
+    "iter_r": 9,
+    "iter_l": 8,
+    "converged": true,
+    "sa_ok": true,
+    "flag": null
+   },
+   "shifts": [
+    {
+     "dir": "x",
+     "d_A": 0.01,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 0.1,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 1.7763568394002505e-14,
+      "rel": 2.0757536855828838e-15
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 0.25,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 3.552713678800501e-15,
+      "rel": 4.151507371165768e-16
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 0.5,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": 2.842170943040401e-14,
+      "rel": 3.3212058969326143e-15
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "x",
+     "d_A": 1.0,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_lig_A": {
+      "abs": -7.105427357601002e-15,
+      "rel": -8.303014742331536e-16
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.01,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": -7.460698725481052e-14,
+      "rel": -5.072551022250465e-15
+     },
+     "margin_lig_A": {
+      "abs": -1.0658141036401503e-14,
+      "rel": -1.2454522113497303e-15
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.1,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": -2.1316282072803006e-14,
+      "rel": -1.4493002920715614e-15
+     },
+     "margin_lig_A": {
+      "abs": 1.0658141036401503e-14,
+      "rel": 1.2454522113497303e-15
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.25,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 1.4210854715202004e-14,
+      "rel": 9.662001947143743e-16
+     },
+     "margin_lig_A": {
+      "abs": -3.552713678800501e-15,
+      "rel": -4.151507371165768e-16
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 0.5,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 1.1013412404281553e-13,
+      "rel": 7.4880515090364e-15
+     },
+     "margin_lig_A": {
+      "abs": 2.1316282072803006e-14,
+      "rel": 2.4909044226994606e-15
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    },
+    {
+     "dir": "diag",
+     "d_A": 1.0,
+     "e_coul_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "e_lj_rl": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "g_pb_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_pb": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_complex": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_receptor": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "sasa_ligand": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_sa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "delta_g_mmpbsa": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "margin_A": {
+      "abs": 7.460698725481052e-14,
+      "rel": 5.072551022250465e-15
+     },
+     "margin_lig_A": {
+      "abs": 1.7763568394002505e-14,
+      "rel": 2.0757536855828838e-15
+     },
+     "iter_c": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_r": {
+      "base": 9,
+      "shifted": 9
+     },
+     "iter_l": {
+      "base": 8,
+      "shifted": 8
+     },
+     "converged": {
+      "base": true,
+      "shifted": true
+     },
+     "sa_ok": {
+      "base": true,
+      "shifted": true
+     },
+     "flag": {
+      "base": null,
+      "shifted": null
+     }
+    }
+   ]
+  }
+ }
+}
