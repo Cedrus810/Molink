@@ -1,0 +1,49 @@
+# JAXPBSA 在线 MM/PBSA 的 observer manifest(POC 版)。
+# 正式版放在 JAXPBSA 仓 jaxpbsa/molink_manifest.yaml,entry 即
+# jaxpbsa.molink_entry:build;POC 用临时副本目录里的入口。
+# 与契约 v0.2 §4.1 例子的差异(本稿 §4.2):dtype 按实际通路写 float64
+# (online_async.py:313);interval/max_pending/on_backlog 只是默认值,
+# 实例配置可覆盖;atoms 归实例(11-07 稿 §2.2 的三样分开)。
+abi_version: "0.2"
+name: jaxpbsa_online
+version: "0.1.0"
+kind: observer
+timing: {policy: lagged, interval_steps: 25000, max_pending: 2, on_backlog: error}
+inputs:
+  snapshot: {fields: [positions], units: {length: angstrom}, dtype: float64}
+outputs:
+  records:
+    fields:
+      e_coul_rl: kcal/mol
+      e_lj_rl: kcal/mol
+      g_pb_complex: kcal/mol
+      g_pb_receptor: kcal/mol
+      g_pb_ligand: kcal/mol
+      delta_g_pb: kcal/mol
+      sasa_complex: A^2
+      sasa_receptor: A^2
+      sasa_ligand: A^2
+      delta_g_sa: kcal/mol
+      delta_g_mmpbsa: kcal/mol
+      iter_c: "1"
+      iter_r: "1"
+      iter_l: "1"
+      converged: bool
+      sa_ok: bool
+      margin_A: angstrom
+      margin_lig_A: angstrom
+    sink: csv
+process:
+  model: sidecar
+  entry: molink_poc.jaxpbsa_entry:build
+  env_before_start:
+    XLA_PYTHON_CLIENT_PREALLOCATE: "false"
+  cpu_threads: 1
+resources:
+  gpu:
+    device: same_as_md
+    critical_path: false
+    memory: {framework_prealloc: false}
+adapter: {type: python_callable, framework: jax}
+lifecycle: {checkpoint: none, resume: fresh}
+startup: {reuse: resident}   # 常驻复用已实现(2026-11-15,用户"常驻进程 resident 做")

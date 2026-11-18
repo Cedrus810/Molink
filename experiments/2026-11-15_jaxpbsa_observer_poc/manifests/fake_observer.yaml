@@ -1,0 +1,39 @@
+abi_version: "0.2"
+name: fake_observer
+version: "0.1.0"
+kind: observer
+timing: {policy: lagged, interval_steps: 500, max_pending: 2, on_backlog: error}
+inputs:
+  snapshot: {fields: [positions], units: {length: angstrom}, dtype: float64}
+outputs:
+  records:
+    fields:
+      e_coul_rl: kcal/mol
+      e_lj_rl: kcal/mol
+      g_pb_complex: kcal/mol
+      g_pb_receptor: kcal/mol
+      g_pb_ligand: kcal/mol
+      delta_g_pb: kcal/mol
+      sasa_complex: A^2
+      sasa_receptor: A^2
+      sasa_ligand: A^2
+      delta_g_sa: kcal/mol
+      delta_g_mmpbsa: kcal/mol
+      iter_c: "1"
+      iter_r: "1"
+      iter_l: "1"
+      converged: bool
+      sa_ok: bool
+      margin_A: angstrom
+      margin_lig_A: angstrom
+    sink: csv
+process:
+  model: sidecar
+  entry: molink_poc.fake_entry:build
+  env_before_start: {XLA_PYTHON_CLIENT_PREALLOCATE: "false"}
+  cpu_threads: 1
+resources:
+  gpu: {device: same_as_md, critical_path: false, memory: {framework_prealloc: false}}
+adapter: {type: python_callable, framework: none}
+lifecycle: {checkpoint: none, resume: fresh}
+startup: {reuse: per_run}   # 行为测试按"一次 reporter 一个进程"断言;常驻见 tests/test_resident.py

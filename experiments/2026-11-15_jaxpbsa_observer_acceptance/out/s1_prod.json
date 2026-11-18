@@ -1,0 +1,8 @@
+{
+ "n_solute": 1835,
+ "atoms_original": 23847,
+ "atoms_reloaded": 23847,
+ "bitwise_equal": true,
+ "max_abs_diff": 0.0,
+ "n_differ": 0
+}

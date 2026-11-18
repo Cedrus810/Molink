@@ -1,7 +1,7 @@
 # JAXPBSA 在线 MM/PBSA 作为 `observer` + `sidecar` 接入 MOLINK（设计稿）
 
-> **状态：Claude 起草（2026-11-07），待用户审。** 只写了文档，没有改任何代码，也没有改 JAXPBSA。
-> 对应 `docs/TODO.md` §4.2 的 T3。契约字段沿用 `docs/CONTRACT_v0.2.md`（用户 2026-10-29 说"加"）。
+> **状态：Claude 起草（2026-11-07）；未经用户逐条审定，但已按它与 ZCode 稿实现 PoC（用户 11-15 安排）、验收、修复，2026-11-16 转正为 `molink/observer/`。** 原状态行"待用户审"已过时（2026-11-16 标注）。
+> 对应 `docs/archive/docs/TODO.md` §4.2 的 T3。契约字段沿用 `docs/CONTRACT_v0.2.md`（用户 2026-10-29 说"加"）。
 
 ## 必读（开工前全部读完）
 
@@ -21,13 +21,14 @@
 - 2026-10-27："JAXPBSA、openmm-ES、JAX MLP  都要动的 因为都是我开发的。。。"
 - 2026-11-07："是不是我们这个底座是不是准备接其他jax的玩意儿了"
 - 2026-11-07："可以"（对"要我写 JAXPBSA 作为 observer + sidecar 接入 MOLINK 的设计稿吗？"）
+- 2026-11-15："然后  常驻进程 resident 做  毕竟 jaxpbsa是 一个在线的 东西"；"然后我们的编译器 要求就是调整他和 正常md 的资源占用"
 
 ## 1. 已核实的事实
 
 | 事实 | 出处 |
 |---|---|
-| MOLINK 现在只有同一步算力的进程内 C ABI 通路；通用作业 runtime 没写，`molink run` 是占位 | `docs/PROJECT_POSITIONING_AND_PAPER_NARRATIVE.md` §4.1；`docs/TODO.md` §2.5 |
-| 校验器只认 v0.1：`SUPPORTED_ABI = {"0.1"}`，`KNOWN_KINDS = {"force_provider"}`，非 `same_step` 一律报错 | `molink/manifest.py:14`、`:31`、`:184` |
+| （2026-11-07 时；**已过时**：2026-11-18 起有 `molink/runtime/`，`molink run` 可执行）MOLINK 现在只有同一步算力的进程内 C ABI 通路；通用作业 runtime 没写，`molink run` 是占位 | `docs/PROJECT_POSITIONING_AND_PAPER_NARRATIVE.md` §4.1；`docs/archive/docs/TODO.md` §2.5 |
+| （2026-11-07 时；**已过时**：2026-11-18 R4 起认 v0.2 三种 kind）校验器只认 v0.1：`SUPPORTED_ABI = {"0.1"}`，`KNOWN_KINDS = {"force_provider"}`，非 `same_step` 一律报错 | `molink/manifest.py:14`、`:31`、`:184` |
 | JAXPBSA 的异步入口 `AsyncPBSAReporter` 已经完整实现：子进程常驻、启动前设环境（关 JAX 预分配、限线程、MPS 限额与优先级）、MPS daemon 检查、有界队列（`max_pending`，满了报错或显式 `skip`）、错误在下次 poll / report / close 抛出、CSV 每帧 flush、共享单调时钟计时、`close(timeout)` 可重试、`weakref.finalize` 兜底 | `jaxpbsa/online_async.py` 全文；`docs/ONLINE_SCHEDULING.md` |
 | 其中 PBSA 专属的只有三处：`_OnlineFactory`（`online_async.py:51`–`:71`）、`from_system`（`:219`–`:237`）、首帧溶质尺寸检查（`:316`–`:318`）；其余都是与算法无关的进程、队列、计时、关闭逻辑 | 同上，按函数逐个看过 |
 | worker 用 JAXPBSA 自己的同步 `PBSAReporter` 做结果检查与写 CSV：`_record_result` 先按 `on_violation` 判违规（margin、收敛、SA），再写 CSV；`solver_iters` 是三元组，写盘时拆成 `iter_c / iter_r / iter_l` | `jaxpbsa/_online_worker.py:17`–`:47`；`jaxpbsa/online.py` `_record_result` |

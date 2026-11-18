@@ -2,20 +2,20 @@
 
 > **状态：Claude 起草（2026-10-29），用户审阅后说"加"（2026-10-29），已并入设计稿 ARCH §5.2。**
 > §8 列的三件事仍待用户决定；文中标"假设""没测过"的地方（JAX MLP 形态、`local_copy` 是否更快）仍是假设。
-> 对应 `docs/TODO.md` §4.2 的 T1（种类与时序）+ T2（进程与框架）。
+> 对应 `docs/archive/docs/TODO.md` §4.2 的 T1（种类与时序）+ T2（进程与框架）。
 
 ## 必读（开工前全部读完）
 
 | 文件 | 为什么读 |
 |---|---|
 | `MOLINK_ARCHITECTURE_DESIGN_v0.1.md` §1.1、§4.3、§5、§5.1 | v0.1 契约本体；§1.1 允许"标注过的"非同步，§4.3 的 Opaque 档 |
-| `docs/TODO.md` §1、§2 | 用户原话；已核实事实与"为什么接不进来"对照表（§2.5），本草案逐条回应那张表 |
+| `docs/archive/docs/TODO.md` §1、§2 | 用户原话；已核实事实与"为什么接不进来"对照表（§2.5），本草案逐条回应那张表 |
 | `/home/ruigengji/openmm-ES/docs/physics_contract.md` §3、§4 | 段边界提交、版本号、strict / async-lagged 的现成定义，本草案直接沿用 |
 | `/home/ruigengji/openmm-ES/docs/protocol.md` §1–§3 | sidecar 消息信封（run_id / seq / ACK / PREPARED→COMMITTED） |
 | `/home/ruigengji/JAXPBSA/docs/ONLINE_SCHEDULING.md` | 迟到分析、MPS、JAX 预分配、背压的现成做法 |
 | `experiments/2026-10-27_startup_breakdown/RESULTS.md` | 启动成本实测，§3.9 的依据 |
 
-## 0. 依据：用户原话（2026-10-27，全文见 `docs/TODO.md` §1）
+## 0. 依据：用户原话（2026-10-27，全文见 `docs/archive/docs/TODO.md` §1）
 
 - "我们的runtime 要把他们沾到一起 别让我开发麻烦死"
 - "JAXPBSA、openmm-ES、JAX MLP  都要动的 因为都是我开发的"
@@ -204,7 +204,7 @@ kind: observer
 timing: {policy: lagged, interval_steps: 25000, max_pending: 2, on_backlog: error}
 inputs:
   snapshot: {fields: [positions], atoms: {indices_file: solute_idx.npy},
-             units: {length: angstrom}, dtype: float32}
+             units: {length: angstrom}, dtype: float64}   # 线上坐标类型；模块内部精度另由模块配置定（见下注）
 outputs:
   records:
     fields: {delta_g_mmpbsa: kcal/mol, delta_g_pb: kcal/mol, margin_A: angstrom,
@@ -224,6 +224,13 @@ startup: {reuse: resident, stage_env: none}
 ```
 
 JAXPBSA 里因此可以删掉的胶水：worker 进程管理、MPS 检查、背压、CSV 落盘、跨进程计时。留下的只有分析器本身。
+
+**更正（2026-11-15，用户对"要我把契约 §4.1 例子改成 `dtype: float64` 并加注释吗？"答"可以"）**：例子原写 `dtype: float32`，改为 `float64`。
+`inputs.snapshot.dtype` 是 runtime 交给模块的坐标类型；原值把 JAXPBSA 的**内部计算精度**（默认 fp32 数组 + fp64 归约，`jaxpbsa/__init__.py:29-30`；
+选 fp32 是为速度，JAXPBSA `CHANGELOG.md:203`、`RESULTS.md:46-54`）写成了线上类型。核对依据：JAXPBSA 原版线上就是 float64
+（`online_async.py:313`、`online.py:310`）；OpenMM 8.5.2 CUDA 实测 `getPositions(asNumpy=True)` 在 single / mixed / double 下都返回 float64，
+mixed / double 保留双精度，single 只有 float32 分辨率（2026-11-15，181）。模块内部精度放在模块配置里（PoC 的 `precision` 字段，见
+`docs/ACCEPTANCE_2026-11-15_JAXPBSA_OBSERVER_POC.md` §9 B7）。
 
 ### 4.2 openmm-ES 路径 A（periodic_update，进程内）
 
@@ -293,7 +300,9 @@ startup: {reuse: resident}
 - native lowering、D / E 消融相关的调度扩展。
 - 新的数值门槛或判据：本草案没有新增任何阈值；出现的数字都标了出处。
 
-## 7. 校验器要改的地方（实施时，现在不改）
+## 7. 校验器要改的地方
+
+> **2026-11-18 已实施（R4，`molink/manifest.py`）**，`schemas/module-manifest.schema.json` 一行未做。下表是实施前的原文。
 
 | 位置 | 现在 | 改成 |
 |---|---|---|
@@ -307,4 +316,4 @@ startup: {reuse: resident}
 
 1. 缓存与续跑身份：`cache.py` 的 sha256 是否改成版本号（TODO T7）。
 2. `stage_env: local_copy` 要拷贝生产环境 `openmm_dev`，做不做、拷到哪。
-3. openmm-ES 的 `esc.v2` 消息层是否整体搬进 MOLINK，由 MOLINK 统一提供（§3.5）。
+3. ~~openmm-ES 的 `esc.v2` 消息层是否整体搬进 MOLINK，由 MOLINK 统一提供（§3.5）。~~ **已定（用户 2026-11-11）："从 openmm-ES 提取通用部分 才是我们 这个基坐吧。。。"**：搬进 MOLINK，见 `docs/RUNTIME_DESIGN.md`。

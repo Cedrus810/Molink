@@ -1,0 +1,62 @@
+{
+ "mode": "resident",
+ "runs": [
+  {
+   "k": 0,
+   "build_s": 14.121045536012389,
+   "pid": 644136,
+   "from_pool": false,
+   "analyzer_reused": false,
+   "builds": 1,
+   "result": {
+    "e_coul_rl": -808.3784356814296,
+    "e_lj_rl": -45.58132783022087,
+    "g_pb_complex": -1748.9879557572224,
+    "g_pb_receptor": -1893.261264363622,
+    "g_pb_ligand": -618.3172001470673,
+    "delta_g_pb": 762.590508753467,
+    "sasa_complex": 7085.658482777646,
+    "sasa_receptor": 6567.344194996401,
+    "sasa_ligand": 1792.537326316109,
+    "delta_g_sa": -6.37111519267432,
+    "delta_g_mmpbsa": -97.74036995085771,
+    "iter_c": 10,
+    "iter_r": 10,
+    "iter_l": 8,
+    "converged": true,
+    "sa_ok": true,
+    "margin_A": 11.224859748545619,
+    "margin_lig_A": 5.107815479236382
+   }
+  },
+  {
+   "k": 1,
+   "build_s": 0.0033246619859710336,
+   "pid": 644136,
+   "from_pool": true,
+   "analyzer_reused": true,
+   "builds": 1,
+   "result": {
+    "e_coul_rl": -808.3784356814296,
+    "e_lj_rl": -45.58132783022087,
+    "g_pb_complex": -1748.9879557572224,
+    "g_pb_receptor": -1893.261264363622,
+    "g_pb_ligand": -618.3172001470673,
+    "delta_g_pb": 762.590508753467,
+    "sasa_complex": 7085.658482777646,
+    "sasa_receptor": 6567.344194996401,
+    "sasa_ligand": 1792.537326316109,
+    "delta_g_sa": -6.37111519267432,
+    "delta_g_mmpbsa": -97.74036995085771,
+    "iter_c": 10,
+    "iter_r": 10,
+    "iter_l": 8,
+    "converged": true,
+    "sa_ok": true,
+    "margin_A": 11.224859748545619,
+    "margin_lig_A": 5.107815479236382
+   }
+  }
+ ],
+ "results_identical": true
+}

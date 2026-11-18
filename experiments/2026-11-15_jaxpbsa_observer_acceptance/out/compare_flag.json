@@ -1,0 +1,135 @@
+{
+ "n_rows": [
+  2,
+  2,
+  2
+ ],
+ "columns": {
+  "step": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "time_ps": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "e_coul_rl": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "e_lj_rl": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "g_pb_complex": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "g_pb_receptor": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "g_pb_ligand": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "delta_g_pb": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "sasa_complex": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "sasa_receptor": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "sasa_ligand": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "delta_g_sa": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "delta_g_mmpbsa": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "iter_c": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "iter_r": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "iter_l": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "converged": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "sa_ok": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "margin_A": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  },
+  "margin_lig_A": {
+   "max_abs_sync_repeat": 0.0,
+   "max_abs_molink_vs_sync": 0.0,
+   "rel_molink_vs_sync": 0.0
+  }
+ },
+ "flag_rows_agree": [
+  true,
+  true
+ ],
+ "sync_flags": [
+  [
+   25000,
+   true
+  ],
+  [
+   50000,
+   true
+  ]
+ ],
+ "molink_flags": [
+  [
+   "25000",
+   true,
+   "margin_A = 11.22 \u00c5 < margin_min 1000.0: Dirichlet \u8fb9\u754c\u8d34\u8138, \u672c\u5e27 \u0394"
+  ],
+  [
+   "50000",
+   true,
+   "margin_A = 11.33 \u00c5 < margin_min 1000.0: Dirichlet \u8fb9\u754c\u8d34\u8138, \u672c\u5e27 \u0394"
+  ]
+ ]
+}
