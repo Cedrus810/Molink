@@ -8,6 +8,7 @@ digraph step {
   "op-0002" [label="op-0002\ncv_distance_bias", shape=box];
   "op-0006" [label="op-0006\nelab:vv_v_half2", shape=box];
   "op-0007" [label="op-0007\nelab:energy_reduce", shape=box];
+  "op-0008" [label="op-0008\nelab:kinetic_energy", shape=box];
   "box@t" [label="box@t", shape=ellipse, style=filled, fillcolor=lightgray];
   "cv_value.cv_d@t+1" [label="cv_value.cv_d@t+1", shape=ellipse];
   "energy_partial_op0@t+1" [label="energy_partial_op0@t+1", shape=ellipse];
@@ -16,6 +17,7 @@ digraph step {
   "energy_total@t+1" [label="energy_total@t+1", shape=ellipse];
   "forces@t" [label="forces@t", shape=ellipse, style=filled, fillcolor=lightgray];
   "forces@t+1" [label="forces@t+1", shape=ellipse];
+  "kinetic_energy@t+1" [label="kinetic_energy@t+1", shape=ellipse];
   "positions@t" [label="positions@t", shape=ellipse, style=filled, fillcolor=lightgray];
   "positions@t+1" [label="positions@t+1", shape=ellipse];
   "velocities@t" [label="velocities@t", shape=ellipse, style=filled, fillcolor=lightgray];
@@ -45,6 +47,8 @@ digraph step {
   "energy_partial_op0@t+1" -> "op-0007" [label="use", style=dotted, color=gray60];
   "energy_partial_op1@t+1" -> "op-0007" [label="use", style=dotted, color=gray60];
   "energy_partial_op2@t+1" -> "op-0007" [label="use", style=dotted, color=gray60];
+  "op-0008" -> "kinetic_energy@t+1" [label="def", style=dotted, color=gray60];
+  "velocities@t+1" -> "op-0008" [label="use", style=dotted, color=gray60];
   "op-0000" -> "op-0006" [label="forces@t+1 (force_boundary)", color=red, style=dashed];
   "op-0000" -> "op-0006" [label="forces@t+1", color=black];
   "op-0000" -> "op-0007" [label="energy_partial_op0@t+1", color=black];
@@ -64,4 +68,5 @@ digraph step {
   "op-0005" -> "op-0002" [label="forces@t+1", color=red, style=dashed];
   "op-0005" -> "op-0006" [label="forces@t+1 (force_boundary)", color=red, style=dashed];
   "op-0005" -> "op-0006" [label="forces@t+1", color=black];
+  "op-0006" -> "op-0008" [label="velocities@t+1", color=black];
 }

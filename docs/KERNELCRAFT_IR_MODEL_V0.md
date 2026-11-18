@@ -5,7 +5,8 @@
 > 规范见 [05](KERNELCRAFT_STEP_SPEC_V0.md)。本文是批次 1(数据结构与
 > pass)与批次 4(dump/trace)的产物设计。
 >
-> 状态:设计稿,零代码。引用 05 §7 SS 决定处同属"待用户审"。
+> 状态:已实现(批次 1、4,2026-11-13);05 §7 SS 决定已由用户确认。
+> 验收见 `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。
 
 ## 0. 总则
 
@@ -117,7 +118,9 @@ StepIR { schema_version, run_id, meta{created_by_pass_set},
   buffer;view 的 epoch 由落位统一重写,id/name/params/相对顺序保持,I6),
   observer 保持声明落位(t)。record buffer 命名 `{record}.{算子名}`,epoch
   随所属算子落位(CV 力类 → t+1,observer → t)→ ⑤ `vv_v_half2` →
-  ⑥ 边界归约 `energy_reduce`(读全部 energy partial → `energy_total@t+1`)。
+  ⑥ 边界归约 `energy_reduce`(读全部 energy partial → `energy_total@t+1`)→
+  ⑦ 动能观测 `kinetic_energy`(读 `velocities@t+1` → `kinetic_energy@t+1`;
+  2026-11-13 加,用户:"可以 加进IR 看看";与 ⑥ 同一时刻,供 H = K + U)。
   V0 **无独立 `vv_f` 算子**:力评估段 = ③+④(RFC §7.1 中步形式;其结果
   作为下一 step 的携带输入 `forces@t`,R-06 溯源)。
 - id 序与 list 序不同(§0):用户算子按 spec 表序编号,elaborated 接尾按
@@ -191,7 +194,7 @@ StepIR { schema_version, run_id, meta{created_by_pass_set},
 - 同步:每 step 末一次显式 `cudaStreamSynchronize`;record 批量拷回
   (01 §3);kernel 异步错误在同步点检查并安全停止(04 §1 守卫链)。
 - 跨 step epoch 推进:step k 结束后全局 epoch 计数 t→t+1;`forces@t+1`
-  由本 step `vv_f` 产生、供 step k+1 复用——该复用链的合法性在计划层由
+  由本 step 力块产生(V0 无独立 `vv_f`,§2.0)、供 step k+1 复用——该复用链的合法性在计划层由
   R-06 一次性静态判定(V0 无参数/盒变更节点,02 §2 规则 5),执行器不做
   运行时重判,但 trace 记录实际消费的 epoch 对(复核用)。boot step 0:
   先发射初始力块(zero + adds → `forces@0`),其后每个 step 重放同一计划。

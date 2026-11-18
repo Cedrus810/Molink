@@ -1,0 +1,97 @@
+{
+  "policy_id": "kernelcraft-v0/base",
+  "version": "0.1.0",
+  "description": "KERNELCRAFT V0 数值对照容差(04 §2.3)。每项只用一种模式(relative),不混用 absolute/relative(02 §5.2)。tau 取实测最坏残差的 ~1e4 倍以上:float64 同公式下差别只来自求和顺序/FMA,公式/索引/符号错误是 O(1) 相对误差。报告引用 policy_id + version,不内嵌裸数字。",
+  "items": {
+    "oracle_force_vs_complex_step": {
+      "quantity": "CPU oracle 力 vs 能量的 complex-step 负梯度(kJ/mol/nm)",
+      "metric": "max_component |F + dU/dx| / max_component |F|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "tests/oracle 27 粒子,PBC 与真空,四个力类算子", "machine": "181 CPU", "worst": 5.0e-16}
+      ]
+    },
+    "gpu_vs_oracle_energy": {
+      "quantity": "单算子能量(kJ/mol),GPU kernel vs CPU oracle",
+      "metric": "|E_gpu - E_oracle| / |E_oracle|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "tests/kernels N=27/512,PBC 与真空", "machine": "181 RTX 2080 Ti sm_75;fulda RTX 5090 sm_120", "worst": 4.6e-16}
+      ]
+    },
+    "gpu_vs_oracle_force": {
+      "quantity": "单算子力(kJ/mol/nm),GPU kernel vs CPU oracle",
+      "metric": "max_component |F_gpu - F_oracle| / max_component |F_oracle|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "tests/kernels N=27/512,PBC 与真空", "machine": "181 RTX 2080 Ti sm_75;fulda RTX 5090 sm_120", "worst": 2.7e-15}
+      ]
+    },
+    "gpu_vs_oracle_record": {
+      "quantity": "单算子 record(cv_value 无量纲或 nm,rmsd nm),GPU vs CPU oracle",
+      "metric": "|r_gpu - r_oracle| / |r_oracle|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "tests/kernels(含 rmsd m=8/300、镜像)", "machine": "181 RTX 2080 Ti;fulda RTX 5090", "worst": 3.5e-15}
+      ]
+    },
+    "executor_vs_reference_md_record": {
+      "quantity": "连续 VV 的 record 序列(energy_total、kinetic_energy kJ/mol;cv_value;rmsd nm),GPU 执行器 vs CPU 参考 MD",
+      "metric": "max_t |r_gpu(t) - r_ref(t)| / max_t |r_ref(t)|",
+      "mode": "relative",
+      "tau": 1e-9,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "tests/md 64 粒子,200 步,dt 0.002 ps", "machine": "181 RTX 2080 Ti;fulda RTX 5090", "worst": 8.8e-14, "note": "worst 按逐点相对计(更严的上界);0.4 ps 内未见轨迹放大"}
+      ]
+    },
+    "executor_vs_reference_md_state": {
+      "quantity": "连续 VV 末态坐标(nm)/速度(nm/ps),GPU 执行器 vs CPU 参考 MD",
+      "metric": "max_component |s_gpu - s_ref| / max_component |s_ref|",
+      "mode": "relative",
+      "tau": 1e-9,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "tests/md 64 粒子,200 步", "machine": "181 RTX 2080 Ti;fulda RTX 5090", "worst": 2.8e-15}
+      ]
+    },
+    "openmm_reference_vs_oracle_energy": {
+      "quantity": "单算子能量(kJ/mol),OpenMM 8.6.1 Reference vs CPU oracle(对齐子集:harmonic_bond、lj_cutoff、cv_distance_bias)",
+      "metric": "|E_omm - E_oracle| / |E_oracle|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "N=27/512,PBC 与真空", "machine": "181 CPU,openmm_8.6_dev(OpenMM 8.6.1 b399af4)", "worst": 4.3e-15}
+      ]
+    },
+    "openmm_reference_vs_oracle_force": {
+      "quantity": "单算子力(kJ/mol/nm),OpenMM 8.6.1 Reference vs CPU oracle",
+      "metric": "max_component |F_omm - F_oracle| / max_component |F_oracle|",
+      "mode": "relative",
+      "tau": 1e-10,
+      "status": "calibrated",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "N=27/512,PBC 与真空", "machine": "181 CPU,openmm_8.6_dev", "worst": 3.3e-15}
+      ]
+    },
+    "openmm_cuda_vs_reference": {
+      "quantity": "OpenMM 8.6.1 CUDA(Precision=double)vs OpenMM Reference,同一 System",
+      "metric": "max_component |F_cuda - F_ref| / max_component |F_ref|",
+      "mode": "relative",
+      "tau": null,
+      "status": "protocol_not_passed",
+      "calibration_history": [
+        {"date": "2026-11-13", "system": "N=27/512,PBC 与真空", "machine": "fulda RTX 5090,驱动 615.71.09", "worst": 6.0e-7, "note": "OpenMM 自身 CUDA 与 Reference 不一致(能量 ~2e-8、力至 6e-7 相对);坐标回读无损、误差不在 2^-32 定点网格上;原因未查明。181(驱动 580)上该平台无法加载(CUDA_ERROR_UNSUPPORTED_PTX_VERSION)。按 04 §2.2 先修协议再下结论,本项不设 tau、不作比较依据"}
+      ]
+    }
+  }
+}

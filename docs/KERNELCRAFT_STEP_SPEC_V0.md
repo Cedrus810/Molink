@@ -5,7 +5,8 @@
 > 产物设计:schema、字段表、内建算子清单(含钉死的数学形式)、完整示例、
 > 校验规则与负向用例集。词汇一律对齐 MOLINK(套件索引 §3)。
 >
-> 状态:设计稿,零代码。§7 的 SS 决定**待用户审**;未定案前批次 0 不开工。
+> 状态:已实现(批次 0 起,2026-11-12/13);§7 SS 决定已由用户确认(ADR 2026-11-12)。
+> 验收见 `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。
 
 ## 0. 定位与表示
 
@@ -90,6 +91,7 @@ V0 固定、不在 schema 中出现(出现即 P002):`stream`(恒单 stream)、
 | vv 四算子(`vv_v_half`/`vv_x`/`vv_f`/`vv_v_half2`) | 前端按 `integrator` 展开(SS-3) | 同上;epoch 接线固定,见 §3 |
 | `energy_partial_op<k>` scratch | 前端为每个产力算子生成(SS-5) | temporary_stage buffer + 归约节点 |
 | 观测 record buffer(`cv_value`/`rmsd`/`energy_total`) | 前端按 observer 算子生成 | host_visible_output,批量拷回 |
+| `kinetic_energy` 观测(2026-11-13 加,用户:"可以 加进IR 看看") | 前端恒插入(读 `velocities@t+1`,质量隐式) | record `kinetic_energy@t+1`(kJ/mol),与 `energy_total@t+1` 同一时刻,供 NVE 总能量 H = K + U |
 
 **分工纪律**:elaboration 只增不改——用户写的算子 id 与顺序保持;一切
 生成物带 `elaborated: true`,trace/DOT 可见(RFC §14 可解释性)。Verifier
@@ -112,6 +114,7 @@ V0 固定、不在 schema 中出现(出现即 P002):`stream`(恒单 stream)、
 | `cv_distance_bias` | force_provider | PerPair(单对) | `i`、`j`(原子号)、`k`(kJ/mol/nm²)、`d0`(nm) | `positions@t` → `forces@t` atomic_add(两原子);energy scratch;record `cv_value@t` | bias 含解析梯度 |
 | `cv_contact_bias` | force_provider | PerPair(A×B 组) | `group_a`、`group_b`(索引表)、`r0`(nm)、`p`(偶数,默认 6)、`k`、`c0` | 同上 | smooth switching,见公式 |
 | `rmsd_observer` | observer | Global | `group`(索引表)、`ref_file`(.npy) | `positions@t` → record `rmsd@t`;**无任何写** | 全局归约边界;V0 观测不施 bias(04 §4 C3) |
+| `kinetic_energy` | observer | Global | 无 | `velocities@t+1` → record `kinetic_energy@t+1` | **仅前端生成**(2026-11-13);K = ½ Σ m_i \|v_i\|²,u·(nm/ps)² = kJ/mol |
 
 **钉死的数学形式**(CPU oracle 与 CUDA kernel 都必须逐字实现;偏差 = 缺陷):
 
@@ -132,7 +135,9 @@ cv_distance   :  d    = |x_i − x_j|(PBC 最小镜像)
 cv_contact    :  s(r) = 1 / (1 + (r/r0)^p)          (p 偶数)
                  C    = Σ_{a∈A, b∈B} s(r_ab)         (PBC 最小镜像)
                  U    = ½·k·(C − c0)²
-                 ∂U/∂x_a = −k·(C − c0)·Σ_b s'(r_ab)·∇_a r_ab,
+                 ∂U/∂x_a = k·(C − c0)·Σ_b s'(r_ab)·∇_a r_ab,力 F_a = −∂U/∂x_a
+                 (2026-11-13 验收 D7 更正:原式多一个负号,写成了力)
+                 record cv_value = C,无量纲(验收 D6)
                  s'(r) = −p·r^(p−1)·r0^p / (r^p + r0^p)²
 
 rmsd_observer :  Kabsch:去质心 → 协方差 → SVD → 最优旋转 → RMSD;

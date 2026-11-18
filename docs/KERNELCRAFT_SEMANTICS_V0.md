@@ -4,7 +4,7 @@
 > 本文是 V0 编译器"能不能被信任"的根据:每个 Verifier 规则都必须机器可判定、
 > 且有负向测试证明它真的会报错(04 §3)。
 >
-> 状态:设计稿,零代码。
+> 状态:已实现(Verifier 批次 2,2026-11-13);验收见 `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。
 
 ## 1. V0 语义对象全集
 
@@ -185,7 +185,9 @@ R-04 对其同等生效。
   自身 scratch 与 record buffer(对齐契约 §3.2:observer 从不写回力或状态);
   其读实例的产生方全序序位必须在本 observer 之前(V0 observer 恒排全序末)。
 - 负向:NT-07。防误报:`rmsd_observer` 的两阶段归约(块内部分和 → 全局)
-  同属一个 observer 算子群,读/写自身 scratch 合法。
+  同属一个 observer 算子群,读/写自身 scratch 合法;前端生成的边界观测
+  `energy_reduce`、`kinetic_energy`(2026-11-13 加)写 owner 为 runtime 的
+  record buffer(`energy_total` / `kinetic_energy`)合法。
 
 **R-10**(预留:RNG 流次序,V3)——不实现、不测试;出现占位诊断码
 KC-E010 仅用于防误占。

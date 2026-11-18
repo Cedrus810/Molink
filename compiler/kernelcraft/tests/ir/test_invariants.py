@@ -41,7 +41,7 @@ def test_i6_user_ops_preserved(c1):
     """I6:用户算子 id/name/params 保持;力类落位 t+1;list 序 = ①–⑥。"""
     assert [o["name"] for o in c1["operators"]] == [
         "vv_v_half", "vv_x", "force_zero", "bond", "lj", "cv_d",
-        "vv_v_half2", "energy_reduce"]
+        "vv_v_half2", "energy_reduce", "kinetic_energy"]
     # id 序:用户按 spec 表序,elaborated 接尾(06 §0)
     assert op_by_name(c1, "bond")["id"] == "op-0000"
     assert op_by_name(c1, "lj")["id"] == "op-0001"
@@ -76,7 +76,7 @@ def test_i6_observer_stays_at_t():
     assert [v["instance"] for v in rmsd["outputs"]] == ["rmsd.rmsd@t"]
     assert [o["name"] for o in ir["operators"]] == [
         "vv_v_half", "vv_x", "force_zero", "bond", "lj", "rmsd",
-        "vv_v_half2", "energy_reduce"]  # list 序 ①–⑥;④ 用户算子按 spec 序混排
+        "vv_v_half2", "energy_reduce", "kinetic_energy"]  # list 序 ①–⑥;④ 用户算子按 spec 序混排
     assert rmsd["id"] == "op-0002"  # 用户 id 按 spec 表序(bond,lj,rmsd)
 
 
@@ -102,8 +102,8 @@ def test_epoch_table_kinds(c1):
     # 半步实例 in_step:产生 vv_v_half,消费 vv_x 与 vv_v_half2
     e = c1["epoch_table"]["velocities_half@t"]
     assert e["produced_by"] == ["op-0003"] and e["consumers"] == ["op-0004", "op-0006"]
-    # 产物无计划内消费者:velocities@t+1(下一 step)、record、box
-    assert c1["epoch_table"]["velocities@t+1"]["consumers"] == []
+    # 产物无计划内消费者:record、box;velocities@t+1 仅被动能观测读(2026-11-13 加)
+    assert c1["epoch_table"]["velocities@t+1"]["consumers"] == ["op-0008"]
     assert c1["epoch_table"]["box@t"] == {
         "produced_by": [], "consumers": [], "kind": "carried_in"}
 
@@ -118,7 +118,7 @@ def test_i3_topo_consistent(c1):
         assert pos[e["src"]] < pos[e["dst"]], e
     # 期望拓扑序(list 序 tie-break;手推)
     assert topo == ["op-0003", "op-0004", "op-0005", "op-0000", "op-0001",
-                    "op-0002", "op-0006", "op-0007"]
+                    "op-0002", "op-0006", "op-0007", "op-0008"]
 
 
 def test_i7_physical_edges(c1):
@@ -180,7 +180,7 @@ def test_buffers_catalog(c1):
     assert names == ["positions", "velocities", "forces", "box",
                      "velocities_half", "energy_partial_op0",
                      "energy_partial_op1", "cv_value.cv_d",
-                     "energy_partial_op2", "energy_total"]
+                     "energy_partial_op2", "energy_total", "kinetic_energy"]
     rec = next(b for b in c1["buffers"] if b["name"] == "cv_value.cv_d")
     assert rec["memory_space"] == "host_visible"
     assert rec["owner"] == "operator:cv_d" and rec["unit"] == "nm"
@@ -225,12 +225,12 @@ def test_c0_shape(c0):
     """c0(bond+lj):elab id 接尾 op-0002…;无 record buffer。"""
     assert [o["name"] for o in c0["operators"]] == [
         "vv_v_half", "vv_x", "force_zero", "bond", "lj", "vv_v_half2",
-        "energy_reduce"]
+        "energy_reduce", "kinetic_energy"]
     assert [b["name"] for b in c0["buffers"]] == [
         "positions", "velocities", "forces", "box", "velocities_half",
-        "energy_partial_op0", "energy_partial_op1", "energy_total"]
-    assert len(c0["edges"]) == 14  # RAW 9 + PHYSICAL 5(2 adds:zero→add ×2 + FB ×3)
-    assert sum(1 for e in c0["edges"] if e["type"] == "RAW") == 9
+        "energy_partial_op0", "energy_partial_op1", "energy_total", "kinetic_energy"]
+    assert len(c0["edges"]) == 15  # RAW 10(含 vv_v_half2→kinetic_energy)+ PHYSICAL 5
+    assert sum(1 for e in c0["edges"] if e["type"] == "RAW") == 10
     assert sum(1 for e in c0["edges"] if e["type"] == "PHYSICAL") == 5
 
 

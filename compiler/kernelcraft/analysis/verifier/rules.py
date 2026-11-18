@@ -20,7 +20,8 @@ from ...ir import buffers as bufs
 from ...ir.step_ir import carried_in_instances
 
 # R-08 单位允许集(V0 全部 BufferSpec 单位;02 §5)
-_UNITS_LEGAL = frozenset({"nm", "nm/ps", "kJ/mol/nm", "kJ/mol"})
+_UNITS_LEGAL = frozenset({"nm", "nm/ps", "kJ/mol/nm", "kJ/mol",
+                          "dimensionless"})  # 配位数 record(2026-11-13 验收 D6)
 
 # R-07 合法写者策略模式(02 §3 三种合法情形 + 平写;mode 派生)
 _MODE2POL = {"atomic_add": "atomic", "reduce": "split_reduce",
@@ -86,15 +87,53 @@ def r01_undefined_read(ir, ctx):
     return out
 
 
+EPOCHS_SHARE_STORAGE = "epochs_share_storage"
+
+
+def _r02_intervals(ir, ctx, name):
+    """buffer name 各 epoch 实例在 step 全序上的存活区间(从 ops 重算,不用 liveness pass 产物)。
+    -1 = step 开始;END = len(全序) = step 末。携带输入从 -1 起;@t+1 状态(携带输出)到 END。"""
+    end = len(ctx["topo_pos"])
+    carried = carried_in_instances()
+    iv = {}
+    insts = sorted({v["instance"] for op in ir["operators"] for v in op["inputs"] + op["outputs"]
+                    if bufs.split_instance(v["instance"])[0] == name} |
+                   {i for i in carried if bufs.split_instance(i)[0] == name})
+    persistent = ctx["buffer_by_name"][name]["lifetime_class"] == bufs.LIFETIME_PERSISTENT
+    for inst in insts:
+        pos = [ctx["topo_pos"][o] for o in ctx["producers"].get(inst, [])] + \
+              [ctx["topo_pos"][o] for o in ctx["readers"].get(inst, [])]
+        lo = -1 if inst in carried else (min(pos) if pos else end)
+        hi = max(pos) if pos else lo
+        if persistent and inst.endswith("@t+1"):
+            hi = end
+        iv[inst] = (lo, hi)
+    return iv
+
+
 def r02_illegal_alias(ir, ctx):
-    """R-02:V0 无地址复用——任何非空同址声明即拒(V1 arena 引入后细化)。"""
+    """R-02(V1-5 liveness 版):buffer 声明 alias_policy="epochs_share_storage"(各 epoch 实例共用一块存储)
+    时,任两个实例的存活区间(闭区间,同一节点读旧写新也算相交——不允许原地覆盖)不得相交;
+    其他非空同址声明一律拒(未知语义不静默接受)。执行层 arena 的同类复核见 lowering/memory.verify。"""
     out = []
     for b in ir["buffers"]:
-        if b["alias_policy"] is not None:
+        pol = b["alias_policy"]
+        if pol is None:
+            continue
+        if pol != EPOCHS_SHARE_STORAGE:
             out.append(d("KC-E002", f"/buffers/{b['name']}",
-                         f"buffer {b['name']} 携带同址声明 "
-                         f"alias_policy={b['alias_policy']!r}"
-                         "(V0 无地址复用,02 §1)", ref="R-02"))
+                         f"buffer {b['name']} 携带未知同址声明 alias_policy={pol!r}"
+                         f"(只认 {EPOCHS_SHARE_STORAGE!r})", ref="R-02"))
+            continue
+        iv = _r02_intervals(ir, ctx, b["name"])
+        names = sorted(iv)
+        for i, x in enumerate(names):
+            for y in names[i + 1:]:
+                (a0, a1), (b0, b1) = iv[x], iv[y]
+                if a0 <= b1 and b0 <= a1:
+                    out.append(d("KC-E002", f"/buffers/{b['name']}",
+                                 f"{x} 存活 [{a0},{a1}] 与 {y} 存活 [{b0},{b1}] 相交,"
+                                 f"不能共用存储(旧版仍被读时被覆盖)", ref="R-02"))
     return out
 
 
@@ -245,7 +284,7 @@ def r09_observer_overreach(ir, ctx):
                   and b["lifetime_class"] == bufs.LIFETIME_HOST_VISIBLE
                   and v["mode"] == "write"
                   and (b["owner"] == f"operator:{op['name']}"
-                       or (op["type"] == "energy_reduce"
+                       or (op["type"] in ("energy_reduce", "kinetic_energy")
                            and b["owner"] == "runtime")))
             if not ok:
                 out.append(d("KC-E009", ptr,

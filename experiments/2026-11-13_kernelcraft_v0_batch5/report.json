@@ -1,0 +1,509 @@
+{
+  "defect_injection": [
+    {
+      "caught": [
+        "KC-E003"
+      ],
+      "expected": [
+        "KC-E003"
+      ],
+      "id": "NT-01",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E006"
+      ],
+      "expected": [
+        "KC-E006"
+      ],
+      "id": "NT-02",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E002"
+      ],
+      "expected": [
+        "KC-E002"
+      ],
+      "id": "NT-03",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E001"
+      ],
+      "expected": [
+        "KC-E001"
+      ],
+      "id": "NT-04",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E005"
+      ],
+      "expected": [
+        "KC-E005"
+      ],
+      "id": "NT-05",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E003",
+        "KC-E007"
+      ],
+      "expected": [
+        "KC-E007"
+      ],
+      "id": "NT-06",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E007"
+      ],
+      "expected": [
+        "KC-E007"
+      ],
+      "id": "NT-06b",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E003",
+        "KC-E009"
+      ],
+      "expected": [
+        "KC-E009"
+      ],
+      "id": "NT-07",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E008"
+      ],
+      "expected": [
+        "KC-E008"
+      ],
+      "id": "NT-08",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E004"
+      ],
+      "expected": [
+        "KC-E004"
+      ],
+      "id": "NT-09a",
+      "pass": true
+    },
+    {
+      "caught": [
+        "KC-E004"
+      ],
+      "expected": [
+        "KC-E004"
+      ],
+      "id": "NT-09b",
+      "pass": true
+    }
+  ],
+  "env_manifest": "env_manifest.json",
+  "executor_vs_reference_md": {
+    "items": [
+      {
+        "id": "md/record/cv_value.cv_c@t+1",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_record"
+      },
+      {
+        "id": "md/record/cv_value.cv_d@t+1",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_record"
+      },
+      {
+        "id": "md/record/energy_total@t+1",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_record"
+      },
+      {
+        "id": "md/record/kinetic_energy@t+1",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_record"
+      },
+      {
+        "id": "md/record/rmsd.rmsd@t",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_record"
+      },
+      {
+        "id": "md/final/positions",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_state"
+      },
+      {
+        "id": "md/final/velocities",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#executor_vs_reference_md_state"
+      }
+    ],
+    "nsteps": 200,
+    "record_every": 10,
+    "system": "verification/systems.md_system(64 粒子,PBC)"
+  },
+  "gpu_vs_oracle": [
+    {
+      "id": "gpu/bond-27/pbc/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/bond-27/pbc/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/bond-27/vac/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/bond-27/vac/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/lj-27/pbc/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/lj-27/pbc/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/lj-27/vac/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/lj-27/vac/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/cvd-27/pbc/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/cvd-27/pbc/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/cvd-27/pbc/cv_value",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_record"
+    },
+    {
+      "id": "gpu/cvd-27/vac/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/cvd-27/vac/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/cvd-27/vac/cv_value",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_record"
+    },
+    {
+      "id": "gpu/cvc-27/pbc/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/cvc-27/pbc/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/cvc-27/pbc/cv_value",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_record"
+    },
+    {
+      "id": "gpu/cvc-27/vac/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/cvc-27/vac/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/cvc-27/vac/cv_value",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_record"
+    },
+    {
+      "id": "gpu/bond-512/pbc/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/bond-512/pbc/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/bond-512/vac/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/bond-512/vac/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/lj-512/pbc/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/lj-512/pbc/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    },
+    {
+      "id": "gpu/lj-512/vac/energy",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_energy"
+    },
+    {
+      "id": "gpu/lj-512/vac/force",
+      "pass": true,
+      "tolerance": "kernelcraft-v0/base@0.1.0#gpu_vs_oracle_force"
+    }
+  ],
+  "kernel_arch": "sm_75",
+  "nve_drift": {
+    "method": "H = kinetic_energy@t+1 + energy_total@t+1;块均值(10 块)最小二乘斜率,95% CI = t(0.975, 8) × SE;同时长 dt 与 dt/2 两跑,涨落比 σ(dt)/σ(dt/2) 作诊断(光滑势 VV 应 ≈ 4),不设阈值",
+    "systems": {
+      "md64_pbc_full": {
+        "dt_ps": 0.002,
+        "duration_ps": 40.0,
+        "operators": [
+          "harmonic_bond",
+          "lj_cutoff",
+          "cv_distance_bias",
+          "cv_contact_bias",
+          "rmsd_observer"
+        ],
+        "pbc": true,
+        "record_interval_ps": 0.02
+      },
+      "md64_smooth_vacuum": {
+        "dt_ps": 0.002,
+        "duration_ps": 40.0,
+        "operators": [
+          "harmonic_bond",
+          "cv_distance_bias",
+          "cv_contact_bias",
+          "rmsd_observer"
+        ],
+        "pbc": false,
+        "record_interval_ps": 0.02
+      }
+    }
+  },
+  "openmm_aligned": {
+    "cuda_platform": {
+      "items": [
+        {
+          "available": false,
+          "id": "openmm_cuda/bond-27/pbc/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/bond-27/vac/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/lj-27/pbc/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/lj-27/vac/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/cvd-27/pbc/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/cvd-27/vac/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/bond-512/pbc/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/bond-512/vac/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/lj-512/pbc/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        },
+        {
+          "available": false,
+          "id": "openmm_cuda/lj-512/vac/force",
+          "pass": null,
+          "tolerance": "kernelcraft-v0/base@0.1.0#openmm_cuda_vs_reference"
+        }
+      ],
+      "status": "protocol_not_passed"
+    },
+    "items": [
+      {
+        "id": "openmm/bond-27/pbc/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/bond-27/pbc/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/bond-27/vac/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/bond-27/vac/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/lj-27/pbc/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/lj-27/pbc/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/lj-27/vac/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/lj-27/vac/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/cvd-27/pbc/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/cvd-27/pbc/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/cvd-27/vac/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/cvd-27/vac/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "aligned": false,
+        "id": "openmm/cvc-27",
+        "reason": "不在严格对齐子集(04 §2.2),分栏不比"
+      },
+      {
+        "id": "openmm/bond-512/pbc/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/bond-512/pbc/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/bond-512/vac/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/bond-512/vac/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/lj-512/pbc/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/lj-512/pbc/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      },
+      {
+        "id": "openmm/lj-512/vac/energy",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_energy"
+      },
+      {
+        "id": "openmm/lj-512/vac/force",
+        "pass": true,
+        "tolerance": "kernelcraft-v0/base@0.1.0#openmm_reference_vs_oracle_force"
+      }
+    ],
+    "status": "openmm 8.6.1 (b399af4)"
+  },
+  "schema": "kernelcraft-v0-verification-report/1",
+  "tolerance_policy": "kernelcraft-v0/base@0.1.0"
+}

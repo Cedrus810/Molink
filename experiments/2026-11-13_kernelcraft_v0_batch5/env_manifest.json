@@ -1,0 +1,18 @@
+{
+  "gpus": [
+    "NVIDIA GeForce RTX 2080 Ti, 7.5, 580.196.07"
+  ],
+  "kernelcraft_lib": {
+    "abi": 3,
+    "arch": "sm_75",
+    "cuda_compiler": "/opt/cuda/bin/nvcc"
+  },
+  "machine": "x86_64",
+  "openmm_git_revision": "b399af4725573963b46d6c1083fdcf7a37615857",
+  "packages": {
+    "numpy": "2.4.6",
+    "openmm": "8.6.1",
+    "pytest": "9.1.1"
+  },
+  "python": "3.14.7"
+}

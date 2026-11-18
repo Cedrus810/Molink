@@ -13,7 +13,7 @@
   V0 无独立 vv_f 算子。
 - 边界归约 energy_reduce 读全部 energy partial → energy_total@t+1。
 - 算子表 list 序(固定):vv_v_half, vv_x, force_zero, 用户力算子(表序),
-  vv_v_half2, 用户 observer(表序), energy_reduce。
+  vv_v_half2, 用户 observer(表序), energy_reduce, kinetic_energy(2026-11-13 加)。
 - id 序(06 §0):用户算子按 spec 表序编号,elaborated 接尾按插入序;
   Kahn tie-break 用 list 序。
 """
@@ -131,6 +131,16 @@ def elaborate(spec):
              ("Read", "Reduce"), "split_reduce")
     ir["buffers"].append(bufs.make_buffer_spec(
         "energy_total", "float64", [1], "kJ/mol", "runtime",
+        bufs.MEMORY_HOST_VISIBLE, bufs.LIFETIME_HOST_VISIBLE))
+
+    # ⑦ 动能观测 kinetic_energy(读 velocities@t+1 → kinetic_energy@t+1;
+    # 与 energy_total@t+1 同一时刻,供 NVE 总能量;用户 2026-11-13 决定加进 IR)
+    add_elab("kinetic_energy", "kinetic_energy", reg.KIND_OBSERVER, {}, "Global",
+             [nodes.make_view(bufs.instance("velocities", "t+1"), "read")],
+             [nodes.make_view(bufs.instance("kinetic_energy", "t+1"), "write")],
+             ("Read", "Reduce"), None)
+    ir["buffers"].append(bufs.make_buffer_spec(
+        "kinetic_energy", "float64", [1], "kJ/mol", "runtime",
         bufs.MEMORY_HOST_VISIBLE, bufs.LIFETIME_HOST_VISIBLE))
 
     # id 编号(06 §0):用户算子按 spec 表序,elaborated 接尾按插入序;

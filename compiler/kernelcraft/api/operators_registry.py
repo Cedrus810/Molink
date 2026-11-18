@@ -72,6 +72,16 @@ OPERATORS = {
         effects=("Read", "Reduce"), accumulation="split_reduce",
         records=(("energy_total", "kJ/mol"),), cutoff_box=False,
     ),
+    "kinetic_energy": dict(
+        # 边界观测:K = ½ Σ m_i |v_i|²,读 velocities@t+1(与 energy_total@t+1 同一时刻,
+        # VV 整步速度)。质量与 vv 段一样由 kernel 隐式读取。用户 2026-11-13:
+        # "可以 加进IR 看看"(为 NVE 总能量 H = K + U)。单位 u·(nm/ps)² = kJ/mol。
+        kind=KIND_OBSERVER, domain="Global", elaborated_only=True,
+        params={}, inputs=(("velocities", "t+1"),),
+        outputs=(("kinetic_energy", "t+1", "write"),),
+        effects=("Read", "Reduce"), accumulation=None,
+        records=(("kinetic_energy", "kJ/mol"),), cutoff_box=False,
+    ),
 
     # ---- 用户 spec 可写 ----
     "harmonic_bond": dict(
@@ -123,7 +133,8 @@ OPERATORS = {
         inputs=(("positions", "t"),),
         outputs=(("forces", "t", "atomic_add"),),
         effects=("Read", "AtomicAdd", "Reduce"), accumulation="atomic",
-        records=(("cv_value", "nm"),), cutoff_box=False,
+        # 配位数 C = Σ s(r) 无量纲(2026-11-13 验收 D6 更正,原误标 nm)
+        records=(("cv_value", "dimensionless"),), cutoff_box=False,
     ),
     "rmsd_observer": dict(
         # 全局归约边界;V0 观测不施 bias(04 §4 C3)。
