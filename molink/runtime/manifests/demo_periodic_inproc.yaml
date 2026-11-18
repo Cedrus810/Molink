@@ -1,0 +1,14 @@
+# `molink run --manifest <本文件> --driver molink.runtime.demo:build_periodic_bundle` 的示例:
+# periodic_update,进程内(路径 A:段边界本地日程提交,不经 sidecar)。
+abi_version: "0.2"
+name: demo_umbrella
+version: "0.1.0"
+kind: periodic_update
+timing: {policy: segment_boundary, segment_steps: 50, update_stride: 1, mode: strict}
+inputs:
+  snapshot: {fields: [positions], dtype: float64}
+outputs:
+  parameters: {global: [us_at_d]}
+process: {model: in_process}
+adapter: {type: openmm_force, framework: none}
+lifecycle: {checkpoint: md_only, resume: fresh}

@@ -1,0 +1,18 @@
+# `molink run --manifest <本文件> --driver molink.runtime.demo:build_periodic_bundle` 的示例:
+# periodic_update + sidecar(schedule 方法在 worker 子进程里算目标,strict 联合 checkpoint)。
+abi_version: "0.2"
+name: demo_umbrella_sidecar
+version: "0.1.0"
+kind: periodic_update
+timing: {policy: segment_boundary, segment_steps: 50, update_stride: 1, mode: strict}
+inputs:
+  snapshot: {fields: [positions], dtype: float64}
+outputs:
+  parameters: {global: [us_at_d]}
+process:
+  model: sidecar
+  entry: "molink.runtime.reference_methods:make_method"
+  cpu_threads: 1
+  restart: {on_crash: relaunch, max_relaunch: 3, replay_pending: true}
+adapter: {type: openmm_force, framework: none}
+lifecycle: {checkpoint: joint, resume: replay_pending}

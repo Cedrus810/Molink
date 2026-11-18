@@ -1,6 +1,6 @@
 """`molink` CLI (proposed surface from ARCH §9.2, v0 subset).
 
-Working today (no GPU needed):
+Working today (no GPU needed unless a driver says otherwise):
   molink module inspect <dir|manifest>
   molink module install <dir> [--arch sm_89] [--no-validate]
   molink module list
@@ -10,10 +10,13 @@ Working today (no GPU needed):
   molink plan plugin <tasks.json> --out DIR   (M4: MOLINKForce backend tasks)
   molink cache list
   molink cache invalidate <name|key>
+  molink run --manifest M [--instance I] --total-steps N --driver module:func [--out DIR]
+      unified job entry (phase 1): v0.1/v0.2 validation + periodic_update (segment loop, in_process or
+      sidecar) + observer (attached to a driver Simulation); force_provider validates but still goes
+      through build/plan (host integration pending).
 
-Stubs (need OpenMM / GPU, raise with a pointer):
+Stub:
   molink benchmark ...   -> bench/run.py
-  molink run ...         -> Phase 3 runtime
 """
 
 from __future__ import annotations
@@ -256,8 +259,178 @@ def cmd_benchmark(args) -> int:
     return 2
 
 
+# ---------------------------------------------------------------- run -------
+
+def _load_driver(spec: str):
+    module, sep, attr = spec.partition(":")
+    if not sep or not module or not attr:
+        raise ValueError(f'--driver {spec!r} must be "module:func"')
+    import importlib
+    return getattr(importlib.import_module(module), attr)
+
+
+def _run_periodic(m: dict, instance: dict, args) -> int:
+    from .runtime.demo import build_periodic_bundle  # noqa: F401 (only used via --driver)
+    if not args.driver:
+        print("`molink run` periodic_update needs --driver module:func (phase-1 demo seam; real MD drivers "
+              "arrive with host integration, docs/RUNTIME_DESIGN.md §2.2)", file=sys.stderr)
+        return 2
+    if not args.total_steps or args.total_steps < 1:
+        print("`molink run` needs --total-steps >= 1", file=sys.stderr)
+        return 2
+    try:
+        entry = _load_driver(args.driver)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    try:
+        bundle = entry(m, instance)
+    except Exception as e:  # noqa: BLE001 - driver errors are the run's error; report and fail
+        print(f"driver {args.driver!r} failed: {e!r}", file=sys.stderr)
+        return 1
+    timing = m["timing"]
+    outdir = args.out or "molink_run"
+    mode = {"strict": "strict", "async_lagged": "async"}[timing["mode"]]
+    common = dict(run_id=m["name"], log=print)
+    if os.path.isfile(os.path.join(outdir, "state.json")):
+        print(f"resuming from {outdir}/state.json (a run always continues from the last checkpoint)")
+    sidecar = m.get("process", {}).get("model") == "sidecar"
+    update_stride = int(timing.get("update_stride", 1))
+    try:
+        if sidecar:
+            from .runtime.sidecar_runner import SidecarRunner
+            spec = bundle.get("spec")
+            if spec is None:
+                print("sidecar runs need a MethodSpec in the driver bundle", file=sys.stderr)
+                return 2
+            if mode not in spec.modes:  # MethodSpec.modes use the runner's names (strict / async), not the manifest's
+                print(f"manifest mode {timing['mode']!r} (runner mode {mode!r}) not in the method spec modes "
+                      f"{tuple(spec.modes)}", file=sys.stderr)
+                return 2
+            segment_steps = int(bundle.get("segment_steps", timing["segment_steps"]))
+            if segment_steps != int(timing["segment_steps"]):
+                print(f"driver segment_steps {segment_steps} != manifest timing.segment_steps "
+                      f"{timing['segment_steps']}", file=sys.stderr)
+                return 2
+            cfg_opts = getattr(bundle.get("config"), "extra", {}).get("sidecar", {})
+            if int(cfg_opts.get("update_stride", 1)) != update_stride:
+                print(f"manifest timing.update_stride {update_stride} != driver config sidecar.update_stride "
+                      f"{cfg_opts.get('update_stride', 1)} (the Sidecar checks it at HELLO)", file=sys.stderr)
+                return 2
+            runner = SidecarRunner(bundle["context"], bundle["target"], bundle["readout"], bundle["identity"],
+                                   segment_steps, outdir, spec=spec, config=bundle["config"],
+                                   mode=mode, **common)
+        else:
+            from .runtime.segment import SegmentRunner
+            if update_stride != 1:
+                # the extracted SegmentRunner applies the local schedule at every boundary (openmm-ES path A);
+                # stride > 1 is the Sidecar path's update-boundary counting
+                print("in_process periodic_update runs with update_stride 1 (the schedule applies at every "
+                      "boundary); stride > 1 is the sidecar path", file=sys.stderr)
+                return 2
+            runner = SegmentRunner(bundle["context"], bundle["target"], bundle["readout"], bundle["identity"],
+                                   int(timing["segment_steps"]), outdir, local_schedule=bundle.get("local_schedule"),
+                                   config=bundle.get("config"), **common)
+        runner.run(int(args.total_steps))
+        print(f"done: {outdir}/state.json at step "
+              f"{json.load(open(os.path.join(outdir, 'state.json')))['step']}, bias version {runner.version}")
+        return 0
+    except Exception as e:  # noqa: BLE001 - run errors: report, keep the checkpoint for resume
+        print(f"run failed: {e!r} (the last checkpoint in {outdir} is intact; rerun the same command to resume)",
+              file=sys.stderr)
+        return 1
+
+
+def _run_observer(m: dict, instance: dict, args) -> int:
+    if not args.driver:
+        print("`molink run` observer needs --driver module:func returning an openmm.app.Simulation (phase-1 demo "
+              "seam; the MD-attached driver arrives with host integration)", file=sys.stderr)
+        return 2
+    if not args.total_steps or args.total_steps < 1:
+        print("`molink run` needs --total-steps >= 1", file=sys.stderr)
+        return 2
+    try:
+        build = _load_driver(args.driver)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    # HamiltonianIR 准入核对(可选:实例写了 admission 块才查;ADR-007,施工计划 H1-5)
+    from .observer.admission import AdmissionRefused, check_admission
+    try:
+        admission = check_admission(instance)
+    except AdmissionRefused as e:
+        print(f"refused by the plugin registry: {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # noqa: BLE001 - bad admission config / unreadable files
+        print(f"admission check failed: {e!r}", file=sys.stderr)
+        return 2
+    if admission["status"] == "not_admitted":
+        print("NOTE: observer runs without HamiltonianIR admission (no admission block in the instance)")
+    for w in admission.get("warnings", ()):
+        print(f"WARNING admission: {w} (recorded-class change; run continues)")
+    try:
+        simulation = build(m, instance)
+    except Exception as e:  # noqa: BLE001
+        print(f"driver {args.driver!r} failed: {e!r}", file=sys.stderr)
+        return 1
+    from .observer.reporter import ObserverReporter
+    path = instance.get("outputs", {}).get("records", {}).get("path")
+    reporter = ObserverReporter(m, instance=instance, admission=admission)
+    simulation.reporters.append(reporter)
+    try:
+        simulation.step(int(args.total_steps))
+        import time
+        records, deadline = [], time.time() + 60.0
+        while reporter.pending > 0 and time.time() < deadline:  # drain: the sidecar worker computes asynchronously
+            records.extend(reporter.poll())
+            time.sleep(0.05)
+        records.extend(reporter.poll())
+        reporter.close()
+    except Exception as e:  # noqa: BLE001
+        print(f"run failed: {e!r}", file=sys.stderr)
+        return 1
+    print(f"done: {len(records)} record(s) polled ({reporter.n_submitted} frame(s) submitted), output {path!r} "
+          "(per-record flush by the parent process)")
+    return 0
+
+
 def cmd_run(args) -> int:
-    print("`molink run` requires the native runtime bundle (Phase 3, not built)", file=sys.stderr)
+    """Unified job entry: validate the manifest (v0.1/v0.2), dispatch by kind (CONTRACT v0.2 §5)."""
+    from .manifest import load_manifest, validate_manifest
+    try:
+        m = load_manifest(args.manifest)
+    except Exception as e:  # noqa: BLE001
+        print(f"cannot load manifest {args.manifest!r}: {e!r}", file=sys.stderr)
+        return 2
+    res = validate_manifest(m, subject=args.manifest)
+    if not res.ok:
+        print(res.summary(), file=sys.stderr)
+        return 2
+    if res.demoted_to_opaque:
+        for reason in res.demoted_to_opaque:
+            print(f"NOTE opaque: {reason}")
+    instance = {}
+    if args.instance:
+        try:
+            with open(args.instance) as fh:
+                instance = json.load(fh)
+        except Exception as e:  # noqa: BLE001
+            print(f"cannot load instance {args.instance!r}: {e!r}", file=sys.stderr)
+            return 2
+    kind = m["kind"]
+    if kind == "observer":
+        from .observer.manifest_v02 import validate_instance
+        errs = validate_instance(m, instance)
+        if errs:
+            print(f"instance {args.instance!r} invalid:", file=sys.stderr)
+            for e in errs:
+                print(f"  {e}", file=sys.stderr)
+            return 2
+        return _run_observer(m, instance, args)
+    if kind == "periodic_update":
+        return _run_periodic(m, instance, args)
+    print(f"kind {kind!r} validates but is not executable by `molink run` yet (force_provider goes through the "
+          "v0.1 build/plan toolchain; host integration pending)", file=sys.stderr)
     return 2
 
 
@@ -317,8 +490,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(fn=cmd_benchmark)
 
     sp = sub.add_parser("run")
-    sp.add_argument("--bundle", default=None)
-    sp.add_argument("--steps", type=int, default=None)
+    sp.add_argument("--manifest", required=True, help="v0.1/v0.2 module manifest (YAML/JSON)")
+    sp.add_argument("--instance", default=None, help="instance JSON (observer: required; periodic_update: optional)")
+    sp.add_argument("--total-steps", type=int, default=None, dest="total_steps")
+    sp.add_argument("--driver", default=None,
+                    help='module:func -> (manifest, instance) -> driver bundle (periodic_update) | Simulation '
+                         "(observer); demo: molink.runtime.demo:build_periodic_bundle / build_observer_simulation")
+    sp.add_argument("--out", default=None, help="periodic_update output directory (default ./molink_run)")
+    sp.add_argument("--resume", action="store_true",
+                    help="accepted for explicitness: a run always continues from <out>/state.json when present")
     sp.set_defaults(fn=cmd_run)
 
     return p
