@@ -10,7 +10,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .ir import Graph
-from .manifest import SUPPORTED_ABI, side_effect_declared
+from .manifest import side_effect_declared
+
+# kernel 级调度管线只消费 v0.1 force_provider manifest;统一校验器(manifest.py)还认
+# v0.2 的 periodic_update / observer(契约 v0.2 §3.2),那些 kind 根本不进 build。
+SCHEDULING_ABIS = {"0.1"}
 
 
 @dataclass
@@ -151,7 +155,7 @@ def check(graph: Graph, manifests: dict | None = None) -> LegalityReport:
                 f"no manifest provided for module {t.module!r}", t.id))
             _demote(rep, g, t.module, "manifest missing at legality time")
             continue
-        if m.get("abi_version") not in SUPPORTED_ABI:
+        if m.get("abi_version") not in SCHEDULING_ABIS:
             _demote(rep, g, t.module,
                     f"abi_version {m.get('abi_version')!r} unsupported")
         physics = m.get("physics") or {}
