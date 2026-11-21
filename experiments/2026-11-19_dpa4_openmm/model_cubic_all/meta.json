@@ -1,0 +1,16 @@
+{
+ "model": "DPA4",
+ "ckpt": "/home/ruigengji/MLP/DPA4/DPA4-OMol/DPA4-Mini-OMol25-100M-v20260820.pt",
+ "n_atoms": 306,
+ "capacity": 46665,
+ "periodic": true,
+ "rcut_nm": 0.6,
+ "charge_spin": [
+  0.0,
+  1.0
+ ],
+ "symbols": "O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H",
+ "jax": "0.10.2",
+ "units": "nm, kJ/mol",
+ "signature": "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2"
+}

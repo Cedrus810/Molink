@@ -1,0 +1,15 @@
+2026-11-19T19:16:58+09:00
+fulda
+ 19:16:58 up 43 days,  3:46,  1 user,  load average: 0.00, 0.00, 0.00
+NVIDIA GeForce RTX 5090, 12.0, 615.71.09, 0 %, 2 MiB
+[2026-11-19T19:16:58+09:00] 1 jaxc
+[2026-11-19T19:17:19+09:00] jaxc cubic rc=0 21 s
+[2026-11-19T19:17:36+09:00] jaxc triclinic rc=0 17 s
+[2026-11-19T19:17:52+09:00] jaxc water2 rc=0 15 s
+[2026-11-19T19:17:52+09:00] 2 jax_dpa4 single / timing (shim)
+[2026-11-19T19:17:57+09:00] single rc=1
+[2026-11-19T19:18:02+09:00] timing rc=0
+[2026-11-19T19:18:02+09:00] 3 freeze sm_120 .pt2 (DP_TRITON_INFER=2)
+[2026-11-19T19:24:58+09:00] freeze rc=1
+[2026-11-19T19:24:58+09:00] 4 DeepmdForce control
+[2026-11-19T19:24:58+09:00] done

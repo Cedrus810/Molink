@@ -1,0 +1,120 @@
+{
+ "rcut_A": 6.0,
+ "jax": "0.10.2",
+ "cases": {
+  "edge_in": {
+   "n_atoms": 6,
+   "edges": 24,
+   "capacity": 88,
+   "periodic": false,
+   "export_float64": {
+    "seconds": 3.5,
+    "bytes": 6087753,
+    "custom_calls": [],
+    "dynamic_shapes": false
+   },
+   "eval_float64": {
+    "E": -401353.8605878498,
+    "E_ref": -401353.8606547049,
+    "dE": 6.685510743409395e-05,
+    "max_dF": 0.001409331395194613,
+    "max_F_ref": 257.21416110990356,
+    "pad_vs_nopad_max_dF": 0.000788569450378418,
+    "pad_vs_nopad_dE": 6.82928366586566e-05,
+    "cpu_first_call_s": 4.2
+   },
+   "export_float32": {
+    "seconds": 2.3,
+    "bytes": 6088158,
+    "custom_calls": [],
+    "dynamic_shapes": false
+   },
+   "eval_float32": {
+    "E": -401353.8605939602,
+    "E_ref": -401353.8606547049,
+    "dE": 6.07447000220418e-05,
+    "max_dF": 0.01758340018642457,
+    "max_F_ref": 257.21416110990356,
+    "pad_vs_nopad_max_dF": 0.0010223388671875,
+    "pad_vs_nopad_dE": 5.750975105911493e-05,
+    "cpu_first_call_s": 4.0
+   }
+  },
+  "edge_out": {
+   "n_atoms": 6,
+   "edges": 18,
+   "capacity": 82,
+   "periodic": false,
+   "export_float64": {
+    "seconds": 2.5,
+    "bytes": 6087753,
+    "custom_calls": [],
+    "dynamic_shapes": false
+   },
+   "eval_float64": {
+    "E": -401353.85981668014,
+    "E_ref": -401353.8598479511,
+    "dE": 3.127095988020301e-05,
+    "max_dF": 0.0012638340683679417,
+    "max_F_ref": 257.1661264370175,
+    "pad_vs_nopad_max_dF": 0.0008764863014221191,
+    "pad_vs_nopad_dE": 5.571288056671619e-06,
+    "cpu_first_call_s": 3.9
+   },
+   "export_float32": {
+    "seconds": 2.4,
+    "bytes": 6088158,
+    "custom_calls": [],
+    "dynamic_shapes": false
+   },
+   "eval_float32": {
+    "E": -401353.8598274632,
+    "E_ref": -401353.8598479511,
+    "dE": 2.0487874280661345e-05,
+    "max_dF": 0.014062052232020505,
+    "max_F_ref": 257.1661264370175,
+    "pad_vs_nopad_max_dF": 0.000946044921875,
+    "pad_vs_nopad_dE": 3.953813575208187e-06,
+    "cpu_first_call_s": 3.5
+   }
+  },
+  "cubic": {
+   "n_atoms": 306,
+   "edges": 24972,
+   "capacity": 25036,
+   "periodic": true,
+   "export_float64": {
+    "seconds": 2.7,
+    "bytes": 6120232,
+    "custom_calls": [],
+    "dynamic_shapes": false
+   },
+   "eval_float64": {
+    "E": -20469397.456569403,
+    "E_ref": -20469397.455983795,
+    "dE": 0.000585608184337616,
+    "max_dF": 0.011486358162983379,
+    "max_F_ref": 14904.330812607894,
+    "pad_vs_nopad_max_dF": 0.002809577066955171,
+    "pad_vs_nopad_dE": 6.101280450820923e-05,
+    "cpu_first_call_s": 6.3
+   },
+   "export_float32": {
+    "seconds": 2.1,
+    "bytes": 6120657,
+    "custom_calls": [],
+    "dynamic_shapes": false
+   },
+   "eval_float32": {
+    "E": -20469397.45952985,
+    "E_ref": -20469397.455983795,
+    "dE": 0.003546055406332016,
+    "max_dF": 0.03404725546533882,
+    "max_F_ref": 14904.330812607894,
+    "pad_vs_nopad_max_dF": 0.0037841796875,
+    "pad_vs_nopad_dE": 7.125735282897949e-05,
+    "cpu_first_call_s": 5.7
+   }
+  }
+ }
+}

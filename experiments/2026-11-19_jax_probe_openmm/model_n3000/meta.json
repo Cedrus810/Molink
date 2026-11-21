@@ -1,0 +1,9 @@
+{
+ "n_atoms": 3000,
+ "n_pairs": 2999,
+ "k": 1000.0,
+ "r0": 0.15,
+ "jax": "0.10.2",
+ "bonds": "chain (i, i+1)",
+ "units": "nm, kJ/mol"
+}

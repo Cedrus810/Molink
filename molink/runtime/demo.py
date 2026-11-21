@@ -9,7 +9,10 @@ Until then, --driver takes a "module:func" from here (or anywhere): a callable (
       local_schedule (LocalSchedule, optional — path A), config (duck: .extra["sidecar"] / .biases / .to_dict();
       required for sidecar), spec (MethodSpec; required for sidecar), segment_steps (int, must equal the manifest
       timing);
-  * observer: an openmm.app.Simulation (the ObserverReporter is attached by `molink run` and stepped).
+  * observer: an openmm.app.Simulation (the ObserverReporter is attached by `molink run` and stepped);
+  * force_provider (adapter openmm_force): a dict with system (openmm.System without the module force), positions
+      (nm), integrator, platform (name), and optionally properties, box (3x3 nm), temperature (K) + seed,
+      report_interval (steps) — `molink run` attaches the module (molink.forces.attach), creates the Context and steps.
 
 This module builds a tiny deterministic 8-particle synthetic MD (Reference platform) so the whole runtime is
 exercisable without a production system. It is a demo seam, not a sampling method.
@@ -160,3 +163,20 @@ def build_observer_simulation(manifest: dict, instance: dict):
     simulation.context.setPositions(x * u.nanometer)
     simulation.context.setVelocitiesToTemperature(300 * u.kelvin, 11)
     return simulation
+
+
+def build_force_provider_md(manifest: dict, instance: dict) -> dict:
+    """--driver for kind=force_provider (adapter openmm_force): the MD side WITHOUT the module's force — `molink run`
+    attaches the module (molink.forces.attach) and creates the Context. Bonds-only 8-particle chain, Reference."""
+    system = mm.System()
+    for _ in range(N_PARTICLES):
+        system.addParticle(12.0 * u.dalton)
+    bonds = mm.HarmonicBondForce()
+    for i in range(N_PARTICLES - 1):
+        bonds.addBond(i, i + 1, 0.25, 1000.0)
+    system.addForce(bonds)
+    x = np.zeros((N_PARTICLES, 3))
+    x[:, 0] = np.linspace(0.0, 0.25 * (N_PARTICLES - 1), N_PARTICLES)
+    x[:, 1] = 0.05 * np.arange(N_PARTICLES)
+    return {"system": system, "positions": x, "integrator": mm.VerletIntegrator(0.002 * u.picosecond),
+            "platform": "Reference", "temperature": 300.0, "seed": 11, "report_interval": 50}

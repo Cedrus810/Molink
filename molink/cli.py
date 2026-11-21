@@ -12,8 +12,9 @@ Working today (no GPU needed unless a driver says otherwise):
   molink cache invalidate <name|key>
   molink run --manifest M [--instance I] --total-steps N --driver module:func [--out DIR]
       unified job entry (phase 1): v0.1/v0.2 validation + periodic_update (segment loop, in_process or
-      sidecar) + observer (attached to a driver Simulation); force_provider validates but still goes
-      through build/plan (host integration pending).
+      sidecar) + observer (attached to a driver Simulation) + force_provider with adapter openmm_force
+      (molink.forces.attach into the driver's System; checkpoint + energies.csv, resumable). force_provider
+      with native_c_abi still goes through build/plan.
 
 Stub:
   molink benchmark ...   -> bench/run.py
@@ -394,6 +395,133 @@ def _run_observer(m: dict, instance: dict, args) -> int:
     return 0
 
 
+def _run_force_provider(m: dict, instance: dict, args) -> int:
+    """force_provider + adapter openmm_force（CONTRACT v0.2 §3.7）：driver 给 MD 侧（不含模块的力），runtime 用
+    molink.forces.attach 把模块的 Force 加进 System、建 Context、按 report_interval 推进。每段写一行能量
+    （energies.csv）、存 OpenMM checkpoint 与 state.json；同一 --out 再跑从最后的 checkpoint 续（同 periodic 路径）。
+    用户 2026-11-19："下一步就补 molink run 的 force_provider + openmm_force 执行入口。"
+    """
+    atype = (m.get("adapter") or {}).get("type")
+    if atype != "openmm_force":
+        print(f"force_provider with adapter {atype!r} is not executable by `molink run` (native_c_abi goes through "
+              "the v0.1 build/plan toolchain; python_callable is not supported); only openmm_force runs here",
+              file=sys.stderr)
+        return 2
+    if not args.driver:
+        print("`molink run` force_provider needs --driver module:func returning the MD side (system without the "
+              "module force, positions, integrator, platform); demo: molink.runtime.demo:build_force_provider_md",
+              file=sys.stderr)
+        return 2
+    if not args.total_steps or args.total_steps < 1:
+        print("`molink run` needs --total-steps >= 1", file=sys.stderr)
+        return 2
+    try:
+        build = _load_driver(args.driver)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    try:
+        bundle = build(m, instance)
+    except Exception as e:  # noqa: BLE001
+        print(f"driver {args.driver!r} failed: {e!r}", file=sys.stderr)
+        return 1
+    missing = [k for k in ("system", "positions", "integrator") if k not in bundle]
+    if missing:
+        print(f"driver bundle lacks {missing} (needs system, positions, integrator; platform defaults to CUDA)",
+              file=sys.stderr)
+        return 2
+    import numpy as np
+    import openmm as mm
+    import openmm.unit as u
+    from .forces import OpenMMForceAdapterError, attach
+
+    system, integrator = bundle["system"], bundle["integrator"]
+    try:
+        idx = attach(system, m, instance, validate=False)  # cmd_run 已校验
+    except (OpenMMForceAdapterError, ValueError) as e:
+        print(f"module {m.get('name')!r} not attached: {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # noqa: BLE001 - builder crashed (plugin import, model load …)
+        print(f"module {m.get('name')!r} builder failed: {e!r}", file=sys.stderr)
+        return 1
+    group = instance.get("force_group")
+    report = int(bundle.get("report_interval", 100))
+    if report < 1:
+        print("driver report_interval must be >= 1", file=sys.stderr)
+        return 2
+    outdir = args.out or "molink_run"
+    os.makedirs(outdir, exist_ok=True)
+    chk, state_path = os.path.join(outdir, "checkpoint.chk"), os.path.join(outdir, "state.json")
+    csv_path = os.path.join(outdir, "energies.csv")
+    platform_name = bundle.get("platform", "CUDA")
+    properties = dict(bundle.get("properties") or {})
+    try:
+        platform = mm.Platform.getPlatformByName(platform_name)
+        context = mm.Context(system, integrator, platform, properties)
+    except Exception as e:  # noqa: BLE001
+        print(f"cannot create the Context on {platform_name!r} {properties}: {e!r}", file=sys.stderr)
+        return 1
+    step = 0
+    if os.path.isfile(state_path) and os.path.isfile(chk):
+        step = int(json.load(open(state_path))["step"])
+        with open(chk, "rb") as fh:
+            context.loadCheckpoint(fh.read())  # 系统不一致时 OpenMM 自己报错
+        print(f"resuming from {state_path} at step {step} (a run always continues from the last checkpoint)")
+        if os.path.isfile(csv_path):  # 丢掉 checkpoint 之后写的行（上次在写 csv 与存 checkpoint 之间中断）
+            lines = open(csv_path).read().splitlines()
+            keep = [lines[0]] + [ln for ln in lines[1:] if ln and int(ln.split(",")[0]) <= step]
+            with open(csv_path, "w") as fh:
+                fh.write("\n".join(keep) + "\n")
+    else:
+        if "box" in bundle:
+            context.setPeriodicBoxVectors(*[mm.Vec3(*v) for v in np.asarray(bundle["box"], float)])
+        context.setPositions(np.asarray(bundle["positions"], float) * u.nanometer)
+        if bundle.get("temperature") is not None:
+            context.setVelocitiesToTemperature(float(bundle["temperature"]) * u.kelvin, int(bundle.get("seed", 0)))
+        with open(csv_path, "w") as fh:
+            fh.write("step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol\n")
+    kj = u.kilojoule_per_mole
+    meta = {"manifest": m.get("name"), "version": m.get("version"), "adapter": "openmm_force",
+            "force_indices": idx, "force_group": group, "platform": platform_name,
+            "properties": {k: context.getPlatform().getPropertyValue(context, k) for k in properties},
+            "n_particles": system.getNumParticles(), "integrator": type(integrator).__name__,
+            "step_size_ps": integrator.getStepSize().value_in_unit(u.picosecond), "report_interval": report,
+            "total_steps": int(args.total_steps), "started_at_step": step}
+    t0, n_run = time.perf_counter(), 0
+    try:
+        while step < int(args.total_steps):
+            n = min(report, int(args.total_steps) - step)
+            integrator.step(n)
+            step, n_run = step + n, n_run + n
+            st = context.getState(getEnergy=True)
+            pe, ke = st.getPotentialEnergy().value_in_unit(kj), st.getKineticEnergy().value_in_unit(kj)
+            me = (context.getState(getEnergy=True, groups={group}).getPotentialEnergy().value_in_unit(kj)
+                  if group is not None else "")
+            with open(csv_path, "a") as fh:
+                fh.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},{me!r}\n"
+                         if me != "" else
+                         f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},\n")
+            tmp = chk + ".tmp"
+            with open(tmp, "wb") as fh:
+                fh.write(context.createCheckpoint())
+            os.replace(tmp, chk)
+            with open(state_path + ".tmp", "w") as fh:
+                json.dump({"step": step, "written": time.strftime("%Y-%m-%dT%H:%M:%S")}, fh)
+            os.replace(state_path + ".tmp", state_path)
+    except Exception as e:  # noqa: BLE001 - run errors: report, keep the checkpoint for resume
+        print(f"run failed at step {step}: {e!r} (the last checkpoint in {outdir} is intact; rerun the same command "
+              "to resume)", file=sys.stderr)
+        return 1
+    wall = time.perf_counter() - t0
+    meta.update(finished_at_step=step, steps_this_call=n_run, wall_s=round(wall, 3),
+                ms_per_step=round(wall / n_run * 1e3, 4) if n_run else None)
+    with open(os.path.join(outdir, "run.json"), "w") as fh:
+        json.dump(meta, fh, indent=1)
+    print(f"done: {m.get('name')} force(s) {idx} on {platform_name}, step {step}, "
+          f"{meta['ms_per_step']} ms/step this call; outputs in {outdir}/ (energies.csv, run.json, checkpoint.chk)")
+    return 0
+
+
 def cmd_run(args) -> int:
     """Unified job entry: validate the manifest (v0.1/v0.2), dispatch by kind (CONTRACT v0.2 §5)."""
     from .manifest import load_manifest, validate_manifest
@@ -429,8 +557,9 @@ def cmd_run(args) -> int:
         return _run_observer(m, instance, args)
     if kind == "periodic_update":
         return _run_periodic(m, instance, args)
-    print(f"kind {kind!r} validates but is not executable by `molink run` yet (force_provider goes through the "
-          "v0.1 build/plan toolchain; host integration pending)", file=sys.stderr)
+    if kind == "force_provider":
+        return _run_force_provider(m, instance, args)
+    print(f"kind {kind!r} validates but is not executable by `molink run`", file=sys.stderr)
     return 2
 
 
@@ -491,12 +620,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("run")
     sp.add_argument("--manifest", required=True, help="v0.1/v0.2 module manifest (YAML/JSON)")
-    sp.add_argument("--instance", default=None, help="instance JSON (observer: required; periodic_update: optional)")
+    sp.add_argument("--instance", default=None,
+                    help="instance JSON (observer: required; periodic_update: optional; force_provider: the module's "
+                         "instance config, e.g. model / symbols / periodic / force_group)")
     sp.add_argument("--total-steps", type=int, default=None, dest="total_steps")
     sp.add_argument("--driver", default=None,
                     help='module:func -> (manifest, instance) -> driver bundle (periodic_update) | Simulation '
-                         "(observer); demo: molink.runtime.demo:build_periodic_bundle / build_observer_simulation")
-    sp.add_argument("--out", default=None, help="periodic_update output directory (default ./molink_run)")
+                         "(observer) | MD-side dict (force_provider); demo: molink.runtime.demo:build_periodic_bundle "
+                         "/ build_observer_simulation / build_force_provider_md")
+    sp.add_argument("--out", default=None,
+                    help="output directory for periodic_update / force_provider (default ./molink_run)")
     sp.add_argument("--resume", action="store_true",
                     help="accepted for explicitness: a run always continues from <out>/state.json when present")
     sp.set_defaults(fn=cmd_run)

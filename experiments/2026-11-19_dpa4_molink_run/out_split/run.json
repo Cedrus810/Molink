@@ -1,0 +1,23 @@
+{
+ "manifest": "dpa4_deepmd",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  0
+ ],
+ "force_group": 1,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed"
+ },
+ "n_particles": 306,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.0005,
+ "report_interval": 100,
+ "total_steps": 400,
+ "started_at_step": 200,
+ "finished_at_step": 400,
+ "steps_this_call": 200,
+ "wall_s": 3.816,
+ "ms_per_step": 19.0823
+}

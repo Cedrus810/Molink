@@ -1,0 +1,1 @@
+{"pjrt_api": "0.114", "device": "NVIDIA GeForce RTX 5090", "compute_capability": "12.0", "plugin": "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so", "bytes": 6005538}

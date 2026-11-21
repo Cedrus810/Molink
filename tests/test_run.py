@@ -147,5 +147,63 @@ class TestRunObserver(unittest.TestCase):
         self.assertEqual(meta["final"]["n_reports"], 2)
 
 
+DEMO_FP = os.path.join(ROOT, "molink", "forces", "manifests", "demo_harmonic.yaml")
+DPA4_FP = os.path.join(ROOT, "molink", "forces", "manifests", "dpa4_deepmd.yaml")
+FP_DRIVER = "molink.runtime.demo:build_force_provider_md"
+
+
+def _instance(d, inst) -> str:
+    p = os.path.join(d, "instance.json")
+    with open(p, "w") as fh:
+        json.dump(inst, fh)
+    return p
+
+
+class TestRunForceProvider(unittest.TestCase):
+    """force_provider + adapter openmm_force（用户 2026-11-19："下一步就补 molink run 的 force_provider + openmm_force 执行入口"）。"""
+
+    def test_demo_run_writes_energies_and_run_json(self):
+        d = _out("fp_demo")
+        ip = _instance(d, {"k": 200.0, "force_group": 3})
+        rc = main(["run", "--manifest", DEMO_FP, "--instance", ip, "--total-steps", "200", "--driver", FP_DRIVER,
+                   "--out", os.path.join(d, "out")])
+        self.assertEqual(rc, 0)
+        rows = open(os.path.join(d, "out", "energies.csv")).read().strip().splitlines()
+        self.assertEqual(rows[0].split(","), ["step", "time_ps", "potential_kJmol", "kinetic_kJmol", "total_kJmol",
+                                              "module_kJmol"])
+        self.assertEqual([int(r.split(",")[0]) for r in rows[1:]], [50, 100, 150, 200])  # report_interval 50
+        self.assertTrue(all(float(r.split(",")[5]) > 0.0 for r in rows[1:]))  # module group energy recorded
+        meta = json.load(open(os.path.join(d, "out", "run.json")))
+        self.assertEqual(meta["manifest"], "demo_harmonic")
+        self.assertEqual(meta["force_indices"], [1])  # driver's bonds are force 0
+        self.assertEqual(meta["force_group"], 3)
+        self.assertEqual((meta["started_at_step"], meta["finished_at_step"]), (0, 200))
+        self.assertEqual(json.load(open(os.path.join(d, "out", "state.json")))["step"], 200)
+
+    def test_split_resume_matches_one_run(self):
+        da, db = _out("fp_A"), _out("fp_B")
+        ip = _instance(da, {"k": 200.0, "force_group": 3})
+        argv = ["run", "--manifest", DEMO_FP, "--instance", ip, "--driver", FP_DRIVER]
+        self.assertEqual(main(argv + ["--total-steps", "200", "--out", os.path.join(da, "out")]), 0)
+        self.assertEqual(main(argv + ["--total-steps", "100", "--out", os.path.join(db, "out")]), 0)
+        self.assertEqual(main(argv + ["--total-steps", "200", "--out", os.path.join(db, "out"), "--resume"]), 0)
+        a = open(os.path.join(da, "out", "energies.csv")).read()
+        b = open(os.path.join(db, "out", "energies.csv")).read()
+        self.assertEqual(a, b)  # Reference platform + OpenMM checkpoint: bitwise continuation
+        self.assertEqual(json.load(open(os.path.join(db, "out", "run.json")))["started_at_step"], 100)
+
+    def test_bad_instance_exit_2(self):
+        d = _out("fp_badinst")
+        ip = _instance(d, {"periodic": False})  # dpa4_deepmd needs 'model' -> builder ValueError before any import
+        rc = main(["run", "--manifest", DPA4_FP, "--instance", ip, "--total-steps", "10", "--driver", FP_DRIVER,
+                   "--out", os.path.join(d, "out")])
+        self.assertEqual(rc, 2)
+
+    def test_missing_driver_exit_2(self):
+        d = _out("fp_nodrv")
+        rc = main(["run", "--manifest", DEMO_FP, "--total-steps", "10", "--out", os.path.join(d, "out")])
+        self.assertEqual(rc, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

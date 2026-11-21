@@ -1,6 +1,6 @@
 # JAX MLP 同一步出力（`force_provider` + `same_step`）接入 MOLINK（设计草稿）
 
-> **状态：Claude 起草（2026-11-11），待用户审。** 只写了文档，没有写代码、没有跑实验。
+> **状态：Claude 起草（2026-11-11），待用户审。** 2026-11-19 用户对"先在 181 上做 PJRT 可行性实验吗？"答"可以"，**第 1 步已做完**，结果见 §4.1 与 `experiments/2026-11-19_jax_pjrt_feasibility/RESULTS.md`；第 2 步未开工。
 > 方向依据：ARCH §7（"Build 重，Run 轻"）、`docs/MERGE_KOKKOS_PLAN.md` §4 第 4 条（JAX MLP 不走 PythonForce，改为编译后在进程内执行）。
 > §6 列了几件只有用户能给的信息（JAX MLP 在哪、谁在写 JAX 接口），定下来之前第 1 步之后的实施不动。
 
@@ -102,6 +102,77 @@ JAX 模型 + 参数
 | 2 | 按第 1 步结果定路线，写 `sdk/examples/jax_probe/`：JAX 导出的谐和对势（用 `neighbor_pairs`），作为 `abi.module` 模块 | 与 `abi_probe` 的同一对势对照（能量、力），三精度 | 181 |
 | 3 | 真实 MLP（用户的 JAX MLP，§6 第 1 条） | 与 JAX 在 Python 里直接算的能量 / 力对照；动力学稳定；与 TorchForce 版本（如有）同卡计时 | 先报计划表 |
 
+### 4.1 第 1 步结果（2026-11-19，181，2080 Ti；详见 `experiments/2026-11-19_jax_pjrt_feasibility/RESULTS.md`）
+
+宿主 context 用 `cuCtxCreate` 模拟 OpenMM（created），另跑宿主 = primary context（相当于 shim 之后）；真 OpenMM context 留第 2 步。
+
+| §3.3 问题 | 答 |
+|---|---|
+| PJRT 用哪个 context | 设备 primary context；调用后把线程当前 context 留在 primary（模块里要自己存 / 恢复） |
+| 外部设备指针当输入 | 能（`CreateViewOfDeviceBuffer`，跨 context 也对） |
+| 指定 stream / event 排序、不同步 host | primary 模式能（宿主 event → Stream 扩展 `get_stream` 给的 stream → view；输出用 `wait_stream`；两个负对照都能区分），每步 72.9 µs（底线 5.1 µs）；created 模式结果对但 host 在 CreateView 里被卡到输入就绪，每步 2.4 ms |
+| 输出写进模块缓冲 | 能（donate 一个包住模块缓冲的 view，输出指针 = 模块指针） |
+
+按 §3.3 决策表属"只能用 primary context"一档 → 走哪条路取决于 §6 第 3 条（primary-context shim 能否上生产），待用户决定。
+分配器必须 `bfc`（或 `cuda_async`）+ `preallocate=false`；`platform` 分配器会让 execute 卡 host。
+
+### 4.2 第 2 步计划（2026-11-19）
+
+用户决定（2026-11-19，逐字）：
+- "第 2 步采用 primary-context shim；生产使用以真 OpenMM 验收通过为条件。"
+- "力缓冲语义已经能从现有装载器约定确定：模块覆盖写满自己的 forces，宿主负责累加进 OpenMM OpenMM 闭环与 executable 加载；跨 context 阻塞的源码追查、nsys 拆分可以后排"
+
+已核对的装载器约定：`ABI_MODULE_LOADER_DESIGN.md` §2.3（`forces` float32[3N] 模块写满、runtime 不清零；`energy` **float64[1]** 覆盖）；`AbiToolSCuda.cpp` scatter 把它们按定点加进 OpenMM；enqueue 在 OpenMM 的 stream 上调用。插件不用改，JAX 模块是单独的 `.so`。
+
+| 部分 | 内容 |
+|---|---|
+| 构建期 | `sdk/examples/jax_probe/`：JAX 导出 StableHLO（能量输出 float64[1]，`forces` / `energy` 两个输入 donate 给两个输出）→ 构建工具用 PJRT 在 GPU 上编译并 `PJRT_Executable_Serialize` 成 `.pjrt` 文件；键表与参数存 weights 文件 |
+| 运行期模块 | create：dlopen PJRT 插件、建 client（bfc、不预占）、`PJRT_Executable_DeserializeAndLoad`（运行期不编译）、上传键表与参数一次；enqueue：OpenMM stream 上记 event → PJRT 外部就绪 stream 等它 → positions / forces / energy 建 view → execute（输出别名到 forces / energy）→ `wait_stream` 让 OpenMM stream 等输出；进出时存 / 恢复当前 context |
+| 验收（真 OpenMM，`openmm_dev` 的 8.5.2.dev + 现有 `np-20261110T155946` 插件，181） | ① 单点：与同参数 `HarmonicBondForce` 比能量、力，三精度；② 闭环：带 JAX 模块跑动力学，定期把坐标拿到双精度 `HarmonicBondForce` 上复算比对，能量有限；③ 加载 `.pjrt` 而不是现编；④ shim 开 / 关各跑一次，记录模块看到的 context 与每步时间 |
+
+**与设计稿不同**：设计稿第 2 步写"用 `neighbor_pairs` 的谐和对势"。这次用固定键表（随 weights 加载），不接邻居表。原因：用户把第 2 步的重点定为"OpenMM 闭环与 executable 加载"；邻居表留到下一步。
+
+### 4.3 第 2 步结果（2026-11-19，181，2080 Ti，OpenMM 8.5.2；详见 `experiments/2026-11-19_jax_probe_openmm/RESULTS.md`）
+
+- 代码：`sdk/examples/jax_probe/`（导出、`jaxc` 构建工具、模块、验收脚本）；插件没改。
+- shim 开：单点 12/12（三精度 × N=64 / 3000，误差与 CUDA `HarmonicBondForce` 同量级）、闭环 Langevin 5000 步与 double 参照相对误差 ≤ 7.6e-7、平均键长等于平衡态 ⟨r⟩；每步比 `HarmonicBondForce` 多约 57 µs；运行期只反序列化 `.pjrt`（4–11 ms），不编译、不 import jax。判据由 Claude 拟定，用户 2026-11-19 认可（见下"验收"）。
+- shim 关：结果也对，但每步 4.5 ms。
+- 坑：OpenMM 给模块的 stream 是 legacy 默认 stream（句柄 0），不能直接交给 PJRT `wait_stream`（shim 关时闭环力错到 37%）；模块改为经宿主 context 里自建的 relay stream + event 中转。
+- **验收（用户决定 2026-11-19）**：对"这套判据在 2080 Ti 和 5090 上都通过了，算不算你说的'真 OpenMM 验收通过'？"答"可以"。→ 第 2 步验收通过；按用户"生产使用以真 OpenMM 验收通过为条件"，jax_probe 这条路径（primary-context shim）满足生产使用条件。范围限于已测的：2080 Ti / 5090、OpenMM 8.5.2、玩具谐和键势、固定键表。
+- fulda（RTX 5090，sm_120，2026-11-19，`experiments/2026-11-19_jax_probe_fulda/RESULTS.md`）：`.pjrt` 在本机重新编译；shim 开 / 关都是 15/15；shim 开每步比 `HarmonicBondForce` 多约 19 µs，shim 关 4.3 ms/步；PJRT client 首次创建约 2.8 s（之后 3 ms）。
+
+### 4.4 第 3 步前置：DPA4-Mini 导出可行性（2026-11-19，181；`experiments/2026-11-19_dpa4_jax_export/RESULTS.md`）
+
+用户原话（2026-11-19）："MLP/DPA4 他们吧。。。 DPA4 结构简单 同意吧。。。 结构 在 /home/ruigengji/OpenMMML-DPA4C"；"/home/ruigengji/OpenMMML-DPA4C 的 意思我把它整个推理逻辑 已经拆干净了  你 想要拼成 jax 推理版本还是 怎么搞 都可以"。→ §6 第 1 条（JAX MLP 是哪个）由此定为 DPA4。
+
+- 路线（Claude 定）：deepmd 的 dpmodel（array-api）实现 + 图接口 `call_common_lower_graph`，按固定形状导出 StableHLO → `jaxc` → `.pjrt` → `abi.module`。
+- 结果：导出成功，形状全固定，模型不产生 custom call（周期构型里我自己写的 `jnp.linalg.inv` 会引入 cusolver custom call，改为解析逆）；CPU 上与 deepmd 参照之差约为 rep 噪声的 1–3 倍（坐标 float64），坐标 float32 时力误差约 10 倍噪声；`jaxc` 在 2080 Ti 上编译 306 原子周期构型 10.6 s。未在 GPU 上执行。
+- 为了不往生产环境装 flax，探针进程里绕过三处（RESULTS §2）。
+- **与设计稿不同**：参数作为常量嵌在图里（§3.1 要求作为输入），换权重要重新导出。
+
+### 4.5 第 3 步：DPA4-Mini 接 abi.module，真 OpenMM 冒烟（2026-11-19，183，2080 Ti；`experiments/2026-11-19_dpa4_openmm/RESULTS.md`）
+
+用户 2026-11-19 对第 3 步计划答"安排 。。。。 dpa4  对照组 是有  dpa4 的环境 的 你知道十八"（同意计划，含"对数超过导出容量就报错停下"）。
+
+- 代码：`sdk/examples/jax_dpa4/`（导出、模块、验收脚本）；接 `neighbor_pairs` / `neighbor_counts` / `box`；插件没改。
+- 单点 6/6 PASS（phaseA 五个构型 mixed + cubic double；判据 Claude 拟定：GPU 与 deepmd 参照之差 ≤ 2 × max(同一导出 CPU float32 与参照之差, rep)）。周期构型力误差相对 max\|F\| 约 4e-6，来源是 float32 坐标。
+- NVE 2 ps（dt 0.5 fs）：能量标准差 0.885 kJ/mol，phaseA DeepmdForce 0.905；无 NaN。
+- 同卡计时（306 原子）：jax_dpa4 72.2 ms/步，DeepmdForce（`.pt2` 2 档）14.3 ms/步，慢约 5 倍。容量只能取全部原子对（OpenMM 给的对表是含 padding 的超集，小盒子里接近全部原子对），93330 个边槽里约 2.5 万有效；JAX 路径也没有 deepmd 的 Triton kernel。
+- 溢出检查的报错路径没测；fulda 没跑（没有带邻居表的 sm_120 插件构建）。
+
+### 4.6 直接接 OpenMMML-DPA4C 的 DeepmdForce；fulda（2026-11-19）
+
+用户原话（2026-11-19）："你是要 撒谎 样子的mlp dap4  那种 ？"之后，对"JAX 路慢 5 倍"答"可以。。。   不对啊 我们编译 jax 的时候 难道就没有核融合吗"；"那么 就是直接给人家直接接molink 里面也是可以的"；对"直接接他们的插件还是先做完 JAX 边压实"答"先这么走。 openmm_dpa4c 就是 openmm_dev 克隆出来的分支"；"直接 fulda跑"。
+→ Claude 理解为：先走"直接接他们的插件"（契约 `adapter.type: openmm_force`，DeepmdForce 原样进 System）；JAX 路的边压实暂停（`export_dpa4.py --pair-capacity`，写了，没导出没跑）。
+
+- 共存（`experiments/2026-11-19_dpa4_molink_coexist/RESULTS.md`）：DeepmdForce 与 MOLINKForce 能在同一进程、同一 Context 里跑（181、fulda，shim 开 / 关）。DeepmdForce 在共存 Context 里与参照之差从约 2e-3 升到约 5.5e-2：**已查清**（用户"可以先查清楚"），与 MOLINK 无关——带 cutoff 的 NonbondedForce 让 OpenMM（mixed）持有的坐标相对输入舍入了约 1e-7 nm，DeepmdForce 在 OpenMM 读回的坐标上算与共存 Context 一致（2.3e-3，噪声 1.9e-3）；是单点对照的口径问题。
+- fulda（`experiments/2026-11-19_dpa4_fulda/RESULTS.md`）：
+  - **jax_dpa4 在 5090 上 TF32 出错（已修，根因确认）**：导出时 matmul 精度 DEFAULT，5090 上 XLA 走 TF32，单点 6/6 FAIL（cubic max\|dF\| 22）；只改为 `highest` 后 6/6 PASS。`export_dpa4.py` 默认改为 `highest`。2080 Ti 上的结果不受影响（无 TF32）。
+  - sm_120 的 `.pt2` 要在 fulda 上重新冻结（228 s），且要设 `TRITON_PTXAS_BLACKWELL_PATH`（不激活环境时 Triton 找不到 Blackwell 用的 ptxas）。
+  - 计时（306 原子）：DeepmdForce 5.0 ms/步，jax_dpa4 14.2 ms/步（shim 开；关 21.2），两者同一 Context 19.6。
+- **MOLINK 接入层（2026-11-19，用户"可以"；`experiments/2026-11-19_dpa4_molink_adapter/RESULTS.md`）**：`molink/forces/`（通用 `openmm_force` 适配器 `attach`）+ `molink/forces/entries/dpa4_deepmd.py`（builder）+ `molink/forces/manifests/dpa4_deepmd.yaml`；测试 `tests/test_forces_openmm_force.py`。181 端到端：经 MOLINK 建的 DeepmdForce 与直接构建之差在重复噪声内，100 步末态一致。第一次运行发现 builder 从 System 推断周期性会错（attach 时 System 还没有 Force），已改为实例必填。
+- **`molink run` 执行入口（2026-11-19，用户"下一步就补 molink run 的 force_provider + openmm_force 执行入口"；`experiments/2026-11-19_dpa4_molink_run/RESULTS.md`）**：`cli.py` `_run_force_provider`（driver 给 MD 侧、runtime attach + 建 Context + 分段推进 + checkpoint 续跑）；DPA4 经命令行在 181 跑 400 步、200 + 续 400 都通过；测试 `tests/test_run.py` 新增 4 个。
+
 ## 5. 不做
 
 - 运行中重新编译（形状变了就报错，提示重新导出）。
@@ -111,12 +182,13 @@ JAX 模型 + 参数
 
 ## 6. 待用户决定 / 提供
 
-1. **JAX MLP 是哪个项目、在哪个目录、谁在写**（2026-10-27 用户说"他们的jax 接口……是给MLP用的"，路径与形态一直没给）。第 3 步要它。
+1. ~~**JAX MLP 是哪个项目、在哪个目录、谁在写**~~ **已定（用户 2026-11-19）**：DPA4，"结构 在 /home/ruigengji/OpenMMML-DPA4C"，"怎么搞 都可以"（见 §4.4）。
 2. 本设计的方向（做法 C、先做第 1 步可行性实验）可以吗？
-3. 如果第 1 步发现只能用 primary context：能否把 primary-context shim 用在生产作业上（它会影响同卡所有 Context）。
+3. ~~如果第 1 步发现只能用 primary context：能否把 primary-context shim 用在生产作业上（它会影响同卡所有 Context）。~~ **已定（用户 2026-11-19）**："第 2 步采用 primary-context shim；生产使用以真 OpenMM 验收通过为条件。"（见 §4.2）
+4. 跨 context 阻塞的源码追查、nsys 拆分：用户 2026-11-19 "可以后排"。
 
 ## 未确认（Claude 推断）
 
-- PJRT C API 能否接收外部设备指针、能否在指定 stream 上执行、CUDA 插件用哪个 context：都没查 PJRT 源码、没试。第 1 步就是回答它们。
-- `pjrt_c_api.h` 要从 OpenXLA 公开源码按插件版本取一份放进项目（`third_party/`）；版本对不上会出错，没试。
+- ~~PJRT C API 能否接收外部设备指针、能否在指定 stream 上执行、CUDA 插件用哪个 context~~：2026-11-19 第 1 步实验已回答，见 §4.1。
+- ~~`pjrt_c_api.h` 要从 OpenXLA 公开源码按插件版本取一份~~：2026-11-19 已取（XLA `dcf304bc…`，API 0.114 = 插件 0.114），目前在实验目录 `third_party/`，未放进 `sdk/`。
 - "MD 进程不 import jax 就能显著缩短启动"：PJRT 插件 `.so` 本身多大、冷读多久没量。
