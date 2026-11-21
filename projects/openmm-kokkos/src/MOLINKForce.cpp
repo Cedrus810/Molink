@@ -78,35 +78,62 @@ std::vector<MOLINKGlobalSlot> MOLINKForce::getBackendGlobalSlots(const std::stri
     return backendInfo(backend).globals;
 }
 
-int MOLINKForce::addGlobalParameter(const std::string& name, double defaultValue) {
-    const BackendInfo& info = backendInfo(backend);
-    const std::vector<MOLINKGlobalSlot>& slots = info.globals;
-    if (!info.instanceParameters && globalNames.size() >= slots.size())
-        throw OpenMMException("MOLINKForce: backend '" + backend + "' has " + std::to_string(slots.size()) +
-                              " global parameter slot(s), all already bound");
-    globalNames.push_back(name);
-    globalDefaults.push_back(defaultValue);
-    return (int) globalNames.size() - 1;
+const MOLINKForce::ModuleData& MOLINKForce::mod(int module) const {
+    if (module < 0 || module >= (int) modules.size())
+        throw OpenMMException("MOLINKForce: module index " + std::to_string(module) + " out of range (" +
+                              std::to_string(modules.size()) + " module(s))");
+    return modules[module];
 }
 
-void MOLINKForce::checkGlobalIndex(int index) const {
-    if (index < 0 || index >= getNumGlobalParameters())
+MOLINKForce::ModuleData& MOLINKForce::modw(int module) {
+    return const_cast<ModuleData&>(mod(module));
+}
+
+int MOLINKForce::addModule(const std::string& library, const std::string& config) {
+    if (!backendInfo(backend).instanceParameters)
+        throw OpenMMException("MOLINKForce: addModule is only for 'abi.module'");
+    if (library.empty())
+        throw OpenMMException("MOLINKForce: addModule needs the path of the module .so");
+    ModuleData m;
+    m.library = library;
+    m.config = config;
+    modules.push_back(m);
+    return (int) modules.size() - 1;
+}
+
+int MOLINKForce::addGlobalParameter(const std::string& name, double defaultValue, int module) {
+    const BackendInfo& info = backendInfo(backend);
+    const std::vector<MOLINKGlobalSlot>& slots = info.globals;
+    ModuleData& m = modw(module);
+    if (!info.instanceParameters && m.globalNames.size() >= slots.size())
+        throw OpenMMException("MOLINKForce: backend '" + backend + "' has " + std::to_string(slots.size()) +
+                              " global parameter slot(s), all already bound");
+    m.globalNames.push_back(name);
+    m.globalDefaults.push_back(defaultValue);
+    return (int) m.globalNames.size() - 1;
+}
+
+void MOLINKForce::checkGlobalIndex(int index, const ModuleData& m) const {
+    if (index < 0 || index >= (int) m.globalNames.size())
         throw OpenMMException("MOLINKForce: global parameter index out of range");
 }
 
-const std::string& MOLINKForce::getGlobalParameterName(int index) const {
-    checkGlobalIndex(index);
-    return globalNames[index];
+const std::string& MOLINKForce::getGlobalParameterName(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkGlobalIndex(index, m);
+    return m.globalNames[index];
 }
 
-double MOLINKForce::getGlobalParameterDefaultValue(int index) const {
-    checkGlobalIndex(index);
-    return globalDefaults[index];
+double MOLINKForce::getGlobalParameterDefaultValue(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkGlobalIndex(index, m);
+    return m.globalDefaults[index];
 }
 
-void MOLINKForce::setGlobalParameterDefaultValue(int index, double defaultValue) {
-    checkGlobalIndex(index);
-    globalDefaults[index] = defaultValue;
+void MOLINKForce::setGlobalParameterDefaultValue(int index, double defaultValue, int module) {
+    ModuleData& m = modw(module);
+    checkGlobalIndex(index, m);
+    m.globalDefaults[index] = defaultValue;
 }
 
 std::vector<int> MOLINKForce::resolveExecutionOrder() const {
@@ -142,30 +169,33 @@ std::vector<int> MOLINKForce::resolveExecutionOrder() const {
     return order;
 }
 
-MOLINKForce::MOLINKForce(const std::string& backendName) :
-    backend(backendName), numParams((int) getBackendParameterNames(backendName).size()), periodic(false),
-    perParticleNames(getBackendParameterNames(backendName)) {
+MOLINKForce::MOLINKForce(const std::string& backendName) : backend(backendName), periodic(false), modules(1) {
+    modules[0].perParticleNames = getBackendParameterNames(backendName);
+    modules[0].numParams = (int) modules[0].perParticleNames.size();
 }
 
-const std::string& MOLINKForce::getPerParticleParameterName(int index) const {
-    if (index < 0 || index >= numParams)
+const std::string& MOLINKForce::getPerParticleParameterName(int index, int module) const {
+    const ModuleData& m = mod(module);
+    if (index < 0 || index >= m.numParams)
         throw OpenMMException("MOLINKForce: per-particle parameter index out of range");
-    return perParticleNames[index];
+    return m.perParticleNames[index];
 }
 
-int MOLINKForce::addPerParticleParameter(const std::string& name) {
+int MOLINKForce::addPerParticleParameter(const std::string& name, int module) {
     if (!backendInfo(backend).instanceParameters)
         throw OpenMMException("MOLINKForce: backend '" + backend + "' has fixed per-particle parameters; "
                               "addPerParticleParameter is only for 'abi.module'");
-    if (!values.empty())
+    ModuleData& m = modw(module);
+    if (!m.values.empty())
         throw OpenMMException("MOLINKForce: addPerParticleParameter must be called before addParticle");
-    perParticleNames.push_back(name);
-    return numParams++;
+    m.perParticleNames.push_back(name);
+    return m.numParams++;
 }
 
-int MOLINKForce::addTable(const std::string& name, const std::vector<int>& shape) {
+int MOLINKForce::addTable(const std::string& name, const std::vector<int>& shape, int module) {
     if (!backendInfo(backend).instanceParameters)
         throw OpenMMException("MOLINKForce: addTable is only for 'abi.module'");
+    ModuleData& m = modw(module);
     size_t size = shape.empty() ? 0 : 1;
     for (int n : shape) {
         if (n <= 0)
@@ -174,10 +204,10 @@ int MOLINKForce::addTable(const std::string& name, const std::vector<int>& shape
     }
     if (size == 0)
         throw OpenMMException("MOLINKForce: table '" + name + "' needs at least one dimension");
-    tableNames.push_back(name);
-    tableShapes.push_back(shape);
-    tableValues.push_back(std::vector<double>(size, 0.0));
-    return (int) tableNames.size() - 1;
+    m.tableNames.push_back(name);
+    m.tableShapes.push_back(shape);
+    m.tableValues.push_back(std::vector<double>(size, 0.0));
+    return (int) m.tableNames.size() - 1;
 }
 
 static void checkTableIndex(int index, int numTables) {
@@ -185,33 +215,38 @@ static void checkTableIndex(int index, int numTables) {
         throw OpenMMException("MOLINKForce: table index out of range");
 }
 
-const std::string& MOLINKForce::getTableName(int index) const {
-    checkTableIndex(index, getNumTables());
-    return tableNames[index];
+const std::string& MOLINKForce::getTableName(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkTableIndex(index, (int) m.tableNames.size());
+    return m.tableNames[index];
 }
 
-const std::vector<int>& MOLINKForce::getTableShape(int index) const {
-    checkTableIndex(index, getNumTables());
-    return tableShapes[index];
+const std::vector<int>& MOLINKForce::getTableShape(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkTableIndex(index, (int) m.tableNames.size());
+    return m.tableShapes[index];
 }
 
-void MOLINKForce::setTableValues(int index, const std::vector<double>& values) {
-    checkTableIndex(index, getNumTables());
-    if (values.size() != tableValues[index].size())
-        throw OpenMMException("MOLINKForce: table '" + tableNames[index] + "' expects " +
-                              std::to_string(tableValues[index].size()) + " values, got " + std::to_string(values.size()));
-    tableValues[index] = values;
+void MOLINKForce::setTableValues(int index, const std::vector<double>& values, int module) {
+    ModuleData& m = modw(module);
+    checkTableIndex(index, (int) m.tableNames.size());
+    if (values.size() != m.tableValues[index].size())
+        throw OpenMMException("MOLINKForce: table '" + m.tableNames[index] + "' expects " +
+                              std::to_string(m.tableValues[index].size()) + " values, got " + std::to_string(values.size()));
+    m.tableValues[index] = values;
 }
 
-void MOLINKForce::getTableValues(int index, std::vector<double>& values) const {
-    checkTableIndex(index, getNumTables());
-    values = tableValues[index];
+void MOLINKForce::getTableValues(int index, std::vector<double>& values, int module) const {
+    const ModuleData& m = mod(module);
+    checkTableIndex(index, (int) m.tableNames.size());
+    values = m.tableValues[index];
 }
 
 int MOLINKForce::addNeighborList(const std::string& name, const std::vector<int>& groupA, const std::vector<int>& groupB,
-                                 double dMax) {
+                                 double dMax, int module) {
     if (!backendInfo(backend).instanceParameters)
         throw OpenMMException("MOLINKForce: addNeighborList is only for 'abi.module'");
+    ModuleData& m = modw(module);
     if (!(dMax > 0.0) || !std::isfinite(dMax))
         throw OpenMMException("MOLINKForce: neighbor list '" + name + "' needs a positive finite d_max");
     if (groupA.empty())
@@ -224,12 +259,12 @@ int MOLINKForce::addNeighborList(const std::string& name, const std::vector<int>
         if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
             throw OpenMMException("MOLINKForce: neighbor list '" + name + "' repeats an atom within a group");
     }
-    neighborNames.push_back(name);
-    neighborGroupA.push_back(groupA);
-    neighborGroupB.push_back(groupB);
-    neighborCutoffs.push_back(dMax);
-    neighborCapacities.push_back(0);
-    return (int) neighborNames.size() - 1;
+    m.neighborNames.push_back(name);
+    m.neighborGroupA.push_back(groupA);
+    m.neighborGroupB.push_back(groupB);
+    m.neighborCutoffs.push_back(dMax);
+    m.neighborCapacities.push_back(0);
+    return (int) m.neighborNames.size() - 1;
 }
 
 static void checkNeighborIndex(int index, int numLists) {
@@ -237,64 +272,73 @@ static void checkNeighborIndex(int index, int numLists) {
         throw OpenMMException("MOLINKForce: neighbor list index out of range");
 }
 
-const std::string& MOLINKForce::getNeighborListName(int index) const {
-    checkNeighborIndex(index, getNumNeighborLists());
-    return neighborNames[index];
+const std::string& MOLINKForce::getNeighborListName(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkNeighborIndex(index, (int) m.neighborNames.size());
+    return m.neighborNames[index];
 }
 
-const std::vector<int>& MOLINKForce::getNeighborListGroupA(int index) const {
-    checkNeighborIndex(index, getNumNeighborLists());
-    return neighborGroupA[index];
+const std::vector<int>& MOLINKForce::getNeighborListGroupA(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkNeighborIndex(index, (int) m.neighborNames.size());
+    return m.neighborGroupA[index];
 }
 
-const std::vector<int>& MOLINKForce::getNeighborListGroupB(int index) const {
-    checkNeighborIndex(index, getNumNeighborLists());
-    return neighborGroupB[index];
+const std::vector<int>& MOLINKForce::getNeighborListGroupB(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkNeighborIndex(index, (int) m.neighborNames.size());
+    return m.neighborGroupB[index];
 }
 
-double MOLINKForce::getNeighborListCutoff(int index) const {
-    checkNeighborIndex(index, getNumNeighborLists());
-    return neighborCutoffs[index];
+double MOLINKForce::getNeighborListCutoff(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkNeighborIndex(index, (int) m.neighborNames.size());
+    return m.neighborCutoffs[index];
 }
 
-void MOLINKForce::setNeighborListInitialCapacity(int index, int pairs) {
-    checkNeighborIndex(index, getNumNeighborLists());
+void MOLINKForce::setNeighborListInitialCapacity(int index, int pairs, int module) {
+    ModuleData& m = modw(module);
+    checkNeighborIndex(index, (int) m.neighborNames.size());
     if (pairs < 0)
         throw OpenMMException("MOLINKForce: neighbor list capacity must be >= 0 (0 = automatic)");
-    neighborCapacities[index] = pairs;
+    m.neighborCapacities[index] = pairs;
 }
 
-int MOLINKForce::getNeighborListInitialCapacity(int index) const {
-    checkNeighborIndex(index, getNumNeighborLists());
-    return neighborCapacities[index];
+int MOLINKForce::getNeighborListInitialCapacity(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkNeighborIndex(index, (int) m.neighborNames.size());
+    return m.neighborCapacities[index];
 }
 
-void MOLINKForce::checkIndex(int index) const {
-    if (index < 0 || index >= getNumParticles())
+void MOLINKForce::checkIndex(int index, const ModuleData& m) const {
+    if (index < 0 || m.numParams == 0 || index >= (int) (m.values.size() / m.numParams))
         throw OpenMMException("MOLINKForce: particle index out of range");
 }
 
-void MOLINKForce::checkSize(const std::vector<double>& parameters) const {
-    if ((int) parameters.size() != numParams)
-        throw OpenMMException("MOLINKForce: backend '" + backend + "' expects " + std::to_string(numParams) +
+void MOLINKForce::checkSize(const std::vector<double>& parameters, const ModuleData& m) const {
+    if ((int) parameters.size() != m.numParams)
+        throw OpenMMException("MOLINKForce: backend '" + backend + "' expects " + std::to_string(m.numParams) +
                               " per-particle parameters, got " + std::to_string(parameters.size()));
 }
 
-int MOLINKForce::addParticle(const std::vector<double>& parameters) {
-    checkSize(parameters);
-    values.insert(values.end(), parameters.begin(), parameters.end());
-    return getNumParticles() - 1;
+int MOLINKForce::addParticle(const std::vector<double>& parameters, int module) {
+    ModuleData& m = modw(module);
+    checkSize(parameters, m);
+    m.values.insert(m.values.end(), parameters.begin(), parameters.end());
+    return getNumParticles(module) - 1;
 }
 
-void MOLINKForce::setParticleParameters(int index, const std::vector<double>& parameters) {
-    checkIndex(index);
-    checkSize(parameters);
-    std::copy(parameters.begin(), parameters.end(), values.begin() + (size_t) index * numParams);
+void MOLINKForce::setParticleParameters(int index, const std::vector<double>& parameters, int module) {
+    ModuleData& m = modw(module);
+    checkIndex(index, m);
+    checkSize(parameters, m);
+    std::copy(parameters.begin(), parameters.end(), m.values.begin() + (size_t) index * m.numParams);
 }
 
-void MOLINKForce::getParticleParameters(int index, std::vector<double>& parameters) const {
-    checkIndex(index);
-    parameters.assign(values.begin() + (size_t) index * numParams, values.begin() + (size_t) (index + 1) * numParams);
+void MOLINKForce::getParticleParameters(int index, std::vector<double>& parameters, int module) const {
+    const ModuleData& m = mod(module);
+    checkIndex(index, m);
+    parameters.assign(m.values.begin() + (size_t) index * m.numParams, m.values.begin() + (size_t) (index + 1) * m.numParams);
 }
 
 void MOLINKForce::setUsesPeriodicBoundaryConditions(bool periodicReference) {

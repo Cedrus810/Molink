@@ -20,6 +20,7 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace OpenMM {
 
@@ -31,6 +32,24 @@ struct alignas(32) MolinkDouble4 { double x, y, z, w; };
 inline void* molinkDevPtr(CudaArray& a) {
     return (void*) (std::size_t) a.getDevicePointer();
 }
+
+class MOLINKForce;
+
+// "abi.module" 多个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3)在公共层共享数组里的布局。模块 0 总在最前面(偏移 0),
+// 所以只有模块 0 时与以前的布局相同。下标 m 为模块号。
+struct MolinkModuleLayout {
+    std::vector<int> numParams;          // 每粒子参数个数 P_m
+    std::vector<size_t> paramOffset;     // 在 params(double)里的起点; 块大小 N·P_m
+    std::vector<size_t> numTableValues;  // 表元素数
+    std::vector<size_t> tableOffset;     // 在 tables(double)里的起点
+    std::vector<int> numGlobals;         // 全局参数个数
+    std::vector<int> globalOffset;       // 在 globals 值数组里的起点
+    size_t totalParams = 0;              // params 总长; 模块 0 的块按以前的公式 max(P_0, 1)·max(N, 1)
+    size_t totalTables = 0;              // tables 总长(可为 0)
+};
+
+// 按 MOLINKForce 的模块算布局(公共层与宿主中转共用)。numAtoms = System 粒子数。
+MolinkModuleLayout molinkModuleLayout(const MOLINKForce& force, int numAtoms);
 
 // 公共层交给后端的东西, 每次 execute 现取。
 struct MolinkCudaBindings {
@@ -44,6 +63,7 @@ struct MolinkCudaBindings {
     int numGlobals;
     CudaArray& tables;      // 全部表首尾相接(double), 布局见 MOLINKForce 的表(§2.9); numTableValues == 0 时不用
     size_t numTableValues;
+    const MolinkModuleLayout* layout = nullptr;  // "abi.module": 各模块在 params / tables / globals 里的位置
 };
 
 class MOLINKForce;
@@ -88,7 +108,7 @@ std::unique_ptr<MolinkCudaBackend> createAbiModuleCudaBackend();
 
 // "abi.module" 在 create 时交给模块的 JSON(docs/ABI_MODULE_LOADER_DESIGN.md §2.4); CUDA 后端与 CPU / Reference 平台的
 // 宿主中转实现(HostCalcMOLINKForceKernel)共用。
-std::string molinkModuleCreateJson(const MOLINKForce& force, const System& system);  // 实验, §3.9: 与 Tool S 同一实现, 通用缓冲区名
+std::string molinkModuleCreateJson(const MOLINKForce& force, const System& system, int module = 0);  // 实验, §3.9: 与 Tool S 同一实现, 通用缓冲区名
 
 } // namespace OpenMM
 

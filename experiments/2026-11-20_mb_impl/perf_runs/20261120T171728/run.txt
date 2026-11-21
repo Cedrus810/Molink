@@ -1,0 +1,5 @@
+2026-11-20T17:17:29+09:00
+fulda
+ 17:17:30 up 44 days,  1:47,  1 user,  load average: 0.70, 1.53, 1.64
+NVIDIA GeForce RTX 5090, 0 %, 2 MiB
+build=/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052

@@ -28,6 +28,11 @@
  *   "abi.tool_s"        无槽。
  *   "abi.module"        槽由实例声明(getBackendGlobalSlots 为空, addGlobalParameter 不设上限), 顺序即 globals 缓冲的顺序。
  *
+ * 多个模块(2026-11-20, docs/MULTI_MODULE_FORCE_DESIGN.md, M-B): "abi.module" 的一个 Force 可以挂 K 个模块(addModule)。
+ * 模块 0 由 setModuleLibrary / setModuleConfig 设; 每粒子参数、全局参数、表、邻居表都属于某个模块(各方法最后一个参数
+ * module, 缺省 0), 下标在模块内各自从 0 起, 与该模块收到的 create JSON 一致。runtime 共享 gather、box、邻居表转换
+ * (组相同的表只转一次)与 scatter; 模块一侧的约定不变。只有模块 0 时行为与之前逐位相同。
+ *
  * 执行计划(M4, docs/MERGE_KOKKOS_PLAN.md §3.3): 每个后端在后端表里声明自己的任务及其读写的 buffer
  * (getBackendTasks); MOLINK 调度器据此出单 stream 计划, 经 setExecutionOrder 交给插件按计划执行。
  * 不设顺序时走后端手写的执行顺序(M3 及以前的路径)。
@@ -87,20 +92,30 @@ public:
     static std::vector<MOLINKGlobalSlot> getBackendGlobalSlots(const std::string& backend);
 
     /**
-     * 把 Context 参数 name 绑定到下一个未绑定的槽, defaultValue 为建 Context 时的初值; 返回槽下标。
-     * 槽已用完时抛 OpenMMException。name 在同一 Context 里与其他 Force 的同名参数是同一个参数(OpenMM 惯例)。
+     * 仅 "abi.module": 再挂一个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.2), 返回模块下标(1, 2, …)。
+     * library 不能为空; config 同 setModuleConfig。须在建 Context 之前调用。
      */
-    int addGlobalParameter(const std::string& name, double defaultValue);
-
-    int getNumGlobalParameters() const {
-        return (int) globalNames.size();
+    int addModule(const std::string& library, const std::string& config);
+    int getNumModules() const {
+        return (int) modules.size();
     }
 
-    const std::string& getGlobalParameterName(int index) const;
+    /**
+     * 把 Context 参数 name 绑定到下一个未绑定的槽, defaultValue 为建 Context 时的初值; 返回槽下标(模块内)。
+     * 槽已用完时抛 OpenMMException。name 在同一 Context 里与其他 Force 的同名参数是同一个参数(OpenMM 惯例);
+     * 同一 Force 的两个模块用同一个名字时也是同一个参数, 两个模块的 globals 里各有一份它的值。
+     */
+    int addGlobalParameter(const std::string& name, double defaultValue, int module = 0);
 
-    double getGlobalParameterDefaultValue(int index) const;
+    int getNumGlobalParameters(int module = 0) const {
+        return (int) mod(module).globalNames.size();
+    }
 
-    void setGlobalParameterDefaultValue(int index, double defaultValue);
+    const std::string& getGlobalParameterName(int index, int module = 0) const;
+
+    double getGlobalParameterDefaultValue(int index, int module = 0) const;
+
+    void setGlobalParameterDefaultValue(int index, double defaultValue, int module = 0);
 
     /**
      * 按 MOLINK 调度器给出的顺序执行后端任务(任务 id 见 getBackendTasks)。空表示用后端的手写顺序。
@@ -121,31 +136,32 @@ public:
      */
     std::vector<int> resolveExecutionOrder() const;
 
-    int getNumPerParticleParameters() const {
-        return numParams;
+    int getNumPerParticleParameters(int module = 0) const {
+        return mod(module).numParams;
     }
 
     /**
      * 每粒子参数名(后端表规定的, 或 "abi.module" 实例声明的)。
      */
-    const std::string& getPerParticleParameterName(int index) const;
+    const std::string& getPerParticleParameterName(int index, int module = 0) const;
 
     /**
-     * 仅 "abi.module": 声明一个每粒子参数, 返回其下标; 须在 addParticle 之前调用。其他后端抛 OpenMMException。
+     * 仅 "abi.module": 声明一个每粒子参数, 返回其下标; 须在该模块的 addParticle 之前调用。其他后端抛 OpenMMException。
      */
-    int addPerParticleParameter(const std::string& name);
+    int addPerParticleParameter(const std::string& name, int module = 0);
 
     /**
-     * 增加一个粒子的参数; parameters.size() 必须等于 getNumPerParticleParameters()。
+     * 增加一个粒子的参数; parameters.size() 必须等于 getNumPerParticleParameters(module)。
      */
-    int addParticle(const std::vector<double>& parameters);
+    int addParticle(const std::vector<double>& parameters, int module = 0);
 
-    void setParticleParameters(int index, const std::vector<double>& parameters);
+    void setParticleParameters(int index, const std::vector<double>& parameters, int module = 0);
 
-    void getParticleParameters(int index, std::vector<double>& parameters) const;
+    void getParticleParameters(int index, std::vector<double>& parameters, int module = 0) const;
 
-    int getNumParticles() const {
-        return numParams == 0 ? 0 : (int) (values.size() / numParams);
+    int getNumParticles(int module = 0) const {
+        const ModuleData& m = mod(module);
+        return m.numParams == 0 ? 0 : (int) (m.values.size() / m.numParams);
     }
 
     /**
@@ -167,67 +183,70 @@ public:
     }
 
     /**
-     * C ABI 后端("abi.*")要装载的模块共享库路径。其他后端忽略。
+     * C ABI 后端("abi.*")要装载的模块共享库路径(模块 0; 其他模块由 addModule 给)。其他后端忽略。
      */
     void setModuleLibrary(const std::string& path) {
-        moduleLibrary = path;
+        modules[0].library = path;
     }
-    const std::string& getModuleLibrary() const {
-        return moduleLibrary;
+    const std::string& getModuleLibrary(int module = 0) const {
+        return mod(module).library;
     }
 
     /**
      * "abi.module": 实例配置(JSON 对象文本, 例如 CV 的原子编号), 原样嵌进 create JSON 的 "config"
      * (docs/ABI_MODULE_LOADER_DESIGN.md §2.4)。runtime 不解析; 空 = {}。其他后端忽略。
      */
-    void setModuleConfig(const std::string& json) {
-        moduleConfig = json;
+    void setModuleConfig(const std::string& json, int module = 0) {
+        modw(module).config = json;
     }
-    const std::string& getModuleConfig() const {
-        return moduleConfig;
+    const std::string& getModuleConfig(int module = 0) const {
+        return mod(module).config;
     }
 
     /**
      * 仅 "abi.module": 声明一张表(docs/ABI_MODULE_LOADER_DESIGN.md §2.9), shape 为各维长度, 值初始为 0, 返回表下标。
      * 须在建 Context 之前调用; 之后只能改值(setTableValues + updateParametersInContext)。
      */
-    int addTable(const std::string& name, const std::vector<int>& shape);
-    int getNumTables() const {
-        return (int) tableNames.size();
+    int addTable(const std::string& name, const std::vector<int>& shape, int module = 0);
+    int getNumTables(int module = 0) const {
+        return (int) mod(module).tableNames.size();
     }
-    const std::string& getTableName(int index) const;
-    const std::vector<int>& getTableShape(int index) const;
+    const std::string& getTableName(int index, int module = 0) const;
+    const std::vector<int>& getTableShape(int index, int module = 0) const;
     /**
      * values.size() 必须等于 shape 各维之积(行优先)。
      */
-    void setTableValues(int index, const std::vector<double>& values);
-    void getTableValues(int index, std::vector<double>& values) const;
+    void setTableValues(int index, const std::vector<double>& values, int module = 0);
+    void getTableValues(int index, std::vector<double>& values, int module = 0) const;
 
     /**
      * 仅 "abi.module": 声明一张邻居表(docs/NEIGHBOR_LIST_DESIGN.md)。runtime 每次力评估从 OpenMM 自己的 nonbonded
      * 邻居表里挑出 groupA × groupB 的对(groupB 为空 = groupA 内部的对), 换成 system 序, 经标准缓冲区 neighbor_pairs /
      * neighbor_counts 交给模块。对表是超集: 模块自己按 dMax 查距离(周期体系用 box 做最小镜像)。
      * 要求: System 里有用 cutoff 的 NonbondedForce, 且 dMax <= 它的 cutoff(否则建 Context 时报错); CV 的开关函数在 dMax
-     * 处函数值与导数都为 0。须在建 Context 之前调用。返回表下标。
+     * 处函数值与导数都为 0。须在建 Context 之前调用。返回表下标(模块内)。
+     * 同一 Force 里组(作为集合)相同的表只转换一次(docs/MULTI_MODULE_FORCE_DESIGN.md §3.4)。
      */
-    int addNeighborList(const std::string& name, const std::vector<int>& groupA, const std::vector<int>& groupB, double dMax);
-    int getNumNeighborLists() const {
-        return (int) neighborNames.size();
+    int addNeighborList(const std::string& name, const std::vector<int>& groupA, const std::vector<int>& groupB, double dMax,
+                        int module = 0);
+    int getNumNeighborLists(int module = 0) const {
+        return (int) mod(module).neighborNames.size();
     }
-    const std::string& getNeighborListName(int index) const;
-    const std::vector<int>& getNeighborListGroupA(int index) const;
-    const std::vector<int>& getNeighborListGroupB(int index) const;
-    double getNeighborListCutoff(int index) const;
+    const std::string& getNeighborListName(int index, int module = 0) const;
+    const std::vector<int>& getNeighborListGroupA(int index, int module = 0) const;
+    const std::vector<int>& getNeighborListGroupB(int index, int module = 0) const;
+    double getNeighborListCutoff(int index, int module = 0) const;
     /**
      * 对表的初始容量(对数); 0 = 自动估。装不下时 runtime 自动扩容并重算本次力(同 OpenMM 自己的邻居表), 这里只影响初值
      * (测试与调优用)。
      */
-    void setNeighborListInitialCapacity(int index, int pairs);
-    int getNeighborListInitialCapacity(int index) const;
+    void setNeighborListInitialCapacity(int index, int pairs, int module = 0);
+    int getNeighborListInitialCapacity(int index, int module = 0) const;
 
     /**
      * 把 setParticleParameters() / setTableValues() 的修改同步进已存在的 Context(不 reinitialize), 下一次力评估生效。
-     * 与 CustomExternalForce::updateParametersInContext 同语义: 只更新参数与表的值, 不能增减粒子、不能改表的形状。
+     * 与 CustomExternalForce::updateParametersInContext 同语义: 只更新参数与表的值, 不能增减粒子、不能改表的形状、
+     * 不能增减模块。全部模块一起上传。
      */
     void updateParametersInContext(Context& context);
 
@@ -236,30 +255,36 @@ protected:
     ForceImpl* createImpl() const override;
 
 private:
-    void checkIndex(int index) const;
-    void checkSize(const std::vector<double>& parameters) const;
-    void checkGlobalIndex(int index) const;
+    // 一个模块的全部实例数据(模块 0 也是; 非 "abi.module" 后端只有模块 0, 每粒子参数由后端表决定)。
+    struct ModuleData {
+        std::string library;
+        std::string config;
+        int numParams = 0;
+        std::vector<std::string> perParticleNames;
+        // 平铺存放: 粒子 i 的参数在 [i*numParams, (i+1)*numParams)。
+        std::vector<double> values;
+        std::vector<std::string> tableNames;
+        std::vector<std::vector<int>> tableShapes;
+        std::vector<std::vector<double>> tableValues;
+        std::vector<std::string> neighborNames;
+        std::vector<std::vector<int>> neighborGroupA, neighborGroupB;
+        std::vector<double> neighborCutoffs;
+        std::vector<int> neighborCapacities;
+        // 第 i 个绑定到后端第 i 个全局槽("abi.module": 模块的 globals 缓冲第 i 个)。
+        std::vector<std::string> globalNames;
+        std::vector<double> globalDefaults;
+    };
+    const ModuleData& mod(int module) const;
+    ModuleData& modw(int module);
+    void checkIndex(int index, const ModuleData& m) const;
+    void checkSize(const std::vector<double>& parameters, const ModuleData& m) const;
+    void checkGlobalIndex(int index, const ModuleData& m) const;
 
     std::string backend;
-    int numParams;
-    // 平铺存放: 粒子 i 的参数在 [i*numParams, (i+1)*numParams)。
-    std::vector<double> values;
     bool periodic;
-    std::string moduleLibrary;
-    std::string moduleConfig;
-    std::vector<std::string> perParticleNames;
-    std::vector<std::string> tableNames;
-    std::vector<std::vector<int>> tableShapes;
-    std::vector<std::vector<double>> tableValues;
-    std::vector<std::string> neighborNames;
-    std::vector<std::vector<int>> neighborGroupA, neighborGroupB;
-    std::vector<double> neighborCutoffs;
-    std::vector<int> neighborCapacities;
     std::string variant;
     std::vector<std::string> executionOrder;
-    // 第 i 个绑定到后端第 i 个全局槽。
-    std::vector<std::string> globalNames;
-    std::vector<double> globalDefaults;
+    std::vector<ModuleData> modules;  // 至少一个(模块 0)
 };
 
 } // namespace OpenMM

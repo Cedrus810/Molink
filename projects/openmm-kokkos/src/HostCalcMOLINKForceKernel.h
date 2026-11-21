@@ -33,42 +33,47 @@ public:
     void copyParametersToContext(ContextImpl& context, const MOLINKForce& force, int firstParticle, int lastParticle) override;
 
 private:
+    // 一个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.5): 各自的库、实例、力 / 能量缓冲、参数、表、全局参数、邻居表。
+    struct HostModule {
+        void* handle = nullptr;
+        molink_module* module = nullptr;
+        std::string path;
+        std::string manifest;
+        molink_status (*bindFn)(molink_module*, const molink_buffer_map*) = nullptr;
+        molink_status (*enqueueFn)(molink_module*, molink_stream, const molink_event*, size_t, molink_event*) = nullptr;
+        molink_status (*destroyFn)(molink_module*) = nullptr;
+        const char* (*lastErrorFn)(const molink_module*) = nullptr;
+        int numParams = 0;
+        float* forcesDevice = nullptr;
+        double* energyDevice = nullptr;
+        double* paramsDevice = nullptr;
+        double* tablesDevice = nullptr;
+        std::vector<float> hostForces;
+        std::vector<double> hostParams, hostTables;
+        std::vector<std::string> globalNames;
+        std::vector<double> globalValues;
+        // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.7): 宿主上按 d_max 暴力建对表(最小镜像), 只为兜底, 不求快。
+        std::vector<std::vector<int>> nbGroupA, nbGroupB;
+        std::vector<double> nbCutoff;
+        std::vector<int> hostPairs;   // 2·C
+        std::vector<int> hostCounts;  // 2·L: (offset, count)
+        int* pairsDevice = nullptr;
+        int* countsDevice = nullptr;
+        size_t pairsDeviceCapacity = 0;  // int 个数
+    };
+    void loadModule(const System& system, const MOLINKForce& force, int m);
     void uploadParameters(const MOLINKForce& force);
-    void buildNeighborPairs(const std::vector<Vec3>& positions);
-    void check(molink_status s, const char* what);
-
+    void buildNeighborPairs(HostModule& hm, const std::vector<Vec3>& positions);
+    void check(const HostModule& hm, molink_status s, const char* what);
     int numAtoms = 0;
-    int numParams = 0;
     bool periodic = false;  // System 是周期体系: 发 "box"
     CUcontext cudaContext = nullptr;
     cudaStream_t stream = nullptr;
-    // 模块(dlopen)
-    void* handle = nullptr;
-    molink_module* module = nullptr;
-    std::string manifest;
-    molink_status (*bindFn)(molink_module*, const molink_buffer_map*) = nullptr;
-    molink_status (*enqueueFn)(molink_module*, molink_stream, const molink_event*, size_t, molink_event*) = nullptr;
-    molink_status (*destroyFn)(molink_module*) = nullptr;
-    const char* (*lastErrorFn)(const molink_module*) = nullptr;
-    // 设备缓冲(在 cudaContext 里)与宿主副本
+    std::vector<HostModule> mods;
+    // 坐标(全部模块共用)
     float* posDevice = nullptr;
-    float* forcesDevice = nullptr;
-    double* energyDevice = nullptr;
-    double* paramsDevice = nullptr;
-    double* tablesDevice = nullptr;
-    std::vector<float> hostPos, hostForces;
-    std::vector<double> hostParams, hostTables;
-    std::vector<std::string> globalNames;
-    std::vector<double> globalValues;
+    std::vector<float> hostPos;
     double hostBox[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-    // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.7): 宿主上按 d_max 暴力建对表(最小镜像), 只为兜底, 不求快。
-    std::vector<std::vector<int>> nbGroupA, nbGroupB;
-    std::vector<double> nbCutoff;
-    std::vector<int> hostPairs;   // 2·C
-    std::vector<int> hostCounts;  // 2·L: (offset, count)
-    int* pairsDevice = nullptr;
-    int* countsDevice = nullptr;
-    size_t pairsDeviceCapacity = 0;  // int 个数
 };
 
 } // namespace OpenMM

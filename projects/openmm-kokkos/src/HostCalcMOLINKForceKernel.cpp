@@ -46,24 +46,29 @@ HostCalcMOLINKForceKernel::HostCalcMOLINKForceKernel(std::string name, const Pla
 }
 
 HostCalcMOLINKForceKernel::~HostCalcMOLINKForceKernel() {
-    // 析构不抛异常, 错误忽略。
+    // 析构不抛异常, 错误忽略。后建的模块先销毁。
     PushContext push(cudaContext);
-    if (module != nullptr && destroyFn != nullptr)
-        destroyFn(module);
-    for (void* p : {(void*) posDevice, (void*) forcesDevice, (void*) energyDevice, (void*) paramsDevice, (void*) tablesDevice,
-                    (void*) pairsDevice, (void*) countsDevice})
-        if (p != nullptr)
-            cudaFree(p);
+    for (auto it = mods.rbegin(); it != mods.rend(); ++it) {
+        if (it->module != nullptr && it->destroyFn != nullptr)
+            it->destroyFn(it->module);
+        for (void* p : {(void*) it->forcesDevice, (void*) it->energyDevice, (void*) it->paramsDevice, (void*) it->tablesDevice,
+                        (void*) it->pairsDevice, (void*) it->countsDevice})
+            if (p != nullptr)
+                cudaFree(p);
+    }
+    if (posDevice != nullptr)
+        cudaFree(posDevice);
     if (stream != nullptr)
         cudaStreamDestroy(stream);
-    if (handle != nullptr)
-        dlclose(handle);
+    for (auto it = mods.rbegin(); it != mods.rend(); ++it)
+        if (it->handle != nullptr)
+            dlclose(it->handle);
 }
 
-void HostCalcMOLINKForceKernel::check(molink_status s, const char* what) {
+void HostCalcMOLINKForceKernel::check(const HostModule& hm, molink_status s, const char* what) {
     if (s != MOLINK_OK)
         throw OpenMMException(std::string("MOLINKForce: abi.module (host staging) ") + what + " failed (status " +
-                              std::to_string((int) s) + "): " + lastErrorFn(module));
+                              std::to_string((int) s) + "): " + hm.lastErrorFn(hm.module));
 }
 
 void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKForce& force) {
@@ -74,81 +79,87 @@ void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
         throw OpenMMException("MOLINKForce: backend 'abi.module' has no minimum-image mode (C ABI modules get unwrapped "
                               "coordinates); do not call setUsesPeriodicBoundaryConditions(true)");
     force.resolveExecutionOrder();  // 只做合法性检查: 这里只有一条路径(拷入 -> 模块 -> 拷出)
-    const std::string& path = force.getModuleLibrary();
-    if (path.empty())
+    if (force.getModuleLibrary().empty())
         throw OpenMMException("MOLINKForce: backend 'abi.module' needs setModuleLibrary(<path to the module .so>)");
     numAtoms = system.getNumParticles();
-    numParams = force.getNumPerParticleParameters();
     periodic = system.usesPeriodicBoundaryConditions();
-    for (int i = 0; i < force.getNumGlobalParameters(); ++i)
-        globalNames.push_back(force.getGlobalParameterName(i));
-    globalValues.assign(globalNames.size(), 0.0);
-    for (int l = 0; l < force.getNumNeighborLists(); ++l) {
-        nbGroupA.push_back(force.getNeighborListGroupA(l));
-        nbGroupB.push_back(force.getNeighborListGroupB(l));
-        nbCutoff.push_back(force.getNeighborListCutoff(l));
-        for (const std::vector<int>* g : {&nbGroupA.back(), &nbGroupB.back()})
-            for (int i : *g)
-                if (i >= numAtoms)
-                    throw OpenMMException("MOLINKForce: neighbor list '" + force.getNeighborListName(l) + "' has atom " +
-                                          std::to_string(i) + " >= the number of particles");
-    }
 
     // 记下当前 context: 初始化 runtime 后取当前的(有当前 context 就是它, 否则是设备的 primary context)。
     checkRt(cudaFree(nullptr), "CUDA runtime initialization");
     if (cuCtxGetCurrent(&cudaContext) != CUDA_SUCCESS || cudaContext == nullptr)
         throw OpenMMException("MOLINKForce (host staging): no current CUDA context");
     PushContext push(cudaContext);
-
-    handle = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
-    if (handle == nullptr)
-        throw OpenMMException(std::string("MOLINKForce: cannot load module: ") + dlerror());
-    auto createFn = symbol<molink_status (*)(const molink_manifest_desc*, molink_module**)>(handle, "molink_module_create");
-    auto selectFn = symbol<molink_status (*)(molink_module*, const char*)>(handle, "molink_module_select_variant");
-    destroyFn = symbol<decltype(destroyFn)>(handle, "molink_module_destroy");
-    bindFn = symbol<decltype(bindFn)>(handle, "molink_module_bind_buffers");
-    enqueueFn = symbol<decltype(enqueueFn)>(handle, "molink_module_enqueue");
-    lastErrorFn = symbol<decltype(lastErrorFn)>(handle, "molink_module_last_error");
-    manifest = molinkModuleCreateJson(force, system);
-    molink_manifest_desc desc{};
-    desc.manifest_json = manifest.c_str();
-    desc.manifest_len = manifest.size();
-    desc.variant_id = "native_cuda";
-    desc.abi_version = MOLINK_ABI_VERSION;
-    if (createFn(&desc, &module) != MOLINK_OK || module == nullptr) {
-        module = nullptr;
-        std::string reason;  // 可选符号(§2.5)
-        auto createErrorFn = reinterpret_cast<const char* (*)()>(dlsym(handle, "molink_module_create_error"));
-        if (createErrorFn != nullptr && createErrorFn() != nullptr)
-            reason = std::string(": ") + createErrorFn();
-        throw OpenMMException("MOLINKForce: molink_module_create failed for " + path + reason);
-    }
-    check(selectFn(module, "native_cuda"), "select_variant(native_cuda)");
-
     checkRt(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking), "cudaStreamCreateWithFlags");
     checkRt(cudaMalloc(&posDevice, 3 * (size_t) numAtoms * sizeof(float)), "cudaMalloc positions");
-    checkRt(cudaMalloc(&forcesDevice, 3 * (size_t) numAtoms * sizeof(float)), "cudaMalloc forces");
-    checkRt(cudaMalloc(&energyDevice, sizeof(double)), "cudaMalloc energy");
     hostPos.resize(3 * (size_t) numAtoms);
-    hostForces.resize(3 * (size_t) numAtoms);
-    hostParams.assign((size_t) numParams * numAtoms, 0.0);
-    if (!hostParams.empty())
-        checkRt(cudaMalloc(&paramsDevice, hostParams.size() * sizeof(double)), "cudaMalloc particle_params");
-    size_t numTableValues = 0;
-    std::vector<double> values;
-    for (int t = 0; t < force.getNumTables(); ++t) {
-        force.getTableValues(t, values);
-        numTableValues += values.size();
-    }
-    hostTables.assign(numTableValues, 0.0);
-    if (!hostTables.empty())
-        checkRt(cudaMalloc(&tablesDevice, hostTables.size() * sizeof(double)), "cudaMalloc tables");
-    if (!nbCutoff.empty())
-        checkRt(cudaMalloc(&countsDevice, 2 * nbCutoff.size() * sizeof(int)), "cudaMalloc neighbor_counts");
+    mods.resize(force.getNumModules());
+    for (int m = 0; m < force.getNumModules(); ++m)
+        loadModule(system, force, m);
     uploadParameters(force);
 }
 
-void HostCalcMOLINKForceKernel::buildNeighborPairs(const std::vector<Vec3>& positions) {
+void HostCalcMOLINKForceKernel::loadModule(const System& system, const MOLINKForce& force, int m) {
+    HostModule& hm = mods[m];
+    hm.path = force.getModuleLibrary(m);
+    hm.numParams = force.getNumPerParticleParameters(m);
+    for (int i = 0; i < force.getNumGlobalParameters(m); ++i)
+        hm.globalNames.push_back(force.getGlobalParameterName(i, m));
+    hm.globalValues.assign(hm.globalNames.size(), 0.0);
+    for (int l = 0; l < force.getNumNeighborLists(m); ++l) {
+        hm.nbGroupA.push_back(force.getNeighborListGroupA(l, m));
+        hm.nbGroupB.push_back(force.getNeighborListGroupB(l, m));
+        hm.nbCutoff.push_back(force.getNeighborListCutoff(l, m));
+        for (const std::vector<int>* g : {&hm.nbGroupA.back(), &hm.nbGroupB.back()})
+            for (int i : *g)
+                if (i >= numAtoms)
+                    throw OpenMMException("MOLINKForce: neighbor list '" + force.getNeighborListName(l, m) + "' has atom " +
+                                          std::to_string(i) + " >= the number of particles");
+    }
+    hm.handle = dlopen(hm.path.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (hm.handle == nullptr)
+        throw OpenMMException(std::string("MOLINKForce: cannot load module: ") + dlerror());
+    auto createFn = symbol<molink_status (*)(const molink_manifest_desc*, molink_module**)>(hm.handle, "molink_module_create");
+    auto selectFn = symbol<molink_status (*)(molink_module*, const char*)>(hm.handle, "molink_module_select_variant");
+    hm.destroyFn = symbol<decltype(hm.destroyFn)>(hm.handle, "molink_module_destroy");
+    hm.bindFn = symbol<decltype(hm.bindFn)>(hm.handle, "molink_module_bind_buffers");
+    hm.enqueueFn = symbol<decltype(hm.enqueueFn)>(hm.handle, "molink_module_enqueue");
+    hm.lastErrorFn = symbol<decltype(hm.lastErrorFn)>(hm.handle, "molink_module_last_error");
+    hm.manifest = molinkModuleCreateJson(force, system, m);
+    molink_manifest_desc desc{};
+    desc.manifest_json = hm.manifest.c_str();
+    desc.manifest_len = hm.manifest.size();
+    desc.variant_id = "native_cuda";
+    desc.abi_version = MOLINK_ABI_VERSION;
+    if (createFn(&desc, &hm.module) != MOLINK_OK || hm.module == nullptr) {
+        hm.module = nullptr;
+        std::string reason;  // 可选符号(§2.5); 紧接着这次 create 读
+        auto createErrorFn = reinterpret_cast<const char* (*)()>(dlsym(hm.handle, "molink_module_create_error"));
+        if (createErrorFn != nullptr && createErrorFn() != nullptr)
+            reason = std::string(": ") + createErrorFn();
+        throw OpenMMException("MOLINKForce: molink_module_create failed for " + hm.path +
+                              (mods.size() > 1 ? " module " + std::to_string(m) : std::string()) + reason);
+    }
+    check(hm, selectFn(hm.module, "native_cuda"), "select_variant(native_cuda)");
+    checkRt(cudaMalloc(&hm.forcesDevice, 3 * (size_t) numAtoms * sizeof(float)), "cudaMalloc forces");
+    checkRt(cudaMalloc(&hm.energyDevice, sizeof(double)), "cudaMalloc energy");
+    hm.hostForces.resize(3 * (size_t) numAtoms);
+    hm.hostParams.assign((size_t) hm.numParams * numAtoms, 0.0);
+    if (!hm.hostParams.empty())
+        checkRt(cudaMalloc(&hm.paramsDevice, hm.hostParams.size() * sizeof(double)), "cudaMalloc particle_params");
+    size_t numTableValues = 0;
+    std::vector<double> values;
+    for (int t = 0; t < force.getNumTables(m); ++t) {
+        force.getTableValues(t, values, m);
+        numTableValues += values.size();
+    }
+    hm.hostTables.assign(numTableValues, 0.0);
+    if (!hm.hostTables.empty())
+        checkRt(cudaMalloc(&hm.tablesDevice, hm.hostTables.size() * sizeof(double)), "cudaMalloc tables");
+    if (!hm.nbCutoff.empty())
+        checkRt(cudaMalloc(&hm.countsDevice, 2 * hm.nbCutoff.size() * sizeof(int)), "cudaMalloc neighbor_counts");
+}
+
+void HostCalcMOLINKForceKernel::buildNeighborPairs(HostModule& hm, const std::vector<Vec3>& positions) {
     // 最小镜像: 分数坐标取整(与 abi_probe 同一做法); 非周期体系直接取差。
     Vec3 a(hostBox[0], hostBox[1], hostBox[2]), b(hostBox[3], hostBox[4], hostBox[5]), c(hostBox[6], hostBox[7], hostBox[8]);
     Vec3 ia, ib, ic;
@@ -170,61 +181,66 @@ void HostCalcMOLINKForceKernel::buildNeighborPairs(const std::vector<Vec3>& posi
         }
         return d.dot(d) < cut2;
     };
-    hostPairs.clear();
-    hostCounts.assign(2 * nbCutoff.size(), 0);
-    for (size_t l = 0; l < nbCutoff.size(); ++l) {
-        const double cut2 = nbCutoff[l] * nbCutoff[l];
-        const std::vector<int>& ga = nbGroupA[l];
-        const std::vector<int>& gb = nbGroupB[l];
-        hostCounts[2 * l] = (int) (hostPairs.size() / 2);
+    hm.hostPairs.clear();
+    hm.hostCounts.assign(2 * hm.nbCutoff.size(), 0);
+    for (size_t l = 0; l < hm.nbCutoff.size(); ++l) {
+        const double cut2 = hm.nbCutoff[l] * hm.nbCutoff[l];
+        const std::vector<int>& ga = hm.nbGroupA[l];
+        const std::vector<int>& gb = hm.nbGroupB[l];
+        hm.hostCounts[2 * l] = (int) (hm.hostPairs.size() / 2);
         for (size_t p = 0; p < ga.size(); ++p) {
             if (gb.empty()) {
                 for (size_t q = p + 1; q < ga.size(); ++q)
                     if (close(ga[p], ga[q], cut2))
-                        hostPairs.insert(hostPairs.end(), {ga[p], ga[q]});
+                        hm.hostPairs.insert(hm.hostPairs.end(), {ga[p], ga[q]});
             }
             else
                 for (int j : gb)
                     if (j != ga[p] && close(ga[p], j, cut2))
-                        hostPairs.insert(hostPairs.end(), {ga[p], j});
+                        hm.hostPairs.insert(hm.hostPairs.end(), {ga[p], j});
         }
-        hostCounts[2 * l + 1] = (int) (hostPairs.size() / 2) - hostCounts[2 * l];
+        hm.hostCounts[2 * l + 1] = (int) (hm.hostPairs.size() / 2) - hm.hostCounts[2 * l];
     }
-    if (hostPairs.empty())
-        hostPairs.assign(2, 0);  // 缓冲至少一对, 免得大小为 0
-    if (hostPairs.size() > pairsDeviceCapacity) {
-        if (pairsDevice != nullptr)
-            checkRt(cudaFree(pairsDevice), "cudaFree neighbor_pairs");
-        pairsDeviceCapacity = hostPairs.size();
-        checkRt(cudaMalloc(&pairsDevice, pairsDeviceCapacity * sizeof(int)), "cudaMalloc neighbor_pairs");
+    if (hm.hostPairs.empty())
+        hm.hostPairs.assign(2, 0);  // 缓冲至少一对, 免得大小为 0
+    if (hm.hostPairs.size() > hm.pairsDeviceCapacity) {
+        if (hm.pairsDevice != nullptr)
+            checkRt(cudaFree(hm.pairsDevice), "cudaFree neighbor_pairs");
+        hm.pairsDeviceCapacity = hm.hostPairs.size();
+        checkRt(cudaMalloc(&hm.pairsDevice, hm.pairsDeviceCapacity * sizeof(int)), "cudaMalloc neighbor_pairs");
     }
 }
 
 void HostCalcMOLINKForceKernel::uploadParameters(const MOLINKForce& force) {
+    if (force.getNumModules() != (int) mods.size())
+        throw OpenMMException("MOLINKForce: modules were added after the Context was created");
     std::vector<double> p;
-    for (int i = 0; i < force.getNumParticles() && i < numAtoms; ++i) {
-        force.getParticleParameters(i, p);
-        std::copy(p.begin(), p.end(), hostParams.begin() + (size_t) i * numParams);
-    }
-    size_t offset = 0;
-    for (int t = 0; t < force.getNumTables(); ++t) {
-        force.getTableValues(t, p);
-        if (offset + p.size() > hostTables.size())
+    for (int m = 0; m < (int) mods.size(); ++m) {
+        HostModule& hm = mods[m];
+        for (int i = 0; i < force.getNumParticles(m) && i < numAtoms; ++i) {
+            force.getParticleParameters(i, p, m);
+            std::copy(p.begin(), p.end(), hm.hostParams.begin() + (size_t) i * hm.numParams);
+        }
+        size_t offset = 0;
+        for (int t = 0; t < force.getNumTables(m); ++t) {
+            force.getTableValues(t, p, m);
+            if (offset + p.size() > hm.hostTables.size())
+                throw OpenMMException("MOLINKForce: tables were added or reshaped after the Context was created "
+                                      "(only their values can be updated)");
+            std::copy(p.begin(), p.end(), hm.hostTables.begin() + offset);
+            offset += p.size();
+        }
+        if (offset != hm.hostTables.size())
             throw OpenMMException("MOLINKForce: tables were added or reshaped after the Context was created "
                                   "(only their values can be updated)");
-        std::copy(p.begin(), p.end(), hostTables.begin() + offset);
-        offset += p.size();
+        PushContext push(cudaContext);
+        if (hm.paramsDevice != nullptr)
+            checkRt(cudaMemcpy(hm.paramsDevice, hm.hostParams.data(), hm.hostParams.size() * sizeof(double),
+                               cudaMemcpyHostToDevice), "upload particle_params");
+        if (hm.tablesDevice != nullptr)
+            checkRt(cudaMemcpy(hm.tablesDevice, hm.hostTables.data(), hm.hostTables.size() * sizeof(double),
+                               cudaMemcpyHostToDevice), "upload tables");
     }
-    if (offset != hostTables.size())
-        throw OpenMMException("MOLINKForce: tables were added or reshaped after the Context was created "
-                              "(only their values can be updated)");
-    PushContext push(cudaContext);
-    if (paramsDevice != nullptr)
-        checkRt(cudaMemcpy(paramsDevice, hostParams.data(), hostParams.size() * sizeof(double), cudaMemcpyHostToDevice),
-                "upload particle_params");
-    if (tablesDevice != nullptr)
-        checkRt(cudaMemcpy(tablesDevice, hostTables.data(), hostTables.size() * sizeof(double), cudaMemcpyHostToDevice),
-                "upload tables");
 }
 
 double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForces, bool includeEnergy) {
@@ -236,8 +252,9 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
     for (int i = 0; i < numAtoms; ++i)
         for (int d = 0; d < 3; ++d)
             hostPos[3 * i + d] = (float) positions[i][d];
-    for (size_t i = 0; i < globalNames.size(); ++i)
-        globalValues[i] = context.getParameter(globalNames[i]);
+    for (HostModule& hm : mods)
+        for (size_t i = 0; i < hm.globalNames.size(); ++i)
+            hm.globalValues[i] = context.getParameter(hm.globalNames[i]);
     if (periodic) {
         Vec3 a, b, c;
         context.getPeriodicBoxVectors(a, b, c);
@@ -247,47 +264,60 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
             hostBox[6 + d] = c[d];
         }
     }
-    double energy = 0.0;
+    std::vector<double> energies(mods.size(), 0.0);
     {
         PushContext push(cudaContext);
         checkRt(cudaMemcpyAsync(posDevice, hostPos.data(), hostPos.size() * sizeof(float), cudaMemcpyHostToDevice, stream),
                 "upload positions");
-        // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3), 与 CUDA 后端绑定同一组名字。
-        molink_buffer_slot slots[9];
-        size_t n = 0;
-        slots[n++] = {"positions", posDevice, hostPos.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-        slots[n++] = {"forces", forcesDevice, hostForces.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
-        slots[n++] = {"energy", energyDevice, sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
-        if (!globalValues.empty())
-            slots[n++] = {"globals", globalValues.data(), globalValues.size() * sizeof(double), MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
-        if (paramsDevice != nullptr)
-            slots[n++] = {"particle_params", paramsDevice, hostParams.size() * sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-        if (periodic)
-            slots[n++] = {"box", hostBox, sizeof(hostBox), MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
-        if (tablesDevice != nullptr)
-            slots[n++] = {"tables", tablesDevice, hostTables.size() * sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-        if (!nbCutoff.empty()) {
-            buildNeighborPairs(positions);
-            checkRt(cudaMemcpyAsync(pairsDevice, hostPairs.data(), hostPairs.size() * sizeof(int), cudaMemcpyHostToDevice,
-                                    stream), "upload neighbor_pairs");
-            checkRt(cudaMemcpyAsync(countsDevice, hostCounts.data(), hostCounts.size() * sizeof(int), cudaMemcpyHostToDevice,
-                                    stream), "upload neighbor_counts");
-            slots[n++] = {"neighbor_pairs", pairsDevice, pairsDeviceCapacity * sizeof(int), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-            slots[n++] = {"neighbor_counts", countsDevice, hostCounts.size() * sizeof(int), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+        for (size_t m = 0; m < mods.size(); ++m) {
+            HostModule& hm = mods[m];
+            // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3), 与 CUDA 后端绑定同一组名字。
+            molink_buffer_slot slots[9];
+            size_t n = 0;
+            slots[n++] = {"positions", posDevice, hostPos.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+            slots[n++] = {"forces", hm.forcesDevice, hm.hostForces.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            slots[n++] = {"energy", hm.energyDevice, sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            if (!hm.globalValues.empty())
+                slots[n++] = {"globals", hm.globalValues.data(), hm.globalValues.size() * sizeof(double), MOLINK_LOC_HOST,
+                              MOLINK_ACCESS_READ};
+            if (hm.paramsDevice != nullptr)
+                slots[n++] = {"particle_params", hm.paramsDevice, hm.hostParams.size() * sizeof(double), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_READ};
+            if (periodic)
+                slots[n++] = {"box", hostBox, sizeof(hostBox), MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
+            if (hm.tablesDevice != nullptr)
+                slots[n++] = {"tables", hm.tablesDevice, hm.hostTables.size() * sizeof(double), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_READ};
+            if (!hm.nbCutoff.empty()) {
+                buildNeighborPairs(hm, positions);
+                checkRt(cudaMemcpyAsync(hm.pairsDevice, hm.hostPairs.data(), hm.hostPairs.size() * sizeof(int),
+                                        cudaMemcpyHostToDevice, stream), "upload neighbor_pairs");
+                checkRt(cudaMemcpyAsync(hm.countsDevice, hm.hostCounts.data(), hm.hostCounts.size() * sizeof(int),
+                                        cudaMemcpyHostToDevice, stream), "upload neighbor_counts");
+                slots[n++] = {"neighbor_pairs", hm.pairsDevice, hm.pairsDeviceCapacity * sizeof(int), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_READ};
+                slots[n++] = {"neighbor_counts", hm.countsDevice, hm.hostCounts.size() * sizeof(int), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_READ};
+            }
+            molink_buffer_map map{slots, n};
+            check(hm, hm.bindFn(hm.module, &map), "bind_buffers");
+            check(hm, hm.enqueueFn(hm.module, (molink_stream) stream, nullptr, 0, nullptr), "enqueue");
+            checkRt(cudaMemcpyAsync(hm.hostForces.data(), hm.forcesDevice, hm.hostForces.size() * sizeof(float),
+                                    cudaMemcpyDeviceToHost, stream), "download forces");
+            checkRt(cudaMemcpyAsync(&energies[m], hm.energyDevice, sizeof(double), cudaMemcpyDeviceToHost, stream),
+                    "download energy");
+            // 宿主的 hostPairs 可能被下一个模块的 buildNeighborPairs 改写: 每个模块的拷贝要在下一个模块之前完成。
+            checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
+            if (includeForces) {
+                std::vector<Vec3>& forces = *data.forces;
+                for (int i = 0; i < numAtoms; ++i)
+                    forces[i] += Vec3(hm.hostForces[3 * i], hm.hostForces[3 * i + 1], hm.hostForces[3 * i + 2]);
+            }
         }
-        molink_buffer_map map{slots, n};
-        check(bindFn(module, &map), "bind_buffers");
-        check(enqueueFn(module, (molink_stream) stream, nullptr, 0, nullptr), "enqueue");
-        checkRt(cudaMemcpyAsync(hostForces.data(), forcesDevice, hostForces.size() * sizeof(float), cudaMemcpyDeviceToHost, stream),
-                "download forces");
-        checkRt(cudaMemcpyAsync(&energy, energyDevice, sizeof(double), cudaMemcpyDeviceToHost, stream), "download energy");
-        checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
     }
-    if (includeForces) {
-        std::vector<Vec3>& forces = *data.forces;
-        for (int i = 0; i < numAtoms; ++i)
-            forces[i] += Vec3(hostForces[3 * i], hostForces[3 * i + 1], hostForces[3 * i + 2]);
-    }
+    double energy = 0.0;
+    for (double e : energies)
+        energy += e;
     return includeEnergy ? energy : 0.0;
 }
 

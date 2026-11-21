@@ -155,12 +155,15 @@ __global__ void singlePairsKernel(const int2* __restrict__ single, const unsigne
     }
 }
 
+// 每个视图 v(模块声明的一张表)写它对应的去重后的表 l = viewToList[v] 的 (起点, 对数)。只有一个模块且无重复时 v == l。
 __global__ void finalizeKernel(const unsigned int* __restrict__ raw, const int* __restrict__ offset,
-                               const int* __restrict__ capacity, int* __restrict__ counts, int numLists) {
-    const int l = blockIdx.x * blockDim.x + threadIdx.x;
-    if (l < numLists) {
-        counts[2 * l] = offset[l];
-        counts[2 * l + 1] = (int) min(raw[l], (unsigned int) capacity[l]);
+                               const int* __restrict__ capacity, const int* __restrict__ viewToList,
+                               int* __restrict__ counts, int numViews) {
+    const int v = blockIdx.x * blockDim.x + threadIdx.x;
+    if (v < numViews) {
+        const int l = viewToList[v];
+        counts[2 * v] = offset[l];
+        counts[2 * v + 1] = (int) min(raw[l], (unsigned int) capacity[l]);
     }
 }
 
@@ -223,38 +226,74 @@ MolinkNeighborPairs::~MolinkNeighborPairs() {
 }
 
 void MolinkNeighborPairs::initialize(CudaContext& cu, const MOLINKForce& force, const System& system) {
-    numLists = force.getNumNeighborLists();
-    if (numLists == 0)
-        return;
+    // 视图: 全部模块声明的表, 按模块、模块内下标排; 去重: 组 A、组 B 作为集合都相同(A×B 与 B×A 不算相同)。
+    struct ListSpec {
+        std::vector<int> a, b;  // 排序后的组(去重用)
+        const std::vector<int>* rawA;
+        const std::vector<int>* rawB;
+        int capacity;            // 声明的初始容量最大值; 0 = 自动
+    };
+    std::vector<ListSpec> lists;
+    viewOffset.clear();
+    viewToList.clear();
+    numViews = 0;
     numAtoms = system.getNumParticles();
     const NonbondedForce* nbf = nullptr;
-    for (int i = 0; i < system.getNumForces() && nbf == nullptr; ++i)
-        nbf = dynamic_cast<const NonbondedForce*>(&system.getForce(i));
-    if (nbf == nullptr || nbf->getNonbondedMethod() == NonbondedForce::NoCutoff)
-        throw OpenMMException("MOLINKForce: neighbor lists use OpenMM's nonbonded neighbor list, which needs a NonbondedForce "
-                              "with a cutoff; this System has none (docs/NEIGHBOR_LIST_DESIGN.md §2.7)");
+    for (int m = 0; m < force.getNumModules(); ++m) {
+        viewOffset.push_back(numViews);
+        for (int l = 0; l < force.getNumNeighborLists(m); ++l, ++numViews) {
+            if (nbf == nullptr) {
+                for (int i = 0; i < system.getNumForces() && nbf == nullptr; ++i)
+                    nbf = dynamic_cast<const NonbondedForce*>(&system.getForce(i));
+                if (nbf == nullptr || nbf->getNonbondedMethod() == NonbondedForce::NoCutoff)
+                    throw OpenMMException("MOLINKForce: neighbor lists use OpenMM's nonbonded neighbor list, which needs a "
+                                          "NonbondedForce with a cutoff; this System has none (docs/NEIGHBOR_LIST_DESIGN.md §2.7)");
+            }
+            const std::string& name = force.getNeighborListName(l, m);
+            const double cutoff = nbf->getCutoffDistance();
+            if (force.getNeighborListCutoff(l, m) > cutoff)
+                throw OpenMMException("MOLINKForce: neighbor list '" + name + "' has d_max " +
+                                      std::to_string(force.getNeighborListCutoff(l, m)) + " nm > the nonbonded cutoff " +
+                                      std::to_string(cutoff) + " nm (docs/NEIGHBOR_LIST_DESIGN.md §2.1)");
+            const std::vector<int>& a = force.getNeighborListGroupA(l, m);
+            const std::vector<int>& b = force.getNeighborListGroupB(l, m);
+            for (const std::vector<int>* g : {&a, &b})
+                for (int i : *g)
+                    if (i >= numAtoms)
+                        throw OpenMMException("MOLINKForce: neighbor list '" + name + "' has atom " + std::to_string(i) +
+                                              " >= the number of particles");
+            ListSpec spec{a, b, &a, &b, force.getNeighborListInitialCapacity(l, m)};
+            std::sort(spec.a.begin(), spec.a.end());
+            std::sort(spec.b.begin(), spec.b.end());
+            int found = -1;
+            for (size_t k = 0; k < lists.size() && found < 0; ++k)
+                if (lists[k].a == spec.a && lists[k].b == spec.b)
+                    found = (int) k;
+            if (found < 0) {
+                found = (int) lists.size();
+                lists.push_back(spec);
+            }
+            else
+                lists[found].capacity = std::max(lists[found].capacity, spec.capacity);
+            viewToList.push_back(found);
+        }
+    }
+    viewOffset.push_back(numViews);
+    numLists = (int) lists.size();
+    if (numLists == 0)
+        return;
     const double cutoff = nbf->getCutoffDistance();
     std::vector<signed char> member((size_t) numLists * numAtoms, 0);
     for (int l = 0; l < numLists; ++l) {
-        const std::string& name = force.getNeighborListName(l);
-        if (force.getNeighborListCutoff(l) > cutoff)
-            throw OpenMMException("MOLINKForce: neighbor list '" + name + "' has d_max " +
-                                  std::to_string(force.getNeighborListCutoff(l)) + " nm > the nonbonded cutoff " +
-                                  std::to_string(cutoff) + " nm (docs/NEIGHBOR_LIST_DESIGN.md §2.1)");
-        const std::vector<int>& a = force.getNeighborListGroupA(l);
-        const std::vector<int>& b = force.getNeighborListGroupB(l);
-        for (const std::vector<int>* g : {&a, &b})
-            for (int i : *g)
-                if (i >= numAtoms)
-                    throw OpenMMException("MOLINKForce: neighbor list '" + name + "' has atom " + std::to_string(i) +
-                                          " >= the number of particles");
+        const std::vector<int>& a = *lists[l].rawA;
+        const std::vector<int>& b = *lists[l].rawB;
         for (int i : a)
             member[(size_t) l * numAtoms + i] |= 1;
         for (int i : b)
             member[(size_t) l * numAtoms + i] |= 2;
         hasGroupB.push_back(b.empty() ? 0 : 1);
         long long all = b.empty() ? (long long) a.size() * ((long long) a.size() - 1) / 2 : (long long) a.size() * b.size();
-        long long cap = force.getNeighborListInitialCapacity(l);
+        long long cap = lists[l].capacity;
         if (cap == 0)
             cap = std::min(all, 1024LL * (long long) a.size());
         capacity.push_back((int) std::max(1LL, std::min(cap, (long long) INT32_MAX / 4)));
@@ -267,7 +306,7 @@ void MolinkNeighborPairs::initialize(CudaContext& cu, const MOLINKForce& force, 
     memberFlags.upload(member.data());
     rowFlags.initialize(cu, (size_t) numLists * cu.getNumAtomBlocks() * kTile, 1, "molinkNeighborRowFlags");
     rawCounts.initialize<unsigned int>(cu, numLists, "molinkNeighborRawCounts");
-    counts.initialize<int>(cu, 2 * numLists, "molinkNeighborCounts");
+    counts.initialize<int>(cu, 2 * numViews, "molinkNeighborCounts");
     shared = std::make_shared<Shared>();
     shared->cu = &cu;
     shared->capacity = capacity;
@@ -291,8 +330,9 @@ void MolinkNeighborPairs::allocatePairs(CudaContext& cu) {
         pairs.initialize(cu, total, 2 * sizeof(int), "molinkNeighborPairs");
     std::vector<int> m(offset);
     m.insert(m.end(), capacity.begin(), capacity.end());
+    m.insert(m.end(), viewToList.begin(), viewToList.end());
     if (!meta.isInitialized())
-        meta.initialize<int>(cu, 2 * numLists, "molinkNeighborMeta");
+        meta.initialize<int>(cu, 2 * numLists + numViews, "molinkNeighborMeta");
     meta.upload(m);  // 同步上传, 只在初始化与扩容时
     shared->capacity = capacity;
 }
@@ -340,8 +380,9 @@ void MolinkNeighborPairs::build(CudaContext& cu, cudaStream_t stream) {
                 rf, atomIndex, hasGroupB[l], out, raw, cap, numAtoms);
     }
     // neighbor_counts = (offset, min(raw, capacity)); 原始计数异步下载给 post computation 查溢出。
-    finalizeKernel<<<1, 32, 0, stream>>>((const unsigned int*) molinkDevPtr(rawCounts), (const int*) molinkDevPtr(meta),
-                                         (const int*) molinkDevPtr(meta) + numLists, (int*) molinkDevPtr(counts), numLists);
+    finalizeKernel<<<gridFor(numViews), kThreads, 0, stream>>>(
+        (const unsigned int*) molinkDevPtr(rawCounts), (const int*) molinkDevPtr(meta), (const int*) molinkDevPtr(meta) + numLists,
+        (const int*) molinkDevPtr(meta) + 2 * numLists, (int*) molinkDevPtr(counts), numViews);
     checkRt(cudaGetLastError(), "launch");
     checkRt(cudaMemcpyAsync(shared->pinned, molinkDevPtr(rawCounts), numLists * sizeof(unsigned int), cudaMemcpyDeviceToHost,
                             stream), "download counts");
@@ -357,10 +398,10 @@ size_t MolinkNeighborPairs::pairsBytes() const {
     return pairs.getSize() * 2 * sizeof(int);
 }
 
-void* MolinkNeighborPairs::countsPointer() {
-    return molinkDevPtr(counts);
+void* MolinkNeighborPairs::countsPointer(int module) {
+    return (int*) molinkDevPtr(counts) + 2 * (size_t) viewOffset[module];
 }
 
-size_t MolinkNeighborPairs::countsBytes() const {
-    return 2 * (size_t) numLists * sizeof(int);
+size_t MolinkNeighborPairs::countsBytes(int module) const {
+    return 2 * (size_t) (viewOffset[module + 1] - viewOffset[module]) * sizeof(int);
 }

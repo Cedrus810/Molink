@@ -64,42 +64,46 @@ public:
     explicit MOLINKForce(const std::string& backend);
     const std::string& getBackend() const;
 
-    int getNumPerParticleParameters() const;
-    const std::string& getPerParticleParameterName(int index) const;
-    int addPerParticleParameter(const std::string& name);
-    int addParticle(const std::vector<double>& parameters);
-    void setParticleParameters(int index, const std::vector<double>& parameters);
-    int getNumParticles() const;
+    // 多个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.2): 下列方法最后一个参数 module 缺省 0。
+    int addModule(const std::string& library, const std::string& config);
+    int getNumModules() const;
 
-    int addGlobalParameter(const std::string& name, double defaultValue);
-    int getNumGlobalParameters() const;
-    const std::string& getGlobalParameterName(int index) const;
-    double getGlobalParameterDefaultValue(int index) const;
-    void setGlobalParameterDefaultValue(int index, double defaultValue);
+    int getNumPerParticleParameters(int module = 0) const;
+    const std::string& getPerParticleParameterName(int index, int module = 0) const;
+    int addPerParticleParameter(const std::string& name, int module = 0);
+    int addParticle(const std::vector<double>& parameters, int module = 0);
+    void setParticleParameters(int index, const std::vector<double>& parameters, int module = 0);
+    int getNumParticles(int module = 0) const;
+
+    int addGlobalParameter(const std::string& name, double defaultValue, int module = 0);
+    int getNumGlobalParameters(int module = 0) const;
+    const std::string& getGlobalParameterName(int index, int module = 0) const;
+    double getGlobalParameterDefaultValue(int index, int module = 0) const;
+    void setGlobalParameterDefaultValue(int index, double defaultValue, int module = 0);
 
     void setUsesPeriodicBoundaryConditions(bool periodic);
     bool usesPeriodicBoundaryConditions() const;
     void setVariant(const std::string& name);
     const std::string& getVariant() const;
     void setModuleLibrary(const std::string& path);
-    const std::string& getModuleLibrary() const;
-    void setModuleConfig(const std::string& json);
-    const std::string& getModuleConfig() const;
+    const std::string& getModuleLibrary(int module = 0) const;
+    void setModuleConfig(const std::string& json, int module = 0);
+    const std::string& getModuleConfig(int module = 0) const;
 
-    int getNumTables() const;
-    int getNumNeighborLists() const;
-    const std::string& getNeighborListName(int index) const;
-    double getNeighborListCutoff(int index) const;
-    void setNeighborListInitialCapacity(int index, int pairs);
-    int getNeighborListInitialCapacity(int index) const;
-    const std::string& getTableName(int index) const;
-    void setTableValues(int index, const std::vector<double>& values);
+    int getNumTables(int module = 0) const;
+    int getNumNeighborLists(int module = 0) const;
+    const std::string& getNeighborListName(int index, int module = 0) const;
+    double getNeighborListCutoff(int index, int module = 0) const;
+    void setNeighborListInitialCapacity(int index, int pairs, int module = 0);
+    int getNeighborListInitialCapacity(int index, int module = 0) const;
+    const std::string& getTableName(int index, int module = 0) const;
+    void setTableValues(int index, const std::vector<double>& values, int module = 0);
 
     void updateParametersInContext(OpenMM::Context& context);
 
     %extend {
         // 表(docs/ABI_MODULE_LOADER_DESIGN.md §2.9)。OpenMM 的 typemaps 不带 vector<int>, shape 在这里从序列转换。
-        int addTable(const std::string& name, PyObject* shape) {
+        int addTable(const std::string& name, PyObject* shape, int module = 0) {
             PyObject* seq = PySequence_Fast(shape, "shape must be a sequence of ints");
             if (seq == NULL)
                 throw OpenMM::OpenMMException("MOLINKForce.addTable: shape must be a sequence of ints");
@@ -111,11 +115,11 @@ public:
                 PyErr_Clear();
                 throw OpenMM::OpenMMException("MOLINKForce.addTable: shape must be a sequence of ints");
             }
-            return self->addTable(name, dims);
+            return self->addTable(name, dims, module);
         }
 
         // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md)。groupB 传空序列 = groupA 内部的对。
-        int addNeighborList(const std::string& name, PyObject* groupA, PyObject* groupB, double dMax) {
+        int addNeighborList(const std::string& name, PyObject* groupA, PyObject* groupB, double dMax, int module = 0) {
             std::vector<int> g[2];
             PyObject* src[2] = {groupA, groupB};
             for (int k = 0; k < 2; ++k) {
@@ -130,36 +134,36 @@ public:
                     throw OpenMM::OpenMMException("MOLINKForce.addNeighborList: atom groups must be sequences of ints");
                 }
             }
-            return self->addNeighborList(name, g[0], g[1], dMax);
+            return self->addNeighborList(name, g[0], g[1], dMax, module);
         }
 
-        PyObject* getNeighborListGroupA(int index) const {
-            const std::vector<int>& v = self->getNeighborListGroupA(index);
+        PyObject* getNeighborListGroupA(int index, int module = 0) const {
+            const std::vector<int>& v = self->getNeighborListGroupA(index, module);
             PyObject* list = PyList_New((Py_ssize_t) v.size());
             for (size_t i = 0; i < v.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(v[i]));
             return list;
         }
 
-        PyObject* getNeighborListGroupB(int index) const {
-            const std::vector<int>& v = self->getNeighborListGroupB(index);
+        PyObject* getNeighborListGroupB(int index, int module = 0) const {
+            const std::vector<int>& v = self->getNeighborListGroupB(index, module);
             PyObject* list = PyList_New((Py_ssize_t) v.size());
             for (size_t i = 0; i < v.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(v[i]));
             return list;
         }
 
-        PyObject* getTableShape(int index) const {
-            const std::vector<int>& dims = self->getTableShape(index);
+        PyObject* getTableShape(int index, int module = 0) const {
+            const std::vector<int>& dims = self->getTableShape(index, module);
             PyObject* list = PyList_New((Py_ssize_t) dims.size());
             for (size_t i = 0; i < dims.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(dims[i]));
             return list;
         }
 
-        PyObject* getTableValues(int index) const {
+        PyObject* getTableValues(int index, int module = 0) const {
             std::vector<double> v;
-            self->getTableValues(index, v);
+            self->getTableValues(index, v, module);
             PyObject* list = PyList_New((Py_ssize_t) v.size());
             for (size_t i = 0; i < v.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
@@ -167,9 +171,9 @@ public:
         }
 
         // 每粒子参数, 返回 Python list(OpenMM 的 typemaps 不带 vector<double> 输出)。
-        PyObject* getParticleParameters(int index) const {
+        PyObject* getParticleParameters(int index, int module = 0) const {
             std::vector<double> p;
-            self->getParticleParameters(index, p);
+            self->getParticleParameters(index, p, module);
             PyObject* list = PyList_New((Py_ssize_t) p.size());
             for (size_t i = 0; i < p.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(p[i]));

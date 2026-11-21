@@ -110,6 +110,17 @@ add_dependencies(test_neighbor_pairs_cuda OpenMMMOLINKCuda)
 set_target_properties(test_neighbor_pairs_cuda PROPERTIES
     BUILD_RPATH "${OPENMM_DIR}/lib;${CMAKE_CURRENT_BINARY_DIR}")
 
+# 一个 Force 挂多个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §4): 4 个模块一个 Force vs 4 个 Force, 力逐位相同。
+add_executable(test_multi_module_cuda ../tests/test_multi_module_cuda.cpp)
+target_include_directories(test_multi_module_cuda PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src ${OPENMM_DIR}/include)
+target_link_libraries(test_multi_module_cuda PRIVATE OpenMMMOLINK ${OPENMM_LIBRARY})
+target_compile_definitions(test_multi_module_cuda PRIVATE
+    KOKKOS_PLUGIN_DIR="${CMAKE_CURRENT_BINARY_DIR}/plugins")
+add_dependencies(test_multi_module_cuda OpenMMMOLINKCuda)
+set_target_properties(test_multi_module_cuda PROPERTIES
+    BUILD_RPATH "${OPENMM_DIR}/lib;${CMAKE_CURRENT_BINARY_DIR}")
+
 # MOLINKForce 的 XML 序列化(src/MOLINKForceProxy.cpp): 存 -> 读 -> 再存、字段、读回后数值逐位相同。
 add_executable(test_molink_serialization_cuda ../tests/test_molink_serialization_cuda.cpp)
 target_include_directories(test_molink_serialization_cuda PRIVATE

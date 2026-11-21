@@ -30,14 +30,17 @@ double MOLINKForceImpl::calcForcesAndEnergy(ContextImpl& context, bool includeFo
 
 std::map<std::string, double> MOLINKForceImpl::getDefaultParameters() {
     std::map<std::string, double> parameters;
-    for (int i = 0; i < owner.getNumGlobalParameters(); ++i)
-        parameters[owner.getGlobalParameterName(i)] = owner.getGlobalParameterDefaultValue(i);
+    // 全部模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.2): 同名参数是同一个 Context 参数; 默认值与以前一样后写的覆盖先写的。
+    for (int m = 0; m < owner.getNumModules(); ++m)
+        for (int i = 0; i < owner.getNumGlobalParameters(m); ++i)
+            parameters[owner.getGlobalParameterName(i, m)] = owner.getGlobalParameterDefaultValue(i, m);
     return parameters;
 }
 
 void MOLINKForceImpl::updateParametersInContext(ContextImpl& context) {
-    if (owner.getNumParticles() > context.getSystem().getNumParticles())
-        throw OpenMMException("MOLINKForce: updateParametersInContext: more particles than the System");
+    for (int m = 0; m < owner.getNumModules(); ++m)
+        if (owner.getNumParticles(m) > context.getSystem().getNumParticles())
+            throw OpenMMException("MOLINKForce: updateParametersInContext: more particles than the System");
     kernel.getAs<CalcMOLINKForceKernel>().copyParametersToContext(context, owner, 0, owner.getNumParticles() - 1);
     context.systemChanged();
 }

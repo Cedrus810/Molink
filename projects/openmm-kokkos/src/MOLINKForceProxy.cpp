@@ -6,6 +6,9 @@
  * 版本 1 存的东西: 后端名、变体、模块库路径、实例配置、周期开关、force group、名字、执行顺序;
  * 每粒子参数名(仅 "abi.module" 由实例声明, 其他后端由后端表决定, 读回时核对个数); 全局参数(名字、默认值);
  * 每个粒子的参数; 表(名字、形状、值)。模块库按路径引用, 不嵌进 XML。
+ * 版本 2(2026-11-20, docs/MULTI_MODULE_FORCE_DESIGN.md §3.6): 多模块时才写; 在版本 1 的全部内容(= 模块 0)之后加 <Modules>,
+ * 每个 <Module> 存模块 1, 2, … 的库路径、实例配置、每粒子参数名、全局参数、粒子、表、邻居表(格式同模块 0)。
+ * 只有模块 0 时照旧写版本 1, 输出逐字不变。读两个版本都行。
  */
 
 #include "MOLINKForce.h"
@@ -19,14 +22,93 @@ using namespace OpenMM;
 
 namespace {
 
+// 模块 m(>= 1)的内容, 格式同模块 0 的各节(docs/MULTI_MODULE_FORCE_DESIGN.md §3.6)。
+void serializeModule(const MOLINKForce& f, int m, SerializationNode& node) {
+    node.setStringProperty("library", f.getModuleLibrary(m));
+    node.setStringProperty("config", f.getModuleConfig(m));
+    SerializationNode& perParticle = node.createChildNode("PerParticleParameters");
+    for (int i = 0; i < f.getNumPerParticleParameters(m); ++i)
+        perParticle.createChildNode("Parameter").setStringProperty("name", f.getPerParticleParameterName(i, m));
+    SerializationNode& globals = node.createChildNode("GlobalParameters");
+    for (int i = 0; i < f.getNumGlobalParameters(m); ++i)
+        globals.createChildNode("Parameter")
+            .setStringProperty("name", f.getGlobalParameterName(i, m))
+            .setDoubleProperty("default", f.getGlobalParameterDefaultValue(i, m));
+    SerializationNode& particles = node.createChildNode("Particles");
+    std::vector<double> p;
+    for (int i = 0; i < f.getNumParticles(m); ++i) {
+        f.getParticleParameters(i, p, m);
+        SerializationNode& particle = particles.createChildNode("Particle");
+        for (size_t j = 0; j < p.size(); ++j)
+            particle.setDoubleProperty("p" + std::to_string(j), p[j]);
+    }
+    SerializationNode& tables = node.createChildNode("Tables");
+    std::vector<double> values;
+    for (int t = 0; t < f.getNumTables(m); ++t) {
+        SerializationNode& table = tables.createChildNode("Table").setStringProperty("name", f.getTableName(t, m));
+        SerializationNode& shape = table.createChildNode("Shape");
+        for (int n : f.getTableShape(t, m))
+            shape.createChildNode("Dim").setIntProperty("n", n);
+        SerializationNode& vals = table.createChildNode("Values");
+        f.getTableValues(t, values, m);
+        for (double v : values)
+            vals.createChildNode("V").setDoubleProperty("v", v);
+    }
+    SerializationNode& lists = node.createChildNode("NeighborLists");
+    for (int l = 0; l < f.getNumNeighborLists(m); ++l) {
+        SerializationNode& list = lists.createChildNode("NeighborList")
+                                      .setStringProperty("name", f.getNeighborListName(l, m))
+                                      .setDoubleProperty("dMax", f.getNeighborListCutoff(l, m))
+                                      .setIntProperty("capacity", f.getNeighborListInitialCapacity(l, m));
+        SerializationNode& a = list.createChildNode("GroupA");
+        for (int i : f.getNeighborListGroupA(l, m))
+            a.createChildNode("I").setIntProperty("i", i);
+        SerializationNode& b = list.createChildNode("GroupB");
+        for (int i : f.getNeighborListGroupB(l, m))
+            b.createChildNode("I").setIntProperty("i", i);
+    }
+}
+
+void deserializeModule(MOLINKForce& f, const SerializationNode& node) {
+    const int m = f.addModule(node.getStringProperty("library"), node.getStringProperty("config"));
+    for (const SerializationNode& n : node.getChildNode("PerParticleParameters").getChildren())
+        f.addPerParticleParameter(n.getStringProperty("name"), m);
+    for (const SerializationNode& g : node.getChildNode("GlobalParameters").getChildren())
+        f.addGlobalParameter(g.getStringProperty("name"), g.getDoubleProperty("default"), m);
+    std::vector<double> p(f.getNumPerParticleParameters(m));
+    for (const SerializationNode& particle : node.getChildNode("Particles").getChildren()) {
+        for (size_t j = 0; j < p.size(); ++j)
+            p[j] = particle.getDoubleProperty("p" + std::to_string(j));
+        f.addParticle(p, m);
+    }
+    for (const SerializationNode& table : node.getChildNode("Tables").getChildren()) {
+        std::vector<int> shape;
+        for (const SerializationNode& d : table.getChildNode("Shape").getChildren())
+            shape.push_back(d.getIntProperty("n"));
+        std::vector<double> values;
+        for (const SerializationNode& v : table.getChildNode("Values").getChildren())
+            values.push_back(v.getDoubleProperty("v"));
+        f.setTableValues(f.addTable(table.getStringProperty("name"), shape, m), values, m);
+    }
+    for (const SerializationNode& list : node.getChildNode("NeighborLists").getChildren()) {
+        std::vector<int> a, b;
+        for (const SerializationNode& i : list.getChildNode("GroupA").getChildren())
+            a.push_back(i.getIntProperty("i"));
+        for (const SerializationNode& i : list.getChildNode("GroupB").getChildren())
+            b.push_back(i.getIntProperty("i"));
+        const int l = f.addNeighborList(list.getStringProperty("name"), a, b, list.getDoubleProperty("dMax"), m);
+        f.setNeighborListInitialCapacity(l, list.getIntProperty("capacity"), m);
+    }
+}
+
 class MOLINKForceProxy : public SerializationProxy {
 public:
     MOLINKForceProxy() : SerializationProxy("MOLINKForce") {
     }
 
     void serialize(const void* object, SerializationNode& node) const override {
-        node.setIntProperty("version", 1);
         const MOLINKForce& f = *reinterpret_cast<const MOLINKForce*>(object);
+        node.setIntProperty("version", f.getNumModules() > 1 ? 2 : 1);
         node.setStringProperty("backend", f.getBackend());
         node.setStringProperty("variant", f.getVariant());
         node.setStringProperty("moduleLibrary", f.getModuleLibrary());
@@ -79,11 +161,16 @@ public:
             for (int i : f.getNeighborListGroupB(l))
                 b.createChildNode("I").setIntProperty("i", i);
         }
+        if (f.getNumModules() > 1) {  // 版本 2
+            SerializationNode& mods = node.createChildNode("Modules");
+            for (int m = 1; m < f.getNumModules(); ++m)
+                serializeModule(f, m, mods.createChildNode("Module"));
+        }
     }
 
     void* deserialize(const SerializationNode& node) const override {
         const int version = node.getIntProperty("version");
-        if (version != 1)
+        if (version != 1 && version != 2)
             throw OpenMMException("MOLINKForce: unsupported serialization version " + std::to_string(version));
         MOLINKForce* f = new MOLINKForce(node.getStringProperty("backend"));
         try {
@@ -134,6 +221,9 @@ public:
                     f->setNeighborListInitialCapacity(l, list.getIntProperty("capacity"));
                 }
             }
+            if (version >= 2)
+                for (const SerializationNode& m : node.getChildNode("Modules").getChildren())
+                    deserializeModule(*f, m);
         }
         catch (...) {
             delete f;

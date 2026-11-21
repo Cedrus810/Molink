@@ -29,6 +29,7 @@
 #include "openmm/OpenMMException.h"
 #include "openmm/System.h"
 #include <cuda_runtime.h>
+#include <algorithm>
 #include <cstdio>
 #include <dlfcn.h>
 #include <string>
@@ -88,6 +89,35 @@ __global__ void scatterKernel(const int* __restrict__ atomIndex, const float* __
     }
 }
 
+// 多个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3 第 4 条): 每个模块的力分量各自按 2^32 定点截断(与 scatterKernel 同一写法),
+// 整数相加后每个分量只做一次原子加。整数加法满足结合律(模 2^64), 所以力缓冲的结果与每个模块单独一个 Force 逐位相同。
+// 能量: 第 0 行按模块顺序把各模块能量加进 energyBuffer[0](与分开 Force 时进同一个元素)。
+template <class EnergyT>
+__global__ void scatterMultiKernel(const int* __restrict__ atomIndex, const float* const* __restrict__ forces,
+                                   const double* const* __restrict__ energies, int numModules,
+                                   unsigned long long* __restrict__ forceBuffers, EnergyT* __restrict__ energyBuffer,
+                                   bool includeForces, bool includeEnergy, int padded, int numAtoms) {
+    for (int row = blockIdx.x * blockDim.x + threadIdx.x; row < numAtoms; row += blockDim.x * gridDim.x) {
+        if (includeEnergy && row == 0)
+            for (int m = 0; m < numModules; ++m)
+                atomicAdd(&energyBuffer[0], (EnergyT) energies[m][0]);
+        if (includeForces) {
+            const int sys = atomIndex[row];
+            unsigned long long sx = 0, sy = 0, sz = 0;
+            for (int m = 0; m < numModules; ++m) {
+                const float* f = forces[m];
+                const double fx = f[3 * sys], fy = f[3 * sys + 1], fz = f[3 * sys + 2];
+                sx += (unsigned long long) (long long) (fx * 0x100000000ull);
+                sy += (unsigned long long) (long long) (fy * 0x100000000ull);
+                sz += (unsigned long long) (long long) (fz * 0x100000000ull);
+            }
+            atomicAdd(&forceBuffers[row], sx);
+            atomicAdd(&forceBuffers[row + padded], sy);
+            atomicAdd(&forceBuffers[row + 2 * (long long) padded], sz);
+        }
+    }
+}
+
 // JSON 字符串字面量(名字里的引号、反斜杠、控制字符转义)。
 std::string jsonString(const std::string& v) {
     std::string out = "\"";
@@ -119,11 +149,13 @@ public:
     }
 
     ~AbiToolSCudaBackend() override {
-        // 公共层保证此时 OpenMM context 是当前 context(模块的设备内存属于它)。析构不抛异常。
-        if (module != nullptr && destroyFn != nullptr)
-            destroyFn(module);
-        if (handle != nullptr)
-            dlclose(handle);
+        // 公共层保证此时 OpenMM context 是当前 context(模块的设备内存属于它)。析构不抛异常。后建的先销毁。
+        for (auto it = mods.rbegin(); it != mods.rend(); ++it) {
+            if (it->module != nullptr && it->destroyFn != nullptr)
+                it->destroyFn(it->module);
+            if (it->handle != nullptr)
+                dlclose(it->handle);
+        }
     }
 
     bool usesOpenMMContext() const override {
@@ -135,46 +167,18 @@ public:
             throw OpenMMException("MOLINKForce: backend '" + name + "' has no minimum-image mode (" +
                                   (generic ? "C ABI modules get" : "Tool S uses") +
                                   " unwrapped coordinates); do not call setUsesPeriodicBoundaryConditions(true)");
-        const std::string& path = force.getModuleLibrary();
-        if (path.empty())
-            throw OpenMMException("MOLINKForce: backend '" + name + "' needs setModuleLibrary(<path to " +
-                                  (generic ? "the module .so" : "libmolink_tool_s_cuda.so") + ">)");
-        // RTLD_LOCAL: CPU / CUDA 两个变体导出同名符号, 不进全局符号表。
-        handle = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
-        if (handle == nullptr)
-            throw OpenMMException(std::string("MOLINKForce: cannot load module: ") + dlerror());
-        createFn = sym<decltype(createFn)>("molink_module_create");
-        destroyFn = sym<decltype(destroyFn)>("molink_module_destroy");
-        selectFn = sym<decltype(selectFn)>("molink_module_select_variant");
-        bindFn = sym<decltype(bindFn)>("molink_module_bind_buffers");
-        enqueueFn = sym<decltype(enqueueFn)>("molink_module_enqueue");
-        lastErrorFn = sym<decltype(lastErrorFn)>("molink_module_last_error");
-
-        // Tool S 不读 manifest; "abi.module" 交给模块 §2.4 的 create JSON(实例配置 + 参数名 + 原子数)。
-        manifest = generic ? molinkModuleCreateJson(force, system) : std::string();
-        molink_manifest_desc desc{};
-        desc.manifest_json = manifest.c_str();
-        desc.manifest_len = manifest.size();
-        desc.variant_id = "native_cuda";
-        desc.abi_version = MOLINK_ABI_VERSION;
-        if (createFn(&desc, &module) != MOLINK_OK || module == nullptr) {
-            module = nullptr;
-            // create 失败时没有模块句柄, last_error 用不了; 模块可另导出可选符号 molink_module_create_error()
-            // (返回本线程上次 create 失败的原因, 没有为 NULL; docs/ABI_MODULE_LOADER_DESIGN.md §2.5), 有就附上。
-            std::string reason;
-            auto createErrorFn = reinterpret_cast<const char* (*)()>(dlsym(handle, "molink_module_create_error"));
-            if (createErrorFn != nullptr && createErrorFn() != nullptr)
-                reason = std::string(": ") + createErrorFn();
-            throw OpenMMException("MOLINKForce: molink_module_create failed for " + path + reason);
-        }
-        check(selectFn(module, "native_cuda"), "select_variant(native_cuda)");
+        // 每个模块各自装载、create(docs/MULTI_MODULE_FORCE_DESIGN.md §3.1: 模块各拿自己的 create JSON)。Tool S 只有模块 0。
+        const int numModules = generic ? force.getNumModules() : 1;
+        mods.resize(numModules);
+        for (int m = 0; m < numModules; ++m)
+            loadModule(force, system, m);
         numAtoms = system.getNumParticles();
         if (generic)  // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md): 须在 OpenMM 的 NonbondedUtilities::initialize 之前注册, 这里赶得上
             neighbors.initialize(cu, force, system);
         unwrap = system.usesPeriodicBoundaryConditions();
     }
 
-    // 手写顺序: gather -> module -> scatter。
+    // 手写顺序: gather -> module(全部模块, 按模块下标) -> scatter。
     void launch(const Kokkos::Cuda* exec, const MolinkCudaBindings& b, bool includeForces, bool includeEnergy) override {
         for (int task = 0; task < 3; ++task)
             launchTask(task, exec, b, includeForces, includeEnergy);
@@ -194,7 +198,7 @@ public:
                 gather<MolinkFloat4>(cu, b.stream);
         }
         else if (task == 1)
-            enqueueModule(b);
+            enqueueModules(b);
         else if (task == 2) {
             if (cu.getEnergyBuffer().getElementSize() == (int) sizeof(double))
                 scatter<double>(cu, b.stream, includeForces, includeEnergy);
@@ -206,13 +210,83 @@ public:
     }
 
 private:
+    // 一个装载的模块: 库句柄、函数、实例, 以及它自己的力与能量缓冲(模块写满, scatter 读)。
+    struct Loaded {
+        std::string path;
+        std::string manifest;  // create 时交给模块; 保留到析构
+        void* handle = nullptr;
+        molink_module* module = nullptr;
+        molink_status (*destroyFn)(molink_module*) = nullptr;
+        molink_status (*bindFn)(molink_module*, const molink_buffer_map*) = nullptr;
+        molink_status (*enqueueFn)(molink_module*, molink_stream, const molink_event*, size_t, molink_event*) = nullptr;
+        const char* (*lastErrorFn)(const molink_module*) = nullptr;
+        int numLists = 0;  // 本模块声明的邻居表数
+        CudaArray forces, energy;
+    };
+
+    // 模块下标(报错用): 只有一个模块时不写, 与以前的报错文字相同。
+    std::string moduleLabel(int m) const {
+        return mods.size() > 1 ? " module " + std::to_string(m) : std::string();
+    }
+
+    void loadModule(const MOLINKForce& force, const System& system, int m) {
+        Loaded& L = mods[m];
+        L.path = force.getModuleLibrary(m);
+        if (L.path.empty())
+            throw OpenMMException("MOLINKForce: backend '" + name + "' needs setModuleLibrary(<path to " +
+                                  (generic ? "the module .so" : "libmolink_tool_s_cuda.so") + ">)");
+        // RTLD_LOCAL: CPU / CUDA 两个变体导出同名符号, 不进全局符号表。同一个库装两次得到同一个句柄(引用计数), 各自 dlclose。
+        L.handle = dlopen(L.path.c_str(), RTLD_NOW | RTLD_LOCAL);
+        if (L.handle == nullptr)
+            throw OpenMMException(std::string("MOLINKForce: cannot load module: ") + dlerror());
+        auto createFn = sym<molink_status (*)(const molink_manifest_desc*, molink_module**)>(L.handle, "molink_module_create");
+        L.destroyFn = sym<decltype(L.destroyFn)>(L.handle, "molink_module_destroy");
+        auto selectFn = sym<molink_status (*)(molink_module*, const char*)>(L.handle, "molink_module_select_variant");
+        L.bindFn = sym<decltype(L.bindFn)>(L.handle, "molink_module_bind_buffers");
+        L.enqueueFn = sym<decltype(L.enqueueFn)>(L.handle, "molink_module_enqueue");
+        L.lastErrorFn = sym<decltype(L.lastErrorFn)>(L.handle, "molink_module_last_error");
+        // Tool S 不读 manifest; "abi.module" 交给模块 §2.4 的 create JSON(实例配置 + 参数名 + 原子数), 每个模块只含自己的。
+        L.manifest = generic ? molinkModuleCreateJson(force, system, m) : std::string();
+        L.numLists = generic ? force.getNumNeighborLists(m) : 0;
+        molink_manifest_desc desc{};
+        desc.manifest_json = L.manifest.c_str();
+        desc.manifest_len = L.manifest.size();
+        desc.variant_id = "native_cuda";
+        desc.abi_version = MOLINK_ABI_VERSION;
+        if (createFn(&desc, &L.module) != MOLINK_OK || L.module == nullptr) {
+            L.module = nullptr;
+            // create 失败时没有模块句柄, last_error 用不了; 模块可另导出可选符号 molink_module_create_error()
+            // (返回本线程上次 create 失败的原因, 没有为 NULL; docs/ABI_MODULE_LOADER_DESIGN.md §2.5), 有就附上。
+            // 必须紧接着这次 create 读: 下一个模块的 create 会清掉它(docs/MULTI_MODULE_FORCE_DESIGN.md §6)。
+            std::string reason;
+            auto createErrorFn = reinterpret_cast<const char* (*)()>(dlsym(L.handle, "molink_module_create_error"));
+            if (createErrorFn != nullptr && createErrorFn() != nullptr)
+                reason = std::string(": ") + createErrorFn();
+            throw OpenMMException("MOLINKForce: molink_module_create failed for " + L.path + moduleLabel(m) + reason);
+        }
+        check(m, selectFn(L.module, "native_cuda"), "select_variant(native_cuda)");
+    }
+
     // 缓冲在第一次力评估时分配(此时 OpenMM context 是当前 context, CudaArray 属于它)。
     void ensureBuffers(CudaContext& cu) {
         if (pos.isInitialized())
             return;
         pos.initialize<float>(cu, 3 * (size_t) numAtoms, "molinkToolSPos");
-        forces.initialize<float>(cu, 3 * (size_t) numAtoms, "molinkToolSForces");
-        energy.initialize<double>(cu, 1, "molinkToolSEnergy");
+        for (Loaded& L : mods) {
+            L.forces.initialize<float>(cu, 3 * (size_t) numAtoms, "molinkToolSForces");
+            L.energy.initialize<double>(cu, 1, "molinkToolSEnergy");
+        }
+        if (mods.size() > 1) {
+            std::vector<unsigned long long> f, e;
+            for (Loaded& L : mods) {
+                f.push_back((unsigned long long) (size_t) molinkDevPtr(L.forces));
+                e.push_back((unsigned long long) (size_t) molinkDevPtr(L.energy));
+            }
+            forcePtrs.initialize<unsigned long long>(cu, f.size(), "molinkModuleForcePtrs");
+            energyPtrs.initialize<unsigned long long>(cu, e.size(), "molinkModuleEnergyPtrs");
+            forcePtrs.upload(f);
+            energyPtrs.upload(e);
+        }
         if (unwrap) {
             hostCellOffsets.assign(cu.getPosCellOffsets().size(), mm_int4(0, 0, 0, 0));
             cellOffsets.initialize<mm_int4>(cu, hostCellOffsets.size(), "molinkToolSCellOffsets");
@@ -220,71 +294,83 @@ private:
         }
     }
 
-    void enqueueModule(const MolinkCudaBindings& b) {
-        if (generic) {
+    void enqueueModules(const MolinkCudaBindings& b) {
+        if (!generic) {
+            Loaded& L = mods[0];
+            molink_buffer_slot slots[4] = {
+                {"positions", molinkDevPtr(pos), (size_t) pos.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ},
+                {"ref_positions", molinkDevPtr(b.params), (size_t) b.params.getSize() * sizeof(double),
+                 MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ},
+                {"forces_s", molinkDevPtr(L.forces), (size_t) L.forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE},
+                {"energy_s", molinkDevPtr(L.energy), sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE},
+            };
+            molink_buffer_map map{slots, 4};
+            check(0, L.bindFn(L.module, &map), "bind_buffers");
+            check(0, L.enqueueFn(L.module, (molink_stream) b.stream, nullptr, 0, nullptr), "enqueue");
+            return;
+        }
+        if (b.layout == nullptr || (int) b.layout->numParams.size() != (int) mods.size())
+            throw OpenMMException("MOLINKForce: abi.module: module layout missing or inconsistent (internal error)");
+        const MolinkModuleLayout& lay = *b.layout;
+        if (unwrap) {
+            Vec3 va, vb, vc;
+            b.cu.getPeriodicBoxVectors(va, vb, vc);
+            for (int d = 0; d < 3; ++d) {
+                hostBox[d] = va[d];
+                hostBox[3 + d] = vb[d];
+                hostBox[6 + d] = vc[d];
+            }
+        }
+        // 每次都从 OpenMM 当前的邻居表转换(不缓存, 设计稿 §2.2), 整个 Force 一次, 排在模块之前、同一条 stream。
+        if (neighbors.active())
+            neighbors.build(b.cu, b.stream);
+        for (int m = 0; m < (int) mods.size(); ++m) {
+            Loaded& L = mods[m];
             // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3): positions / forces / energy 总是绑定;
             // globals(host, 本次力评估时的 Context 参数值)、particle_params(device, N x P, system 序)、
-            // box(host, 当前盒矢量 a, b, c)、tables(device, 全部表首尾相接, §2.9)按实例绑定。
+            // box(host, 当前盒矢量 a, b, c)、tables(device, 本模块的表首尾相接, §2.9)、邻居表按模块的声明绑定。
+            // 多模块时 positions 共用一份, 其余是本模块自己那一段(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3)。
             molink_buffer_slot slots[9];
             size_t n = 0;
             slots[n++] = {"positions", molinkDevPtr(pos), (size_t) pos.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-            slots[n++] = {"forces", molinkDevPtr(forces), (size_t) forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
-            slots[n++] = {"energy", molinkDevPtr(energy), sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
-            if (b.numGlobals > 0)
-                slots[n++] = {"globals", (void*) b.globals, (size_t) b.numGlobals * sizeof(double), MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
-            if (b.numParams > 0)
-                slots[n++] = {"particle_params", molinkDevPtr(b.params), (size_t) numAtoms * b.numParams * sizeof(double),
-                              MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-            if (unwrap) {
-                Vec3 va, vb, vc;
-                b.cu.getPeriodicBoxVectors(va, vb, vc);
-                for (int d = 0; d < 3; ++d) {
-                    hostBox[d] = va[d];
-                    hostBox[3 + d] = vb[d];
-                    hostBox[6 + d] = vc[d];
-                }
+            slots[n++] = {"forces", molinkDevPtr(L.forces), (size_t) L.forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE,
+                          MOLINK_ACCESS_WRITE};
+            slots[n++] = {"energy", molinkDevPtr(L.energy), sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            if (lay.numGlobals[m] > 0)
+                slots[n++] = {"globals", (void*) (b.globals + lay.globalOffset[m]), (size_t) lay.numGlobals[m] * sizeof(double),
+                              MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
+            if (lay.numParams[m] > 0)
+                slots[n++] = {"particle_params", (void*) ((double*) molinkDevPtr(b.params) + lay.paramOffset[m]),
+                              (size_t) numAtoms * lay.numParams[m] * sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+            if (unwrap)
                 slots[n++] = {"box", hostBox, sizeof(hostBox), MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
-            }
-            if (b.numTableValues > 0)
-                slots[n++] = {"tables", molinkDevPtr(b.tables), b.numTableValues * sizeof(double), MOLINK_LOC_DEVICE,
-                              MOLINK_ACCESS_READ};
-            if (neighbors.active()) {
-                // 每次都从 OpenMM 当前的邻居表转换(不缓存, 设计稿 §2.2), 排在模块之前、同一条 stream。
-                neighbors.build(b.cu, b.stream);
+            if (lay.numTableValues[m] > 0)
+                slots[n++] = {"tables", (void*) ((double*) molinkDevPtr(b.tables) + lay.tableOffset[m]),
+                              lay.numTableValues[m] * sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
+            if (L.numLists > 0) {
                 slots[n++] = {"neighbor_pairs", neighbors.pairsPointer(), neighbors.pairsBytes(), MOLINK_LOC_DEVICE,
                               MOLINK_ACCESS_READ};
-                slots[n++] = {"neighbor_counts", neighbors.countsPointer(), neighbors.countsBytes(), MOLINK_LOC_DEVICE,
+                slots[n++] = {"neighbor_counts", neighbors.countsPointer(m), neighbors.countsBytes(m), MOLINK_LOC_DEVICE,
                               MOLINK_ACCESS_READ};
             }
             molink_buffer_map map{slots, n};
-            check(bindFn(module, &map), "bind_buffers");
-            check(enqueueFn(module, (molink_stream) b.stream, nullptr, 0, nullptr), "enqueue");
-            return;
+            check(m, L.bindFn(L.module, &map), "bind_buffers");
+            check(m, L.enqueueFn(L.module, (molink_stream) b.stream, nullptr, 0, nullptr), "enqueue");
         }
-        molink_buffer_slot slots[4] = {
-            {"positions", molinkDevPtr(pos), (size_t) pos.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ},
-            {"ref_positions", molinkDevPtr(b.params), (size_t) b.params.getSize() * sizeof(double),
-             MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ},
-            {"forces_s", molinkDevPtr(forces), (size_t) forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE},
-            {"energy_s", molinkDevPtr(energy), sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE},
-        };
-        molink_buffer_map map{slots, 4};
-        check(bindFn(module, &map), "bind_buffers");
-        check(enqueueFn(module, (molink_stream) b.stream, nullptr, 0, nullptr), "enqueue");
     }
 
     template <class F>
-    F sym(const char* name) {
+    static F sym(void* handle, const char* name) {
         void* p = dlsym(handle, name);
         if (p == nullptr)
             throw OpenMMException(std::string("MOLINKForce: module lacks symbol ") + name);
         return reinterpret_cast<F>(p);
     }
 
-    void check(molink_status s, const char* what) {
+    void check(int m, molink_status s, const char* what) {
         if (s != MOLINK_OK)
-            throw OpenMMException("MOLINKForce: " + name + " " + what + " failed (status " +
-                                  std::to_string((int) s) + "): " + lastErrorFn(module));
+            throw OpenMMException("MOLINKForce: " + name + moduleLabel(m) + " " + what + " failed (status " +
+                                  std::to_string((int) s) + "): " + mods[m].lastErrorFn(mods[m].module));
     }
 
     // 宿主侧 posCellOffsets 与上次上传的副本不同才上传。
@@ -328,66 +414,96 @@ private:
 
     template <class EnergyT>
     void scatter(CudaContext& cu, cudaStream_t stream, bool includeForces, bool includeEnergy) {
-        scatterKernel<EnergyT><<<blocks(), kThreads, 0, stream>>>(
-            (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float*) molinkDevPtr(forces),
-            (const double*) molinkDevPtr(energy), (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()),
-            (EnergyT*) molinkDevPtr(cu.getEnergyBuffer()), includeForces, includeEnergy, cu.getPaddedNumAtoms(),
-            numAtoms);
+        if (mods.size() == 1)  // 只有一个模块: 与以前同一个 kernel
+            scatterKernel<EnergyT><<<blocks(), kThreads, 0, stream>>>(
+                (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float*) molinkDevPtr(mods[0].forces),
+                (const double*) molinkDevPtr(mods[0].energy), (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()),
+                (EnergyT*) molinkDevPtr(cu.getEnergyBuffer()), includeForces, includeEnergy, cu.getPaddedNumAtoms(),
+                numAtoms);
+        else
+            scatterMultiKernel<EnergyT><<<blocks(), kThreads, 0, stream>>>(
+                (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float* const*) molinkDevPtr(forcePtrs),
+                (const double* const*) molinkDevPtr(energyPtrs), (int) mods.size(),
+                (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()), (EnergyT*) molinkDevPtr(cu.getEnergyBuffer()),
+                includeForces, includeEnergy, cu.getPaddedNumAtoms(), numAtoms);
         checkLaunch("scatter");
     }
 
     const bool generic;
     const std::string name;
-    std::string manifest;  // create 时交给模块; 保留到析构
     double hostBox[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};  // "box" 槽: 每次 enqueue 前填当前盒矢量
-    void* handle = nullptr;
-    molink_module* module = nullptr;
-    molink_status (*createFn)(const molink_manifest_desc*, molink_module**) = nullptr;
-    molink_status (*destroyFn)(molink_module*) = nullptr;
-    molink_status (*selectFn)(molink_module*, const char*) = nullptr;
-    molink_status (*bindFn)(molink_module*, const molink_buffer_map*) = nullptr;
-    molink_status (*enqueueFn)(molink_module*, molink_stream, const molink_event*, size_t, molink_event*) = nullptr;
-    const char* (*lastErrorFn)(const molink_module*) = nullptr;
+    std::vector<Loaded> mods;
     int numAtoms = 0;
     bool unwrap = false;  // System 是周期体系: gather 还原 posCellOffsets 的平移
-    CudaArray pos, forces, energy, cellOffsets;
+    CudaArray pos, cellOffsets;
+    CudaArray forcePtrs, energyPtrs;  // 多模块时: 各模块力 / 能量缓冲的设备指针(scatterMultiKernel 读)
     MolinkNeighborPairs neighbors;  // 只有 "abi.module" 且声明了邻居表时 active
     std::vector<mm_int4> hostCellOffsets;  // 上次上传的内容
 };
 
 } // namespace
 
+// 各模块在公共层共享数组里的布局(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3)。模块 0 在最前, 块大小沿用以前的公式。
+MolinkModuleLayout OpenMM::molinkModuleLayout(const MOLINKForce& force, int numAtoms) {
+    MolinkModuleLayout lay;
+    size_t params = 0, tables = 0;
+    int globals = 0;
+    for (int m = 0; m < force.getNumModules(); ++m) {
+        const int p = force.getNumPerParticleParameters(m);
+        lay.numParams.push_back(p);
+        lay.paramOffset.push_back(params);
+        params += m == 0 ? (size_t) std::max(p, 1) * std::max(numAtoms, 1) : (size_t) p * numAtoms;
+        size_t t = 0;
+        for (int k = 0; k < force.getNumTables(m); ++k) {
+            size_t size = 1;
+            for (int n : force.getTableShape(k, m))
+                size *= (size_t) n;
+            t += size;
+        }
+        lay.numTableValues.push_back(t);
+        lay.tableOffset.push_back(tables);
+        tables += t;
+        lay.numGlobals.push_back(force.getNumGlobalParameters(m));
+        lay.globalOffset.push_back(globals);
+        globals += force.getNumGlobalParameters(m);
+    }
+    lay.totalParams = params;
+    lay.totalTables = tables;
+    return lay;
+}
+
 // "abi.module" 在 create 时交给模块的 JSON(docs/ABI_MODULE_LOADER_DESIGN.md §2.4)。config 原样嵌入, runtime 不解析。
-std::string OpenMM::molinkModuleCreateJson(const MOLINKForce& force, const System& system) {
+// 多模块时每个模块只拿到自己的 globals / per_particle / tables / neighbor_lists / config(docs/MULTI_MODULE_FORCE_DESIGN.md §3.1)。
+std::string OpenMM::molinkModuleCreateJson(const MOLINKForce& force, const System& system, int module) {
     std::string globals, perParticle;
-    for (int i = 0; i < force.getNumGlobalParameters(); ++i)
-        globals += (i ? ", " : "") + jsonString(force.getGlobalParameterName(i));
-    for (int i = 0; i < force.getNumPerParticleParameters(); ++i)
-        perParticle += (i ? ", " : "") + jsonString(force.getPerParticleParameterName(i));
-    // 表(§2.9): 名字、形状、在 "tables" 缓冲里的起点(以 double 计)。
+    for (int i = 0; i < force.getNumGlobalParameters(module); ++i)
+        globals += (i ? ", " : "") + jsonString(force.getGlobalParameterName(i, module));
+    for (int i = 0; i < force.getNumPerParticleParameters(module); ++i)
+        perParticle += (i ? ", " : "") + jsonString(force.getPerParticleParameterName(i, module));
+    // 表(§2.9): 名字、形状、在本模块 "tables" 缓冲里的起点(以 double 计)。
     std::string tables;
     size_t offset = 0;
-    for (int t = 0; t < force.getNumTables(); ++t) {
+    for (int t = 0; t < force.getNumTables(module); ++t) {
         std::string shape;
         size_t size = 1;
-        for (int n : force.getTableShape(t)) {
+        for (int n : force.getTableShape(t, module)) {
             shape += (shape.empty() ? "" : ", ") + std::to_string(n);
             size *= (size_t) n;
         }
-        tables += (t ? ", " : "") + std::string("{\"name\": ") + jsonString(force.getTableName(t)) + ", \"shape\": [" +
+        tables += (t ? ", " : "") + std::string("{\"name\": ") + jsonString(force.getTableName(t, module)) + ", \"shape\": [" +
                   shape + "], \"offset\": " + std::to_string(offset) + "}";
         offset += size;
     }
-    // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.3): 名字、两组大小、d_max; 对在缓冲里的位置每次经 neighbor_counts 给出。
+    // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.3): 名字、两组大小、本模块声明的 d_max; 对在缓冲里的位置每次经 neighbor_counts 给出。
     std::string lists;
-    for (int l = 0; l < force.getNumNeighborLists(); ++l) {
+    for (int l = 0; l < force.getNumNeighborLists(module); ++l) {
         char dmax[32];
-        std::snprintf(dmax, sizeof(dmax), "%.17g", force.getNeighborListCutoff(l));
-        lists += (l ? ", " : "") + std::string("{\"name\": ") + jsonString(force.getNeighborListName(l)) +
-                 ", \"n_a\": " + std::to_string(force.getNeighborListGroupA(l).size()) +
-                 ", \"n_b\": " + std::to_string(force.getNeighborListGroupB(l).size()) + ", \"d_max\": " + dmax + "}";
+        std::snprintf(dmax, sizeof(dmax), "%.17g", force.getNeighborListCutoff(l, module));
+        lists += (l ? ", " : "") + std::string("{\"name\": ") + jsonString(force.getNeighborListName(l, module)) +
+                 ", \"n_a\": " + std::to_string(force.getNeighborListGroupA(l, module).size()) +
+                 ", \"n_b\": " + std::to_string(force.getNeighborListGroupB(l, module).size()) + ", \"d_max\": " + dmax + "}";
     }
-    const std::string& config = force.getModuleConfig();
+    const std::string& config = force.getModuleConfig(module);
     return "{\"molink_abi_module\": 1, \"n_atoms\": " + std::to_string(system.getNumParticles()) +
            ", \"periodic\": " + (system.usesPeriodicBoundaryConditions() ? "true" : "false") +
            ", \"globals\": [" + globals + "], \"per_particle\": [" + perParticle + "], \"tables\": [" + tables +

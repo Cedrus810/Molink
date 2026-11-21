@@ -100,26 +100,23 @@ void CudaCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
     globalValues.clear();
     for (const MOLINKGlobalSlot& slot : MOLINKForce::getBackendGlobalSlots(force.getBackend()))
         globalValues.push_back(slot.defaultValue);
+    // 全部模块的全局参数首尾相接, 模块 0 在前(只有模块 0 时与以前相同)。
     globalNames.clear();
-    for (int i = 0; i < force.getNumGlobalParameters(); ++i)
-        globalNames.push_back(force.getGlobalParameterName(i));
+    for (int m = 0; m < force.getNumModules(); ++m)
+        for (int i = 0; i < force.getNumGlobalParameters(m); ++i)
+            globalNames.push_back(force.getGlobalParameterName(i, m));
     if (globalValues.size() < globalNames.size())  // 槽数不限的后端("abi.module"): 槽 = 绑定的参数
         globalValues.resize(globalNames.size(), 0.0);
     backend = createMolinkCudaBackend(force.getBackend(), force.getVariant());
-    // 无每粒子参数的后端("abi.module")也分配 1 列, 免得 CudaArray 大小为 0。
-    const size_t paramSize = (size_t) std::max(numParams, 1) * std::max(numAtoms, 1);
+    // 无每粒子参数的后端("abi.module")也给模块 0 分配 1 列, 免得 CudaArray 大小为 0; 其他模块的块接在后面。
+    layout = molinkModuleLayout(force, numAtoms);
+    const size_t paramSize = layout.totalParams;
     {
         ContextSelector selector(cu);
         params.initialize<double>(cu, paramSize, "molinkForceParams");
     }
     hostParams.assign(paramSize, 0.0);
-    numTableValues = 0;
-    for (int t = 0; t < force.getNumTables(); ++t) {
-        size_t size = 1;
-        for (int n : force.getTableShape(t))
-            size *= (size_t) n;
-        numTableValues += size;
-    }
+    numTableValues = layout.totalTables;
     {
         ContextSelector selector(cu);
         tables.initialize<double>(cu, std::max(numTableValues, (size_t) 1), "molinkForceTables");
@@ -157,23 +154,39 @@ void CudaCalcMOLINKForceKernel::uploadParameters(const MOLINKForce& force, int f
         force.getParticleParameters(i, p);
         std::copy(p.begin(), p.end(), hostParams.begin() + (size_t) i * numParams);
     }
-    // 表整体上传(docs/ABI_MODULE_LOADER_DESIGN.md §2.9)。建 Context 之后只能改值: 表的个数或形状变了就报错。
-    size_t declared = 0;
-    for (int t = 0; t < force.getNumTables(); ++t) {
-        size_t size = 1;
-        for (int n : force.getTableShape(t))
-            size *= (size_t) n;
-        declared += size;
+    // 其他模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3): 每次全部粒子。建 Context 之后不能增减模块、改参数个数。
+    if (force.getNumModules() != (int) layout.numParams.size())
+        throw OpenMMException("MOLINKForce: modules were added after the Context was created");
+    for (int m = 1; m < force.getNumModules(); ++m) {
+        const int pm = layout.numParams[m];
+        if (force.getNumPerParticleParameters(m) != pm)
+            throw OpenMMException("MOLINKForce: per-particle parameters of module " + std::to_string(m) +
+                                  " were added after the Context was created");
+        for (int i = 0; i < force.getNumParticles(m) && i < numAtoms; ++i) {
+            force.getParticleParameters(i, p, m);
+            std::copy(p.begin(), p.end(), hostParams.begin() + layout.paramOffset[m] + (size_t) i * pm);
+        }
     }
+    // 表整体上传(docs/ABI_MODULE_LOADER_DESIGN.md §2.9), 全部模块首尾相接。建 Context 之后只能改值: 表的个数或形状变了就报错。
+    size_t declared = 0;
+    for (int m = 0; m < force.getNumModules(); ++m)
+        for (int t = 0; t < force.getNumTables(m); ++t) {
+            size_t size = 1;
+            for (int n : force.getTableShape(t, m))
+                size *= (size_t) n;
+            declared += size;
+        }
     if (declared != numTableValues)
         throw OpenMMException("MOLINKForce: tables were added or reshaped after the Context was created "
                               "(only their values can be updated)");
     std::vector<double> values;
-    for (int t = 0, offset = 0; t < force.getNumTables(); ++t) {
-        force.getTableValues(t, values);
-        std::copy(values.begin(), values.end(), hostTables.begin() + offset);
-        offset += (int) values.size();
-    }
+    size_t offset = 0;
+    for (int m = 0; m < force.getNumModules(); ++m)
+        for (int t = 0; t < force.getNumTables(m); ++t) {
+            force.getTableValues(t, values, m);
+            std::copy(values.begin(), values.end(), hostTables.begin() + offset);
+            offset += values.size();
+        }
     if (kokkosStream != nullptr) {
         // 上传是 OpenMM context 里的同步拷贝, 不与 Kokkos stream 排序: 先等在途的 Kokkos kernel 读完旧参数。
         // (OpenMM context 后端的 kernel 在 OpenMM stream 上, 与上传天然同序。)
@@ -207,7 +220,7 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
         // 直接排在 OpenMM 当前 stream 上: 与 OpenMM 自己的 kernel 天然同序, 不桥接、不切换 context。
         ContextSelector selector(cu);
         MolinkCudaBindings bindings{cu, params, numParams, box, periodic, (cudaStream_t) cu.getCurrentStream(),
-                                    globalValues.data(), (int) globalValues.size(), tables, numTableValues};
+                                    globalValues.data(), (int) globalValues.size(), tables, numTableValues, &layout};
         if (taskOrder.empty())
             backend->launch(exec.get(), bindings, includeForces, includeEnergy);
         else
@@ -225,7 +238,7 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
     checkRt(cudaSetDevice(cu.getDeviceIndex()), "cudaSetDevice");
     checkRt(cudaStreamWaitEvent(kokkosStream, (cudaEvent_t) ommEvent, 0), "cudaStreamWaitEvent");
     MolinkCudaBindings bindings{cu, params, numParams, box, periodic, kokkosStream, globalValues.data(),
-                                (int) globalValues.size(), tables, numTableValues};
+                                (int) globalValues.size(), tables, numTableValues, &layout};
     if (taskOrder.empty())
         backend->launch(exec.get(), bindings, includeForces, includeEnergy);
     else
