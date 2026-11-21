@@ -1,0 +1,7 @@
+2026-11-20T18:26:20+09:00
+fulda
+ 18:26:21 up 44 days,  2:56,  4 users,  load average: 8.92, 8.93, 8.67
+NVIDIA GeForce RTX 5090, 615.71.09, 0 %, 12167 MiB
+python=/home/canna/miniforge3/envs/openmm_dev/bin/python
+[2026-11-20T18:28:00+09:00] test_force_region done (rc=0)
+[2026-11-20T18:29:14+09:00] seam done (rc=1)

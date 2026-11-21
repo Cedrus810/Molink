@@ -155,6 +155,13 @@ int kc_exec_run(void** slots, int nslots, const kc_launch* boot, int nboot,
                 int trace_steps, float* timeline_ms, long* sync_count,
                 double* step_wall_ms, int graph_mode, double* graph_info);
 
+/* ABI 11(M-D,docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md §3.2):把发射表在 stream 上按序发射一遍——
+ * 不循环、不对换槽、不同步 host(与单算子函数同一约定,本文件头)。供 abi.module 包装在 OpenMM 给的
+ * stream 上执行"力区域计划"(lower() 的 boot 力块 + energy_reduce;runtime/force_region.py)。
+ * stream 为 NULL = 默认流;返回后 kc_stream() 恢复调用前的值。槽号越界或某条发射出错即停,返回该错误码。 */
+int kc_exec_forces(void* const* slots, int nslots, const kc_launch* launches, int nlaunch,
+                   void* stream);
+
 #ifdef __cplusplus
 }
 #endif

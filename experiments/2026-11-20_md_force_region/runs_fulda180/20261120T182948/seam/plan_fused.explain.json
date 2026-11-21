@@ -1,0 +1,132 @@
+{
+ "operators": [
+  {
+   "id": "op-0000",
+   "name": "cvd0",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0001",
+   "name": "cvd1",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0002",
+   "name": "cvd2",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0003",
+   "name": "cvd3",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0004",
+   "name": "cvd4",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0005",
+   "name": "cvd5",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0006",
+   "name": "cvd6",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0007",
+   "name": "cvd7",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0008",
+   "name": "cvc0",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0009",
+   "name": "cvc1",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0010",
+   "name": "cvc2",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0011",
+   "name": "cvc3",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0012",
+   "name": "cvc4",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0013",
+   "name": "cvc5",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0014",
+   "name": "cvc6",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0015",
+   "name": "cvc7",
+   "type": "cv_contact_bias"
+  }
+ ],
+ "skipped_observers": [],
+ "fusion": {
+  "accepted": [
+   {
+    "id": "fg-000",
+    "kind": "batch",
+    "members": [
+     "op-0000",
+     "op-0001",
+     "op-0002",
+     "op-0003",
+     "op-0004",
+     "op-0005",
+     "op-0006",
+     "op-0007"
+    ],
+    "lowering": "kc_tpl_distance_batch"
+   },
+   {
+    "id": "fg-001",
+    "kind": "batch",
+    "members": [
+     "op-0008",
+     "op-0009",
+     "op-0010",
+     "op-0011",
+     "op-0012",
+     "op-0013",
+     "op-0014",
+     "op-0015"
+    ],
+    "lowering": "kc_tpl_contact_batch"
+   },
+   {
+    "id": "fg-002",
+    "kind": "chain",
+    "members": [
+     "op-0016",
+     "op-0017"
+    ],
+    "lowering": "kc_tpl_kick_drift"
+   }
+  ],
+  "rejected": [],
+  "not_lowerable": []
+ },
+ "launches": 4,
+ "kernels_per_region": 6
+}

@@ -1,0 +1,4 @@
+2026-11-20T18:56:05+09:00
+fulda
+ 18:56:05 up 44 days,  3:25,  2 users,  load average: 1.26, 6.95, 7.37
+NVIDIA GeForce RTX 5090, 615.71.09, 0 %, 2 MiB

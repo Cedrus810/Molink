@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 ARCHS = (75, 86, 89, 120)
-ABI_VERSION = 10  # …5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6)
+ABI_VERSION = 11  # …5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D)
 
 # 每条逻辑发射实际起的 kernel 数(含内部固定顺序归约;批次 6 报 launch 数用)
 KERNELS_PER_LAUNCH = {
@@ -102,6 +102,7 @@ _SIGS = {
     "kc_microbench": [_I, _L, _I, C.POINTER(C.c_double)],
     "kc_exec_run": [_P, _I, _P, _I, _P, _I, _P, _I, _I, _I, _P, _I, _P, _P, _P, _I,
                     _P, _P, _P, _I, _P],
+    "kc_exec_forces": [_P, _I, _P, _I, _P],  # ABI 11(M-D)
 }
 
 

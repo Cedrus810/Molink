@@ -327,3 +327,25 @@ extern "C" int kc_exec_run(void** slots, int nslots, const kc_launch* boot, int 
     for (int i = 0; i < nslots; ++i) slots[i] = sl[i];  // 回写最终槽映射(取末态用)
     return KC_OK;
 }
+
+// ---------------------------------------------------------------- ABI 11:力区域计划(M-D)
+// 发射表按序在给定 stream 上发射一遍;不循环、不对换槽、不同步(kc_api.h)。
+extern "C" int kc_exec_forces(void* const* slots, int nslots, const kc_launch* launches, int nlaunch,
+                              void* stream) {
+    if (nslots < 0 || nlaunch < 0 || (nlaunch > 0 && !launches) || (nslots > 0 && !slots))
+        return kc_set_error(KC_ERR_ARG, "kc_exec_forces: 参数非法");
+    const cudaStream_t saved = kc_stream();
+    kc_set_stream(static_cast<cudaStream_t>(stream));
+    int rc = KC_OK;
+    for (int i = 0; i < nlaunch && rc == KC_OK; ++i) {
+        for (int k = 0; k < 12; ++k)
+            if (launches[i].slots[k] >= nslots) {
+                rc = kc_set_error(KC_ERR_ARG, "kc_exec_forces: 槽号越界");
+                break;
+            }
+        if (rc == KC_OK)
+            rc = launch(launches[i], slots);
+    }
+    kc_set_stream(saved);
+    return rc;
+}
