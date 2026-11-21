@@ -1,6 +1,6 @@
 # MOLINK 文档索引(2026-11-16 按代码核实后重写;2026-11-18 更新)
 
-> 现状只看:`CLAUDE.md` → 本文 → 当前交接 `docs/HANDOFF_2026-11-18.md`。
+> 现状只看:`CLAUDE.md` → 本文 → 当前交接 `docs/HANDOFF_2026-11-20.md`。
 > **`docs/archive/` 已封存:不读、不当现状**(用户 2026-11-16:"你直接锁上 再也不读  好多历史玩意儿";"完全清理")。
 > "代码"列是 2026-11-16 逐项核实的结果(看的是代码,不是文档)。
 
@@ -8,7 +8,7 @@
 
 | 部分 | 管什么 | 代码 |
 |---|---|---|
-| MOLINK(核心底座) | 模块接入、调度、进程与资源、契约、通用作业 runtime | `molink/`(manifest v0.1+v0.2 分发、ir、legality、scheduler、cache、cli、`observer/`、`runtime/`:R1/R2 从 openmm-ES 提取的段循环/worker/消息层/联合 checkpoint,出处见 `molink/runtime/EXTRACTION.md`);`projects/openmm-kokkos/src/`(`MOLINKForce`、`abi.module`、NeighborPairs);`adapters/`、`sdk/` |
+| MOLINK(核心底座) | 模块接入、调度、进程与资源、契约、通用作业 runtime | `molink/`(manifest v0.1+v0.2 分发、ir、legality、scheduler、cache、cli、`observer/`、`forces/`(`openmm_force` 适配器,2026-11-19)、`runtime/`:R1/R2 从 openmm-ES 提取的段循环/worker/消息层/联合 checkpoint,出处见 `molink/runtime/EXTRACTION.md`);`projects/openmm-kokkos/src/`(`MOLINKForce`、`abi.module`、NeighborPairs);`adapters/`、`sdk/` |
 | HamiltonianIR | 物理语义、组合是否合理、插件准入 | `physics/hamiltonianir/` |
 | KERNELCRAFT | step 内在 GPU 上怎么合 | `compiler/kernelcraft/`(ABI 10) |
 
@@ -35,7 +35,9 @@ KERNELCRAFT 各批证据:`experiments/2026-11-1{3,4,5}_kernelcraft_*/RESULTS.md`
 | `docs/CONTRACT_v0.3_DRAFT.md` | 契约 v0.3 设备层字段 | 无 |
 | `docs/CONTRACT_v0.3_ES_DRAFT.md`、`docs/OPENMM_ES_REQUIREMENTS.md` | openmm-ES 走 `periodic_update` 的契约补洞与需求 | 部分实现(2026-11-18 R1/R2/R4:`periodic_update` 校验 + 段循环/联合 checkpoint 运行时在 `molink/runtime/`,`molink run` 可执行;v0.3 草案的 `openmm` 顶层块 / `commit_lag_steps` / `context_owner` 等仍未实现) |
 | `docs/RUNTIME_DESIGN.md` | 通用作业 runtime(段循环、联合 checkpoint) | **R1/R2/R4 已做(2026-11-18)**:`molink/runtime/`(提取不重写,出处与 sha256 见 `molink/runtime/EXTRACTION.md`);R3(observer 切 esc.v2)经用户 2026-11-18 决定**推迟**,observer 保留 socketpair;R5(openmm-ES 切换)待 openmm-ES 窗口 |
-| `docs/JAX_MLP_DESIGN.md` | JAX MLP `force_provider` | 无 |
+| `docs/JAX_MLP_DESIGN.md` | JAX MLP `force_provider` | 第 1、2 步已做（2026-11-19）：PJRT 可行性 `experiments/2026-11-19_jax_pjrt_feasibility/RESULTS.md`；`sdk/examples/jax_probe/`（玩具谐和键势，`.pjrt` 加载，真 OpenMM + primary-context shim 闭环验收通过，判据用户 2026-11-19 认可）`experiments/2026-11-19_jax_probe_openmm/RESULTS.md`（181）、`experiments/2026-11-19_jax_probe_fulda/RESULTS.md`（5090）；第 3 步（真实 MLP = DPA4，用户 2026-11-19 定）：导出可行性 `experiments/2026-11-19_dpa4_jax_export/RESULTS.md`；`sdk/examples/jax_dpa4/` 接 `neighbor_pairs`，183 冒烟单点 6/6、NVE 2 ps 正常，306 原子 72 ms/步（DeepmdForce 14 ms/步）`experiments/2026-11-19_dpa4_openmm/RESULTS.md`；fulda：5090 上 TF32 致错已修（导出 matmul 精度 highest），jax_dpa4 14.2 ms/步 vs DeepmdForce 5.0 `experiments/2026-11-19_dpa4_fulda/RESULTS.md`；用户 2026-11-19 改为先直接接 DeepmdForce，同进程共存可行（DeepmdForce 在共存 Context 里的误差变化已查清：OpenMM 带 cutoff 时坐标舍入，非插件问题） `experiments/2026-11-19_dpa4_molink_coexist/RESULTS.md`；MOLINK 接入层 `molink/forces/`（`openmm_force` 适配器 + DPA4 builder + manifest）181 端到端通过 `experiments/2026-11-19_dpa4_molink_adapter/RESULTS.md`；`molink run` 已能执行 force_provider + openmm_force（DPA4 400 步、续跑）`experiments/2026-11-19_dpa4_molink_run/RESULTS.md` |
+| `docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md` | MOL-1 / M-D 第一段:KERNELCRAFT 力区域计划包成 abi.module 接进 MOLINKForce(RFC §11 路径 B);第二段对齐 openmm-ES CV 语义 + CSE | **第一段第 1、2 步已做(2026-11-20,用户"可以")**:`kc_exec_forces`(ABI 11)、`runtime/force_region.py`、`molink_module/libkernelcraft_module.so`;180 / fulda 冒烟:force_region 13 passed;真 OpenMM 对照(DHFR,8 distance + 8 contact,fused / unfused)在 fulda 5090 上 10 行全 PASS(能量判据改为 float 坐标一阶舍入上界,用户 2026-11-20 同意);**第 3 步计时(fulda 5090,DHFR)**:CV 区域每步附加成本,32 个 CV 时 KERNELCRAFT 融合 +18.5 µs / 不融合 +254 µs / OpenMM 原生 +391 µs;2 个 CV 时 OpenMM 原生更便宜(+5.3 对 +10.1 µs,模块固定开销)`experiments/2026-11-20_md_force_region/RESULTS.md` |
+| `docs/MULTI_MODULE_FORCE_DESIGN.md` | M-B(含 M-C):一个 MOLINKForce 挂多个 abi 模块,共享 gather / scatter / 邻居表;模块侧约定不变 | **已实施(2026-11-20,用户"写")**:`MOLINKForce::addModule`、邻居表去重、K 路 scatter;冒烟通过(力逐位相同、单模块输出不变、openmm-ES 回归一致)`experiments/2026-11-20_mb_impl/RESULTS.md`;构建 `build/mb-20261120T163052` |
 | `docs/PLAN_2026-11-18_H1_ADMISSION_LOOP.md` | JAXPBSA 准入 → 运行 → 退出施工计划(TODO[H1]) | **H1-0…H1-6 全部完成(2026-11-18)**:HamiltonianIR `plugins/` 的 observable_record(ADR-006)与登记 / 退出(ADR-007),MOLINK `molink/observer/admission.py`;S4 端到端证据 `experiments/2026-11-18_h1_jaxpbsa_admission_probe/RESULTS.md` |
 
 ## 3. 当前的定位、论文、决策
@@ -45,7 +47,9 @@ KERNELCRAFT 各批证据:`experiments/2026-11-1{3,4,5}_kernelcraft_*/RESULTS.md`
 | `docs/ADR_2026-11-16_THREE_LAYER_SPLIT.md` | 三层分工(方向 2026-11-17 用户确认;接口细节待定) |
 | `docs/PROJECT_POSITIONING_AND_PAPER_NARRATIVE.md` | 项目定位与论文主线(2026-11-07 写,两层口径;2026-11-17 顶部加 v2 更新块,冲突处以 v2 为准) |
 | `docs/PAPER_DRAFT_v2.md` | 论文草稿 v2(2026-11-17:三层叙事 + JAXPBSA 实测换血;ZCode) |
-| `docs/HANDOFF_2026-11-18.md` | 当前在用的交接(通用 runtime 阶段 1:R1/R2/R4 + 统一入口,ZCode) |
+| `docs/HANDOFF_2026-11-20.md` | **当前在用的交接**(M-A～M-D:M-B 已实施、M-D 第一段已实施、复杂负载 nsys;接待 openmm-ES;kasuga 窗口) |
+| `docs/HANDOFF_2026-11-19.md` | 上一份交接(JAX MLP 第 1–3 步 + DeepmdForce 经 `molink/forces/` 接入,kasuga 窗口);**2026-11-20 用户要求挂起**,挂起说明在文首 |
+| `docs/HANDOFF_2026-11-18.md` | 上一份交接(通用 runtime 阶段 1:R1/R2/R4 + 统一入口,ZCode;未封存) |
 
 ## 4. 测试入口
 
@@ -84,3 +88,21 @@ NVIDIA cuPotential:https://github.com/NVIDIA/cuPotential(v0.3.5,early access)。
 - 经 `abi.module` 写一层薄模块调 `libcupo`,可不依赖 OpenMM 8.4、不往生产环境装包——即"兼容层就是 abi.module"。未写代码、未验证。
 - 它的力格式与 OpenMM CUDA 内部力缓冲区相同(凭记忆);走 `abi.module` 要转 float32,多一次转换、力降到 FP32。
 - 物理项被它加速后,CV 开销占比上升,KERNELCRAFT 融合收益应更明显。未测。
+
+### 6.2 openmm-ES 交来的公共执行底层 M-A～M-D(2026-11-20 登记,未开工,排期与设计未定)
+
+来源:openmm-ES 窗口(openmm-es-cb)2026-11-20 发来的需求清单;全文在 `/home/ruigengji/openmm-ES/docs/design_cvgraph.md` §0.2、§0.3。
+用户原话(用户对 openmm-ES 窗口说的,经该窗口转述;原文记在上述 §0.2,本窗口没有直接收到):"你把他的分工全部丢过去"。
+登记时 MOLINK 处于挂起状态(用户 2026-11-20:"你收尾后 立马   把 项目挂起来 我们有 更要急项目"),排期等用户定。
+用户原话(2026-11-20,对 MOLINK 窗口):"这些 都是 叫你 的 工作 因为 对面 搭建的时候 遇到了问题"——M-A～M-D 归 MOLINK 窗口施工。
+用户对 openmm-ES 窗口说(经转述):"对面 更急的就是这个啊"——即挂起时说的"更要急项目"就是 M-A～M-D。
+**M-D 第二段排先后(2026-11-20)**:openmm-ES 复杂负载 nsys(5090,不用邻居表):q6 820 µs/步(约 69%)、torch 边界读数 361、hydration 144、PATHMSD 56、geomBias 40、coordination 21 `experiments/2026-11-20_md_cv_profile/RESULTS.md`。**M-D 第一段第 1、2 步已做(2026-11-20)**:`docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md`,`experiments/2026-11-20_md_force_region/RESULTS.md`。**openmm-ES R5 已把 R1(transport / state_store / client / process)和 R2(segment / sidecar_runner / worker / multi / multiwalker / trajectory / statistics / interfaces)改为直接用 `molink.runtime` 的模块(2026-11-20,openmm-ES 窗口告知;它们的 SegmentRunner / SidecarRunner 是我们的子类)——改 `molink/runtime/` 这些模块的行为前先通知 openmm-ES**。**M-B 已实施(2026-11-20)**:`docs/MULTI_MODULE_FORCE_DESIGN.md`,冒烟通过 `experiments/2026-11-20_mb_impl/RESULTS.md`(M-C 由它覆盖)。**M-B 第 0 步已做(2026-11-20,fulda)**:每多挂一个 abi.module Force 每步多约 18 µs,每张重复邻居表多约 16 µs,线性增长 `experiments/2026-11-20_mb_step0_kforce/RESULTS.md`。**M-A 第 0 步已做(2026-11-20)**:现有 nsys 数据(5090,DHFR,4 个用例)里 MOLINK 发射不在关键路径,只捕获 MOLINK 的 kernel 每步最多省约 2 µs(<1.5%);小体系没覆盖。`experiments/2026-11-20_ma_launch_share/RESULTS.md`。
+
+| 项 | 内容 | 触发条件 / openmm-ES 的验收 | MOLINK 现有相关记录 |
+|---|---|---|---|
+| M-A | abi.module / MOLINKForce 层原生 CUDA Graph capture / replay(= openmm-ES TODOLIST 1120-14);开关显式、默认关 | 每步新坐标与 box;`setParameter` 改的按值 globals 必须生效;`setTableValues` + `updateParametersInContext` 后下一次力评估就用新表(表地址可能变);邻居表重建 / 扩容;续跑后缓冲区重建。验收:openmm-ES `tests/molink` 全套开 / 关逐位相同(含 crash-resume);capture / update / 重捕获 / 稳态 replay 分开计时;性能结论只在 4090 / 5090 | `docs/MERGE_KOKKOS_PLAN.md:242`(捕获后参数被固定);KERNELCRAFT V1-4 graph 执行器(独立执行器,未接 OpenMM)`experiments/2026-11-15_kernelcraft_v1_4_graph/RESULTS.md` |
+| M-B | 一个 MOLINKForce 挂多个 abi 模块,共享坐标 gather、力散射、邻居表;模块之间先不互读 CV 输出 | 触发:openmm-ES TODOLIST 1120-09～13 的新原语会是独立 .so。验收:与分开多个 Force 的能量 / 力在舍入内相同,确定性归约不变 | 现行设计写的是不做:`docs/ABI_MODULE_LOADER_DESIGN.md:43`("没有依据")、`docs/MERGE_KOKKOS_PLAN.md:172`;要不要重开由用户定 |
+| M-C | 跨 Force 共用邻居表(d_max 取并集,各消费者自己截断) | M-B 做了就由同一 Force 覆盖;否则才需要。同一 Force 内多 CV 共用表,现有接口已支持,openmm-ES 自己做(S3) | `docs/NEIGHBOR_LIST_DESIGN.md` §2.3;转换开销按表计 `NeighborPairsCuda.cpp:322` |
+| M-D | 通用依赖图 / CSE / 融合编译器 = KERNELCRAFT,经 MOL-1 接进 MOLINKForce | CSE 输入语义以 openmm-ES `docs/physics_contract.md` §1 为准;openmm-ES 的计划报告(请求数 / 唯一数 / 依赖)当对拍参照 | `docs/KERNELCRAFT_ARCHITECTURE_V0.md:48`(CSE 列为 V1,代码未实现);`CODE_GAPS_2026-11-20.md` MOL-1 |
+
+留在 openmm-ES:S1 / S2 / S4 / S6、计划报告、CV 语义与 contract、R5 切换(openmm-ES 仓内调用点改造)。

@@ -227,3 +227,16 @@ worker 侧（方法插件接口本身不变：`on_sample` / `prepare` / `on_comm
 - §1.2 中"未核实"的各条：来自子 agent 读 openmm-ES 源码的梳理，本窗口只抽查了 3 处。
 - "提取比重写省事、风险小"：依据是 openmm-ES 已有的测试与文档覆盖；没有估过工作量。
 - JAXPBSA 用 esc.v2 是否"偏重"：没量过 esc.v2 的每条消息开销；JAXPBSA 每 5000–25000 步一帧，量级上应可忽略。
+
+## R5 对接后 openmm-ES 提的接口建议（2026-11-20，openmm-ES 窗口 openmm-es-6c 告知；未改，待用户定）
+
+openmm-ES 的结论：R2 对接没发现 `molink.runtime` 的 bug。下面三处让它们只能绕着写（它们的原话大意，本窗口未复查代码）：
+1. `segment.SegmentRunner`：aux / metric_source 靠 `hasattr(readout, "aux_from_state" / "metric_from_state")` 自动打开；
+   openmm-ES 的 PathABias 本来就有 `metric_from_state`（只有 string 方法要用），只好在 `__init__` 之后直接设
+   `self.aux` / `self.metric_source`。建议：改成显式开关，或者由 `MethodSpec` 声明（如 `needs_metric` / `aux`）。
+2. `sidecar_runner.SidecarRunner._connect` 写死了 `SidecarProcess(self.config, …)`，没地方注入"worker 配置的生产方"；
+   openmm-ES 只能在 `_connect` 里临时把 `self.config` 换掉，否则 `config.resolved.yaml` 会混进 worker 键。
+   建议：加钩子，如 `process_factory`，或 `worker_config(config) -> dict`。
+3. `multiwalker.run_walkers` 直接 dump `config.to_dict()`，问题同 2。
+提醒：用替换 `SegmentRunner._checkpoint` 做故障注入的测试，R2 之后要替换 `molink.runtime.segment.SegmentRunner` 才生效。
+注意：openmm-ES 现在直接用这些模块（R1 + R2），任何改动先通知 openmm-ES。
