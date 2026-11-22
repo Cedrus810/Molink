@@ -27,6 +27,7 @@ import numpy as np
 
 from ..analysis import fusion
 from ..analysis.build import build_step_ir
+from ..api import operators_registry as reg
 from ..backends.cuda import binding_table as bt
 from ..ir import buffers as bufs
 from . import executor
@@ -35,18 +36,26 @@ FORMAT_VERSION = 1
 _OP_NAME = {v: k for k, v in bt.OPCODES.items()}
 
 
-# 可以绑定到 Context 全局参数的 bias 参数,及它们在发射记录 dbls / 融合组静态 dbls 表里的位置
-# (executor.lower 与 lowering/templates.pack_* 的布局)。
-_UNFUSED_DBL = {"cv_distance_bias": {"k": 0, "d0": 1}, "cv_contact_bias": {"r0": 0, "k": 1, "c0": 2}}
-_FUSED_DBL = {"cv_distance_bias": (2, {"k": 0, "d0": 1}), "cv_contact_bias": (3, {"r0": 0, "k": 1, "c0": 2})}
+# 哪些参数可以绑定 Context 全局参数:注册表 bindable(D1);它们在发射记录 dbls / 融合组静态 dbls 表里的位置:
+# binding_table.DBL_LAYOUT(executor.lower 与 lowering/templates.pack_* 的布局)。
+def _bind_layout(op_type, pname):
+    """(未融合时 dbls 下标, 融合组静态表步长, 融合组内偏移);不可绑定时 None。"""
+    if pname not in reg.OPERATORS[op_type].get("bindable", ()) or op_type not in bt.DBL_LAYOUT:
+        return None
+    lay = bt.DBL_LAYOUT[op_type]
+    if pname not in lay["unfused"] or pname not in lay["fused"]:
+        return None
+    return lay["unfused"][pname], lay["fused_stride"], lay["fused"][pname]
 
 
 def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, cost_consts=None,
-           globals_map=None):
+           globals_map=None, alternatives=None, module_overhead_us=0.0):
     """spec:完整 step spec(含 integrator;dt 与质量只用于让 lower() 走通,不进力区域计划)。
     globals_map:{"<算子名>.<参数>": "<Context 全局参数名>"};被绑定的参数每次力评估取全局参数的当前值
     (setParameter 下一次力评估生效,docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md §3.3)。只支持 cv_distance_bias 的 k / d0、
-    cv_contact_bias 的 r0 / k / c0。spec 里的值作为默认值记进计划。"""
+    cv_contact_bias 的 r0 / k / c0。spec 里的值作为默认值记进计划。
+    alternatives / module_overhead_us(D4):给了 alternatives(且有 cost_consts)时,计划解释里加 backend_choice:
+    KERNELCRAFT 融合 / 不融合 / 备选后端三方的预测与选择(cost.choose_backend)。导出本身不因选择而改变。"""
     n = int(spec["system"]["n_particles"])
     ir = build_step_ir(spec)
     fplan = fusion.propose(ir, fusion_constraints) if fuse else None
@@ -131,6 +140,18 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
         "launches": len(out_launches),
         "kernels_per_region": kpl,
     }
+    if alternatives is not None and cost_consts is not None:
+        from ..analysis import cost
+        explain["backend_choice"] = cost.choose_backend(cost.Model(cost_consts), ir, fplan, n,
+                                                        module_overhead_us, alternatives, base_dir)
+    from ..analysis import cse
+    rep = cse.report(ir, spec["system"]["pbc"], base_dir, types=reg.force_block_types())
+    if rep["duplicated"]:  # D3:只在有重复共享项时写进计划解释(只报告,不改发射)
+        explain["cse"] = rep
+    opq = [o["name"] for o in region_ops if reg.is_opaque(o["type"])]
+    if opq:  # D2:黑盒单独发射,不参与融合(没有黑盒时不出现这个键,计划与 D1 前逐字节相同)
+        explain["opaque"] = [{"name": nm, "reason": "未声明效应(黑盒,RFC §1.2):同步边界,没有参与融合,单独发射"}
+                             for nm in opq]
     # 全局参数绑定:找到每个被绑定参数在本计划里的位置
     gnames, params = [], []
     fused_of = {}
@@ -144,7 +165,8 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
         if opname not in by_name:
             raise ValueError(f"globals_map: 没有算子 {opname!r}")
         o = by_name[opname]
-        if o["type"] not in _UNFUSED_DBL or pname not in _UNFUSED_DBL[o["type"]]:
+        lay = _bind_layout(o["type"], pname)
+        if lay is None:
             raise ValueError(f"globals_map: {o['type']} 的参数 {pname!r} 不支持绑定全局参数")
         if gname not in gnames:
             gnames.append(gname)
@@ -152,14 +174,14 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
         default = float(o["params"][pname])
         if o["id"] in fused_of:
             gid, pos = fused_of[o["id"]]
-            stride, off = _FUSED_DBL[o["type"]][0], _FUSED_DBL[o["type"]][1][pname]
+            stride, off = lay[1], lay[2]
             key = f"static:{gid}.dbls"
             slot = next(k for k, d in enumerate(slots) if d["key"] == key)
             params.append({"kind": "static", "slot": slot, "index": stride * pos + off, "global": gi,
                            "default": default, "param": qual})
         else:
             params.append({"kind": "launch", "launch": label_of[o["id"]],
-                           "index": _UNFUSED_DBL[o["type"]][pname], "global": gi, "default": default,
+                           "index": lay[0], "global": gi, "default": default,
                            "param": qual})
     del ops
     return {"force_region_version": FORMAT_VERSION, "abi_version": bt.ABI_VERSION, "n_atoms": n,
@@ -176,7 +198,9 @@ def write_module_plan(region, path):
       slots <S>            每行:<role> <nbytes> <parent> <offset> <f64|i32|none> <count> 值…
       launches <L>         每行:<op> s0…s11 i0…i3 d0…d3
       globals <G>          每行一个名字
-      params <P>           每行:<launch|static> <发射号或槽号> <下标> <全局参数号>"""
+      params <P>           每行:<launch|static> <发射号或槽号> <下标> <全局参数号>
+      explain <K>          可选(D5):K 行说明(后端选择 / 自跑 benchmark 的结果),模块 create 时打印到 stderr;
+                           region 里有 "explain_lines" 才写。旧模块读到 params 就停,不受影响。"""
     lines = ["KCREGION 1", f"n_atoms {region['n_atoms']} pbc {int(region['pbc'])}"]
     r = region["roles"]
     lines.append(f"roles {r['positions']} {r['forces']} {r['energy']} {r.get('box', -1)}")
@@ -199,6 +223,10 @@ def write_module_plan(region, path):
     for q in region["params"]:
         where = q["launch"] if q["kind"] == "launch" else q["slot"]
         lines.append(f"{q['kind']} {where} {q['index']} {q['global']}")
+    ex = [str(x).replace("\n", " ") for x in region.get("explain_lines", [])]
+    if ex:
+        lines.append(f"explain {len(ex)}")
+        lines += ex
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
@@ -216,43 +244,71 @@ def _launch_array(region):
     return arr
 
 
-def run(lib, region, positions, box=None):
-    """在默认流上执行一次力区域计划(ctypes;测试与对照用),返回 (forces[N,3], energy)。"""
-    n = region["n_atoms"]
-    x = np.ascontiguousarray(positions, dtype=np.float64)
-    if x.shape != (n, 3):
-        raise ValueError(f"positions 形状 {x.shape} ≠ ({n}, 3)")
-    slots = region["slots"]
-    ptrs = [None] * len(slots)
-    owned = []
-    try:
-        for k, d in enumerate(slots):  # 先分配非视图槽
-            if d["role"] == "view":
-                continue
-            p = C.c_void_p()
-            lib.call("kc_malloc", C.byref(p), C.c_size_t(max(d["nbytes"], 8)))
-            owned.append(p)
-            ptrs[k] = p.value
-            if d["role"] == "static":
-                a = np.ascontiguousarray(d["data"], dtype=np.float64 if d["dtype"] == "float64" else np.int32)
-                lib.call("kc_h2d", C.c_void_p(p.value), a.ctypes.data, C.c_size_t(a.nbytes))
-        for k, d in enumerate(slots):
-            if d["role"] == "view":
-                ptrs[k] = ptrs[d["parent"]] + d["offset"]
-        roles = region["roles"]
-        lib.call("kc_h2d", C.c_void_p(ptrs[roles["positions"]]), x.ctypes.data, C.c_size_t(x.nbytes))
-        if region["pbc"]:
+class Prepared:
+    """一份力区域计划在 GPU 上的常驻实例:槽只分配、上传一次,之后可反复发射(D4 / D5 的计时用;run() 也走它)。"""
+
+    def __init__(self, lib, region):
+        self.lib, self.region = lib, region
+        slots = region["slots"]
+        self.ptrs = [None] * len(slots)
+        self.owned = []
+        try:
+            for k, d in enumerate(slots):  # 先分配非视图槽
+                if d["role"] == "view":
+                    continue
+                p = C.c_void_p()
+                lib.call("kc_malloc", C.byref(p), C.c_size_t(max(d["nbytes"], 8)))
+                self.owned.append(p)
+                self.ptrs[k] = p.value
+                if d["role"] == "static":
+                    a = np.ascontiguousarray(d["data"], dtype=np.float64 if d["dtype"] == "float64" else np.int32)
+                    lib.call("kc_h2d", C.c_void_p(p.value), a.ctypes.data, C.c_size_t(a.nbytes))
+            for k, d in enumerate(slots):
+                if d["role"] == "view":
+                    self.ptrs[k] = self.ptrs[d["parent"]] + d["offset"]
+        except Exception:
+            self.close()
+            raise
+        self.arr = (C.c_void_p * len(self.ptrs))(*self.ptrs)
+        self.launches = _launch_array(region)
+
+    def set_inputs(self, positions, box=None):
+        n = self.region["n_atoms"]
+        x = np.ascontiguousarray(positions, dtype=np.float64)
+        if x.shape != (n, 3):
+            raise ValueError(f"positions 形状 {x.shape} ≠ ({n}, 3)")
+        roles = self.region["roles"]
+        self.lib.call("kc_h2d", C.c_void_p(self.ptrs[roles["positions"]]), x.ctypes.data, C.c_size_t(x.nbytes))
+        if self.region["pbc"]:
             b = np.ascontiguousarray(box, dtype=np.float64)
-            lib.call("kc_h2d", C.c_void_p(ptrs[roles["box"]]), b.ctypes.data, C.c_size_t(24))
-        arr = (C.c_void_p * len(ptrs))(*ptrs)
-        launches = _launch_array(region)
-        lib.call("kc_exec_forces", arr, len(ptrs), launches, len(region["launches"]), None)
-        lib.call("kc_sync")
+            self.lib.call("kc_h2d", C.c_void_p(self.ptrs[roles["box"]]), b.ctypes.data, C.c_size_t(24))
+
+    def launch(self):
+        """在默认流上发射一遍(不同步)。"""
+        self.lib.call("kc_exec_forces", self.arr, len(self.ptrs), self.launches, len(self.region["launches"]), None)
+
+    def fetch(self):
+        n = self.region["n_atoms"]
+        roles = self.region["roles"]
         f = np.empty((n, 3), dtype=np.float64)
         e = np.empty(1, dtype=np.float64)
-        lib.call("kc_d2h", f.ctypes.data, C.c_void_p(ptrs[roles["forces"]]), C.c_size_t(f.nbytes))
-        lib.call("kc_d2h", e.ctypes.data, C.c_void_p(ptrs[roles["energy"]]), C.c_size_t(8))
+        self.lib.call("kc_d2h", f.ctypes.data, C.c_void_p(self.ptrs[roles["forces"]]), C.c_size_t(f.nbytes))
+        self.lib.call("kc_d2h", e.ctypes.data, C.c_void_p(self.ptrs[roles["energy"]]), C.c_size_t(8))
         return f, float(e[0])
+
+    def close(self):
+        for p in self.owned:
+            self.lib.raw("kc_free", C.c_void_p(p.value))
+        self.owned = []
+
+
+def run(lib, region, positions, box=None):
+    """在默认流上执行一次力区域计划(ctypes;测试与对照用),返回 (forces[N,3], energy)。"""
+    pr = Prepared(lib, region)
+    try:
+        pr.set_inputs(positions, box)
+        pr.launch()
+        lib.call("kc_sync")
+        return pr.fetch()
     finally:
-        for p in owned:
-            lib.raw("kc_free", C.c_void_p(p.value))
+        pr.close()

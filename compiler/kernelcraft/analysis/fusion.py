@@ -13,9 +13,11 @@
   物理次序,不能并进同一 kernel 的逐元素流水);batch 组成员间不得有任何边(相互独立才能并行合并)。
 - FL-2 全局归约边界:domain 为 Global 的算子(rmsd_observer、energy_reduce、kinetic_energy、
   force_zero)与需要全局中间量的算子(cv_contact_bias:先求 C 再施力)不得进 chain;
-  batch 只允许 FUSIBLE_BATCH_TYPES(内部分段已由模板处理)。RFC §2.1:"把依赖全局 RMSD 的
+  batch 只允许注册表 fusion.batch 为真的 type(内部分段已由模板处理)。RFC §2.1:"把依赖全局 RMSD 的
   CV 当作纯 per-particle kernel"属非法。
 - FL-3 无环:把组收缩为一个节点后依赖图仍须是 DAG(组外节点不得夹在两个成员之间)。
+- FL-5 黑盒边界(D2,RFC §1.2):未声明效应的算子(注册表 effects = ("Opaque",))是同步边界——不进任何组,
+  组成员在拓扑序上不得分处它的两侧(否则合并后的发射会越过它)。候选生成时就在黑盒处切开;FL-5 兜底。
 - FL-4 用户约束(RFC V1 `no_fuse/no_reorder/deterministic`):成员在 no_fuse 内 → 拒;
   no_reorder 时 batch 成员须在 topo 全序中连续;deterministic 时拒绝合并多个 atomic_add 写者
   (合并会改变力的累加次序;V0 只承诺 run_to_run,02 §5.5)。
@@ -26,15 +28,28 @@ spec schema v0 无对应字段(V1 schema 升级时再加,见计划)。
 """
 from __future__ import annotations
 
+from ..api import operators_registry as reg
 from ..api.diagnostics import d, sorted_unique
 from ..lowering import templates as tpl
 
-FUSIBLE_BATCH_TYPES = frozenset({"cv_distance_bias", "cv_contact_bias"})
-ELEMENTWISE_TYPES = frozenset({"vv_v_half", "vv_x", "vv_v_half2"})
-GLOBAL_BOUNDARY_TYPES = frozenset({"rmsd_observer", "energy_reduce", "kinetic_energy",
-                                   "force_zero", "cv_contact_bias"})
+# 三个类型集合由注册表的 fusion 字段派生(D1,docs/PLAN_2026-11-22_MD2_FOUNDATION.md);
+# 模块属性 FUSIBLE_BATCH_TYPES / ELEMENTWISE_TYPES / GLOBAL_BOUNDARY_TYPES 每次访问现算(PEP 562),
+# register_operator 之后立即生效。
+_DERIVED = {"FUSIBLE_BATCH_TYPES": reg.batch_types, "ELEMENTWISE_TYPES": reg.elementwise_types,
+            "GLOBAL_BOUNDARY_TYPES": reg.global_boundary_types}
 
-CODES = {"FL-1": "KC-F001", "FL-2": "KC-F002", "FL-3": "KC-F003", "FL-4": "KC-F004"}
+
+def __getattr__(name):
+    if name in _DERIVED:
+        return _DERIVED[name]()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+CODES = {"FL-1": "KC-F001", "FL-2": "KC-F002", "FL-3": "KC-F003", "FL-4": "KC-F004", "FL-5": "KC-F005"}
+
+
+def _opaque_positions(ir, pos):
+    """黑盒算子在拓扑序中的位置(升序)。"""
+    return sorted(pos[o["id"]] for o in ir["operators"] if reg.is_opaque(o["type"]))
 
 
 def _ctx(ir):
@@ -69,13 +84,15 @@ def check_group(ir, kind, members, constraints=None):
                                  f"({e['marker'] or '清零次序'})"))
     # FL-2
     if kind == "chain":
+        gb, ew = reg.global_boundary_types(), reg.elementwise_types()
         for m, t in zip(members, types):
-            if t in GLOBAL_BOUNDARY_TYPES or t not in ELEMENTWISE_TYPES:
+            if t in gb or t not in ew:
                 out.append(_diag("FL-2", members, f"{m}({t})不是逐元素算子或是全局归约边界,"
                                  "不能进 chain"))
     else:
-        if len(set(types)) != 1 or types[0] not in FUSIBLE_BATCH_TYPES:
-            out.append(_diag("FL-2", members, f"batch 只允许单一 type ∈ {sorted(FUSIBLE_BATCH_TYPES)},"
+        bt_ = reg.batch_types()
+        if len(set(types)) != 1 or types[0] not in bt_:
+            out.append(_diag("FL-2", members, f"batch 只允许单一 type ∈ {sorted(bt_)},"
                              f"实际 {sorted(set(types))}"))
     # FL-3:收缩后无环 ⇔ 不存在 成员 → 组外 → … → 成员 的路径
     for m in members:
@@ -91,6 +108,16 @@ def check_group(ir, kind, members, constraints=None):
                                      "收缩后成环"))
                 elif y not in seen:
                     stack.append(y)
+    # FL-5
+    for m in members:
+        if reg.is_opaque(ops[m]["type"]):
+            out.append(_diag("FL-5", members, f"{m}({ops[m]['type']})未声明效应(黑盒),不能进融合组"))
+    lo, hi = pos[members[0]], pos[members[-1]]
+    for p in _opaque_positions(ir, pos):
+        if lo < p < hi:
+            oid = ir["topo_order"][p]
+            out.append(_diag("FL-5", members, f"组成员分处黑盒算子 {oid}({ops[oid]['type']})两侧,"
+                             "合并会让发射越过同步边界"))
     # FL-4
     nf = set(cons.get("no_fuse", ()))
     for m in members:
@@ -114,23 +141,36 @@ def _candidates(ir):
     order = ir["topo_order"]
     cands = []
     by_type = {}
+    batch, ew = reg.batch_types(), reg.elementwise_types()
     for oid in order:
         t = ops[oid]["type"]
-        if t in FUSIBLE_BATCH_TYPES:
+        if t in batch:
             by_type.setdefault(t, []).append(oid)
-    for t in sorted(by_type, key=lambda t: pos[by_type[t][0]]):
-        if len(by_type[t]) > 1:
-            cands.append(("batch", by_type[t]))
+    # 黑盒处切开:同一 type 的实例按黑盒位置分段,每段各成一个候选(D2;没有黑盒时与 D1 前相同)
+    cuts = _opaque_positions(ir, pos)
+    segs = []
+    for t, ids in by_type.items():
+        cur = [ids[0]]
+        for oid in ids[1:]:
+            if any(pos[cur[-1]] < c < pos[oid] for c in cuts):
+                segs.append(cur)
+                cur = [oid]
+            else:
+                cur.append(oid)
+        segs.append(cur)
+    for seg in sorted(segs, key=lambda g: pos[g[0]]):
+        if len(seg) > 1:
+            cands.append(("batch", seg))
     # chain:沿 topo 序找逐元素算子的 RAW 首尾相接(生产者唯一后继为本链下一个)
     used = set()
     raw = {(e["src"], e["dst"]) for e in ir["edges"] if e["type"] == "RAW"}
     for oid in order:
-        if oid in used or ops[oid]["type"] not in ELEMENTWISE_TYPES:
+        if oid in used or ops[oid]["type"] not in ew:
             continue
         chain = [oid]
         while True:
             nxt = [y for y in order[pos[chain[-1]] + 1:]
-                   if (chain[-1], y) in raw and ops[y]["type"] in ELEMENTWISE_TYPES]
+                   if (chain[-1], y) in raw and ops[y]["type"] in ew]
             if not nxt or nxt[0] in used:
                 break
             chain.append(nxt[0])
@@ -166,6 +206,11 @@ def propose(ir, constraints=None):
                     break
         g["lowering"] = sym
         (plan["accepted"] if sym else plan["not_lowerable"]).append(g)
+    opq = [{"id": oid, "name": ops[oid]["name"], "type": ops[oid]["type"],
+            "reason": "未声明效应(黑盒,RFC §1.2):同步边界,没有参与融合,单独发射"}
+           for oid in ir["topo_order"] if reg.is_opaque(ops[oid]["type"])]
+    if opq:  # 没有黑盒时计划结构与 D1 前逐字节相同
+        plan["opaque"] = opq
     return plan
 
 

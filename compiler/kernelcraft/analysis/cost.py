@@ -24,6 +24,7 @@ import ctypes as C
 import math
 
 from . import fusion
+from ..api import operators_registry as reg
 from ..lowering import templates as tpl
 
 BLOCK = 256
@@ -165,21 +166,55 @@ def _np_of(op, base_dir=None):
     return len(_table(p["group_a"], base_dir)) * len(_table(p["group_b"], base_dir))
 
 
+def _family(typ):
+    """注册表 cost 字段的族名(D1);没有 cost 字段的 type 不参与成本选择。"""
+    c = reg.OPERATORS[typ].get("cost")
+    if not c:
+        raise ValueError(typ)
+    return c["family"]
+
+
+def _size(op, base_dir=None):
+    """算子的规模量(注册表 cost.size):pair_count = |group_a|·|group_b|;one = 1。"""
+    sz = reg.OPERATORS[op["type"]]["cost"]["size"]
+    if sz == "pair_count":
+        return _np_of(op, base_dir)
+    if sz == "one":
+        return 1
+    raise ValueError(f"cost.size {sz!r}({op['type']})")
+
+
+def _opt_contact(model, typ, sizes):
+    opt = {"unfused": model.contact_unfused(sizes),
+           tpl.lookup("block", typ): model.contact_block(sizes)}
+    if len(sizes) > 1:
+        opt[tpl.lookup("batch", typ)] = model.contact_batch(sizes)
+    return opt
+
+
+def _opt_distance(model, typ, sizes):
+    k = len(sizes)
+    opt = {"unfused": model.distance_unfused(k)}
+    if k > 1:
+        opt[tpl.lookup("batch", typ)] = model.distance_batch(k)
+    return opt
+
+
+# 成本族 → (子组选项, 融合组预测, 单个未融合预测);新族在这里加一行(带标定 kernel)
+FAMILIES = {
+    "contact": (_opt_contact,
+                lambda model, typ, low, sizes: model.contact_block(sizes)
+                if low == tpl.lookup("block", typ) else model.contact_batch(sizes),
+                lambda model, size: model.contact_unfused([size])),
+    "distance": (_opt_distance,
+                 lambda model, typ, low, sizes: model.distance_batch(len(sizes)),
+                 lambda model, size: model.distance_unfused(1)),
+}
+
+
 def _options(model, typ, sizes):
     """子组的可选 lowering 与预测 µs:{lowering 符号或 "unfused": µs}。"""
-    k = len(sizes)
-    if typ == "cv_contact_bias":
-        opt = {"unfused": model.contact_unfused(sizes),
-               tpl.lookup("block", typ): model.contact_block(sizes)}
-        if k > 1:
-            opt[tpl.lookup("batch", typ)] = model.contact_batch(sizes)
-        return opt
-    if typ == "cv_distance_bias":
-        opt = {"unfused": model.distance_unfused(k)}
-        if k > 1:
-            opt[tpl.lookup("batch", typ)] = model.distance_batch(k)
-        return opt
-    raise ValueError(typ)
+    return FAMILIES[_family(typ)][0](model, typ, sizes)
 
 
 def _best(opts):
@@ -230,7 +265,7 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
     singles = [{"id": f"fs-{oid}", "kind": "batch", "members": [oid], "types": [ops[oid]["type"]],
                 "lowering": None}
                for oid in ir["topo_order"]
-               if ops[oid]["type"] in fusion.FUSIBLE_BATCH_TYPES and oid not in grouped
+               if ops[oid]["type"] in reg.batch_types() and oid not in grouped
                and ops[oid]["name"] not in nf]
     for g in list(fplan["accepted"]) + singles:
         typ = g["types"][0]
@@ -244,8 +279,7 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
             if keep:
                 accepted.append({**g, "predicted_us": tf})
             continue
-        sizes = {m: (_np_of(ops[m], base_dir) if typ == "cv_contact_bias" else 1)
-                 for m in g["members"]}
+        sizes = {m: _size(ops[m], base_dir) for m in g["members"]}
         part, total, info = _partition(model, typ, g["members"], sizes, beam)
         sub = []
         for j, members in enumerate(sorted(part, key=lambda ms: pos[ms[0]])):
@@ -286,19 +320,79 @@ def predict_plan(model, ir, fplan, base_dir=None):
         typ, low = g["types"][0], g["lowering"]
         if g["kind"] == "chain":
             tot += model.chain(n, True)
-        elif typ == "cv_contact_bias":
-            nps = [_np_of(ops[m], base_dir) for m in g["members"]]
-            tot += model.contact_block(nps) if low == tpl.lookup("block", typ) else \
-                model.contact_batch(nps)
         else:
-            tot += model.distance_batch(len(g["members"]))
+            sizes = [_size(ops[m], base_dir) for m in g["members"]]
+            tot += FAMILIES[_family(typ)][1](model, typ, low, sizes)
     if not ({"vv_v_half", "vv_x"} & {ops[m]["type"] for m in grouped}):
         tot += model.chain(n, False)
     for o in ir["operators"]:
-        if o["id"] in grouped:
+        if o["id"] in grouped or not reg.OPERATORS[o["type"]].get("cost"):
             continue
-        if o["type"] == "cv_contact_bias":
-            tot += model.contact_unfused([_np_of(o, base_dir)])
-        elif o["type"] == "cv_distance_bias":
-            tot += model.distance_unfused(1)
+        tot += FAMILIES[_family(o["type"])][2](model, _size(o, base_dir))
     return tot
+
+
+# ---------------------------------------------------------------------------
+# M-D 第二段 D4(docs/PLAN_2026-11-22_MD2_FOUNDATION.md):力区域(接进 MOLINKForce 的 KERNELCRAFT 计划)的成本,
+# 加上"KERNELCRAFT 路径固定开销"与"不走 KERNELCRAFT"的备选后端,三方比较。
+# ---------------------------------------------------------------------------
+
+def region_fixed(consts, n):
+    """空力区域(force_zero + energy_reduce)在 N 个原子时的 µs(consts["region"],runtime/region_bench.calibrate_region);
+    没有标定时 None。分段线性,同 _interp。"""
+    reg_c = (consts or {}).get("region")
+    if not reg_c or not reg_c.get("points"):
+        return None
+    return _interp(sorted(reg_c["points"]), n)
+
+
+def predict_region(model, ir, fplan, base_dir=None):
+    """力区域里 CV 部分的预测 µs(不含积分链,不含固定开销)。fplan=None = 不融合。"""
+    ops = {o["id"]: o for o in ir["operators"]}
+    grouped, tot = set(), 0.0
+    for g in (fplan or {}).get("accepted", []):
+        if g["kind"] == "chain":
+            continue
+        grouped |= set(g["members"])
+        sizes = [_size(ops[m], base_dir) for m in g["members"]]
+        tot += FAMILIES[_family(g["types"][0])][1](model, g["types"][0], g["lowering"], sizes)
+    for o in ir["operators"]:
+        if o["id"] in grouped or not reg.OPERATORS[o["type"]].get("cost"):
+            continue
+        tot += FAMILIES[_family(o["type"])][2](model, _size(o, base_dir))
+    return tot
+
+
+def _uncosted(ir):
+    """力区域里没有成本模型的用户算子(黑盒、未声明 cost 的):预测里没法计入。"""
+    return sorted(o["name"] for o in ir["operators"]
+                  if not o["elaborated"] and o["kind"] == reg.KIND_FORCE
+                  and not reg.OPERATORS[o["type"]].get("cost"))
+
+
+def choose_backend(model, ir, fplan, n, module_overhead_us=0.0, alternatives=None, base_dir=None):
+    """三方比较:KERNELCRAFT 融合计划(fplan,cost.select 的结果)、KERNELCRAFT 不融合、调用方给的备选后端
+    (alternatives = {名字: µs 或 callable(ir) → µs},例如 OpenMM 原生 Custom*Force 的实测或估计)。
+    KERNELCRAFT 两项都加上固定开销 = 空区域标定(region_fixed)+ module_overhead_us(abi.module 的 gather / scatter 与
+    float↔double 转换,在 KERNELCRAFT 之外,由调用方给)。
+    返回 {"options_us", "chosen", "why", "fixed_us", "missing"};missing 非空(没有空区域标定、有算子没有成本模型)时
+    预测不完整,"chosen" 照算但 why 里写明(D5 据此决定是否自跑 benchmark)。"""
+    fixed = region_fixed(model.k, n)
+    missing = []
+    if fixed is None:
+        missing.append("region_fixed(没有空区域标定)")
+    unc = _uncosted(ir)
+    if unc:
+        missing.append(f"没有成本模型的算子 {unc}")
+    f_total = (fixed or 0.0) + float(module_overhead_us)
+    opts = {"kernelcraft:fused": predict_region(model, ir, fplan, base_dir) + f_total,
+            "kernelcraft:unfused": predict_region(model, ir, None, base_dir) + f_total}
+    for name, v in (alternatives or {}).items():
+        opts[str(name)] = float(v(ir) if callable(v) else v)
+    chosen, t = _best(opts)
+    others = sorted((k, v) for k, v in opts.items() if k != chosen)
+    why = f"预测最快:{chosen} {t:.1f} µs;" + "、".join(f"{k} {v:.1f}" for k, v in others)
+    if missing:
+        why += f";预测不完整:{'; '.join(missing)}"
+    return {"options_us": dict(sorted(opts.items())), "chosen": chosen, "why": why,
+            "fixed_us": {"region": fixed, "module_overhead": float(module_overhead_us)}, "missing": missing}

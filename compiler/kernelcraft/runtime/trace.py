@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from .executor import FORCE_BLOCK_TYPES
+from ..api import operators_registry as reg
 
 _BOOT_SUB = {"positions@t+1": "positions@t", "forces@t+1": "forces@t"}
 
@@ -23,7 +23,7 @@ def expected_write_counts(ir, nsteps):
     for op in ir["operators"]:
         for v in op["outputs"]:
             per_step[v["instance"]] += 1
-            if op["type"] in FORCE_BLOCK_TYPES:
+            if op["type"] in reg.force_block_types():
                 boot[_BOOT_SUB.get(v["instance"], v["instance"])] += 1
     out = Counter()
     for k, c in per_step.items():

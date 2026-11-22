@@ -68,6 +68,10 @@ def evaluate(op_type, params, positions, box=None, bonds=(), base_dir=None):
             if isinstance(params["ref_file"], str) else np.asarray(params["ref_file"])
         return {"energy": None, "forces": None,
                 "records": {"rmsd": kabsch_rmsd(x[group], ref)}}
+    from ...api import operators_registry as reg  # register_operator 登记的算子带自己的 oracle(D1)
+    e = reg.OPERATORS.get(op_type)
+    if e is not None and callable(e.get("oracle")):
+        return e["oracle"](params, x, box=box, bonds=bonds, base_dir=base_dir)
     raise ValueError(f"oracle 不覆盖 type {op_type!r}(仅 {USER_TYPES})")
 
 

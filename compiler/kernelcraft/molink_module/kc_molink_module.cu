@@ -76,6 +76,7 @@ struct molink_module {
     std::vector<double> lastValue;  // 每个 Param 上次写进去的值
     std::string json;
     std::string lastError;
+    std::vector<std::string> explain;  // 计划末尾可选的 explain 段(D5:后端选择与自跑 benchmark 的说明),create 时打印
     View pos, forces, energy, globals, box;
 };
 
@@ -205,6 +206,15 @@ bool readPlan(const std::string& path, molink_module& m, std::string& err) {
     if (!in) {
         err = "plan_file: truncated or malformed";
         return false;
+    }
+    // 可选:explain <K> 后跟 K 行说明(M-D 第二段 D5)。旧计划没有这一段;旧模块读到 params 就停,不受影响。
+    std::string etag;
+    if (in >> etag && etag == "explain") {
+        int ne = 0;
+        in >> ne;
+        std::string line;
+        std::getline(in, line);
+        for (int k = 0; k < ne && std::getline(in, line); ++k) m.explain.push_back(line);
     }
     for (const Param& p : m.params) {
         if (p.global < 0 || p.global >= ng || p.index < 0 ||
@@ -342,6 +352,8 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         delete m;
         return fail(MOLINK_ERR_DEVICE, std::string("first KERNELCRAFT launch failed: ") + kc_last_error());
     }
+    for (const std::string& line : m->explain) std::fprintf(stderr, "[kernelcraft module] %s\n", line.c_str());
+    if (!m->explain.empty()) std::fflush(stderr);
     *out = m;
     return MOLINK_OK;
 }

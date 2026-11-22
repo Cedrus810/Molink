@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..api import operators_registry as reg
 from ..backends.cuda import binding_table as bt
 from ..ir import buffers as bufs
 from ..analysis import fusion as _fusion
@@ -28,8 +29,13 @@ from ..lowering import memory as _mem
 from ..lowering import templates as _tpl
 from ..verification.cross_check import exclusion_csr
 
-FORCE_BLOCK_TYPES = frozenset({"force_zero", "harmonic_bond", "lj_cutoff",
-                               "cv_distance_bias", "cv_contact_bias"})
+# 力块 type = 注册表里 kind 为 force_provider 的 type(D1);模块属性每次访问现算(PEP 562)。
+
+
+def __getattr__(name):
+    if name == "FORCE_BLOCK_TYPES":
+        return reg.force_block_types()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 STATE_NAMES = ("positions", "velocities", "forces")
 
 
@@ -267,7 +273,7 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
     plan.boot_sub = sub
     for oid, L in plan.step:
         types = plan.fused[oid]["types"] if oid in plan.fused else [ops[oid]["type"]]
-        if all(t in FORCE_BLOCK_TYPES for t in types):
+        if all(t in reg.force_block_types() for t in types):
             B = bt.KCLaunch.from_buffer_copy(L)
             for i in range(12):
                 B.slots[i] = sub.get(L.slots[i], L.slots[i])

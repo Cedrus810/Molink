@@ -25,6 +25,15 @@ KERNELS_PER_LAUNCH = {
     "vv_v_half2": 1, "energy_reduce": 1, "kinetic_energy": 2,
 }
 
+# 可绑定 Context 全局参数的 bias 参数在发射记录里的位置(注册表 bindable 给出"能不能绑",这里给"在哪"):
+#   unfused:单算子发射记录 dbls[i] 的下标(executor.lower);fused:融合组静态 dbls 表里每个成员 fused_stride 个
+#   double,参数在其中的偏移(lowering/templates.pack_*)。M-D 第二段 D1 从 runtime/force_region.py 移来。
+DBL_LAYOUT = {
+    "cv_distance_bias": {"unfused": {"k": 0, "d0": 1}, "fused_stride": 2, "fused": {"k": 0, "d0": 1}},
+    "cv_contact_bias": {"unfused": {"r0": 0, "k": 1, "c0": 2}, "fused_stride": 3,
+                        "fused": {"r0": 0, "k": 1, "c0": 2}},
+}
+
 # 执行器 op 码与发射记录(与 kc_api.h 一致)
 OPCODES = {
     "force_zero": 1, "harmonic_bond": 2, "lj_cutoff": 3, "cv_distance_bias": 4,
