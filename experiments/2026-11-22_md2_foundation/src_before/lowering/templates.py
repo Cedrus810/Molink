@@ -1,0 +1,77 @@
+"""V1-1 预编译模板实例化的 lowering 表与描述符打包(docs/KERNELCRAFT_V1_PLAN_DRAFT.md §4)。
+
+- INSTANTIATIONS:已预编译进 .so 的组合 → C 符号;与库内 kc_tpl_instantiations() 一致。
+- lookup(kind, key):命中返回符号;未命中返回 None,调用方回退到 B1 unfused kernel
+  (RFC V1"全量 fallback")。
+- pack_distance / pack_contact:把同 type 的一组算子打包成设备端描述符表(布局见
+  backends/cuda/kernels/templates.cuh)。part_idx / cv_idx = 各算子的能量与 record 写到
+  parts / cvs 数组的哪个下标(由调用方按 IR 的 energy partial 块排定)。
+
+本批只提供 lowering 与实例化本身;哪些算子可以合并(合法性)属 V1-2,执行器接入属 V1-2/V1-3。
+"""
+from __future__ import annotations
+
+import numpy as np
+
+INSTANTIATIONS = {
+    ("batch", "cv_distance_bias"): "kc_tpl_distance_batch",
+    ("batch", "cv_contact_bias"): "kc_tpl_contact_batch",
+    ("chain", ("vv_v_half",)): "kc_tpl_kick",
+    ("chain", ("vv_x",)): "kc_tpl_drift",
+    ("chain", ("vv_v_half", "vv_x")): "kc_tpl_kick_drift",
+    ("block", "cv_contact_bias"): "kc_tpl_contact_block",   # V1-6:单 block 融合(F5),由 cost model 选用
+}
+
+# 与库内清单字符串的对应(核对用)
+_LIB_NAMES = {
+    ("batch", "cv_distance_bias"): "batch:cv_distance_bias",
+    ("batch", "cv_contact_bias"): "batch:cv_contact_bias",
+    ("chain", ("vv_v_half",)): "chain:vv_v_half",
+    ("chain", ("vv_x",)): "chain:vv_x",
+    ("chain", ("vv_v_half", "vv_x")): "chain:vv_v_half+vv_x",
+    ("block", "cv_contact_bias"): "block:cv_contact_bias",
+}
+
+
+def lookup(kind, key):
+    """kind ∈ {"batch", "chain", "block"};batch / block 的 key = type,chain 的 key = type 元组(按执行序)。
+    "block" 是 batch 组的另一种 lowering(单 block 融合),组的合法性与 batch 相同。"""
+    return INSTANTIATIONS.get((kind, key if kind in ("batch", "block") else tuple(key)))
+
+
+def library_list(lib):
+    return set(lib._dll.kc_tpl_instantiations().decode().split(","))
+
+
+def consistent_with(lib):
+    """Python 表与库内实例化清单是否一致(防两边漂移)。"""
+    return set(_LIB_NAMES.values()) == library_list(lib)
+
+
+def _table(t):
+    return list(t["indices"] if isinstance(t, dict) else t)
+
+
+def pack_distance(params_list, part_idx, cv_idx):
+    ints = np.array([[p["i"], p["j"], pi, ci]
+                     for p, pi, ci in zip(params_list, part_idx, cv_idx)], dtype=np.int32)
+    dbls = np.array([[p["k"], p["d0"]] for p in params_list], dtype=np.float64)
+    return ints.ravel(), dbls.ravel()
+
+
+def pack_contact(params_list, part_idx, cv_idx):
+    """返回 (gidx, ints, dbls, s_total, max_np):各算子的 A、B 组索引依次拼进 gidx。"""
+    gidx, ints, dbls = [], [], []
+    s_off, max_np = 0, 0
+    for p, pi, ci in zip(params_list, part_idx, cv_idx):
+        a, b = _table(p["group_a"]), _table(p["group_b"])
+        a_off = len(gidx)
+        gidx += a
+        b_off = len(gidx)
+        gidx += b
+        ints.append([a_off, len(a), b_off, len(b), int(p["p"]), pi, ci, s_off])
+        dbls.append([p["r0"], p["k"], p["c0"]])
+        s_off += len(a) * len(b)
+        max_np = max(max_np, len(a) * len(b))
+    return (np.asarray(gidx, dtype=np.int32), np.asarray(ints, dtype=np.int32).ravel(),
+            np.asarray(dbls, dtype=np.float64).ravel(), s_off, max_np)

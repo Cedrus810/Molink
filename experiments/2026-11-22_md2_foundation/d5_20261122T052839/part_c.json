@@ -1,0 +1,18 @@
+{
+ "new_d5": {
+  "rc": 0,
+  "printed": [
+   "[kernelcraft module] backend decision (benchmark): kernelcraft:fused",
+   "[kernelcraft module] predicted us: kernelcraft:fused=18.00, kernelcraft:unfused=284.63, openmm_native=391.00",
+   "[kernelcraft module] benchmark triggered by: region_fixed(没有空区域标定)",
+   "[kernelcraft module] measured us: kernelcraft:fused=33.51, kernelcraft:unfused=327.20, openmm_native=391.00 (给定,未实测)",
+   "[kernelcraft module] decide took 0.97 s"
+  ],
+  "energy": 400.176240086
+ },
+ "old_dev": {
+  "rc": 0,
+  "printed": [],
+  "energy": 400.176240086
+ }
+}

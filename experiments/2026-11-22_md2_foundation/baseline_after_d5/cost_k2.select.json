@@ -1,0 +1,86 @@
+{
+ "accepted": [
+  {
+   "id": "fg-001",
+   "kind": "chain",
+   "lowering": "kc_tpl_kick_drift",
+   "members": [
+    "op-0004",
+    "op-0005"
+   ],
+   "predicted_us": 2.4568,
+   "types": [
+    "vv_v_half",
+    "vv_x"
+   ]
+  },
+  {
+   "id": "fg-000.0",
+   "kind": "batch",
+   "lowering": "kc_tpl_contact_block",
+   "members": [
+    "op-0002",
+    "op-0003"
+   ],
+   "predicted_us": 5.7608,
+   "types": [
+    "cv_contact_bias",
+    "cv_contact_bias"
+   ]
+  }
+ ],
+ "cost_model": {
+  "beam": 4,
+  "n_sm": 68,
+  "t_launch_us": 2.4568
+ },
+ "decisions": [
+  {
+   "all_singleton_us": 11.5216,
+   "beam": 4,
+   "chosen_total_us": 5.7608,
+   "group": "fg-000",
+   "kind": "batch",
+   "levels": 1,
+   "members": [
+    "op-0002",
+    "op-0003"
+   ],
+   "subgroups": [
+    {
+     "chosen": "kc_tpl_contact_block",
+     "members": [
+      "op-0002",
+      "op-0003"
+     ],
+     "options_us": {
+      "kc_tpl_contact_batch": 15.25596368,
+      "kc_tpl_contact_block": 5.7608,
+      "unfused": 35.425527360000004
+     },
+     "sizes": [
+      16,
+      16
+     ]
+    }
+   ],
+   "type": "cv_contact_bias"
+  },
+  {
+   "chosen": "kc_tpl_kick_drift",
+   "group": "fg-001",
+   "kind": "chain",
+   "members": [
+    "op-0004",
+    "op-0005"
+   ],
+   "options_us": {
+    "kc_tpl_kick_drift": 2.4568,
+    "unfused": 4.9136
+   },
+   "why": "融合省一次发射与一次 v_half 读"
+  }
+ ],
+ "not_lowerable": [],
+ "rejected": []
+}

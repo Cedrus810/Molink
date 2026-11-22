@@ -1,0 +1,1040 @@
+{
+ "abi_version": 11,
+ "explain": {
+  "fusion": {
+   "accepted": [
+    {
+     "id": "fg-000",
+     "kind": "batch",
+     "lowering": "kc_tpl_distance_batch",
+     "members": [
+      "op-0002",
+      "op-0004",
+      "op-0006",
+      "op-0008",
+      "op-0010",
+      "op-0012",
+      "op-0014",
+      "op-0016"
+     ]
+    },
+    {
+     "id": "fg-001",
+     "kind": "batch",
+     "lowering": "kc_tpl_contact_batch",
+     "members": [
+      "op-0003",
+      "op-0005",
+      "op-0007",
+      "op-0009",
+      "op-0011",
+      "op-0013",
+      "op-0015",
+      "op-0017"
+     ]
+    },
+    {
+     "id": "fg-002",
+     "kind": "chain",
+     "lowering": "kc_tpl_kick_drift",
+     "members": [
+      "op-0019",
+      "op-0020"
+     ]
+    }
+   ],
+   "not_lowerable": [],
+   "rejected": []
+  },
+  "kernels_per_region": 10,
+  "launches": 6,
+  "operators": [
+   {
+    "id": "op-0000",
+    "name": "bond",
+    "type": "harmonic_bond"
+   },
+   {
+    "id": "op-0001",
+    "name": "lj",
+    "type": "lj_cutoff"
+   },
+   {
+    "id": "op-0002",
+    "name": "cvd0",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0003",
+    "name": "cvc0",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0004",
+    "name": "cvd1",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0005",
+    "name": "cvc1",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0006",
+    "name": "cvd2",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0007",
+    "name": "cvc2",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0008",
+    "name": "cvd3",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0009",
+    "name": "cvc3",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0010",
+    "name": "cvd4",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0011",
+    "name": "cvc4",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0012",
+    "name": "cvd5",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0013",
+    "name": "cvc5",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0014",
+    "name": "cvd6",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0015",
+    "name": "cvc6",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0016",
+    "name": "cvd7",
+    "type": "cv_distance_bias"
+   },
+   {
+    "id": "op-0017",
+    "name": "cvc7",
+    "type": "cv_contact_bias"
+   }
+  ],
+  "skipped_observers": [
+   "rmsd"
+  ]
+ },
+ "force_region_version": 1,
+ "globals": [
+  "k_cvd0",
+  "d0_cvd0",
+  "k_cvc0",
+  "c0_shared",
+  "k_cvd1",
+  "d0_cvd1",
+  "k_cvc1",
+  "k_cvd2",
+  "d0_cvd2",
+  "k_cvc2",
+  "k_cvd3",
+  "d0_cvd3",
+  "k_cvc3",
+  "k_cvd4",
+  "d0_cvd4",
+  "k_cvc4",
+  "k_cvd5",
+  "d0_cvd5",
+  "k_cvc5",
+  "k_cvd6",
+  "d0_cvd6",
+  "k_cvc6",
+  "k_cvd7",
+  "d0_cvd7",
+  "k_cvc7"
+ ],
+ "launches": [
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    64,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0021",
+   "op": 1,
+   "op_name": "force_zero",
+   "slots": [
+    6,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    1000.0,
+    0.5,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    8,
+    64,
+    0,
+    0
+   ],
+   "label": "op-0000",
+   "op": 2,
+   "op_name": "harmonic_bond",
+   "slots": [
+    7,
+    0,
+    8,
+    6,
+    9,
+    2,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.5,
+    0.3,
+    0.95,
+    0.0
+   ],
+   "ints": [
+    64,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0001",
+   "op": 3,
+   "op_name": "lj_cutoff",
+   "slots": [
+    7,
+    0,
+    10,
+    11,
+    6,
+    12,
+    3,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    64,
+    8,
+    0,
+    0
+   ],
+   "label": "fg-000",
+   "op": 12,
+   "op_name": "kc_tpl_distance_batch",
+   "slots": [
+    7,
+    0,
+    13,
+    14,
+    6,
+    1,
+    4,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    64,
+    8,
+    9,
+    0
+   ],
+   "label": "fg-001",
+   "op": 13,
+   "op_name": "kc_tpl_contact_batch",
+   "slots": [
+    7,
+    0,
+    15,
+    16,
+    17,
+    6,
+    18,
+    1,
+    5,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    18,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0023",
+   "op": 10,
+   "op_name": "energy_reduce",
+   "slots": [
+    19,
+    1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  }
+ ],
+ "n_atoms": 64,
+ "params": [
+  {
+   "default": 5.0,
+   "global": 0,
+   "index": 0,
+   "kind": "static",
+   "param": "cvd0.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 1,
+   "index": 1,
+   "kind": "static",
+   "param": "cvd0.d0",
+   "slot": 14
+  },
+  {
+   "default": 1.0,
+   "global": 2,
+   "index": 1,
+   "kind": "static",
+   "param": "cvc0.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 2,
+   "kind": "static",
+   "param": "cvc0.c0",
+   "slot": 17
+  },
+  {
+   "default": 6.0,
+   "global": 4,
+   "index": 2,
+   "kind": "static",
+   "param": "cvd1.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 5,
+   "index": 3,
+   "kind": "static",
+   "param": "cvd1.d0",
+   "slot": 14
+  },
+  {
+   "default": 2.0,
+   "global": 6,
+   "index": 4,
+   "kind": "static",
+   "param": "cvc1.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 5,
+   "kind": "static",
+   "param": "cvc1.c0",
+   "slot": 17
+  },
+  {
+   "default": 7.0,
+   "global": 7,
+   "index": 4,
+   "kind": "static",
+   "param": "cvd2.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 8,
+   "index": 5,
+   "kind": "static",
+   "param": "cvd2.d0",
+   "slot": 14
+  },
+  {
+   "default": 3.0,
+   "global": 9,
+   "index": 7,
+   "kind": "static",
+   "param": "cvc2.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 8,
+   "kind": "static",
+   "param": "cvc2.c0",
+   "slot": 17
+  },
+  {
+   "default": 8.0,
+   "global": 10,
+   "index": 6,
+   "kind": "static",
+   "param": "cvd3.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 11,
+   "index": 7,
+   "kind": "static",
+   "param": "cvd3.d0",
+   "slot": 14
+  },
+  {
+   "default": 4.0,
+   "global": 12,
+   "index": 10,
+   "kind": "static",
+   "param": "cvc3.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 11,
+   "kind": "static",
+   "param": "cvc3.c0",
+   "slot": 17
+  },
+  {
+   "default": 9.0,
+   "global": 13,
+   "index": 8,
+   "kind": "static",
+   "param": "cvd4.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 14,
+   "index": 9,
+   "kind": "static",
+   "param": "cvd4.d0",
+   "slot": 14
+  },
+  {
+   "default": 5.0,
+   "global": 15,
+   "index": 13,
+   "kind": "static",
+   "param": "cvc4.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 14,
+   "kind": "static",
+   "param": "cvc4.c0",
+   "slot": 17
+  },
+  {
+   "default": 10.0,
+   "global": 16,
+   "index": 10,
+   "kind": "static",
+   "param": "cvd5.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 17,
+   "index": 11,
+   "kind": "static",
+   "param": "cvd5.d0",
+   "slot": 14
+  },
+  {
+   "default": 6.0,
+   "global": 18,
+   "index": 16,
+   "kind": "static",
+   "param": "cvc5.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 17,
+   "kind": "static",
+   "param": "cvc5.c0",
+   "slot": 17
+  },
+  {
+   "default": 11.0,
+   "global": 19,
+   "index": 12,
+   "kind": "static",
+   "param": "cvd6.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 20,
+   "index": 13,
+   "kind": "static",
+   "param": "cvd6.d0",
+   "slot": 14
+  },
+  {
+   "default": 7.0,
+   "global": 21,
+   "index": 19,
+   "kind": "static",
+   "param": "cvc6.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 20,
+   "kind": "static",
+   "param": "cvc6.c0",
+   "slot": 17
+  },
+  {
+   "default": 12.0,
+   "global": 22,
+   "index": 14,
+   "kind": "static",
+   "param": "cvd7.k",
+   "slot": 14
+  },
+  {
+   "default": 0.8,
+   "global": 23,
+   "index": 15,
+   "kind": "static",
+   "param": "cvd7.d0",
+   "slot": 14
+  },
+  {
+   "default": 8.0,
+   "global": 24,
+   "index": 22,
+   "kind": "static",
+   "param": "cvc7.k",
+   "slot": 17
+  },
+  {
+   "default": 1.0,
+   "global": 3,
+   "index": 23,
+   "kind": "static",
+   "param": "cvc7.c0",
+   "slot": 17
+  }
+ ],
+ "pbc": true,
+ "roles": {
+  "box": 0,
+  "energy": 19,
+  "forces": 6,
+  "positions": 7
+ },
+ "slots": [
+  {
+   "key": "static:box",
+   "nbytes": 24,
+   "role": "box"
+  },
+  {
+   "key": "static:energy_partials",
+   "nbytes": 144,
+   "role": "scratch"
+  },
+  {
+   "key": "energy_partial_op0@t+1",
+   "nbytes": 8,
+   "offset": 0,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "energy_partial_op1@t+1",
+   "nbytes": 8,
+   "offset": 8,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "static:fg-000.cv",
+   "nbytes": 64,
+   "role": "scratch"
+  },
+  {
+   "key": "static:fg-001.cv",
+   "nbytes": 64,
+   "role": "scratch"
+  },
+  {
+   "key": "forces@t",
+   "nbytes": 1536,
+   "role": "forces"
+  },
+  {
+   "key": "positions@t",
+   "nbytes": 1536,
+   "role": "positions"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "dtype": "int32",
+   "key": "static:bonds",
+   "nbytes": 64,
+   "role": "static"
+  },
+  {
+   "key": "scratch:bond",
+   "nbytes": 64,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "dtype": "int32",
+   "key": "static:excl_ptr",
+   "nbytes": 260,
+   "role": "static"
+  },
+  {
+   "data": [
+    1,
+    0,
+    3,
+    2,
+    5,
+    4,
+    7,
+    6,
+    9,
+    8,
+    11,
+    10,
+    13,
+    12,
+    15,
+    14
+   ],
+   "dtype": "int32",
+   "key": "static:excl_idx",
+   "nbytes": 64,
+   "role": "static"
+  },
+  {
+   "key": "scratch:lj",
+   "nbytes": 512,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    0,
+    32,
+    2,
+    0,
+    1,
+    33,
+    4,
+    1,
+    2,
+    34,
+    6,
+    2,
+    3,
+    35,
+    8,
+    3,
+    4,
+    36,
+    10,
+    4,
+    5,
+    37,
+    12,
+    5,
+    6,
+    38,
+    14,
+    6,
+    7,
+    39,
+    16,
+    7
+   ],
+   "dtype": "int32",
+   "key": "static:fg-000.ints",
+   "nbytes": 128,
+   "role": "static"
+  },
+  {
+   "data": [
+    5.0,
+    0.8,
+    6.0,
+    0.8,
+    7.0,
+    0.8,
+    8.0,
+    0.8,
+    9.0,
+    0.8,
+    10.0,
+    0.8,
+    11.0,
+    0.8,
+    12.0,
+    0.8
+   ],
+   "dtype": "float64",
+   "key": "static:fg-000.dbls",
+   "nbytes": 128,
+   "role": "static"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    40,
+    41,
+    1,
+    2,
+    3,
+    4,
+    41,
+    42,
+    3,
+    4,
+    5,
+    6,
+    42,
+    43,
+    5,
+    6,
+    7,
+    8,
+    43,
+    44,
+    7,
+    8,
+    9,
+    10,
+    44,
+    45,
+    9,
+    10,
+    11,
+    12,
+    45,
+    46,
+    11,
+    12,
+    13,
+    14,
+    46,
+    47,
+    13,
+    14,
+    15,
+    16,
+    47,
+    48,
+    15
+   ],
+   "dtype": "int32",
+   "key": "static:fg-001.gidx",
+   "nbytes": 192,
+   "role": "static"
+  },
+  {
+   "data": [
+    0,
+    3,
+    3,
+    3,
+    6,
+    3,
+    0,
+    0,
+    6,
+    3,
+    9,
+    3,
+    6,
+    5,
+    1,
+    9,
+    12,
+    3,
+    15,
+    3,
+    6,
+    7,
+    2,
+    18,
+    18,
+    3,
+    21,
+    3,
+    6,
+    9,
+    3,
+    27,
+    24,
+    3,
+    27,
+    3,
+    6,
+    11,
+    4,
+    36,
+    30,
+    3,
+    33,
+    3,
+    6,
+    13,
+    5,
+    45,
+    36,
+    3,
+    39,
+    3,
+    6,
+    15,
+    6,
+    54,
+    42,
+    3,
+    45,
+    3,
+    6,
+    17,
+    7,
+    63
+   ],
+   "dtype": "int32",
+   "key": "static:fg-001.ints",
+   "nbytes": 256,
+   "role": "static"
+  },
+  {
+   "data": [
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    2.0,
+    1.0,
+    0.5,
+    3.0,
+    1.0,
+    0.5,
+    4.0,
+    1.0,
+    0.5,
+    5.0,
+    1.0,
+    0.5,
+    6.0,
+    1.0,
+    0.5,
+    7.0,
+    1.0,
+    0.5,
+    8.0,
+    1.0
+   ],
+   "dtype": "float64",
+   "key": "static:fg-001.dbls",
+   "nbytes": 192,
+   "role": "static"
+  },
+  {
+   "key": "scratch:fg-001",
+   "nbytes": 576,
+   "role": "scratch"
+  },
+  {
+   "key": "energy_total@t+1",
+   "nbytes": 8,
+   "role": "energy"
+  }
+ ]
+}

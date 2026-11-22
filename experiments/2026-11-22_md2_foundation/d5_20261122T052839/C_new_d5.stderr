@@ -1,0 +1,18 @@
+Warning on use of the timeseries module: If the inherent timescales of the system are long compared to those being analyzed, this statistical inefficiency may be an underestimate.  The estimate presumes the use of many statistically independent samples.  Tests should be performed to assess whether this condition is satisfied.   Be cautious in the interpretation of the data.
+
+****** PyMBAR will use 64-bit JAX! *******
+* JAX is currently set to 32-bit bitsize *
+* which is its default.                  *
+*                                        *
+* PyMBAR requires 64-bit mode and WILL   *
+* enable JAX's 64-bit mode when called.  *
+*                                        *
+* This MAY cause problems with other     *
+* Uses of JAX in the same code.          *
+******************************************
+
+[kernelcraft module] backend decision (benchmark): kernelcraft:fused
+[kernelcraft module] predicted us: kernelcraft:fused=18.00, kernelcraft:unfused=284.63, openmm_native=391.00
+[kernelcraft module] benchmark triggered by: region_fixed(没有空区域标定)
+[kernelcraft module] measured us: kernelcraft:fused=33.51, kernelcraft:unfused=327.20, openmm_native=391.00 (给定,未实测)
+[kernelcraft module] decide took 0.97 s

@@ -1,0 +1,60 @@
+{
+ "accepted": [
+  {
+   "id": "fg-000",
+   "kind": "batch",
+   "lowering": "kc_tpl_contact_batch",
+   "members": [
+    "op-0002",
+    "op-0003",
+    "op-0004",
+    "op-0005",
+    "op-0006",
+    "op-0007",
+    "op-0008",
+    "op-0009",
+    "op-0010",
+    "op-0011",
+    "op-0012",
+    "op-0013",
+    "op-0014",
+    "op-0015",
+    "op-0016",
+    "op-0017"
+   ],
+   "types": [
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias"
+   ]
+  },
+  {
+   "id": "fg-001",
+   "kind": "chain",
+   "lowering": "kc_tpl_kick_drift",
+   "members": [
+    "op-0018",
+    "op-0019"
+   ],
+   "types": [
+    "vv_v_half",
+    "vv_x"
+   ]
+  }
+ ],
+ "not_lowerable": [],
+ "rejected": []
+}

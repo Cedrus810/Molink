@@ -1,0 +1,68 @@
+{
+ "accepted": [
+  {
+   "id": "fg-000",
+   "kind": "chain",
+   "lowering": "kc_tpl_kick_drift",
+   "members": [
+    "op-0003",
+    "op-0004"
+   ],
+   "predicted_us": 2.4568,
+   "types": [
+    "vv_v_half",
+    "vv_x"
+   ]
+  }
+ ],
+ "cost_model": {
+  "beam": 4,
+  "n_sm": 68,
+  "t_launch_us": 2.4568
+ },
+ "decisions": [
+  {
+   "chosen": "kc_tpl_kick_drift",
+   "group": "fg-000",
+   "kind": "chain",
+   "members": [
+    "op-0003",
+    "op-0004"
+   ],
+   "options_us": {
+    "kc_tpl_kick_drift": 2.4568,
+    "unfused": 4.9136
+   },
+   "why": "融合省一次发射与一次 v_half 读"
+  },
+  {
+   "all_singleton_us": 245.25611328,
+   "beam": 4,
+   "chosen_total_us": 245.25611328,
+   "group": "fs-op-0002",
+   "kind": "batch",
+   "levels": 0,
+   "members": [
+    "op-0002"
+   ],
+   "subgroups": [
+    {
+     "chosen": "unfused",
+     "members": [
+      "op-0002"
+     ],
+     "options_us": {
+      "kc_tpl_contact_block": 7999.2008,
+      "unfused": 245.25611328
+     },
+     "sizes": [
+      65536
+     ]
+    }
+   ],
+   "type": "cv_contact_bias"
+  }
+ ],
+ "not_lowerable": [],
+ "rejected": []
+}

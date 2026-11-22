@@ -1,0 +1,38 @@
+{
+ "A_full": {
+  "mode": "model",
+  "trigger": [],
+  "predicted_us": {
+   "kernelcraft:fused": 21.932637633848934,
+   "kernelcraft:unfused": 288.5561555978842,
+   "openmm_native": 391.0
+  },
+  "measured_us": {},
+  "alternatives_source": {},
+  "chosen": "kernelcraft:fused",
+  "why": "预测最快:kernelcraft:fused 21.9 µs;kernelcraft:unfused 288.6、openmm_native 391.0",
+  "decide_s": 0.17819478595629334
+ },
+ "B_no_region": {
+  "mode": "benchmark",
+  "trigger": [
+   "region_fixed(没有空区域标定)"
+  ],
+  "predicted_us": {
+   "kernelcraft:fused": 18.004320120066403,
+   "kernelcraft:unfused": 284.62783808410165,
+   "openmm_native": 391.0
+  },
+  "measured_us": {
+   "kernelcraft:fused": 33.51272650817409,
+   "kernelcraft:unfused": 327.19911568165423,
+   "openmm_native": 391.0
+  },
+  "alternatives_source": {
+   "openmm_native": "给定,未实测"
+  },
+  "chosen": "kernelcraft:fused",
+  "why": "实测最快:kernelcraft:fused 33.5 µs;kernelcraft:unfused 327.2、openmm_native 391.0",
+  "decide_s": 0.9660570740234107
+ }
+}

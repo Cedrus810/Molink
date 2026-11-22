@@ -1,0 +1,25 @@
+{
+ "ELEMENTWISE_TYPES": [
+  "vv_v_half",
+  "vv_v_half2",
+  "vv_x"
+ ],
+ "FORCE_BLOCK_TYPES": [
+  "cv_contact_bias",
+  "cv_distance_bias",
+  "force_zero",
+  "harmonic_bond",
+  "lj_cutoff"
+ ],
+ "FUSIBLE_BATCH_TYPES": [
+  "cv_contact_bias",
+  "cv_distance_bias"
+ ],
+ "GLOBAL_BOUNDARY_TYPES": [
+  "cv_contact_bias",
+  "energy_reduce",
+  "force_zero",
+  "kinetic_energy",
+  "rmsd_observer"
+ ]
+}
