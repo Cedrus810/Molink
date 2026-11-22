@@ -130,6 +130,7 @@ const std::string& getModuleLibrary(int module = 0) const;   // 现有的不带�
 |---|---|---|---|
 | A1 | 回归：K = 1 | `test_abi_module_cuda`、`test_neighbor_pairs_cuda`、`test_molink_serialization_cuda` 等现有测试全过，输出逐位不变；openmm-ES `tests/molink` 全套 171 passed（他们指定构建目录跑，不改代码） | 181 |
 | A2 | 一个 Force 挂 K 个模块 vs K 个 Force（`abi_probe` 不同配置，K = 2、4；真空 / 周期；single / mixed / double） | 力缓冲逐位相同（§3.3 第 4 条的结论）；能量差 ≤ K 个末位（float 或 double，按精度）；同一输入重复算逐位相同 | 181 |
+| A2' | 真实模块（2026-11-22 补）：KERNELCRAFT 模块 + openmm-ES ost_geom_bias 挂同一个 Force vs 各挂一个 Force | 同 A2。**冒烟通过**（180，mixed / double，力逐位相同、能量差 0）`experiments/2026-11-22_mb_real_multimodule/RESULTS.md` | 180 |
 | A3 | 模块隔离 | 每个模块收到的 create JSON 只含自己的 globals / tables / 邻居表，下标从 0；两个模块同名全局参数 `setParameter` 后都生效（下一次力评估） | 181 |
 | A4 | 邻居表去重 | 两个模块声明相同组：转换 kernel 每步只发一次（nsys 计数）；各自 d_max 截断后结果与分开时逐位相同；溢出扩容路径照旧 | 181 |
 | A5 | 中途改参数 / 改表 | 动力学中途改某个模块的全局参数和表，下一次力评估生效（沿用现有"晚一步"对照） | 181 |

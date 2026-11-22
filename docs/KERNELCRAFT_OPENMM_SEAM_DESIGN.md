@@ -139,6 +139,9 @@
 4. 信息不够时的自跑 benchmark 加报告（用户要求）。
 这些都放进第二段的施工计划，开工前另报。
 
+**2026-11-22 更新**：上面 4 个缺口加上 CSE 的识别与报告，已按 `docs/PLAN_2026-11-22_MD2_FOUNDATION.md`（D1–D6）实施，冒烟通过，
+见 `experiments/2026-11-22_md2_foundation/RESULTS.md`。具体 CV 算子与 CSE 的 lowering 还没做（等 PTP1B 的 CV 清单）。
+
 ## 未确认（Claude 推断）
 
 - 转换开销与 abi.module 固定开销加起来，会不会抵消小 CV 融合的收益：没测。
