@@ -13,7 +13,11 @@
  *
  * 用法: LD_PRELOAD=<build>/libprimary_ctx_shim.so <程序>
  *       OPENMM_PRIMARY_CTX_SHIM_VERBOSE=1 打印每次接管与 SetFlags 结果到 stderr。
- * 限制: 只认 _v2 符号名(CUDA 12.x 构建的 OpenMM); 只对设置了 LD_PRELOAD 的进程生效。
+ * 限制: 只对设置了 LD_PRELOAD 的进程生效。
+ * 2026-11-25: 加 cuCtxCreate_v4。OpenMM 8.6.1(CUDA 13 构建)的 libOpenMMCUDA.so 导入的是 cuCtxCreate_v4 而不是 _v2
+ *   (nm -D;销毁仍是 cuCtxDestroy_v2),只拦 _v2 时 shim 在 8.6 下不生效(experiments/2026-11-25_jaxmlp_base/RESULTS.md §7)。
+ *   _v4 多一个 CUctxCreateParams*:为空、或里面两项(执行亲和性、CIG)都为空时与 _v2 同样接管;否则交给真正的 cuCtxCreate_v4
+ *   (这些特殊 context 不能用 primary context 代替)。
  */
 
 #include <cuda.h>
@@ -50,7 +54,10 @@ std::vector<Issued> issued;  // 每次 cuCtxCreate 发出一条(同一 primary �
 
 } // namespace
 
-extern "C" CUresult CUDAAPI cuCtxCreate_v2(CUcontext* pctx, unsigned int flags, CUdevice dev) {
+namespace {
+
+// _v2 / _v4 共用的接管:把 flags 设到 primary context, retain 并 push 为当前。
+CUresult takeOver(CUcontext* pctx, unsigned int flags, CUdevice dev, const char* which) {
     using SetFlagsF = CUresult (*)(CUdevice, unsigned int);
     using RetainF = CUresult (*)(CUcontext*, CUdevice);
     using PushF = CUresult (*)(CUcontext);
@@ -82,11 +89,28 @@ extern "C" CUresult CUDAAPI cuCtxCreate_v2(CUcontext* pctx, unsigned int flags, 
         int active = 0;
         if (auto getState = real<GetStateF>("cuDevicePrimaryCtxGetState"))
             getState(dev, &effective, &active);
-        std::fprintf(stderr, "[primary_ctx_shim] cuCtxCreate_v2(flags=0x%x, dev=%d) -> primary %p; SetFlags result %d; "
-                     "effective flags 0x%x\n", flags, (int) dev, (void*) ctx, (int) flagResult, effective);
+        std::fprintf(stderr, "[primary_ctx_shim] %s(flags=0x%x, dev=%d) -> primary %p; SetFlags result %d; "
+                     "effective flags 0x%x\n", which, flags, (int) dev, (void*) ctx, (int) flagResult, effective);
     }
     *pctx = ctx;
     return CUDA_SUCCESS;
+}
+
+} // namespace
+
+extern "C" CUresult CUDAAPI cuCtxCreate_v2(CUcontext* pctx, unsigned int flags, CUdevice dev) {
+    return takeOver(pctx, flags, dev, "cuCtxCreate_v2");
+}
+
+extern "C" CUresult CUDAAPI cuCtxCreate_v4(CUcontext* pctx, CUctxCreateParams* params, unsigned int flags, CUdevice dev) {
+    if (params != nullptr && (params->execAffinityParams != nullptr || params->cigParams != nullptr)) {
+        using CreateF = CUresult (*)(CUcontext*, CUctxCreateParams*, unsigned int, CUdevice);
+        auto create = real<CreateF>("cuCtxCreate_v4");
+        if (verbose())
+            std::fprintf(stderr, "[primary_ctx_shim] cuCtxCreate_v4 with exec-affinity / CIG params: not taken over\n");
+        return create ? create(pctx, params, flags, dev) : CUDA_ERROR_NOT_FOUND;
+    }
+    return takeOver(pctx, flags, dev, "cuCtxCreate_v4");
 }
 
 extern "C" CUresult CUDAAPI cuCtxDestroy_v2(CUcontext ctx) {

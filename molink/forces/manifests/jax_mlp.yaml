@@ -1,0 +1,23 @@
+# JAX 导出的 MLP(molink.jaxmlp)作为 force_provider,adapter = openmm_force(CONTRACT v0.2 §3.7)。
+# 用户 2026-11-24:"jax 底座  类似像 openmm-torch 那个玩意儿";计划 docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md 任务 5。
+# 能力声明;这一份 Force 算什么(导出目录、模块与 PJRT 插件路径)在实例配置里,见 molink/forces/entries/jax_mlp.py。
+# 运行期不 import jax(framework 只说明构建期用什么导出)。side_effects 不写 -> 按契约 §3.1 降为 opaque。
+abi_version: "0.2"
+name: jax_mlp
+version: "0.1.0"
+kind: force_provider
+timing: {policy: same_step}
+physics:
+  result: [energy, forces]
+  force_semantics: conservative_gradient
+  energy_units: kJ/mol
+  force_units: kJ/mol/nm
+  position_units: nm
+process: {model: in_process}
+resources:
+  gpu: {device: same_as_md, critical_path: true, memory: {framework_prealloc: false}}
+adapter:
+  type: openmm_force
+  framework: jax
+  options: {builder: "molink.forces.entries.jax_mlp:build"}
+startup: {reuse: resident}
