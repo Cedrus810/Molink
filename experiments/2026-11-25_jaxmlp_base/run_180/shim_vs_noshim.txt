@@ -1,0 +1,5 @@
+cubic: shim vs no shim |dE| 0.00015 max|dF| 0.00635 (noise 0.000342 / 0.00781) -> within 2x noise
+edge_in: shim vs no shim |dE| 3.45e-05 max|dF| 0.000549 (noise 3.85e-05 / 0.000885) -> within 2x noise
+edge_out: shim vs no shim |dE| 1.29e-05 max|dF| 0.000656 (noise 2.55e-05 / 0.000732) -> within 2x noise
+md: shim vs no shim |dE| 2.79e-05 max|dF| 0.00177 (noise 0.000404 / 0.00293) -> within 2x noise
+noshim stderr has 'shim not active': True

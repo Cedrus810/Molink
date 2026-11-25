@@ -1,0 +1,26 @@
+[dpa4] old module + old export (x3, noise) vs new module + new export and new module + old .pjrt (mixed, group 1)
+  edge_in  new module + new export: max |dE| vs old 1.87e-05 (noise 1.56e-05), max |dF| 0.00114 (noise 0.000885); |E| 401354
+  [PASS] edge_in: new module + new export within 2x the old module's run-to-run noise
+  edge_in  new module + old .pjrt: max |dE| vs old 1.06e-05 (noise 1.56e-05), max |dF| 0.0009 (noise 0.000885); |E| 401354
+  [PASS] edge_in: new module + old .pjrt within 2x the old module's run-to-run noise
+  edge_out new module + new export: max |dE| vs old 1.01e-05 (noise 5.75e-06), max |dF| 0.00146 (noise 0.000732); |E| 401354
+  [PASS] edge_out: new module + new export within 2x the old module's run-to-run noise
+  edge_out new module + old .pjrt: max |dE| vs old 1.58e-05 (noise 5.75e-06), max |dF| 0.000824 (noise 0.000732); |E| 401354
+  [FAIL] edge_out: new module + old .pjrt within 2x the old module's run-to-run noise
+  cubic    new module + new export: max |dE| vs old 0.000189 (noise 0.000342), max |dF| 0.00635 (noise 0.00635); |E| 2.04694e+07
+  [PASS] cubic: new module + new export within 2x the old module's run-to-run noise
+  cubic    new module + old .pjrt: max |dE| vs old 0.000191 (noise 0.000342), max |dF| 0.00537 (noise 0.00635); |E| 2.04694e+07
+  [PASS] cubic: new module + old .pjrt within 2x the old module's run-to-run noise
+  md       new module + new export: max |dE| vs old 0.000189 (noise 0.000346), max |dF| 0.00195 (noise 0.00244); |E| 2.04712e+07
+  [PASS] md: new module + new export within 2x the old module's run-to-run noise
+  md       new module + old .pjrt: max |dE| vs old 0.000188 (noise 0.000346), max |dF| 0.0022 (noise 0.00244); |E| 2.04712e+07
+  [PASS] md: new module + old .pjrt within 2x the old module's run-to-run noise
+[arch] meta arch sm_120 on this GPU -> create error
+  error: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/build/libmolink_jax_mlp.so: executable compiled for sm_120, this GPU is sm_75 (recompile with jaxc on this GPU)
+  [PASS] arch mismatch rejected with the recorded arch and 'recompile'
+[positions + globals] spring (k global) vs HarmonicBondForce(r0 = 0)
+  k 100.0: E jax 6.749999605 harmonic 6.749999523; max|dF| 0 (max|F| 35)
+  [PASS] k = 100.0: positions-form module with a global parameter matches HarmonicBondForce
+  k 200.0: E jax 13.49999921 harmonic 13.49999905; max|dF| 0 (max|F| 70)
+  [PASS] k = 200.0: positions-form module with a global parameter matches HarmonicBondForce
+failures: 1

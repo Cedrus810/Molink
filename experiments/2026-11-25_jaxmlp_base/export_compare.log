@@ -1,0 +1,10 @@
+water2: MLIR_DIFFERS (9702 lines)
+cubic: MLIR_DIFFERS (9778 lines)
+water2_c2: MLIR_IDENTICAL
+old_cubic/cpu_ref_cubic.npz: E equal True, F equal True
+old_cubic/cpu_ref_md.npz: E equal True, F equal True
+old_water2/cpu_ref_edge_in.npz: E equal True, F equal True
+old_water2/cpu_ref_edge_out.npz: E equal True, F equal True
+old_water2_c2/cpu_ref_edge_in.npz: E equal True, F equal True
+old_water2_c2/cpu_ref_edge_out.npz: E equal True, F equal True
+done

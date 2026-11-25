@@ -1,0 +1,5 @@
+2026-11-25T10:17:12+09:00
+kasuga
+NVIDIA GeForce RTX 2080 Ti, 7.5
+jaxc c2: 6 s, 15 dump files
+jaxc full: 6 s, 15 dump files

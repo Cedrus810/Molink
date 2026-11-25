@@ -1,0 +1,2 @@
+cubic: 8.6.1 vs 8.5.2 single point |dE| 1.14e-13, max|dF| 3.05e-05, positions equal True
+md: 8.6.1 vs 8.5.2 single point |dE| 1.14e-13, max|dF| 3.05e-05, positions equal True

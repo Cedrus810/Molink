@@ -1,0 +1,12 @@
+single cubic context 0: E 586.7052841
+single cubic context 1: E 586.7052841
+single cubic context 2: E 586.7052841
+single md context 0: E 578.7901697
+single md context 1: E 578.7901697
+single md context 2: E 578.7901697
+loop step 100: E 159.9718028, max|F| 178.1
+loop step 200: E 253.1680415, max|F| 362.7
+loop step 300: E 267.9068167, max|F| 281.5
+loop step 400: E 255.1393768, max|F| 279.9
+loop step 500: E 198.1902201, max|F| 161.6
+saved /home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/run_pair_180/gpu.npz

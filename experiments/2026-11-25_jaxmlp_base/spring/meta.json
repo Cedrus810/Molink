@@ -1,0 +1,21 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "positions",
+ "model": "spring",
+ "model_adapter": "spring_model:load",
+ "model_config": {},
+ "n_atoms": 2,
+ "periodic": false,
+ "symbols": "C,C",
+ "globals": [
+  "k"
+ ],
+ "globals_default": [
+  100.0
+ ],
+ "matmul_precision": "highest",
+ "jax": "0.10.2",
+ "units": "nm, kJ/mol",
+ "signature": "pos f32[N,3], box f64[3,3], globals f64[G], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2",
+ "arch": "sm_75"
+}

@@ -1,0 +1,6 @@
+86 old: loop wall 8.732 ms/step (500 steps incl. 5 state reads); 'shim not active' lines: 7; takeover lines: 0 ()
+86 new: loop wall 1.220 ms/step (500 steps incl. 5 state reads); 'shim not active' lines: 0; takeover lines: 7 (cuCtxCreate_v4 )
+86 new reference check: failures: 0
+85 old: loop wall 1.228 ms/step (500 steps incl. 5 state reads); 'shim not active' lines: 0; takeover lines: 7 (cuCtxCreate_v2 )
+85 new: loop wall 1.122 ms/step (500 steps incl. 5 state reads); 'shim not active' lines: 0; takeover lines: 7 (cuCtxCreate_v2 )
+85 new reference check: failures: 0

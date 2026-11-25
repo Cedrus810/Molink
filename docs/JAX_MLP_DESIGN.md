@@ -173,6 +173,18 @@ JAX 模型 + 参数
 - **MOLINK 接入层（2026-11-19，用户"可以"；`experiments/2026-11-19_dpa4_molink_adapter/RESULTS.md`）**：`molink/forces/`（通用 `openmm_force` 适配器 `attach`）+ `molink/forces/entries/dpa4_deepmd.py`（builder）+ `molink/forces/manifests/dpa4_deepmd.yaml`；测试 `tests/test_forces_openmm_force.py`。181 端到端：经 MOLINK 建的 DeepmdForce 与直接构建之差在重复噪声内，100 步末态一致。第一次运行发现 builder 从 System 推断周期性会错（attach 时 System 还没有 Force），已改为实例必填。
 - **`molink run` 执行入口（2026-11-19，用户"下一步就补 molink run 的 force_provider + openmm_force 执行入口"；`experiments/2026-11-19_dpa4_molink_run/RESULTS.md`）**：`cli.py` `_run_force_provider`（driver 给 MD 侧、runtime attach + 建 Context + 分段推进 + checkpoint 续跑）；DPA4 经命令行在 181 跑 400 步、200 + 续 400 都通过；测试 `tests/test_run.py` 新增 4 个。
 
+### 4.7 通用底座 任务 1（2026-11-25，`experiments/2026-11-25_jaxmlp_base/RESULTS.md`；计划 `docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md`）
+
+用户 2026-11-24："jax 底座  类似像 openmm-torch 那个玩意儿"；2026-11-25："好了 然后你继续往下干吧"。
+- `molink/jaxmlp/export.py`（通用导出：按边形式 / 基本形式、全局参数）+ `molink/jaxmlp/models/dpa4.py`；`sdk/modules/jax_mlp/`（通用运行期模块）。
+- DPA4 改走通用工具：MLIR 与旧版逐字相同、CPU 参照逐位相同；GPU 上新旧差别在旧模块自身运行间噪声内（这条 JAX 路在 GPU 上本来就不逐位可复现）。
+- 基本形式 + 全局参数（弹簧）与 HarmonicBondForce 一致，`setParameter` 后仍一致；架构不符 create 报错；没开 shim 打提示。
+- 任务 2（2026-11-25）：第二个模型 `molink/jaxmlp/models/pair_mlp.py` 只写适配器、不改工具与模块，180 上单点与 500 步闭环对 float64 参照全部 PASS（RESULTS §3）。
+- 任务 3（2026-11-25）：DPA4 边压实（C2 15837 对 46665 个边槽）结果在噪声内、溢出时报错停下；2080 Ti 306 原子 70.6 → 25.5 ms/步（RESULTS §4）。DeepmdForce 同类卡 14.3 ms/步（另一次测量）。
+- 任务 4（2026-11-25）：编译后有融合——一次力评估约 335 个 fusion kernel + 160 次 cuBLASLt 矩阵乘，共约 500 次发射；时间分布因 180 无 nsys 没拆（RESULTS §5）。
+- 任务 5（2026-11-25）：`molink.jaxmlp.force.JaxForce`（一行加进 System，同 TorchForce）与 `molink run` 的 builder / manifest `jax_mlp`；180 上经 `molink run` 跑 pair_mlp（续跑正常）与 DPA4（NVE 轨迹与 11-19 DeepmdForce 吻合到约 1e-3 kJ/mol）（RESULTS §6）。
+- 任务 7（2026-11-25）：插件对 OpenMM 8.6.1 编一份（源码不改），180 上 pair_mlp 结果正确、与 8.5.2 一致；shim 原只拦 `cuCtxCreate_v2`、8.6 用 `_v4`，已加 `_v4` 拦截，8.6 下每步 8.73 → 1.22 ms（RESULTS §7、§8）。
+
 ## 5. 不做
 
 - 运行中重新编译（形状变了就报错，提示重新导出）。

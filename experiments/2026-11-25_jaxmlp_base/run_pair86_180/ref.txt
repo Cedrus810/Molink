@@ -1,0 +1,10 @@
+[single]
+  cubic (context 0): E ref 586.70526122; GPU-ref |dE| 2.29e-05 max|dF| 0.00019 | cpu32-ref 2.29e-05 / 0.00019 | noise 1.14e-13 / 3.43e-05 | max|F| 167.7 -> PASS
+  md (context 0): E ref 578.79015346; GPU-ref |dE| 1.62e-05 max|dF| 0.000193 | cpu32-ref 1.62e-05 / 0.000193 | noise 1.14e-13 / 3.81e-05 | max|F| 137.9 -> PASS
+[closed loop, every 100 steps]
+  step 100: E ref 140.70129047; GPU-ref |dE| 1.77e-06 max|dF| 0.000251 | cpu32-ref 1.77e-06 / 0.000258 | noise 1.14e-13 / 3.43e-05 | max|F| 122.7 -> PASS
+  step 200: E ref 244.70943011; GPU-ref |dE| 9.6e-06 max|dF| 0.000401 | cpu32-ref 9.6e-06 / 0.000371 | noise 1.14e-13 / 3.43e-05 | max|F| 321.8 -> PASS
+  step 300: E ref 218.27729009; GPU-ref |dE| 6.82e-06 max|dF| 0.000366 | cpu32-ref 6.82e-06 / 0.000324 | noise 1.14e-13 / 3.43e-05 | max|F| 194.4 -> PASS
+  step 400: E ref 244.19198076; GPU-ref |dE| 2.46e-05 max|dF| 0.000461 | cpu32-ref 2.46e-05 / 0.000469 | noise 1.14e-13 / 3.43e-05 | max|F| 324.3 -> PASS
+  step 500: E ref 231.42633954; GPU-ref |dE| 4.34e-08 max|dF| 0.000392 | cpu32-ref 4.34e-08 / 0.000377 | noise 1.14e-13 / 3.43e-05 | max|F| 210.4 -> PASS
+failures: 0

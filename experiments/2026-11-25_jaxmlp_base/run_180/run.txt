@@ -1,0 +1,5 @@
+2026-11-25T08:45:40+09:00
+kasuga
+ 08:45:40 up 13 days, 16:48,  3 users,  load average: 0.00, 0.00, 0.00
+NVIDIA GeForce RTX 2080 Ti, 615.71.09, 7.5, 2 %, 368 MiB
+recompile water2: DIFFERS from the first compile of the same MLIR

@@ -1,0 +1,18 @@
+[dpa4] old module + old export (x3, noise) vs new module + new export and new module + old .pjrt (mixed, group 1)
+  edge_in  new module + new export: max |dE| vs old 3.61e-05 (noise 3.85e-05), max |dF| 0.000748 (noise 0.000778); |E| 401354
+  [PASS] edge_in: new module + new export within 2x the old module's run-to-run noise
+  edge_in  new module + old .pjrt: max |dE| vs old 2.35e-05 (noise 3.85e-05), max |dF| 0.00108 (noise 0.000778); |E| 401354
+  [PASS] edge_in: new module + old .pjrt within 2x the old module's run-to-run noise
+  edge_out new module + new export: max |dE| vs old 2.25e-05 (noise 2.55e-05), max |dF| 0.000854 (noise 0.00061); |E| 401354
+  [PASS] edge_out: new module + new export within 2x the old module's run-to-run noise
+  edge_out new module + old .pjrt: max |dE| vs old 2.53e-05 (noise 2.55e-05), max |dF| 0.000549 (noise 0.00061); |E| 401354
+  [PASS] edge_out: new module + old .pjrt within 2x the old module's run-to-run noise
+  cubic    new module + new export: max |dE| vs old 0.000244 (noise 0.000173), max |dF| 0.00732 (noise 0.00781); |E| 2.04694e+07
+  [PASS] cubic: new module + new export within 2x the old module's run-to-run noise
+  cubic    new module + old .pjrt: max |dE| vs old 0.000329 (noise 0.000173), max |dF| 0.01 (noise 0.00781); |E| 2.04694e+07
+  [PASS] cubic: new module + old .pjrt within 2x the old module's run-to-run noise
+  md       new module + new export: max |dE| vs old 0.000301 (noise 0.000404), max |dF| 0.00244 (noise 0.00293); |E| 2.04712e+07
+  [PASS] md: new module + new export within 2x the old module's run-to-run noise
+  md       new module + old .pjrt: max |dE| vs old 0.000444 (noise 0.000404), max |dF| 0.00244 (noise 0.00293); |E| 2.04712e+07
+  [PASS] md: new module + old .pjrt within 2x the old module's run-to-run noise
+failures: 0
