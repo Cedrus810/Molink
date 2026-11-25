@@ -42,3 +42,6 @@ nsys-reports/
 /experiments/2026-11-05_molink_m2_spline/probe
 /experiments/2026-11-05_spline_mt/bench_mt
 /experiments/2026-11-05_spline_mt/bench_stages
+
+# local agent working dir (2026-11-25)
+.zcode/
