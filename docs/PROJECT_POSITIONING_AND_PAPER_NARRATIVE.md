@@ -2,7 +2,7 @@
 
 记录日期：2026-11-07（Asia/Tokyo）。来源：本轮项目审查及随后关于“怎么向别人介绍、怎么写文章”的讨论。
 
-> **2026-11-17 更新（v2 叙事；本文旧文作 11-07 记录保留，不整体改写）**：三层分工已定并落地代码——HamiltonianIR（物理准入 / 插件库，`physics/hamiltonianir/`，244 passed）+ MOLINK（接入·调度·资源底座，`molink/`，含 `observer/`）+ KERNELCRAFT（step 内 GPU 组合编译，`compiler/kernelcraft/`）（用户 2026-11-16 原话，ADR 草稿 `docs/ADR_2026-11-16_THREE_LAYER_SPLIT.md`；openmm-kokkos、HamiltonianIR 原仓均已并入并冻结）。本文通篇是 **两层口径**（只有 MOLINK 底座 + 应用层），与三层叙事冲突之处一律以 `docs/PAPER_DRAFT_v2.md`（2026-11-17）为准。已知差异：§4.1 层表缺"准入层"一行；§5 表不含 observer 通路实测（JAXPBSA 已接入 `molink/observer/`）与 HamiltonianIR；§7 题名与贡献按下方 v2 块重述。本文其余内容（T_step 成本分解、用语纪律、相关工作比较语言、写作边界）仍然有效。
+> **2026-11-17 更新（v2 叙事；本文旧文作 11-07 记录保留，不整体改写）**：三层分工已定并落地代码——HamiltonianIR（物理准入 / 插件库，`physics/hamiltonianir/`，244 passed）+ MOLINK（接入·调度·资源底座，`molink/`，含 `observer/`）+ KERNELCRAFT（step 内 GPU 组合编译，`compiler/kernelcraft/`）（用户 2026-11-16 原话，ADR 草稿 `docs/ADR_2026-11-16_THREE_LAYER_SPLIT.md`；openmm-kokkos、HamiltonianIR 原仓均已并入并冻结）。本文通篇是 **两层口径**（只有 MOLINK 底座 + 应用层），与三层叙事冲突之处一律以 `docs/PAPER_DRAFT_v3.md`（2026-11-22）为准。已知差异：§4.1 层表缺"准入层"一行；§5 表不含 observer 通路实测（JAXPBSA 已接入 `molink/observer/`）与 HamiltonianIR；§7 题名与贡献按下方 v2 块重述。本文其余内容（T_step 成本分解、用语纪律、相关工作比较语言、写作边界）仍然有效。
 >
 > **v2 的题名与贡献（覆盖 §7 候选）**：
 > - 题名新增候选："Admission, Integration, Composition: a Three-Layer Infrastructure for Composable Molecular Simulation"（全部 4 条候选见 `PAPER_DRAFT_v2.md` Title 节）。
