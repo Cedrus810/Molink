@@ -86,6 +86,10 @@ PTP1B 完整 api.Job（C3 + OPES），fulda 5090，构建 `async-20261124T204854
 循环吞吐 3802 → 4116 步/s（263.0 → 243.0 µs/步，**+8.3%**，轮间差 ≤ 0.2%）；55k 步的 Job.run() 17.6 → 16.4 s。
 细节在 `openmm-ES/experiments/2026-11-25_ptp1b_job_async/RESULTS.md`。对方的 test_molink_async 3 项（开 / 关逐位、跨开关续跑）在 fulda 上通过。
 
+追加（对方告知，未核实；2026-11-25 11:05，fulda 5090，循环吞吐）：复合作业（2 张 OPES 表 + wall = 3 个 MOLINKForce）同步 3255 → 异步 3666 步/s（+12.6%）。
+对方说复合作业的 CV 比 C3 少（没有 contacts / coordination，另有 2 个 cvpath），每步却慢约 44 µs，认为多个 MOLINKForce 时每个 Force 的固定开销不小；
+分析完可能提"一个模块带多张表"（M4）的需求。
+
 ## 2. 施工中修过的（都在冒烟里发现）
 
 1. **私有能量缓冲大小**（构建 `async-20261124T122138`）：在 kernel initialize 时按 OpenMM energyBuffer 的元素大小分配，那时 energyBuffer 还没分配，读成 4 字节；double 写进去高 4 字节不清零，能量随评估次数累加（2×、3×…）。改为固定 8 字节、执行时定类型。定位：`probe_energy.py`、`probe_energy2.py`（带临时调试读回，已删）。
