@@ -106,11 +106,15 @@ def needs_benchmark(choice, consts):
 
 
 def decide(lib, spec, consts, alternatives=None, module_overhead_us=0.0, measure_alternatives=None,
-           budget_s=1.0, force_benchmark=False, **export_kw):
+           budget_s=1.0, force_benchmark=False, harness=None, alternative_forces=None, openmm_steps=500,
+           openmm_rounds=3, **export_kw):
     """导出融合 / 不融合两份力区域计划,按 cost.choose_backend 预测;信息不够(needs_benchmark)或 force_benchmark 时
     在当前 GPU 上把 KERNELCRAFT 的两份计划各短跑一段(每份最多 budget_s / 2 秒),按实测(加 module_overhead_us)选。
     measure_alternatives = {名字: callable() → µs}:备选后端的实测入口(例如在 OpenMM Context 里计时);没给的备选只有
     给定数值,报告里标"给定,未实测"。
+    harness(runtime/openmm_bench.OpenMMHarness)+ alternative_forces = {名字: callable() → [Force…]}:自跑时三个候选
+    都在 OpenMM Context 里实测每步附加 µs(同一个量;KERNELCRAFT 经模块挂进 MOLINKForce,不再加 module_overhead_us),
+    报告里标"OpenMM 实测"。没给 harness 时按上面的 kc_exec_forces 计时 + module_overhead_us。
     返回 (region | None, decision):选中 KERNELCRAFT 时 region 是选中的计划,decision 同时写进
     region["explain"]["decision"] 与 region["explain_lines"](write_module_plan 写进计划文件,模块 create 时打印);
     选中备选后端时 region 为 None。"""
@@ -126,7 +130,24 @@ def decide(lib, spec, consts, alternatives=None, module_overhead_us=0.0, measure
     cand = {"kernelcraft:fused": fused, "kernelcraft:unfused": unfused}
     dec = {"mode": "model", "trigger": trig, "predicted_us": choice["options_us"], "measured_us": {},
            "alternatives_source": {}, "chosen": choice["chosen"], "why": choice["why"]}
-    if trig:
+    if trig and harness is not None:
+        forces = {name: harness.kernelcraft_forces(r, name.split(":")[1]) for name, r in cand.items()}
+        for name, fn in (alternative_forces or {}).items():
+            forces[name] = list(fn())
+        got = harness.step_costs(forces, steps=openmm_steps, rounds=openmm_rounds)
+        meas = {k: v for k, v in got.items() if not k.startswith("_")}
+        for name in meas:
+            dec["alternatives_source"][name] = "OpenMM 实测"
+        for name, v in alternatives.items():
+            if name not in meas:
+                meas[name] = float(v(None) if callable(v) else v)
+                dec["alternatives_source"][name] = "给定,未实测"
+        best = min(sorted(meas.items()), key=lambda kv: kv[1])
+        dec.update(mode="benchmark", measured_us=dict(sorted(meas.items())), chosen=best[0],
+                   measured_in="openmm_context", openmm_base_us=got["_base_us"], openmm_bench_s=got["_seconds"],
+                   why=f"OpenMM 实测最快:{best[0]} {best[1]:.1f} µs/步;" + "、".join(
+                       f"{k} {v:.1f}" for k, v in sorted(meas.items()) if k != best[0]))
+    elif trig:
         meas = {}
         for name, r in cand.items():
             probe = time_region(lib, r, reps=50, rounds=1, warmup=10)["median_us"]
@@ -150,8 +171,9 @@ def decide(lib, spec, consts, alternatives=None, module_overhead_us=0.0, measure
              "predicted us: " + ", ".join(f"{k}={v:.2f}" for k, v in dec["predicted_us"].items())]
     if dec["mode"] == "benchmark":
         lines.append("benchmark triggered by: " + " | ".join(trig))
-        lines.append("measured us: " + ", ".join(
-            f"{k}={v:.2f}{'' if k.startswith('kernelcraft') else ' (' + dec['alternatives_source'][k] + ')'}"
+        where = "per step in OpenMM" if dec.get("measured_in") == "openmm_context" else "kc_exec_forces + module overhead"
+        lines.append(f"measured us ({where}): " + ", ".join(
+            f"{k}={v:.2f}{' (' + dec['alternatives_source'][k] + ')' if k in dec['alternatives_source'] else ''}"
             for k, v in dec["measured_us"].items()))
     lines.append(f"decide took {dec['decide_s']:.2f} s")
     region = cand.get(dec["chosen"])

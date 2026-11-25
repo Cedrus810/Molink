@@ -1,0 +1,34 @@
+{
+ "accepted": [
+  {
+   "id": "fg-000",
+   "kind": "batch",
+   "lowering": "kc_tpl_contact_batch",
+   "members": [
+    "op-0002",
+    "op-0003",
+    "op-0004"
+   ],
+   "types": [
+    "cv_contact_bias",
+    "cv_contact_bias",
+    "cv_contact_bias"
+   ]
+  },
+  {
+   "id": "fg-001",
+   "kind": "chain",
+   "lowering": "kc_tpl_kick_drift",
+   "members": [
+    "op-0006",
+    "op-0007"
+   ],
+   "types": [
+    "vv_v_half",
+    "vv_x"
+   ]
+  }
+ ],
+ "not_lowerable": [],
+ "rejected": []
+}

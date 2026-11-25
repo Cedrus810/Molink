@@ -120,3 +120,35 @@ def test_module_plan_explain_section(tmp_path):
     force_region.write_module_plan(r, p1)
     t0, t1 = p0.read_text(), p1.read_text()
     assert t1.startswith(t0) and t1[len(t0):] == "explain 2\nbackend decision (model): kernelcraft:fused\nline two\n"
+
+
+class _FakeHarness:
+    """decide 的 OpenMM 实测分支:不建 Context,按名字返回固定的每步附加 µs。"""
+
+    def __init__(self, costs):
+        self.costs, self.seen = costs, None
+
+    def kernelcraft_forces(self, region, tag):
+        return [("kc", tag, len(region["launches"]))]
+
+    def step_costs(self, candidates, steps=500, rounds=3, warmup=200):
+        self.seen = sorted(candidates)
+        return {**{k: self.costs[k] for k in candidates}, "_base_us": 280.0, "_seconds": 0.1}
+
+
+def test_decide_measures_all_candidates_in_openmm():
+    h = _FakeHarness({"kernelcraft:fused": 27.0, "kernelcraft:unfused": 31.0, "openmm_native": 24.0})
+    region, dec = region_bench.decide(None, _spec(2), _with_checks(0.05), force_benchmark=True, harness=h,
+                                      alternative_forces={"openmm_native": lambda: ["native"]})
+    assert h.seen == ["kernelcraft:fused", "kernelcraft:unfused", "openmm_native"]
+    assert dec["mode"] == "benchmark" and dec["measured_in"] == "openmm_context"
+    assert dec["chosen"] == "openmm_native" and region is None
+    assert dec["alternatives_source"]["openmm_native"] == "OpenMM 实测"
+
+
+def test_decide_openmm_picks_kernelcraft_and_reports():
+    h = _FakeHarness({"kernelcraft:fused": 35.0, "kernelcraft:unfused": 390.0, "openmm_native": 556.0})
+    region, dec = region_bench.decide(None, _spec(32), _with_checks(0.05), force_benchmark=True, harness=h,
+                                      alternative_forces={"openmm_native": lambda: ["native"]})
+    assert dec["chosen"] == "kernelcraft:fused" and region is not None
+    assert any("per step in OpenMM" in line for line in region["explain_lines"])

@@ -1,0 +1,81 @@
+{
+ "2": {
+  "mode": "benchmark",
+  "trigger": [
+   "最优与次优预测只差 58.9%,小于标定误差 80.7%",
+   "调用方要求实测(force_benchmark)"
+  ],
+  "predicted_us": {
+   "kernelcraft:fused": 18.405679787974805,
+   "kernelcraft:unfused": 29.246479913126677
+  },
+  "measured_us": {
+   "kernelcraft:fused": 26.19204002742966,
+   "kernelcraft:unfused": 30.74289532378316,
+   "openmm_native": 21.62723538155357
+  },
+  "alternatives_source": {
+   "kernelcraft:fused": "OpenMM 实测",
+   "kernelcraft:unfused": "OpenMM 实测",
+   "openmm_native": "OpenMM 实测"
+  },
+  "chosen": "openmm_native",
+  "why": "OpenMM 实测最快:openmm_native 21.6 µs/步;kernelcraft:fused 26.2、kernelcraft:unfused 30.7",
+  "measured_in": "openmm_context",
+  "openmm_base_us": 277.6528119575232,
+  "openmm_bench_s": 3.386888909037225,
+  "decide_s": 3.8386071119457483
+ },
+ "8": {
+  "mode": "benchmark",
+  "trigger": [
+   "调用方要求实测(force_benchmark)"
+  ],
+  "predicted_us": {
+   "kernelcraft:fused": 19.106524909147993,
+   "kernelcraft:unfused": 105.16926858690567
+  },
+  "measured_us": {
+   "kernelcraft:fused": 32.32163997987906,
+   "kernelcraft:unfused": 94.7112119756639,
+   "openmm_native": 123.54726608221729
+  },
+  "alternatives_source": {
+   "kernelcraft:fused": "OpenMM 实测",
+   "kernelcraft:unfused": "OpenMM 实测",
+   "openmm_native": "OpenMM 实测"
+  },
+  "chosen": "kernelcraft:fused",
+  "why": "OpenMM 实测最快:kernelcraft:fused 32.3 µs/步;kernelcraft:unfused 94.7、openmm_native 123.5",
+  "measured_in": "openmm_context",
+  "openmm_base_us": 276.4960180502385,
+  "openmm_bench_s": 3.6072568900417536,
+  "decide_s": 4.250056156073697
+ },
+ "32": {
+  "mode": "benchmark",
+  "trigger": [
+   "调用方要求实测(force_benchmark)"
+  ],
+  "predicted_us": {
+   "kernelcraft:fused": 28.419155365554616,
+   "kernelcraft:unfused": 448.94714005446684
+  },
+  "measured_us": {
+   "kernelcraft:fused": 38.79084864941736,
+   "kernelcraft:unfused": 383.21742531843483,
+   "openmm_native": 556.0298619481424
+  },
+  "alternatives_source": {
+   "kernelcraft:fused": "OpenMM 实测",
+   "kernelcraft:unfused": "OpenMM 实测",
+   "openmm_native": "OpenMM 实测"
+  },
+  "chosen": "kernelcraft:fused",
+  "why": "OpenMM 实测最快:kernelcraft:fused 38.8 µs/步;kernelcraft:unfused 383.2、openmm_native 556.0",
+  "measured_in": "openmm_context",
+  "openmm_base_us": 276.2631119694561,
+  "openmm_bench_s": 5.132400113041513,
+  "decide_s": 6.055599270039238
+ }
+}

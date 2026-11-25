@@ -1,7 +1,7 @@
 # M-D 第二段：代码基础 施工计划（2026-11-22，kasuga 窗口）
 
 > **状态（2026-11-22）**：用户对"按这个计划从 D1 开工吗？"答"可以"。**D1–D6 已做，冒烟通过（180 2080 Ti；D6 另在 181）**，结果与证据
-> `experiments/2026-11-22_md2_foundation/RESULTS.md`。没做：备选后端的 OpenMM 实测入口只有接口。D4 的实测验证在 180 上做（用户 2026-11-22："啊验证对错是 180 不是fulda啊"、"那就直接做"）。
+> `experiments/2026-11-22_md2_foundation/RESULTS.md`。备选后端的 OpenMM 实测入口已接上（RESULTS §6，用户 2026-11-22"可以"）。D4 的实测验证在 180 上做（用户 2026-11-22："啊验证对错是 180 不是fulda啊"、"那就直接做"）。
 
 上位设计：`docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md` §4 第二段、§8（任意新 CV 怎么接入、怎么判定）；RFC `KERNELCRAFT_ARCHITECTURE_AND_ROADMAP_v0.1.md` §1.2（效应模型）、§2（pass 序列里的 Canonicalization / CSE）、§3.1 F2、§6.3、V3（Plugin Capability Contract）。
 

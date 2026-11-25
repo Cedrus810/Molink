@@ -85,7 +85,6 @@ K = 32，备选 `openmm_native` 给定 391 µs（M-D 第 3 步 5090 的实测量
 
 ## 4. 没做
 
-- D5 的备选后端实测入口（`measure_alternatives`）只有接口，没接 OpenMM 计时。
 - CSE 的 lowering（kernel 里真正共用计算）：跟第一个具体算子一起做（计划 §3）。
 - 自跑计时的预热改成按时间（见 D5 观察）：没改。
 
@@ -110,4 +109,24 @@ K = 32，备选 `openmm_native` 给定 391 µs（M-D 第 3 步 5090 的实测量
 读法与保留：
 - 融合计划的预测误差 −13 % 到 +2 %；不融合计划在 Context 里预测**偏高** 18–22 %（D4 的单独计时里是偏低 11–12 %）。可能是 Context 里 KERNELCRAFT 的小 kernel 与 OpenMM 自己的 kernel 发射重叠【推断，没查】。
 - K = 2 时 OpenMM 原生（23.9）比融合（27.1）只快约 12 %，和模型误差同量级。这种接近的情形正是 D5 设计要自跑实测的场合；这里备选用的是实测值，所以选对了。
-- 只在 2080 Ti 上验证；备选的 OpenMM 原生成本是实测值传入的，D5 的 `measure_alternatives` 还没接 OpenMM 计时。
+- 只在 2080 Ti 上验证；这里备选的 OpenMM 原生成本是实测值传入的。D5 在 OpenMM 里自动实测见 §6。
+
+## 6. D5 补全：自跑时三个候选都在 OpenMM 里实测（180；用户 2026-11-22 对"要我把 D5 里自动测 OpenMM 原生成本的入口接上吗？"答"可以"）
+
+新增 `compiler/kernelcraft/runtime/openmm_bench.py`（`OpenMMHarness`：给定 System 构造函数、坐标、盒、模块路径；`kernelcraft_forces` 把计划挂成 MOLINKForce，
+`step_costs` 在同一组 Context 里测与 base 配对的每步附加 µs）。`region_bench.decide(harness=…, alternative_forces={名字: 构造 Force 的函数})`：
+触发自跑时 KERNELCRAFT 融合 / 不融合（经模块）与备选后端都在 OpenMM 里测，比的是同一个量；报告标"OpenMM 实测"，explain 行写"per step in OpenMM"。
+没给 harness 时仍是原来的 kc_exec_forces 计时 + 模块常数。单元测试用假 harness 测分支（2 项，无 GPU）。
+
+冒烟 `d5b_smoke.py` / `run_d5b_180.sh` → `d5b_20261122T100942/`（exit 0）：DHFR，force_benchmark，每个 K 3 轮 × 500 步。
+
+| K | 自跑实测 µs/步：融合 / 不融合 / OpenMM 原生 | 选中 | §5 长计时的实测最快 | 自跑耗时 |
+|---|---|---|---|---|
+| 2 | 26.2 / 30.7 / 21.6 | openmm_native | openmm_native | 3.8 s |
+| 8 | 32.3 / 94.7 / 123.5 | kernelcraft:fused | kernelcraft:fused | 4.3 s |
+| 32 | 38.8 / 383.2 / 556.0 | kernelcraft:fused | kernelcraft:fused | 6.1 s |
+
+三个 K 都一致（ALL AGREE）；短跑读数和 §5 的长计时（10 轮 × 2000 步）差几个 µs 以内。
+测试 342 passed / 2 skipped；基线比对同 §1（去掉 `explain.cse` 后 78 个文件相同）。
+
+注：explain 里的"predicted us"没有加模块常数（这次调用没传 module_overhead_us），所以比实测低；选择以实测为准。
