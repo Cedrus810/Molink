@@ -1,0 +1,52 @@
+Warning on use of the timeseries module: If the inherent timescales of the system are long compared to those being analyzed, this statistical inefficiency may be an underestimate.  The estimate presumes the use of many statistically independent samples.  Tests should be performed to assess whether this condition is satisfied.   Be cautious in the interpretation of the data.
+
+****** PyMBAR will use 64-bit JAX! *******
+* JAX is currently set to 32-bit bitsize *
+* which is its default.                  *
+*                                        *
+* PyMBAR requires 64-bit mode and WILL   *
+* enable JAX's 64-bit mode when called.  *
+*                                        *
+* This MAY cause problems with other     *
+* Uses of JAX in the same code.          *
+******************************************
+
+Warning: importing 'simtk.openmm' is deprecated.  Import 'openmm' instead.
+[18:11:59] molinkforce /home/ruigengji/molink/projects/openmm-kokkos/build/async-20261124T174236/cuda/python/molinkforce.py; ost_geom_bias /home/ruigengji/openmm-ES/build/molink/libost_geom_bias.so; kernelcraft /home/ruigengji/molink/build/kc_module-abi12/libkernelcraft_module.so
+[18:12:00] geom CVs {'water_o': 7023, 'solute': 256, 'ca': 80, 'n_cv': 11}; kernelcraft launches 4, globals 16
+[18:12:34] [mixed] initial groups=all: force components differing 0/70674 (max|dF| 0, max|F| 8.02e+03) [sync vs sync2: 0]; E sync -295167.666759098 async -295167.666759097 |dE| 9.31e-10 = 16.0 ulp [sync vs sync2: 16.0 ulp] -> PASS
+[18:12:34] [mixed] initial groups=[0]: force components differing 0/70674 (max|dF| 0, max|F| 3.88e+03) [sync vs sync2: 0]; E sync -305870.229906022 async -305870.229906021 |dE| 9.31e-10 = 16.0 ulp [sync vs sync2: 16.0 ulp] -> PASS
+[18:12:35] [mixed] initial groups=[1]: force components differing 0/70674 (max|dF| 0, max|F| 3.13e+03) [sync vs sync2: 0]; E sync 5373.81300805282 async 5373.81300805282 |dE| 0 = 0.0 ulp [sync vs sync2: 0.0 ulp] -> PASS
+[18:12:35] [mixed] initial groups=[2]: force components differing 0/70674 (max|dF| 0, max|F| 3.13e+03) [sync vs sync2: 0]; E sync 5328.75013887123 async 5328.75013887123 |dE| 0 = 0.0 ulp [sync vs sync2: 0.0 ulp] -> PASS
+[18:12:35] [mixed] initial groups=[1, 2]: force components differing 0/70674 (max|dF| 0, max|F| 6.26e+03) [sync vs sync2: 0]; E sync 10702.563146924 async 10702.563146924 |dE| 0 = 0.0 ulp [sync vs sync2: 0.0 ulp] -> PASS
+[18:12:35] [mixed] initial forces only groups=all: force components differing 0/70674 (max|dF| 0, max|F| 8.02e+03) [sync vs sync2: 0] -> PASS
+[18:12:35] [mixed] initial energy only groups=all: E sync -295167.666759098 async -295167.666759097 |dE| 9.31e-10 = 16.0 ulp [sync vs sync2: 16.0 ulp] -> PASS
+[18:12:35] [mixed] after 200 Langevin steps: [sync vs sync2: 0 position components differ]
+[18:12:35] [mixed] after 200 Langevin steps: position components differing 0/70674 (max|dx| 0 nm) -> PASS
+[18:12:36] [mixed] after 200 Langevin steps groups=all: force components differing 0/70674 (max|dF| 0, max|F| 6.55e+03) [sync vs sync2: 0]; E sync -326960.529208467 async -326960.529208467 |dE| 4.66e-10 = 8.0 ulp [sync vs sync2: 8.0 ulp] -> PASS
+[18:12:36] [mixed] after setParameter(kd0 x3, h_kappa_hyd x4) groups=all: force components differing 0/70674 (max|dF| 0, max|F| 6.55e+03) [sync vs sync2: 0]; E sync -326875.240193372 async -326875.240193372 |dE| 0 = 0.0 ulp [sync vs sync2: 4.0 ulp] -> PASS
+[18:12:36] [mixed] loadCheckpoint + 100 steps: [sync vs sync2: 0 position components differ]
+[18:12:36] [mixed] loadCheckpoint + 100 steps: position components differing 0/70674 (max|dx| 0 nm) -> PASS
+[18:12:36] [mixed] loadCheckpoint + 100 steps groups=all: force components differing 0/70674 (max|dF| 0, max|F| 4.35e+03) [sync vs sync2: 0]; E sync -324537.1043535 async -324537.1043535 |dE| 2.33e-10 = 4.0 ulp [sync vs sync2: 12.0 ulp] -> PASS
+[18:12:37] [mixed] serialization: sync XML has no asyncExecution, async XML has it on both Forces: True; fresh Contexts from sync / async XML, same positions: force components differing 0 -> PASS
+[18:12:41] [mixed] timing sync: 519.2, 520.0, 521.7 µs/step (median 520.0)
+[18:12:44] [mixed] timing async: 487.0, 488.6, 489.5 µs/step (median 488.6)
+[18:12:44] [mixed] async saves 31.4 µs/step (median sync - median async)
+[18:13:43] [double] initial groups=all: force components differing 0/70674 (max|dF| 0, max|F| 8.02e+03) [sync vs sync2: 0]; E sync -295167.812694391 async -295167.812694391 |dE| 4.66e-10 = 8.0 ulp [sync vs sync2: 4.0 ulp] -> PASS
+[18:13:43] [double] initial groups=[0]: force components differing 0/70674 (max|dF| 0, max|F| 3.88e+03) [sync vs sync2: 0]; E sync -305870.375856887 async -305870.375856886 |dE| 4.66e-10 = 8.0 ulp [sync vs sync2: 4.0 ulp] -> PASS
+[18:13:43] [double] initial groups=[1]: force components differing 0/70674 (max|dF| 0, max|F| 3.13e+03) [sync vs sync2: 0]; E sync 5373.81302362437 async 5373.81302362437 |dE| 0 = 0.0 ulp [sync vs sync2: 0.0 ulp] -> PASS
+[18:13:44] [double] initial groups=[2]: force components differing 0/70674 (max|dF| 0, max|F| 3.13e+03) [sync vs sync2: 0]; E sync 5328.75013887123 async 5328.75013887123 |dE| 0 = 0.0 ulp [sync vs sync2: 0.0 ulp] -> PASS
+[18:13:44] [double] initial groups=[1, 2]: force components differing 0/70674 (max|dF| 0, max|F| 6.26e+03) [sync vs sync2: 0]; E sync 10702.5631624956 async 10702.5631624956 |dE| 0 = 0.0 ulp [sync vs sync2: 0.0 ulp] -> PASS
+[18:13:44] [double] initial forces only groups=all: force components differing 0/70674 (max|dF| 0, max|F| 8.02e+03) [sync vs sync2: 0] -> PASS
+[18:13:44] [double] initial energy only groups=all: E sync -295167.812694391 async -295167.812694391 |dE| 4.66e-10 = 8.0 ulp [sync vs sync2: 4.0 ulp] -> PASS
+[18:13:45] [double] after 200 Langevin steps: [sync vs sync2: 0 position components differ]
+[18:13:45] [double] after 200 Langevin steps: position components differing 0/70674 (max|dx| 0 nm) -> PASS
+[18:13:46] [double] after 200 Langevin steps groups=all: force components differing 0/70674 (max|dF| 0, max|F| 6.55e+03) [sync vs sync2: 0]; E sync -326960.645776404 async -326960.645776403 |dE| 6.98e-10 = 12.0 ulp [sync vs sync2: 20.0 ulp] -> PASS
+[18:13:46] [double] after setParameter(kd0 x3, h_kappa_hyd x4) groups=all: force components differing 0/70674 (max|dF| 0, max|F| 6.55e+03) [sync vs sync2: 0]; E sync -326875.357745459 async -326875.357745458 |dE| 9.31e-10 = 16.0 ulp [sync vs sync2: 16.0 ulp] -> PASS
+[18:13:47] [double] loadCheckpoint + 100 steps: [sync vs sync2: 0 position components differ]
+[18:13:47] [double] loadCheckpoint + 100 steps: position components differing 0/70674 (max|dx| 0 nm) -> PASS
+[18:13:47] [double] loadCheckpoint + 100 steps groups=all: force components differing 0/70674 (max|dF| 0, max|F| 4.35e+03) [sync vs sync2: 0]; E sync -324537.255366225 async -324537.255366225 |dE| 6.98e-10 = 12.0 ulp [sync vs sync2: 4.0 ulp] -> PASS
+[18:14:02] [double] timing sync: 2371.4, 2365.1, 2369.9 µs/step (median 2369.9)
+[18:14:14] [double] timing async: 2034.3, 2036.3, 2044.0 µs/step (median 2036.3)
+[18:14:14] [double] async saves 333.6 µs/step (median sync - median async)
+[18:14:29] ALL PASS

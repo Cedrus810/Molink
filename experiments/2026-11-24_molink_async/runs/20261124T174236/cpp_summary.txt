@@ -1,0 +1,4 @@
+test_multi_module_cuda: DIFFERS (see diff_test_multi_module_cuda.txt)
+test_neighbor_pairs_cuda: DIFFERS (see diff_test_neighbor_pairs_cuda.txt)
+test_abi_module_cuda: DIFFERS (see diff_test_abi_module_cuda.txt)
+test_molink_serialization_cuda: same as old build
