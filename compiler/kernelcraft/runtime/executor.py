@@ -160,11 +160,17 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
         g = groups[gid]
         mem = [ops[m] for m in g["members"]]
         sym = g["lowering"]
-        if sym in ("kc_tpl_distance_batch", "kc_tpl_contact_batch", "kc_tpl_contact_block"):
+        if sym in ("kc_tpl_distance_batch", "kc_tpl_contact_batch", "kc_tpl_contact_block",
+                   "kc_tpl_torsion_batch"):
             x = inst(mem[0]["inputs"][0]["instance"])
             frc = inst(view(mem[0], "atomic_add"))
             pidx = [part_index[view(o, "reduce")] for o in mem]
             cidx = list(range(len(mem)))
+            if sym == "kc_tpl_torsion_batch":  # M-D 第二段(ABI 12)
+                ints, dbls = _tpl.pack_torsion([o["params"] for o in mem], pidx, cidx, base_dir)
+                return _launch(sym, [x, box, plan.slot(f"static:{gid}.ints", ints.nbytes, ints),
+                                     plan.slot(f"static:{gid}.dbls", dbls.nbytes, dbls),
+                                     frc, parts_block, cv_blocks[gid]], [n, len(mem)])
             if sym == "kc_tpl_distance_batch":
                 ints, dbls = _tpl.pack_distance([o["params"] for o in mem], pidx, cidx)
                 return _launch(sym, [x, box, plan.slot(f"static:{gid}.ints", ints.nbytes, ints),
@@ -231,6 +237,13 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
                             inst(view(op, "write", "cv_value.")),
                             inst(view(op, "reduce"))],
                         [len(ga), len(gb), n, p["p"]], [p["r0"], p["k"], p["c0"]])
+        elif t == "cv_torsion_bias":  # M-D 第二段(ABI 12)
+            a4 = np.asarray(_tpl.torsion_atoms(p, base_dir), dtype=np.int32)
+            L = _launch(t, [inst(op["inputs"][0]["instance"]), box,
+                            plan.slot(f"static:{op['name']}.atoms", a4.nbytes, a4),
+                            inst(view(op, "atomic_add")), inst(view(op, "reduce")),
+                            inst(view(op, "write", "cv_value."))],
+                        [n, _tpl.TORSION_FUNC[p["func"]], int(p["n"])], _tpl.torsion_dbls(p))
         elif t == "rmsd_observer":
             g = _table(p["group"], base_dir)
             ref = (refs or {}).get(op["name"])

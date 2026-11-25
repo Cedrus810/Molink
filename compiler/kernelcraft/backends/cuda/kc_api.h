@@ -52,6 +52,13 @@ int kc_cv_distance_bias(const double* x, const double* box, int n, int i, int j,
                         double k, double d0, double* forces, double* e_partial,
                         double* cv_value);
 
+/* M-D 第二段(ABI 12):atoms4 = 设备端 int[4];func 0 = φ 本身(周期偏置),1 = c·cos(n(φ−x0)),2 = c·sin(n(φ−x0));
+ * U = ½·kappa·d²,d = wrap(φ − at)(func 0)或 s − at。A = c·cos(n·x0)、B = c·sin(n·x0) 由主机预算
+ * (kernel 不调用双精度 cos / sin;func 0 时 A、B 不用)。 */
+int kc_cv_torsion_bias(const double* x, const double* box, int n, const int* atoms4, int func,
+                       int nper, double kappa, double at, double A, double B, double* forces,
+                       double* e_partial, double* cv_value);
+
 int kc_cv_contact_bias(const double* x, const double* box, const int* group_a,
                        int na, const int* group_b, int nb, int n, double r0, int p,
                        double k, double c0, double* forces,
@@ -80,6 +87,8 @@ const char* kc_tpl_instantiations(void);
 int kc_tpl_distance_batch(const double* x, const double* box, int n, const int* ints,
                           const double* dbls, int nop, double* forces, double* parts,
                           double* cvs);
+int kc_tpl_torsion_batch(const double* x, const double* box, int n, const int* ints,
+                         const double* dbls, int nop, double* forces, double* parts, double* cvs);
 int kc_tpl_contact_batch(const double* x, const double* box, int n, const int* gidx,
                          const int* ints, const double* dbls, int nop, long max_np,
                          double* forces, double* s, double* parts, double* cvs);
@@ -121,13 +130,18 @@ int kc_microbench(int kind, long param, int reps, double* out_ms);
  *   TPL_KICK_DRIFT    s0 v s1 f s2 inv_mass s3 x s4 v_half s5 x_new              i0 n  d0 dt
  *   --- V1-6(ABI 10) ---
  *   TPL_CONTACT_BLOCK s0 x s1 box s2 gidx s3 ints s4 dbls s5 forces s6 parts 块 s7 cv 块   i0 n i1 nop
+ *   --- M-D 第二段(ABI 12) ---
+ *   CV_TORSION        s0 x s1 box s2 atoms[4] s3 forces s4 e_partial s5 cv        i0 n i1 func i2 nper
+ *                                                                                 d0 kappa d1 at d2 A d3 B
+ *   TPL_TORSION_BATCH s0 x s1 box s2 ints s3 dbls s4 forces s5 parts 块 s6 cv 块  i0 n i1 nop
  */
 enum {
     KC_OP_FORCE_ZERO = 1, KC_OP_HARMONIC_BOND, KC_OP_LJ_CUTOFF, KC_OP_CV_DISTANCE,
     KC_OP_CV_CONTACT, KC_OP_RMSD, KC_OP_VV_V_HALF, KC_OP_VV_X, KC_OP_VV_V_HALF2,
     KC_OP_ENERGY_REDUCE, KC_OP_KINETIC_ENERGY,
     KC_OP_TPL_DIST_BATCH, KC_OP_TPL_CONTACT_BATCH, KC_OP_TPL_KICK_DRIFT,
-    KC_OP_TPL_CONTACT_BLOCK
+    KC_OP_TPL_CONTACT_BLOCK,
+    KC_OP_CV_TORSION, KC_OP_TPL_TORSION_BATCH  /* 16、17:ABI 12 */
 };
 
 typedef struct {

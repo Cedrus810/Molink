@@ -10,6 +10,9 @@ using namespace kc_tpl;
 template __global__ void kc_tpl::k_batch<DistanceBias, DIST_NI, DIST_ND>(
     const double*, const double*, int, const int*, const double*, double*, double*, double*,
     int*);
+template __global__ void kc_tpl::k_batch<TorsionBias, TORS_NI, TORS_ND>(
+    const double*, const double*, int, const int*, const double*, double*, double*, double*,
+    int*);
 template __global__ void kc_tpl::k_chain<Kick>(ElemArgs, long);
 template __global__ void kc_tpl::k_chain<Drift>(ElemArgs, long);
 template __global__ void kc_tpl::k_chain<Kick, Drift>(ElemArgs, long);
@@ -18,7 +21,7 @@ extern "C" {
 
 const char* kc_tpl_instantiations(void) {
     return "batch:cv_distance_bias,batch:cv_contact_bias,chain:vv_v_half,chain:vv_x,"
-           "chain:vv_v_half+vv_x,block:cv_contact_bias";
+           "chain:vv_v_half+vv_x,block:cv_contact_bias,batch:cv_torsion_bias";
 }
 
 int kc_tpl_distance_batch(const double* x, const double* box, int n, const int* ints,
@@ -33,6 +36,19 @@ int kc_tpl_distance_batch(const double* x, const double* box, int n, const int* 
     k_batch<DistanceBias, DIST_NI, DIST_ND><<<dim3(1, nop), 1, 0, kc_stream()>>>(x, box, n, ints, dbls, forces,
                                                                  parts, cvs, err);
     return kc_launch_check("tpl_distance_batch");
+}
+
+int kc_tpl_torsion_batch(const double* x, const double* box, int n, const int* ints,
+                         const double* dbls, int nop, double* forces, double* parts, double* cvs) {
+    if (!x || !ints || !dbls || !forces || !parts || !cvs || n <= 0 || nop <= 0 || nop > 65535)
+        return kc_set_error(KC_ERR_ARG, "tpl_torsion_batch: 参数非法");
+    const size_t xs = sizeof(double) * 3 * n;
+    KC_NO_ALIAS(x, xs, forces, xs, "tpl_torsion_batch(x, forces)");
+    int* err = kc_err_ptr();
+    if (!err) return kc_set_error(KC_ERR_CUDA, "守卫标志分配失败");
+    k_batch<TorsionBias, TORS_NI, TORS_ND><<<dim3(1, nop), 1, 0, kc_stream()>>>(x, box, n, ints, dbls,
+                                                                   forces, parts, cvs, err);
+    return kc_launch_check("tpl_torsion_batch");
 }
 
 int kc_tpl_contact_batch(const double* x, const double* box, int n, const int* gidx,
@@ -123,6 +139,7 @@ int kc_tpl_contact_block(const double* x, const double* box, int n, const int* g
 // 静态 shared 字节/block、block = 256 时每 SM 最多驻留 block 数;out_sm[0] = SM 数。
 // id:0 contact_s_batch 1 contact_reduce_batch 2 contact_f_batch 3 contact_block_batch
 //     4 distance batch 5 chain kick∘drift 6 chain kick 7 chain drift 8 空 kernel(microbench)
+//     9 torsion batch(ABI 12)
 __global__ void k_empty() {}
 
 static const void* kernel_ptr(int id) {
@@ -136,6 +153,7 @@ static const void* kernel_ptr(int id) {
         case 6: return (const void*)k_chain<Kick>;
         case 7: return (const void*)k_chain<Drift>;
         case 8: return (const void*)k_empty;
+        case 9: return (const void*)k_batch<TorsionBias, TORS_NI, TORS_ND>;
     }
     return nullptr;
 }
@@ -165,7 +183,7 @@ int kc_kernel_info(int id, int* out, int* out_sm) {
 //   0 空 kernel <<<1,1>>>(param 忽略)        1 空 kernel <<<param,256>>>(空 block 成本)
 //   2 contact_s_batch 1 个算子、param 个原子对 3 contact_reduce_batch 同   4 contact_f_batch 同
 //   5 contact_block_batch 同                   6 chain kick∘drift,n = param   7 chain kick,n = param
-//   8 distance batch,param 个算子(<<<(1,param),1>>>)
+//   8 distance batch,param 个算子(<<<(1,param),1>>>)   9 torsion batch,param 个算子(同上;ABI 12)
 static __global__ void k_fill_lattice(double* x, int n) {  // 简单立方格点,间距 0.3 nm
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
@@ -193,7 +211,7 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
     double *x = nullptr, *v = nullptr, *f = nullptr, *im = nullptr, *vh = nullptr, *xn = nullptr;
     double *s = nullptr, *parts = nullptr, *cvs = nullptr, *dbls = nullptr;
     int *gidx = nullptr, *ints = nullptr, *err = kc_err_ptr();
-    const int nop = kind == 8 ? (int)(param > 0 ? param : 1) : 1;
+    const int nop = (kind == 8 || kind == 9) ? (int)(param > 0 ? param : 1) : 1;
     int rc = KC_OK;
     cudaEvent_t e0, e1;
     cudaEventCreate(&e0);
@@ -203,7 +221,7 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
         !M((void**)&im, 8L * n) || !M((void**)&vh, 24L * n) || !M((void**)&xn, 24L * n) ||
         !M((void**)&s, 8L * np) || !M((void**)&parts, 8L * nop) || !M((void**)&cvs, 8L * nop) ||
         !M((void**)&gidx, 4L * (na + nb)) || !M((void**)&ints, 4L * 8 * nop) ||
-        !M((void**)&dbls, 8L * 3 * nop)) {
+        !M((void**)&dbls, 8L * 4 * nop)) {
         rc = kc_set_error(KC_ERR_CUDA, "microbench: 分配失败");
     } else {
         k_fill_lattice<<<kc_grid(n), KC_BLOCK>>>(x, n);
@@ -212,16 +230,19 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
         cudaMemset(f, 0, 24L * n);
         cudaMemset(im, 0, 8L * n);
         std::vector<int> hi(8 * nop, 0);
-        std::vector<double> hd(3 * nop, 0.0);
+        const int nd = kind == 9 ? 4 : 3;  // 每算子 double 个数(torsion 4,其余 ≤ 3)
+        std::vector<double> hd(nd * nop, 0.0);
         for (int o = 0; o < nop; ++o) {
             int* I = &hi[8 * o];
             if (kind == 8) { I[0] = 0; I[1] = 1; I[2] = o; I[3] = o; }  // distance:i, j, part, cv
+            else if (kind == 9) { I[0] = 0; I[1] = 1; I[2] = 4; I[3] = 13; I[4] = 1; I[5] = 1; I[6] = o; I[7] = o; }  // torsion,cos
             else { I[0] = 0; I[1] = na; I[2] = na; I[3] = nb; I[4] = 6; I[5] = o; I[6] = o; I[7] = 0; }
-            double* D = &hd[3 * o];
+            double* D = &hd[nd * o];
             D[0] = 0.5; D[1] = 1.0; D[2] = 2.0;
+            if (nd == 4) D[3] = 1.0;
         }
         cudaMemcpy(ints, hi.data(), 4L * 8 * nop, cudaMemcpyHostToDevice);
-        cudaMemcpy(dbls, hd.data(), 8L * 3 * nop, cudaMemcpyHostToDevice);
+        cudaMemcpy(dbls, hd.data(), 8L * nd * nop, cudaMemcpyHostToDevice);
         cudaDeviceSynchronize();
         const int gb = kc_grid(np);
         ElemArgs ea{v, f, im, x, vh, xn, 0.0005, 0.001};
@@ -236,9 +257,10 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
                 case 6: k_chain<Kick, Drift><<<kc_grid(3L * n), KC_BLOCK>>>(ea, 3L * n); break;
                 case 7: k_chain<Kick><<<kc_grid(3L * n), KC_BLOCK>>>(ea, 3L * n); break;
                 case 8: k_batch<DistanceBias, DIST_NI, DIST_ND><<<dim3(1, nop), 1>>>(x, nullptr, n, ints, dbls, f, parts, cvs, err); break;
+                case 9: k_batch<TorsionBias, TORS_NI, TORS_ND><<<dim3(1, nop), 1>>>(x, nullptr, n, ints, dbls, f, parts, cvs, err); break;
             }
         };
-        if (kind < 0 || kind > 8) {
+        if (kind < 0 || kind > 9) {
             rc = kc_set_error(KC_ERR_ARG, "microbench: 未知 kind");
         } else {
             for (int w = 0; w < 3; ++w) once();  // 预热

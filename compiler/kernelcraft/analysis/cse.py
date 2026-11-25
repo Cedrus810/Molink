@@ -10,6 +10,7 @@ CVGraph 计划报告(openmm-ES src/om_sampling/cvgraph/plan.py;design_cvgraph.md
   pair         (min(i,j), max(i,j), pbc)              同一对原子的距离                        ↔ openmm-ES pairs
   pair_switch  (min, max, pbc, 开关函数参数…)          同一对、同一开关函数的取值               ↔ openmm-ES molink_shared 的 pair switch
   msd          (原子组 tuple, pbc, 类型, 参照, …)       同一组对同一参照的 MSD 条目              ↔ openmm-ES msd_entries
+  torsion      (4 原子 tuple, pbc)                   同一个二面角 φ(φ / cos φ / sin φ 共用)      ↔ openmm-ES 的 trig 参数 CV
 键是语义参数本身(tuple),不用 hash(项目规则)。
 
 report(ir, pbc, base_dir) → {"kinds": {kind: {"requested", "unique"}}, "duplicated": bool,
@@ -52,6 +53,15 @@ def _terms_contact(p, ctx):
     return out
 
 
+def _terms_torsion(p, ctx):
+    """二面角:4 个原子点 + 一个二面角项(atoms, pbc)。cos / sin 只是对同一个 φ 的后处理,所以 φ、cos φ、sin φ
+    三个算子共用同一个二面角项(PTP1B C2:6 个主链二面角各被 3 个算子请求)。键用原子顺序本身(反向的 4 元组
+    φ 相同,也规范到较小的那个方向)。"""
+    a = tuple(_table(p["atoms"], ctx["base_dir"]))
+    key = min(a, tuple(reversed(a)))
+    return [("point", ((i,), "atom", False)) for i in a] + [("torsion", (key, bool(ctx["pbc"])))]
+
+
 def _terms_rmsd(p, ctx):
     g = tuple(_table(p["group"], ctx["base_dir"]))
     ref = p["ref_file"] if isinstance(p["ref_file"], str) else "inline"
@@ -60,7 +70,7 @@ def _terms_rmsd(p, ctx):
 
 
 BUILTIN = {"cv_distance_bias": _terms_distance, "cv_contact_bias": _terms_contact,
-           "rmsd_observer": _terms_rmsd}
+           "rmsd_observer": _terms_rmsd, "cv_torsion_bias": _terms_torsion}
 
 
 def terms_of(op, ctx):

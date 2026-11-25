@@ -20,6 +20,7 @@ INSTANTIATIONS = {
     ("chain", ("vv_x",)): "kc_tpl_drift",
     ("chain", ("vv_v_half", "vv_x")): "kc_tpl_kick_drift",
     ("block", "cv_contact_bias"): "kc_tpl_contact_block",   # V1-6:单 block 融合(F5),由 cost model 选用
+    ("batch", "cv_torsion_bias"): "kc_tpl_torsion_batch",   # M-D 第二段(ABI 12)
 }
 
 # 与库内清单字符串的对应(核对用)
@@ -30,6 +31,7 @@ _LIB_NAMES = {
     ("chain", ("vv_x",)): "chain:vv_x",
     ("chain", ("vv_v_half", "vv_x")): "chain:vv_v_half+vv_x",
     ("block", "cv_contact_bias"): "block:cv_contact_bias",
+    ("batch", "cv_torsion_bias"): "batch:cv_torsion_bias",
 }
 
 
@@ -75,3 +77,32 @@ def pack_contact(params_list, part_idx, cv_idx):
         max_np = max(max_np, len(a) * len(b))
     return (np.asarray(gidx, dtype=np.int32), np.asarray(ints, dtype=np.int32).ravel(),
             np.asarray(dbls, dtype=np.float64).ravel(), s_off, max_np)
+
+
+TORSION_FUNC = {"none": 0, "cos": 1, "sin": 2}
+
+
+def torsion_atoms(p, base_dir=None):
+    """cv_torsion_bias 的 4 个原子(params["atoms"] 是索引表)。"""
+    if "indices" in p["atoms"]:
+        a = list(p["atoms"]["indices"])
+    else:
+        from pathlib import Path
+        a = [int(v) for v in np.load(Path(base_dir) / p["atoms"]["indices_file"])]
+    if len(a) != 4:
+        raise ValueError(f"cv_torsion_bias 需要 4 个原子,实际 {len(a)}")
+    return [int(v) for v in a]
+
+
+def torsion_dbls(p):
+    """(k, at, A, B):A = c·cos(n·x0)、B = c·sin(n·x0) 在主机算好(kernel 不调用双精度 cos / sin,见 templates.cuh)。"""
+    nx0 = int(p["n"]) * float(p["x0"])
+    return [float(p["k"]), float(p["at"]), float(p["c"]) * np.cos(nx0), float(p["c"]) * np.sin(nx0)]
+
+
+def pack_torsion(params_list, part_idx, cv_idx, base_dir=None):
+    """ints[8] = (a0, a1, a2, a3, func, n, part_idx, cv_idx);dbls[4] = (k, at, A, B)(templates.cuh TORS_*)。"""
+    ints = np.array([torsion_atoms(p, base_dir) + [TORSION_FUNC[p["func"]], int(p["n"]), pi, ci]
+                     for p, pi, ci in zip(params_list, part_idx, cv_idx)], dtype=np.int32)
+    dbls = np.array([torsion_dbls(p) for p in params_list], dtype=np.float64)
+    return ints.ravel(), dbls.ravel()

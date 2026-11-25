@@ -11,12 +11,14 @@ from kernelcraft.api import operators_registry as reg
 from kernelcraft.operators import oracle
 from kernelcraft.runtime import executor
 
-# D1 之前 analysis/fusion.py 与 runtime/executor.py 里写死的集合(src_before 快照)
+# D1 之前 analysis/fusion.py 与 runtime/executor.py 里写死的集合(src_before 快照),
+# 加上 2026-11-23 新增的内建算子 cv_torsion_bias(可 batch、产力、不是全局边界)
 BEFORE = {
-    "FUSIBLE_BATCH_TYPES": {"cv_distance_bias", "cv_contact_bias"},
+    "FUSIBLE_BATCH_TYPES": {"cv_distance_bias", "cv_contact_bias", "cv_torsion_bias"},
     "ELEMENTWISE_TYPES": {"vv_v_half", "vv_x", "vv_v_half2"},
     "GLOBAL_BOUNDARY_TYPES": {"rmsd_observer", "energy_reduce", "kinetic_energy", "force_zero", "cv_contact_bias"},
-    "FORCE_BLOCK_TYPES": {"force_zero", "harmonic_bond", "lj_cutoff", "cv_distance_bias", "cv_contact_bias"},
+    "FORCE_BLOCK_TYPES": {"force_zero", "harmonic_bond", "lj_cutoff", "cv_distance_bias", "cv_contact_bias",
+                          "cv_torsion_bias"},
 }
 
 

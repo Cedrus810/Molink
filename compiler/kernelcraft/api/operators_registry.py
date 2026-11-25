@@ -149,6 +149,27 @@ OPERATORS = {
         fusion=dict(batch=True, elementwise=False, global_boundary=True), bindable=("r0", "k", "c0"),
         cost=dict(family="contact", size="pair_count"), oracle="builtin", shared_terms="builtin",
     ),
+    "cv_torsion_bias": dict(
+        # M-D 第二段(2026-11-23,用户:"molink 做"二面角 + cos / sin"示范")。openmm-ES physics_contract §1 torsion
+        # ((−π, π],PLUMED TORSION 符号)与 §1.6 trig:func none:s = φ,d = wrap(s − at);cos / sin:s = c·f(n(φ − x0)),
+        # d = s − at;U = ½k·d²(§2 harmonic)。record 单位记 dimensionless(φ 是弧度,SI 里无量纲;cos / sin 本身无量纲)。
+        kind=KIND_FORCE, domain="PerBond", elaborated_only=False,
+        params={
+            "atoms": ("table", None),                                   # 4 个原子(P108 查个数与互异)
+            "func": ("str", lambda v: v in ("none", "cos", "sin")),
+            "n": ("int", lambda v: v >= 1),                             # 周期参数须为整数(contract §1.6)
+            "x0": ("float", None),                                      # rad
+            "c": ("float", lambda v: v != 0),
+            "k": ("float", lambda v: v > 0),                            # kJ/mol/(s 的单位)²
+            "at": ("float", None),                                      # 偏置中心(s 的单位)
+        },
+        inputs=(("positions", "t"),),
+        outputs=(("forces", "t", "atomic_add"),),
+        effects=("Read", "AtomicAdd", "Reduce"), accumulation="atomic",
+        records=(("cv_value", "dimensionless"),), cutoff_box=False,
+        fusion=dict(batch=True, elementwise=False, global_boundary=False), bindable=("k", "at"),
+        cost=dict(family="torsion", size="one"), oracle="builtin", shared_terms="builtin",
+    ),
     "rmsd_observer": dict(
         # 全局归约边界;V0 观测不施 bias(04 §4 C3)。
         kind=KIND_OBSERVER, domain="Global", elaborated_only=False,

@@ -30,7 +30,7 @@ from ..lowering import templates as tpl
 BLOCK = 256
 # kc_kernel_info 的 id(templates.cu)
 KERNEL_IDS = {"s": 0, "reduce": 1, "f": 2, "block": 3, "dist": 4, "kick_drift": 5, "kick": 6,
-              "drift": 7, "empty": 8}
+              "drift": 7, "empty": 8, "tors": 9}  # tors:ABI 12(M-D 第二段)
 # microbench:kind、拟合点(param)、检验点(param,不参与拟合)。点覆盖实际用到的尺寸(小 contact 16–64 对起),
 # 2026-11-15 fulda 上两点直线外推到最小点以下得出负值、选错 lowering 后改为多点分段线性(见 RESULTS)。
 _MB = {
@@ -39,6 +39,7 @@ _MB = {
     "reduce": (3, (16, 64, 256, 1024, 4096, 16384, 65536, 262144), (512, 32768)),
     "block": (5, (16, 64, 256, 1024, 4096, 16384), (512, 8192)),
     "dist": (8, (1, 2, 4, 16, 32), (8, 24)),
+    "tors": (9, (1, 2, 4, 16, 32), (8, 24)),   # ABI 12;库是 ABI 11 时没有这个 kind
     "kick_drift": (6, (1000, 4096, 10648, 32768, 49152, 65536, 81920, 110592, 221184, 442368),
                    (2048, 40000, 160000)),
     "kick": (7, (1000, 4096, 10648, 32768, 49152, 65536, 81920, 110592, 221184, 442368),
@@ -78,6 +79,8 @@ def calibrate(lib, reps=200, budget_us=50000.0):
     out, sm = (C.c_int * 4)(), (C.c_int * 1)()
     res = {}
     for name, kid in KERNEL_IDS.items():
+        if name == "tors" and int(lib.raw("kc_abi_version")) < 12:
+            continue
         lib.call("kc_kernel_info", kid, out, sm)
         res[name] = {"regs": out[0], "local_bytes": out[1], "shared_bytes": out[2],
                      "blocks_per_sm": out[3]}
@@ -94,6 +97,8 @@ def calibrate(lib, reps=200, budget_us=50000.0):
     t_launch = mb(0, 0, reps)
     kern = {}
     for name, (kind, fit, check) in _MB.items():
+        if name not in res:  # 库里没有的 kernel(旧 ABI)不标定
+            continue
         by_w = {}
         raw = []
         for p in fit:
@@ -118,6 +123,10 @@ class Model:
         self.k = consts
         self.n_sm = consts["n_sm"]
         self.tl = consts["t_launch_us"]
+
+    def has(self, name):
+        """常数表里有没有这个 kernel 的标定(旧常数表没有 tors)。"""
+        return _ALIAS.get(name, name) in self.k.get("kernels", {})
 
     def _feasible(self, name):
         r = self.k["kernels"][_ALIAS.get(name, name)]
@@ -153,6 +162,13 @@ class Model:
 
     def distance_batch(self, k):
         return self.kern("dist", k) if self._feasible("dist") else math.inf
+
+    # ---- torsion(M-D 第二段;与 distance 同形:每个算子一个线程,batch 一次发射)
+    def torsion_unfused(self, k):
+        return k * self.kern("tors", 1)
+
+    def torsion_batch(self, k):
+        return self.kern("tors", k) if self._feasible("tors") else math.inf
 
     def chain(self, n, fused):
         if fused:
@@ -200,8 +216,27 @@ def _opt_distance(model, typ, sizes):
     return opt
 
 
+def _opt_torsion(model, typ, sizes):
+    k = len(sizes)
+    opt = {"unfused": model.torsion_unfused(k)}
+    if k > 1:
+        opt[tpl.lookup("batch", typ)] = model.torsion_batch(k)
+    return opt
+
+
+# 成本族用到的标定 kernel(常数表里缺任何一个 = 这个族没有标定)
+FAMILY_KERNELS = {"contact": ("s", "reduce", "f", "block"), "distance": ("dist",), "torsion": ("tors",)}
+
+
+def family_calibrated(model, family):
+    return all(model.has(k) for k in FAMILY_KERNELS.get(family, ()))
+
+
 # 成本族 → (子组选项, 融合组预测, 单个未融合预测);新族在这里加一行(带标定 kernel)
 FAMILIES = {
+    "torsion": (_opt_torsion,
+                lambda model, typ, low, sizes: model.torsion_batch(len(sizes)),
+                lambda model, size: model.torsion_unfused(1)),
     "contact": (_opt_contact,
                 lambda model, typ, low, sizes: model.contact_block(sizes)
                 if low == tpl.lookup("block", typ) else model.contact_batch(sizes),
@@ -279,6 +314,15 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
             if keep:
                 accepted.append({**g, "predicted_us": tf})
             continue
+        if not family_calibrated(model, _family(typ)):
+            # 常数表里没有这个族的标定(旧常数表、新算子):按合法性默认保留 V1-2 的组,不做成本划分;
+            # predict_region / choose_backend 把它记为"预测不完整",region_bench.decide 据此自跑实测(D5)
+            if g["lowering"] is not None and len(g["members"]) > 1:
+                accepted.append({**g, "predicted_us": None})
+            decisions.append({"group": g["id"], "kind": "batch", "type": typ, "members": g["members"],
+                              "chosen": g["lowering"] if len(g["members"]) > 1 else "unfused",
+                              "why": f"成本族 {_family(typ)} 没有标定:按合法性默认融合,预测不完整"})
+            continue
         sizes = {m: _size(ops[m], base_dir) for m in g["members"]}
         part, total, info = _partition(model, typ, g["members"], sizes, beam)
         sub = []
@@ -320,7 +364,7 @@ def predict_plan(model, ir, fplan, base_dir=None):
         typ, low = g["types"][0], g["lowering"]
         if g["kind"] == "chain":
             tot += model.chain(n, True)
-        else:
+        elif family_calibrated(model, _family(typ)):
             sizes = [_size(ops[m], base_dir) for m in g["members"]]
             tot += FAMILIES[_family(typ)][1](model, typ, low, sizes)
     if not ({"vv_v_half", "vv_x"} & {ops[m]["type"] for m in grouped}):
@@ -328,7 +372,8 @@ def predict_plan(model, ir, fplan, base_dir=None):
     for o in ir["operators"]:
         if o["id"] in grouped or not reg.OPERATORS[o["type"]].get("cost"):
             continue
-        tot += FAMILIES[_family(o["type"])][2](model, _size(o, base_dir))
+        if family_calibrated(model, _family(o["type"])):
+            tot += FAMILIES[_family(o["type"])][2](model, _size(o, base_dir))
     return tot
 
 
@@ -354,13 +399,24 @@ def predict_region(model, ir, fplan, base_dir=None):
         if g["kind"] == "chain":
             continue
         grouped |= set(g["members"])
+        if not family_calibrated(model, _family(g["types"][0])):
+            continue  # 没有标定:不计(choose_backend 记为预测不完整)
         sizes = [_size(ops[m], base_dir) for m in g["members"]]
         tot += FAMILIES[_family(g["types"][0])][1](model, g["types"][0], g["lowering"], sizes)
     for o in ir["operators"]:
         if o["id"] in grouped or not reg.OPERATORS[o["type"]].get("cost"):
             continue
+        if not family_calibrated(model, _family(o["type"])):
+            continue
         tot += FAMILIES[_family(o["type"])][2](model, _size(o, base_dir))
     return tot
+
+
+def _uncalibrated(model, ir):
+    """力区域里成本族没有标定的算子(旧常数表遇到新算子)。"""
+    return sorted(o["name"] for o in ir["operators"]
+                  if not o["elaborated"] and reg.OPERATORS[o["type"]].get("cost")
+                  and not family_calibrated(model, _family(o["type"])))
 
 
 def _uncosted(ir):
@@ -384,6 +440,9 @@ def choose_backend(model, ir, fplan, n, module_overhead_us=0.0, alternatives=Non
     unc = _uncosted(ir)
     if unc:
         missing.append(f"没有成本模型的算子 {unc}")
+    ucal = _uncalibrated(model, ir)
+    if ucal:
+        missing.append(f"成本族没有标定的算子 {ucal}")
     f_total = (fixed or 0.0) + float(module_overhead_us)
     opts = {"kernelcraft:fused": predict_region(model, ir, fplan, base_dir) + f_total,
             "kernelcraft:unfused": predict_region(model, ir, None, base_dir) + f_total}

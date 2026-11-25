@@ -16,13 +16,14 @@ import os
 from pathlib import Path
 
 ARCHS = (75, 86, 89, 120)
-ABI_VERSION = 11  # …5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D)
+ABI_VERSION = 12  # …5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D);12:cv_torsion_bias + torsion batch(M-D 第二段)
 
 # 每条逻辑发射实际起的 kernel 数(含内部固定顺序归约;批次 6 报 launch 数用)
 KERNELS_PER_LAUNCH = {
     "force_zero": 1, "harmonic_bond": 2, "lj_cutoff": 2, "cv_distance_bias": 1,
     "cv_contact_bias": 4, "rmsd_observer": 1, "vv_v_half": 1, "vv_x": 1,
     "vv_v_half2": 1, "energy_reduce": 1, "kinetic_energy": 2,
+    "cv_torsion_bias": 1,  # ABI 12
 }
 
 # 可绑定 Context 全局参数的 bias 参数在发射记录里的位置(注册表 bindable 给出"能不能绑",这里给"在哪"):
@@ -32,6 +33,7 @@ DBL_LAYOUT = {
     "cv_distance_bias": {"unfused": {"k": 0, "d0": 1}, "fused_stride": 2, "fused": {"k": 0, "d0": 1}},
     "cv_contact_bias": {"unfused": {"r0": 0, "k": 1, "c0": 2}, "fused_stride": 3,
                         "fused": {"r0": 0, "k": 1, "c0": 2}},
+    "cv_torsion_bias": {"unfused": {"k": 0, "at": 1}, "fused_stride": 4, "fused": {"k": 0, "at": 1}},  # ABI 12
 }
 
 # 执行器 op 码与发射记录(与 kc_api.h 一致)
@@ -42,12 +44,13 @@ OPCODES = {
     # V1-3 融合组(lowering 符号 → op 码)
     "kc_tpl_distance_batch": 12, "kc_tpl_contact_batch": 13, "kc_tpl_kick_drift": 14,
     "kc_tpl_contact_block": 15,  # V1-6
+    "cv_torsion_bias": 16, "kc_tpl_torsion_batch": 17,  # ABI 12(M-D 第二段)
 }
 # 融合 op 码在 C 侧计写次数的槽位(与 executor.cu out_slots 一致;Python 据此补齐成员实例写次数)
-FUSED_OUT_POS = {12: (4, 5, 6), 13: (5, 6, 7, 8), 14: (4, 5), 15: (5, 6, 7)}
+FUSED_OUT_POS = {12: (4, 5, 6), 13: (5, 6, 7, 8), 14: (4, 5), 15: (5, 6, 7), 17: (4, 5, 6)}
 # 融合组每次发射实际起的 kernel 数
 KERNELS_PER_FUSED = {"kc_tpl_distance_batch": 1, "kc_tpl_contact_batch": 3,
-                     "kc_tpl_kick_drift": 1, "kc_tpl_contact_block": 1}
+                     "kc_tpl_kick_drift": 1, "kc_tpl_contact_block": 1, "kc_tpl_torsion_batch": 1}
 # V1-4 graph 模式(kc_exec_run 的 graph_mode)
 GRAPH_MODES = {None: 0, "instantiate": 1, "update": 2}
 
@@ -65,6 +68,7 @@ BINDINGS = {
     "lj_cutoff": {"symbol": "kc_lj_cutoff",
                   "launch": "grid(32N/256) × 256(V0.1:一 warp 一粒子,O(N²))+ reduce 1×256"},
     "cv_distance_bias": {"symbol": "kc_cv_distance_bias", "launch": "1 × 1"},
+    "cv_torsion_bias": {"symbol": "kc_cv_torsion_bias", "launch": "1 × 1"},
     "cv_contact_bias": {"symbol": "kc_cv_contact_bias",
                         "launch": "s: grid(na·nb/256) × 256 → reduce → f: 同 → e: 1 × 1"},
     "rmsd_observer": {"symbol": "kc_rmsd_observer", "launch": "1 × 256(单 block 两阶段归约)"},
@@ -94,6 +98,8 @@ _SIGS = {
     "kc_harmonic_bond": [_P, _P, _P, _I, _I, _D, _D, _P, _P, _P],
     "kc_lj_cutoff": [_P, _P, _P, _P, _I, _D, _D, _D, _P, _P, _P],
     "kc_cv_distance_bias": [_P, _P, _I, _I, _I, _D, _D, _P, _P, _P],
+    "kc_cv_torsion_bias": [_P, _P, _I, _P, _I, _I, _D, _D, _D, _D, _P, _P, _P],  # ABI 12
+    "kc_tpl_torsion_batch": [_P, _P, _I, _P, _P, _I, _P, _P, _P],              # ABI 12
     "kc_cv_contact_bias": [_P, _P, _P, _I, _P, _I, _I, _D, _I, _D, _D, _P, _P, _P, _P],
     "kc_rmsd_observer": [_P, _P, _I, _I, _P, _P],
     "kc_vv_v_half": [_P, _P, _P, _I, _D, _P],

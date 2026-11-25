@@ -52,6 +52,8 @@ int out_slots(const kc_launch& L, int* o) {
         case KC_OP_TPL_CONTACT_BATCH:
             o[0] = L.slots[5]; o[1] = L.slots[6]; o[2] = L.slots[7]; o[3] = L.slots[8]; return 4;
         case KC_OP_TPL_KICK_DRIFT: o[0] = L.slots[4]; o[1] = L.slots[5]; return 2;
+        case KC_OP_CV_TORSION: o[0] = L.slots[3]; o[1] = L.slots[4]; o[2] = L.slots[5]; return 3;
+        case KC_OP_TPL_TORSION_BATCH: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; return 3;
         case KC_OP_TPL_CONTACT_BLOCK: o[0] = L.slots[5]; o[1] = L.slots[6]; o[2] = L.slots[7]; return 3;
     }
     return 0;
@@ -98,6 +100,11 @@ int launch(const kc_launch& L, void* const* sl) {
                                         L.ints[1], (long)L.ints[2], D(5), D(6), D(7), D(8));
         case KC_OP_TPL_KICK_DRIFT:
             return kc_tpl_kick_drift(CD(0), CD(1), CD(2), CD(3), L.ints[0], L.dbls[0], D(4), D(5));
+        case KC_OP_CV_TORSION:
+            return kc_cv_torsion_bias(CD(0), CD(1), L.ints[0], CI(2), L.ints[1], L.ints[2],
+                                      L.dbls[0], L.dbls[1], L.dbls[2], L.dbls[3], D(3), D(4), D(5));
+        case KC_OP_TPL_TORSION_BATCH:
+            return kc_tpl_torsion_batch(CD(0), CD(1), L.ints[0], CI(2), CD(3), L.ints[1], D(4), D(5), D(6));
         case KC_OP_TPL_CONTACT_BLOCK:
             return kc_tpl_contact_block(CD(0), CD(1), L.ints[0], CI(2), CI(3), CD(4), L.ints[1],
                                         D(5), D(6), D(7));

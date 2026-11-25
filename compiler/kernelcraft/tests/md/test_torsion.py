@@ -1,0 +1,172 @@
+"""cv_torsion_bias(M-D 第二段,2026-11-23;用户:"molink 做"二面角 + cos / sin"示范")。
+
+定义:openmm-ES physics_contract §1(torsion,(−π, π],PLUMED 符号)、§1.6(trig)、§2(harmonic)。
+无 GPU 的部分:注册表 / 前端 / 融合分组 / 共享项计数。
+GPU 部分(力区域计划,unfused 与 fused):
+- 能量 vs oracle 逐算子之和:同一解析式,判据相对 1e-12(与 test_force_region 的能量判据同);
+- 力 vs oracle:oracle 的力是复数步长求导(与 kernel 的解析梯度不共享公式,无减法误差)。本机对 300 个随机构型
+  核对过 oracle 与 Blondel–Karplus 解析式(该式另对有限差分核对过)相对差 ≤ 6.1e-14
+  (experiments/2026-11-23_md2_torsion/RESULTS.md);判据 max|ΔF| ≤ 1e-10·max(max|F|, 1)(约 1000 倍余量)。
+  第一版 oracle 用中心有限差分、判据 1e-6,近共线构型上 FD 截断误差到 3e-4,判据没有依据,已改;
+- fused vs unfused:tolerance/kernelcraft-v1/base.json 的 template_vs_unfused_force(同 test_force_region);
+- PBC:把一部分原子整体平移一个盒长,结果与平移前在同一判据内。
+"""
+import copy
+
+import numpy as np
+import pytest
+
+from kernelcraft.analysis import cse, fusion
+from kernelcraft.analysis.build import build_step_ir
+from kernelcraft.frontends import validate as fv
+from kernelcraft.operators import oracle
+from kernelcraft.verification import systems
+
+
+def _tors(name, atoms, func="none", n=1, x0=0.0, c=1.0, k=10.0, at=0.5):
+    return {"name": name, "type": "cv_torsion_bias", "kind": "force_provider",
+            "params": {"atoms": {"indices": list(atoms)}, "func": func, "n": n, "x0": x0, "c": c, "k": k, "at": at},
+            "inputs": [{"buffer": "positions", "epoch": "t"}],
+            "outputs": [{"buffer": "forces", "epoch": "t", "mode": "atomic_add"}]}
+
+
+QUADS = [(0, 1, 2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12, 13, 14, 15), (16, 17, 18, 19), (20, 21, 22, 23)]
+
+
+def _ops_c2_like():
+    """PTP1B C2 的形状:6 个二面角各带 φ / cos φ / sin φ 三个偏置 + 2 个只带 φ 的二面角 = 20 个算子。
+    中心取 ±π 附近一个(检查周期折回)、cos 的 n = 2 一个、x0 / c 非默认一个。"""
+    ops = []
+    for q, a in enumerate(QUADS):
+        ops.append(_tors(f"t{q}", a, at=3.1 if q == 0 else 0.5 + 0.1 * q))
+        ops.append(_tors(f"c{q}", a, "cos", n=2 if q == 1 else 1, k=50.0, at=0.2))
+        ops.append(_tors(f"s{q}", a, "sin", x0=0.3 if q == 2 else 0.0, c=1.5 if q == 2 else 1.0, k=50.0, at=-0.1))
+    ops.append(_tors("chi1", (24, 25, 26, 27), at=-3.0))
+    ops.append(_tors("chi2", (25, 26, 27, 28)))
+    return ops
+
+
+def _spec(ops):
+    spec, m, x, v, refs = systems.cv_md_system(0, 0)
+    spec["operators"] = list(ops)
+    spec["contract"]["operators_declared"] = [o["name"] for o in ops]
+    return spec, x
+
+
+# ---------------------------------------------------------------- 无 GPU
+
+
+def test_frontend_rejects_bad_atoms():
+    bad = _tors("b", (0, 1, 2))
+    spec, _ = _spec([bad])
+    codes = lambda sp: {dd.code for dd in fv.validate_spec(sp, check_files=False)}
+    assert "KC-P108" in codes(spec)
+    spec2, _ = _spec([_tors("b", (0, 1, 1, 2))])
+    assert "KC-P108" in codes(spec2)
+    spec3, _ = _spec([_tors("b", (0, 1, 2, 3), func="tan")])
+    assert "KC-P106" in codes(spec3)
+
+
+def test_all_twenty_in_one_batch():
+    spec, _ = _spec(_ops_c2_like())
+    ir = build_step_ir(spec)
+    fp = fusion.propose(ir)
+    groups = [g for g in fp["accepted"] if g["types"][0] == "cv_torsion_bias"]
+    assert len(groups) == 1 and len(groups[0]["members"]) == 20
+    assert groups[0]["lowering"] == "kc_tpl_torsion_batch"
+
+
+def test_cse_counts_torsion_sharing():
+    spec, _ = _spec(_ops_c2_like())
+    r = cse.report(build_step_ir(spec), spec["system"]["pbc"])
+    assert r["kinds"]["torsion"] == {"requested": 20, "unique": 8}   # 6 × 3 + 2;唯一 6 + 2
+    assert r["kinds"]["point"]["unique"] == 6 * 4 + 5                  # chi1 / chi2 共用 3 个原子
+    ex = {tuple(e["key"][0]): e for e in r["shared"]["torsion"]["examples"]}
+    assert sorted(ex[(0, 1, 2, 3)]["users"]) == ["c0", "s0", "t0"]
+
+
+def test_reversed_atoms_same_torsion_key():
+    spec, _ = _spec([_tors("a", (0, 1, 2, 3)), _tors("b", (3, 2, 1, 0), "cos")])
+    r = cse.report(build_step_ir(spec), spec["system"]["pbc"])
+    assert r["kinds"]["torsion"] == {"requested": 2, "unique": 1}
+
+
+def test_oracle_reversed_atoms_same_angle():
+    _spec_, x = _spec([])[0], _spec([])[1]
+    from kernelcraft.operators.oracle.cv import torsion_angle
+    box = _spec_["system"]["box"]
+    assert torsion_angle(x, (0, 1, 2, 3), box) == pytest.approx(torsion_angle(x, (3, 2, 1, 0), box), abs=1e-14)
+
+
+# ---------------------------------------------------------------- GPU
+
+
+@pytest.fixture(scope="module")
+def lib():
+    from kernelcraft.backends.cuda import binding_table as bt
+    try:
+        return bt.load()
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"GPU kernel 不可用:{e}")
+
+
+def _oracle_sum(spec, x):
+    box = spec["system"]["box"] if spec["system"]["pbc"] else None
+    e, f = 0.0, np.zeros_like(x)
+    for o in spec["operators"]:
+        r = oracle.evaluate(o["type"], o["params"], x, box=box)
+        e += r["energy"]
+        f += r["forces"]
+    return e, f
+
+
+def _region(lib, spec, x, fuse):
+    from kernelcraft.runtime import force_region
+    r = force_region.export(copy.deepcopy(spec), fuse=fuse)
+    box = np.asarray(spec["system"]["box"], dtype=np.float64)
+    f, e = force_region.run(lib, r, x, box)
+    return r, f, e
+
+
+@pytest.mark.parametrize("fuse", [False, True])
+def test_region_vs_oracle(lib, fuse):
+    spec, x = _spec(_ops_c2_like())
+    r, f, e = _region(lib, spec, x, fuse)
+    eo, fo = _oracle_sum(spec, x)
+    assert abs(e - eo) <= 1e-12 * max(abs(eo), 1.0), (e, eo)
+    assert float(np.abs(f - fo).max()) <= 1e-10 * max(float(np.abs(fo).max()), 1.0), float(np.abs(f - fo).max())
+    assert float(np.abs(fo).max()) > 1.0  # 用例确实有力(偏置中心不在当前值上)
+    if fuse:
+        assert any(d["op_name"] == "kc_tpl_torsion_batch" for d in r["launches"])
+        assert r["explain"]["kernels_per_region"] < 20
+
+
+def test_fused_vs_unfused(lib):
+    from kernelcraft.verification.tolerance import DEFAULT, Policy
+    tau = Policy(DEFAULT.parents[1] / "kernelcraft-v1" / "base.json").items["template_vs_unfused_force"]["tau"]
+    spec, x = _spec(_ops_c2_like())
+    _r, fu, eu = _region(lib, spec, x, False)
+    _r, ff, ef = _region(lib, spec, x, True)
+    assert float(np.abs(ff - fu).max() / np.abs(fu).max()) <= tau
+    assert abs(ef - eu) <= 1e-12 * max(abs(eu), 1.0)
+
+
+def test_pbc_image_invariance(lib):
+    spec, x = _spec(_ops_c2_like())
+    box = np.asarray(spec["system"]["box"], dtype=np.float64)
+    x2 = x.copy()
+    x2[[1, 6, 11, 26]] += box * np.array([1.0, -1.0, 2.0])  # 二面角中间原子挪一个 / 两个盒长
+    _r, f1, e1 = _region(lib, spec, x, True)
+    _r, f2, e2 = _region(lib, spec, x2, True)
+    assert abs(e1 - e2) <= 1e-10 * max(abs(e1), 1.0)
+    assert float(np.abs(f1 - f2).max()) <= 1e-9 * max(float(np.abs(f1).max()), 1.0)
+
+
+def test_microbench_and_kernel_info(lib):
+    import ctypes as C
+    out, sm = (C.c_int * 4)(), (C.c_int * 1)()
+    lib.call("kc_kernel_info", 9, out, sm)
+    assert out[0] > 0 and out[3] > 0
+    ms = C.c_double()
+    lib.call("kc_microbench", 9, 4, 20, C.byref(ms))
+    assert 0 < ms.value < 1.0

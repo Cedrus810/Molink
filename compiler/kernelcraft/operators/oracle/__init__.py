@@ -26,12 +26,12 @@ import numpy as np
 
 from .bonded import harmonic_bond, harmonic_bond_energy
 from .cv import (cv_contact_bias, cv_contact_energy, cv_distance_bias,
-                 cv_distance_energy)
+                 cv_distance_energy, cv_torsion_bias, cv_torsion_energy)
 from .nonbonded import lj_cutoff, lj_cutoff_energy
 from .rmsd import kabsch_rmsd
 
 USER_TYPES = ("harmonic_bond", "lj_cutoff", "cv_distance_bias",
-              "cv_contact_bias", "rmsd_observer")
+              "cv_contact_bias", "rmsd_observer", "cv_torsion_bias")
 
 
 def _table(t, base_dir):
@@ -62,6 +62,11 @@ def evaluate(op_type, params, positions, box=None, bonds=(), base_dir=None):
     if op_type == "cv_contact_bias":
         e, f, c = cv_contact_bias(x, *_contact_args(params, base_dir), box)
         return {"energy": e, "forces": f, "records": {"cv_value": c}}
+    if op_type == "cv_torsion_bias":  # M-D 第二段;力为中心有限差分(见 cv.py)
+        atoms = [int(v) for v in _table(params["atoms"], base_dir)]
+        e, f, v = cv_torsion_bias(x, atoms, params["func"], params["n"], params["x0"], params["c"],
+                                  params["k"], params["at"], box)
+        return {"energy": e, "forces": f, "records": {"cv_value": v}}
     if op_type == "rmsd_observer":
         group = _table(params["group"], base_dir)
         ref = np.load(Path(base_dir) / params["ref_file"]) \

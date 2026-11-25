@@ -211,6 +211,13 @@ def _check_params(op, entry, ptr, out, n, pbc, box):
             out.append(d("KC-P108", f"{ptr}/params/j",
                          "cv_distance_bias 的 i 与 j 不得相同"))
 
+    if otype == "cv_torsion_bias":  # P108(4 个互不相同的原子;M-D 第二段)
+        at = params.get("atoms")
+        idx = at.get("indices") if isinstance(at, dict) else None
+        if isinstance(idx, list) and (len(idx) != 4 or len(set(idx)) != 4):
+            out.append(d("KC-P108", f"{ptr}/params/atoms",
+                         f"cv_torsion_bias 需要 4 个互不相同的原子,实际 {idx!r}"))
+
 
 def _check_table(v, vptr, out, n):
     """索引表:{"indices": [...]} 或 {"indices_file": 相对路径}(文件归 P113)。"""

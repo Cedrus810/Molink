@@ -1,4 +1,4 @@
-// CV bias 内建算子(05 §3 钉死形式):cv_distance_bias、cv_contact_bias。
+// CV bias 内建算子(05 §3 钉死形式):cv_distance_bias、cv_contact_bias;cv_torsion_bias(M-D 第二段,2026-11-23)。
 #include "common.cuh"
 
 // ---------------------------------------------------------------- cv_distance_bias
@@ -24,6 +24,88 @@ __global__ void k_cv_distance(const double* x, const double* box, int n, int i, 
     atomicAdd(&f[3 * j], -c * dx);
     atomicAdd(&f[3 * j + 1], -c * dy);
     atomicAdd(&f[3 * j + 2], -c * dz);
+}
+
+// ---------------------------------------------------------------- cv_torsion_bias(M-D 第二段,ABI 12)
+// 原子 a0..a3;b0 = x1 − x0,b1 = x2 − x1,b2 = x3 − x2(各取最小镜像);n1 = b0×b1,n2 = b1×b2;
+// φ = atan2(|b1|·b0·n2, n1·n2) ∈ (−π, π],PLUMED TORSION 符号(openmm-ES physics_contract §1)。
+// func 0:s = φ,d = wrap(s − at);1:s = c·cos(n(φ − x0));2:s = c·sin(n(φ − x0)),d = s − at(n 为整数,不必折回,
+// contract §1.6;kernel 收的是 A = c·cos(n·x0)、B = c·sin(n·x0))。U = ½κd²;F = −(dU/dφ)·∂φ/∂x(Blondel–Karplus 形式,对有限差分核对过)。单线程。
+__device__ inline double kc_wrap_pi(double a) {
+    const double tp = 6.283185307179586476925286766559;
+    return a - tp * floor((a + 0.5 * tp) / tp);
+}
+
+__global__ void k_cv_torsion(const double* x, const double* box, int n, const int* a4, int func,
+                             int nper, double kap, double at, double A, double B, double* f,
+                             double* e, double* cv, int* err) {
+    if (threadIdx.x != 0 || blockIdx.x != 0) return;
+    const int i0 = a4[0], i1 = a4[1], i2 = a4[2], i3 = a4[3];
+    if (i0 < 0 || i0 >= n || i1 < 0 || i1 >= n || i2 < 0 || i2 >= n || i3 < 0 || i3 >= n ||
+        func < 0 || func > 2 || nper < 1) {
+        kc_flag(err, KC_ERR_INDEX);
+        return;
+    }
+    double b0[3], b1[3], b2[3];
+#pragma unroll
+    for (int d = 0; d < 3; ++d) {
+        b0[d] = x[3 * i1 + d] - x[3 * i0 + d];
+        b1[d] = x[3 * i2 + d] - x[3 * i1 + d];
+        b2[d] = x[3 * i3 + d] - x[3 * i2 + d];
+    }
+    kc_min_image(b0[0], b0[1], b0[2], box);
+    kc_min_image(b1[0], b1[1], b1[2], box);
+    kc_min_image(b2[0], b2[1], b2[2], box);
+    const double n1[3] = {b0[1] * b1[2] - b0[2] * b1[1], b0[2] * b1[0] - b0[0] * b1[2],
+                          b0[0] * b1[1] - b0[1] * b1[0]};
+    const double n2[3] = {b1[1] * b2[2] - b1[2] * b2[1], b1[2] * b2[0] - b1[0] * b2[2],
+                          b1[0] * b2[1] - b1[1] * b2[0]};
+    const double b1n = sqrt(b1[0] * b1[0] + b1[1] * b1[1] + b1[2] * b1[2]);
+    const double a2 = n1[0] * n1[0] + n1[1] * n1[1] + n1[2] * n1[2];
+    const double c2 = n2[0] * n2[0] + n2[1] * n2[1] + n2[2] * n2[2];
+    const double Y = b1n * (b0[0] * n2[0] + b0[1] * n2[1] + b0[2] * n2[2]);
+    const double X = n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2];
+    double s, dsdphi, dd;
+    if (func == 0) {
+        const double tp = 6.283185307179586476925286766559;
+        s = atan2(Y, X);
+        dsdphi = 1.0;
+        dd = (s - at) - tp * floor(((s - at) + 0.5 * tp) / tp);
+    } else {
+        // cos(nφ)、sin(nφ) 由 cos φ = X/R、sin φ = Y/R 连乘 n 次得到;A = c·cos(n·x0),B = c·sin(n·x0) 由主机预算。
+        // 不调用双精度 cos / sin(它们带 40 字节栈帧,cost model 会判为 spill;2026-11-23 cuobjdump 核对)。
+        const double R = sqrt(X * X + Y * Y), cp = X / R, sp = Y / R;
+        double Cn = cp, Sn = sp;
+        for (int q = 1; q < nper; ++q) {
+            const double t = Cn * cp - Sn * sp;
+            Sn = Cn * sp + Sn * cp;
+            Cn = t;
+        }
+        if (func == 1) {  // s = c·cos(n(φ − x0)) = A·Cn + B·Sn
+            s = A * Cn + B * Sn;
+            dsdphi = nper * (B * Cn - A * Sn);
+        } else {         // s = c·sin(n(φ − x0)) = A·Sn − B·Cn
+            s = A * Sn - B * Cn;
+            dsdphi = nper * (A * Cn + B * Sn);
+        }
+        dd = s - at;
+    }
+    cv[0] = s;
+    e[0] = 0.5 * kap * dd * dd;
+    const double g = -kap * dd * dsdphi;  // F = g · ∂φ/∂x
+    const double fg = b0[0] * b1[0] + b0[1] * b1[1] + b0[2] * b1[2];
+    const double hg = b2[0] * b1[0] + b2[1] * b1[1] + b2[2] * b1[2];
+#pragma unroll
+    for (int d = 0; d < 3; ++d) {
+        const double g0 = -(b1n / a2) * n1[d];
+        const double g3 = (b1n / c2) * n2[d];
+        const double g1 = (b1n / a2 + fg / (a2 * b1n)) * n1[d] + hg / (c2 * b1n) * n2[d];
+        const double g2 = -(hg / (c2 * b1n)) * n2[d] - fg / (a2 * b1n) * n1[d] - (b1n / c2) * n2[d];
+        atomicAdd(&f[3 * i0 + d], g * g0);
+        atomicAdd(&f[3 * i1 + d], g * g1);
+        atomicAdd(&f[3 * i2 + d], g * g2);
+        atomicAdd(&f[3 * i3 + d], g * g3);
+    }
 }
 
 // ---------------------------------------------------------------- cv_contact_bias
@@ -97,6 +179,20 @@ int kc_cv_distance_bias(const double* x, const double* box, int n, int i, int j,
     if (!err) return kc_set_error(KC_ERR_CUDA, "守卫标志分配失败");
     k_cv_distance<<<1, 1, 0, kc_stream()>>>(x, box, n, i, j, k, d0, forces, e_partial, cv_value, err);
     return kc_launch_check("cv_distance_bias");
+}
+
+int kc_cv_torsion_bias(const double* x, const double* box, int n, const int* atoms4, int func,
+                       int nper, double kappa, double at, double A, double B, double* forces,
+                       double* e_partial, double* cv_value) {
+    if (!x || !atoms4 || !forces || !e_partial || !cv_value || n <= 0 || func < 0 || func > 2 || nper < 1)
+        return kc_set_error(KC_ERR_ARG, "cv_torsion_bias: 参数非法");
+    const size_t xs = sizeof(double) * 3 * n;
+    KC_NO_ALIAS(x, xs, forces, xs, "cv_torsion_bias(x, forces)");
+    int* err = kc_err_ptr();
+    if (!err) return kc_set_error(KC_ERR_CUDA, "守卫标志分配失败");
+    k_cv_torsion<<<1, 1, 0, kc_stream()>>>(x, box, n, atoms4, func, nper, kappa, at, A, B, forces,
+                                           e_partial, cv_value, err);
+    return kc_launch_check("cv_torsion_bias");
 }
 
 int kc_cv_contact_bias(const double* x, const double* box, const int* group_a, int na,

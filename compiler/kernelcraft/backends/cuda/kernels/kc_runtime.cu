@@ -42,7 +42,7 @@ __global__ void k_reduce_sum(const double* a, long n, double* out) {
 
 extern "C" {
 
-int kc_abi_version(void) { return 11; }  // 2:exec_run;3:kinetic_energy;4:step_wall_ms;5:energy_reduce 连续块;6:V1-1 模板;7:执行器融合 op 码;8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板 + kernel_info + microbench(V1-6);11:kc_exec_forces 力区域计划(M-D)
+int kc_abi_version(void) { return 12; }  // 2:exec_run;3:kinetic_energy;4:step_wall_ms;5:energy_reduce 连续块;6:V1-1 模板;7:执行器融合 op 码;8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板 + kernel_info + microbench(V1-6);11:kc_exec_forces 力区域计划(M-D);12:cv_torsion_bias + torsion batch 模板 + microbench 9(M-D 第二段)
 int kc_compiled_arch(void) { return KC_ARCH; }
 
 int kc_device_cc(int* major, int* minor) {
