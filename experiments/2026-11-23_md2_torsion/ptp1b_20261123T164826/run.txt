@@ -1,0 +1,5 @@
+2026-11-23T16:48:26+09:00
+kasuga
+ 16:48:26 up 12 days, 51 min,  2 users,  load average: 0.02, 0.25, 0.18
+NVIDIA GeForce RTX 2080 Ti, 615.71.09, 2 %, 368 MiB
+-rwxr-xr-x 1 3072 700 6426832 Nov 22 14:58 /home/ruigengji/openmm-ES/build/molink/libost_geom_bias.so

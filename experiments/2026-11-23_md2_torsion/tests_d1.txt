@@ -1,0 +1,72 @@
+2026-11-23T16:36:31+09:00
+kasuga
+NVIDIA GeForce RTX 2080 Ti, 2 %, 368 MiB
+......................s................................................. [ 20%]
+........................................................................ [ 40%]
+......................F................................................. [ 61%]
+..............................................FF........................ [ 81%]
+.....................................s............................       [100%]
+=================================== FAILURES ===================================
+____________________________ test_calibration_sane _____________________________
+
+consts = {'model': 'piecewise_linear', 'n_sm': 68, 't_launch_us': 1.0476800380274653, 'idle_block': 0.513919978402555, ...}
+
+    def test_calibration_sane(consts):
+        assert consts["n_sm"] > 0 and consts["t_launch_us"] > 0
+        assert consts["model"] == "piecewise_linear"
+        for name, r in consts["kernels"].items():
+            ws = [w for w, _t in r["points"]]
+            assert ws == sorted(set(ws)) and all(math.isfinite(t) and t > 0 for _w, t in r["points"]), name
+>           assert r["local_bytes"] == 0 and r["blocks_per_sm"] > 0, name
+E           AssertionError: tors
+E           assert (40 == 0)
+
+compiler/kernelcraft/tests/md/test_cost_identity.py:89: AssertionError
+_________________________ test_region_vs_oracle[False] _________________________
+
+lib = <kernelcraft.backends.cuda.binding_table.Lib object at 0x7f91d7cb4a40>
+fuse = False
+
+    @pytest.mark.parametrize("fuse", [False, True])
+    def test_region_vs_oracle(lib, fuse):
+        spec, x = _spec(_ops_c2_like())
+        r, f, e = _region(lib, spec, x, fuse)
+        eo, fo = _oracle_sum(spec, x)
+        assert abs(e - eo) <= 1e-12 * max(abs(eo), 1.0), (e, eo)
+>       assert float(np.abs(f - fo).max()) <= 1e-6, float(np.abs(f - fo).max())
+E       AssertionError: 0.0002828562733157014
+E       assert 0.0002828562733157014 <= 1e-06
+E        +  where 0.0002828562733157014 = float(np.float64(0.0002828562733157014))
+E        +    where np.float64(0.0002828562733157014) = <built-in method max of numpy.ndarray object at 0x7f91c271b750>()
+E        +      where <built-in method max of numpy.ndarray object at 0x7f91c271b750> = array([[6.86429757e-09, 3.82655685e-09, 2.39374520e-09],\n       [1.04615054e-08, 1.84058990e-10, 1.04354747e-09],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]).max
+E        +        where array([[6.86429757e-09, 3.82655685e-09, 2.39374520e-09],\n       [1.04615054e-08, 1.84058990e-10, 1.04354747e-09],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]) = <ufunc 'absolute'>((array([[-1.96204178e+01, -4.45850627e+01,  3.20633044e-01],\n       [ 3.79449294e+01,  4.56483254e+01, -1.74588311e+00]...      [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00]]) - array([[-1.96204179e+01, -4.45850627e+01,  3.20633046e-01],\n       [ 3.79449294e+01,  4.56483254e+01, -1.74588311e+00]...      [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00]])))
+E        +          where <ufunc 'absolute'> = np.abs
+
+compiler/kernelcraft/tests/md/test_torsion.py:136: AssertionError
+_________________________ test_region_vs_oracle[True] __________________________
+
+lib = <kernelcraft.backends.cuda.binding_table.Lib object at 0x7f91d7cb4a40>
+fuse = True
+
+    @pytest.mark.parametrize("fuse", [False, True])
+    def test_region_vs_oracle(lib, fuse):
+        spec, x = _spec(_ops_c2_like())
+        r, f, e = _region(lib, spec, x, fuse)
+        eo, fo = _oracle_sum(spec, x)
+        assert abs(e - eo) <= 1e-12 * max(abs(eo), 1.0), (e, eo)
+>       assert float(np.abs(f - fo).max()) <= 1e-6, float(np.abs(f - fo).max())
+E       AssertionError: 0.0002828562733157014
+E       assert 0.0002828562733157014 <= 1e-06
+E        +  where 0.0002828562733157014 = float(np.float64(0.0002828562733157014))
+E        +    where np.float64(0.0002828562733157014) = <built-in method max of numpy.ndarray object at 0x7f91b5f5c9f0>()
+E        +      where <built-in method max of numpy.ndarray object at 0x7f91b5f5c9f0> = array([[6.86429757e-09, 3.82655685e-09, 2.39374520e-09],\n       [1.04614912e-08, 1.84058990e-10, 1.04354747e-09],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]).max
+E        +        where array([[6.86429757e-09, 3.82655685e-09, 2.39374520e-09],\n       [1.04614912e-08, 1.84058990e-10, 1.04354747e-09],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]) = <ufunc 'absolute'>((array([[-1.96204178e+01, -4.45850627e+01,  3.20633044e-01],\n       [ 3.79449294e+01,  4.56483254e+01, -1.74588311e+00]...      [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00]]) - array([[-1.96204179e+01, -4.45850627e+01,  3.20633046e-01],\n       [ 3.79449294e+01,  4.56483254e+01, -1.74588311e+00]...      [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00]])))
+E        +          where <ufunc 'absolute'> = np.abs
+
+compiler/kernelcraft/tests/md/test_torsion.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED compiler/kernelcraft/tests/md/test_cost_identity.py::test_calibration_sane
+FAILED compiler/kernelcraft/tests/md/test_torsion.py::test_region_vs_oracle[False]
+FAILED compiler/kernelcraft/tests/md/test_torsion.py::test_region_vs_oracle[True]
+3 failed, 349 passed, 2 skipped in 66.62s (0:01:06)
+exit=1 2026-11-23T16:37:39+09:00
