@@ -142,6 +142,10 @@
 **2026-11-22 更新**：上面 4 个缺口加上 CSE 的识别与报告，已按 `docs/PLAN_2026-11-22_MD2_FOUNDATION.md`（D1–D6）实施，冒烟通过，
 见 `experiments/2026-11-22_md2_foundation/RESULTS.md`。具体 CV 算子与 CSE 的 lowering 还没做（等 PTP1B 的 CV 清单）。
 
+**2026-11-23 更新**（用户："molink 做"二面角 + cos / sin"示范"）：第一批算子 `cv_torsion_bias`（φ / c·cos / c·sin，含批量模板，ABI 12）已实施。
+180 上 PTP1B C2 的 20 个 CV：与 OpenMM 原生（double）在判据内，与 ost_geom_bias 能量和力完全相同；每步附加 KERNELCRAFT 融合 +30.1 µs、ost_geom_bias +37.4、
+不融合 +133、OpenMM 原生 +543；decide 在 OpenMM 里三方自选选中融合。fulda 5090 上：融合 +8.2、ost_geom_bias +19.1、不融合 +102、原生 +439 µs。见 `experiments/2026-11-23_md2_torsion/RESULTS.md`。CSE 的 lowering 仍未做。
+
 ## 未确认（Claude 推断）
 
 - 转换开销与 abi.module 固定开销加起来，会不会抵消小 CV 融合的收益：没测。
