@@ -171,6 +171,29 @@ public:
     bool usesPeriodicBoundaryConditions() const override;
 
     /**
+     * 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md, 2026-11-24): true 时 MOLINK 链(gather → 模块 → scatter)在本 Force
+     * 自建的侧流上与 OpenMM 之后的力计算(bonded / nonbonded 等)并行, 结果写私有缓冲, 在 post-computation 里汇合进
+     * OpenMM 的力 / 能量缓冲。力与关闭时逐位相同; 能量只差 double 加法顺序。默认 false(与以前完全一样)。
+     * 只对在 OpenMM context 里执行的后端("abi.module"、"abi.tool_s")生效, 其他后端忽略。建 Context 之后改无效。
+     */
+    void setAsyncExecution(bool enable) {  // 参数名不用 async: Python 关键字(SWIG 生成的包装会出语法错)
+        asyncExecution = enable;
+    }
+    bool getAsyncExecution() const {
+        return asyncExecution;
+    }
+    /**
+     * 异步执行时侧流用设备允许的最高优先级(cuCtxGetStreamPriorityRange 的 greatest)建; 只改调度, 不改结果。默认 false。
+     * openmm-ES 2026-11-24 提: PTP1B C5 开异步后 MOLINK 链被 nonbonded / PME 挤压, 成为关键路径。建 Context 之后改无效。
+     */
+    void setAsyncStreamHighPriority(bool enable) {
+        asyncHighPriority = enable;
+    }
+    bool getAsyncStreamHighPriority() const {
+        return asyncHighPriority;
+    }
+
+    /**
      * 选后端的实现变体; 空 = 该平台的默认变体。CUDA 平台: "kokkos.restraint" 默认 "native_cuda"(OpenMM 自己的
      * context 里执行, 不切换 context), "kokkos" 为可移植的 Kokkos 版本(primary context + event 桥接);
      * "abi.tool_s" 只有 "native_cuda"。Reference 平台只有 "kokkos"。不存在的变体在建 Context 时报错。
@@ -282,6 +305,8 @@ private:
 
     std::string backend;
     bool periodic;
+    bool asyncExecution = false;
+    bool asyncHighPriority = false;
     std::string variant;
     std::vector<std::string> executionOrder;
     std::vector<ModuleData> modules;  // 至少一个(模块 0)

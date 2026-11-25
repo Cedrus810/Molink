@@ -71,6 +71,26 @@ private:
     std::unique_ptr<Kokkos::Cuda> exec;
     // OpenMM 侧(OpenMM context): 标记"OpenMM 已排队工作"的 event。
     CUevent ommEvent;
+
+public:
+    // 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md): 本 Force 的侧流、fork / join 事件、私有力 / 能量缓冲。
+    // post-computation 归 OpenMM context 所有, 经共享状态访问; kernel 析构时把 alive 置 false(同 NeighborPostCheck)。
+    struct AsyncState {
+        bool alive = true;
+        bool pending = false;  // 本轮已分叉、还没汇合
+        bool includeForces = false, includeEnergy = false;
+        CudaContext* cu = nullptr;
+        CUstream side = nullptr;
+        CUevent fork = nullptr, join = nullptr;
+        // 私有缓冲的设备地址; 缓冲本身(asyncForces / asyncEnergy)归 kernel, 随 kernel 释放, post-computation 只在 alive 时用。
+        void* forces = nullptr;  // 64 位定点, 3 x paddedNumAtoms, 布局同 OpenMM 力缓冲
+        void* energy = nullptr;  // 8 字节; 按 energyBuffer 的元素类型(double 或 float)使用
+        int numAtoms = 0;
+    };
+
+private:
+    std::shared_ptr<AsyncState> async;  // 空 = 同步(默认)
+    CudaArray asyncForces, asyncEnergy;
 };
 
 } // namespace OpenMM

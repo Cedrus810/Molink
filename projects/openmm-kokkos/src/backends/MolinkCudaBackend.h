@@ -64,6 +64,10 @@ struct MolinkCudaBindings {
     CudaArray& tables;      // 全部表首尾相接(double), 布局见 MOLINKForce 的表(§2.9); numTableValues == 0 时不用
     size_t numTableValues;
     const MolinkModuleLayout* layout = nullptr;  // "abi.module": 各模块在 params / tables / globals 里的位置
+    // 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md): scatter 的目标。nullptr = OpenMM 的力缓冲 / energyBuffer(同步, 默认);
+    // 非空 = 公共层的私有缓冲(布局同 OpenMM 的: 64 位定点 3 x paddedNumAtoms; 能量 1 个元素, 类型同 energyBuffer)。
+    unsigned long long* forceTarget = nullptr;
+    void* energyTarget = nullptr;
 };
 
 class MOLINKForce;
@@ -79,6 +83,10 @@ class System;
 class MolinkCudaBackend {
 public:
     virtual ~MolinkCudaBackend() {
+    }
+    // 能否把 scatter 改写到 MolinkCudaBindings::forceTarget / energyTarget(异步执行的前提)。
+    virtual bool supportsScatterTarget() const {
+        return false;
     }
     virtual bool usesOpenMMContext() const {
         return false;

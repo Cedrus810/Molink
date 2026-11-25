@@ -83,6 +83,10 @@ public:
 
     void setUsesPeriodicBoundaryConditions(bool periodic);
     bool usesPeriodicBoundaryConditions() const;
+    void setAsyncExecution(bool enable);
+    bool getAsyncExecution() const;
+    void setAsyncStreamHighPriority(bool enable);
+    bool getAsyncStreamHighPriority() const;
     void setVariant(const std::string& name);
     const std::string& getVariant() const;
     void setModuleLibrary(const std::string& path);

@@ -45,6 +45,60 @@ void checkRt(cudaError_t e, const char* what) {
         throw OpenMMException(std::string("CudaCalcMOLINKForceKernel: ") + what + ": " + cudaGetErrorName(e));
 }
 
+// 异步执行的汇合(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md §2): 私有缓冲(64 位定点, 与 OpenMM 力缓冲同布局)原子加进
+// OpenMM 力缓冲; 能量加进 energyBuffer[0]。在 OpenMM 主流上执行。整数加法与顺序无关, 力与同步时逐位相同。
+template <class EnergyT>
+__global__ void asyncJoinKernel(const unsigned long long* __restrict__ priv, const EnergyT* __restrict__ privEnergy,
+                                unsigned long long* __restrict__ forceBuffers, EnergyT* __restrict__ energyBuffer,
+                                bool includeForces, bool includeEnergy, int padded, int numAtoms) {
+    for (int row = blockIdx.x * blockDim.x + threadIdx.x; row < numAtoms; row += blockDim.x * gridDim.x) {
+        if (includeEnergy && row == 0)
+            atomicAdd(&energyBuffer[0], privEnergy[0]);
+        if (includeForces) {
+            atomicAdd(&forceBuffers[row], priv[row]);
+            atomicAdd(&forceBuffers[row + padded], priv[row + padded]);
+            atomicAdd(&forceBuffers[row + 2 * (long long) padded], priv[row + 2 * (long long) padded]);
+        }
+    }
+}
+
+using AsyncState = CudaCalcMOLINKForceKernel::AsyncState;
+
+class AsyncJoin : public ComputeContext::ForcePostComputation {
+public:
+    explicit AsyncJoin(std::shared_ptr<AsyncState> state) : s(std::move(state)) {
+    }
+    double computeForceAndEnergy(bool includeForces, bool includeEnergy, int groups) override {
+        if (!s->alive || !s->pending)
+            return 0.0;
+        s->pending = false;
+        CudaContext& cu = *s->cu;
+        ContextSelector selector(cu);
+        CUstream main = cu.getCurrentStream();
+        checkCu(cuStreamWaitEvent(main, s->join, 0), "cuStreamWaitEvent(join)");
+        const int threads = 256, blocks = (s->numAtoms + threads - 1) / threads;
+        if (cu.getEnergyBuffer().getElementSize() == (int) sizeof(double))
+            asyncJoinKernel<double><<<blocks, threads, 0, (cudaStream_t) main>>>(
+                (const unsigned long long*) s->forces,
+                (const double*) s->energy,
+                (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()),
+                (double*) molinkDevPtr(cu.getEnergyBuffer()), s->includeForces, s->includeEnergy,
+                cu.getPaddedNumAtoms(), s->numAtoms);
+        else
+            asyncJoinKernel<float><<<blocks, threads, 0, (cudaStream_t) main>>>(
+                (const unsigned long long*) s->forces,
+                (const float*) s->energy,
+                (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()),
+                (float*) molinkDevPtr(cu.getEnergyBuffer()), s->includeForces, s->includeEnergy,
+                cu.getPaddedNumAtoms(), s->numAtoms);
+        checkRt(cudaGetLastError(), "asyncJoinKernel");
+        return 0.0;
+    }
+
+private:
+    std::shared_ptr<AsyncState> s;
+};
+
 } // namespace
 
 CudaCalcMOLINKForceKernel::CudaCalcMOLINKForceKernel(std::string name, const Platform& platform, ContextImpl& context) :
@@ -86,6 +140,20 @@ CudaCalcMOLINKForceKernel::~CudaCalcMOLINKForceKernel() {
         PushOpenMMContext push(cu);
         cuEventDestroy(ommEvent);
     }
+    if (async) {
+        async->alive = false;  // post-computation 归 OpenMM context, 之后只看到 alive = false
+        if (cu.getContextIsValid()) {
+            PushOpenMMContext push(cu);
+            if (async->side != nullptr) {
+                cuStreamSynchronize(async->side);
+                cuStreamDestroy(async->side);
+            }
+            if (async->fork != nullptr)
+                cuEventDestroy(async->fork);
+            if (async->join != nullptr)
+                cuEventDestroy(async->join);
+        }
+    }
     if (kokkosAcquired)
         OpenMMKokkos::KokkosLifetime::release();
 }
@@ -126,6 +194,30 @@ void CudaCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
         // 不初始化 Kokkos、不建 primary context、不建桥接用的 stream / event。
         ContextSelector selector(cu);
         backend->initializeInContext(cu, force, system);
+        if (force.getAsyncExecution() && backend->supportsScatterTarget()) {
+            // 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md): 侧流非阻塞(不与 OpenMM 的 legacy 默认流隐式同步)。
+            async = std::make_shared<AsyncState>();
+            async->cu = &cu;
+            async->numAtoms = numAtoms;
+            if (force.getAsyncStreamHighPriority()) {  // 只改调度: 侧流用设备允许的最高优先级(数值最小)
+                int least = 0, greatest = 0;
+                checkCu(cuCtxGetStreamPriorityRange(&least, &greatest), "cuCtxGetStreamPriorityRange");
+                checkCu(cuStreamCreateWithPriority(&async->side, CU_STREAM_NON_BLOCKING, greatest),
+                        "cuStreamCreateWithPriority(side)");
+            }
+            else
+                checkCu(cuStreamCreate(&async->side, CU_STREAM_NON_BLOCKING), "cuStreamCreate(side)");
+            checkCu(cuEventCreate(&async->fork, CU_EVENT_DISABLE_TIMING), "cuEventCreate(fork)");
+            checkCu(cuEventCreate(&async->join, CU_EVENT_DISABLE_TIMING), "cuEventCreate(join)");
+            asyncForces.initialize<long long>(cu, 3 * (size_t) cu.getPaddedNumAtoms(), "molinkAsyncForces");
+            // 能量: 这时 OpenMM 的 energyBuffer 还没分配(元素大小读不到), 所以固定分配 8 字节(装得下 double 或 float),
+            // 类型在执行时按 energyBuffer 的元素大小定(scatter / 汇合两边同一判断), 每次清零 8 字节。
+            // (2026-11-24 第一次冒烟: 这里按 initialize 时的元素大小分配成 4 字节, double 写进去高 4 字节不清零, 能量逐次累加)
+            asyncEnergy.initialize<double>(cu, 1, "molinkAsyncEnergy");
+            async->forces = molinkDevPtr(asyncForces);
+            async->energy = molinkDevPtr(asyncEnergy);
+            cu.addPostComputation(new AsyncJoin(async));
+        }
     }
     else {
         {
@@ -216,6 +308,41 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
     for (size_t i = 0; i < globalNames.size(); ++i)
         globalValues[i] = context.getParameter(globalNames[i]);
 
+    if (async) {
+        // 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md §2): 主流记 fork -> 侧流等 fork、清零私有缓冲、整条 MOLINK 链、
+        // scatter 到私有缓冲、记 join; 汇合在本 Force 的 post-computation(AsyncJoin)里, 在主流上。
+        ContextSelector selector(cu);
+        // 上一轮分叉了却没走到汇合(这一轮之前有异常中断了力评估): 那一轮的结果作废。侧流按序执行, 下面的清零排在它之后, 照常继续。
+        async->pending = false;
+        CUstream main = cu.getCurrentStream();
+        MolinkCudaBindings bindings{cu, params, numParams, box, periodic, (cudaStream_t) async->side,
+                                    globalValues.data(), (int) globalValues.size(), tables, numTableValues, &layout,
+                                    (unsigned long long*) async->forces, async->energy};
+        // 取坐标(gather, 任务 0)排在主流上、分叉之前: 坐标快照与同步时在同一个逻辑时刻取, 不与分叉之后主流上的工作抢读。
+        // (2026-11-24 冒烟: gather 放在侧流时, loadCheckpoint 撤销一次原子重排后的第一次力评估, 模块拿到的 float 坐标
+        //  与同步差 1-2 个末位, 轨迹分叉; experiments/2026-11-24_molink_async/RESULTS.md §3)
+        std::vector<int> order = taskOrder;
+        if (order.empty())
+            order = {0, 1, 2};  // 后端手写顺序(supportsScatterTarget 的后端: 0 gather, 1 module, 2 scatter)
+        size_t k = 0;
+        if (!order.empty() && order[0] == 0) {
+            MolinkCudaBindings onMain = bindings;
+            onMain.stream = (cudaStream_t) main;
+            backend->launchTask(0, exec.get(), onMain, includeForces, includeEnergy);
+            k = 1;
+        }
+        checkCu(cuEventRecord(async->fork, main), "cuEventRecord(fork)");
+        checkCu(cuStreamWaitEvent(async->side, async->fork, 0), "cuStreamWaitEvent(fork)");
+        // 私有缓冲不清零: scatter 写私有缓冲时直接存(每行一个线程), 汇合只读本轮写过的部分(includeForces / includeEnergy 同一组标志)。
+        // (第一版在侧流开头清零 1.17 MB, openmm-ES 在 C5 时间线里看到它被挤到 11 µs, 2026-11-24 去掉)
+        for (; k < order.size(); ++k)
+            backend->launchTask(order[k], exec.get(), bindings, includeForces, includeEnergy);
+        checkCu(cuEventRecord(async->join, async->side), "cuEventRecord(join)");
+        async->includeForces = includeForces;
+        async->includeEnergy = includeEnergy;
+        async->pending = true;
+        return 0.0;
+    }
     if (backend->usesOpenMMContext()) {
         // 直接排在 OpenMM 当前 stream 上: 与 OpenMM 自己的 kernel 天然同序, 不桥接、不切换 context。
         ContextSelector selector(cu);

@@ -114,6 +114,10 @@ public:
         node.setStringProperty("moduleLibrary", f.getModuleLibrary());
         node.setStringProperty("moduleConfig", f.getModuleConfig());
         node.setBoolProperty("periodic", f.usesPeriodicBoundaryConditions());
+        if (f.getAsyncExecution())  // 只有开着才写: 关着时 XML 逐字不变(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md §2)
+            node.setBoolProperty("asyncExecution", true);
+        if (f.getAsyncStreamHighPriority())
+            node.setBoolProperty("asyncHighPriority", true);
         node.setIntProperty("forceGroup", f.getForceGroup());
         node.setStringProperty("name", f.getName());
         SerializationNode& order = node.createChildNode("ExecutionOrder");
@@ -178,6 +182,8 @@ public:
             f->setModuleLibrary(node.getStringProperty("moduleLibrary"));
             f->setModuleConfig(node.getStringProperty("moduleConfig"));
             f->setUsesPeriodicBoundaryConditions(node.getBoolProperty("periodic"));
+            f->setAsyncExecution(node.hasProperty("asyncExecution") && node.getBoolProperty("asyncExecution"));
+            f->setAsyncStreamHighPriority(node.hasProperty("asyncHighPriority") && node.getBoolProperty("asyncHighPriority"));
             f->setForceGroup(node.getIntProperty("forceGroup"));
             f->setName(node.getStringProperty("name", f->getName()));
             std::vector<std::string> order;

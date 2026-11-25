@@ -70,21 +70,37 @@ __global__ void gatherKernel(const PosT* __restrict__ posq, const MolinkFloat4* 
 }
 
 // system 序 -> 内部行: 力以 2^32 定点原子加进 SoA 三面; 能量只由第 0 行加一次。
+// store = true(异步执行写私有缓冲, docs/MOLINK_ASYNC_EXECUTION_DESIGN.md): 每行只有一个线程写, 直接存, 不需要事先清零;
+// 存的值与"原子加到 0 上"逐位相同。
 template <class EnergyT>
 __global__ void scatterKernel(const int* __restrict__ atomIndex, const float* __restrict__ forces,
                               const double* __restrict__ energy, unsigned long long* __restrict__ forceBuffers,
                               EnergyT* __restrict__ energyBuffer, bool includeForces, bool includeEnergy,
-                              int padded, int numAtoms) {
+                              int padded, int numAtoms, bool store) {
     for (int row = blockIdx.x * blockDim.x + threadIdx.x; row < numAtoms; row += blockDim.x * gridDim.x) {
-        if (includeEnergy && row == 0)
-            atomicAdd(&energyBuffer[0], (EnergyT) energy[0]);
+        if (includeEnergy && row == 0) {
+            if (store)
+                energyBuffer[0] = (EnergyT) energy[0];
+            else
+                atomicAdd(&energyBuffer[0], (EnergyT) energy[0]);
+        }
         if (includeForces) {
             const int sys = atomIndex[row];
             const double fx = forces[3 * sys], fy = forces[3 * sys + 1], fz = forces[3 * sys + 2];
             // CUDA 平台力缓冲协议: 定点缩放 2^32, 截断转 long long, SoA 三面(同 OpenMM 自己的写法)。
-            atomicAdd(&forceBuffers[row], (unsigned long long) (long long) (fx * 0x100000000ull));
-            atomicAdd(&forceBuffers[row + padded], (unsigned long long) (long long) (fy * 0x100000000ull));
-            atomicAdd(&forceBuffers[row + 2 * (long long) padded], (unsigned long long) (long long) (fz * 0x100000000ull));
+            const unsigned long long ix = (unsigned long long) (long long) (fx * 0x100000000ull);
+            const unsigned long long iy = (unsigned long long) (long long) (fy * 0x100000000ull);
+            const unsigned long long iz = (unsigned long long) (long long) (fz * 0x100000000ull);
+            if (store) {
+                forceBuffers[row] = ix;
+                forceBuffers[row + padded] = iy;
+                forceBuffers[row + 2 * (long long) padded] = iz;
+            }
+            else {
+                atomicAdd(&forceBuffers[row], ix);
+                atomicAdd(&forceBuffers[row + padded], iy);
+                atomicAdd(&forceBuffers[row + 2 * (long long) padded], iz);
+            }
         }
     }
 }
@@ -96,11 +112,19 @@ template <class EnergyT>
 __global__ void scatterMultiKernel(const int* __restrict__ atomIndex, const float* const* __restrict__ forces,
                                    const double* const* __restrict__ energies, int numModules,
                                    unsigned long long* __restrict__ forceBuffers, EnergyT* __restrict__ energyBuffer,
-                                   bool includeForces, bool includeEnergy, int padded, int numAtoms) {
+                                   bool includeForces, bool includeEnergy, int padded, int numAtoms, bool store) {
     for (int row = blockIdx.x * blockDim.x + threadIdx.x; row < numAtoms; row += blockDim.x * gridDim.x) {
-        if (includeEnergy && row == 0)
-            for (int m = 0; m < numModules; ++m)
-                atomicAdd(&energyBuffer[0], (EnergyT) energies[m][0]);
+        if (includeEnergy && row == 0) {
+            if (store) {  // 与"按模块顺序原子加到 0 上"同一串加法
+                EnergyT s = 0;
+                for (int m = 0; m < numModules; ++m)
+                    s += (EnergyT) energies[m][0];
+                energyBuffer[0] = s;
+            }
+            else
+                for (int m = 0; m < numModules; ++m)
+                    atomicAdd(&energyBuffer[0], (EnergyT) energies[m][0]);
+        }
         if (includeForces) {
             const int sys = atomIndex[row];
             unsigned long long sx = 0, sy = 0, sz = 0;
@@ -111,9 +135,16 @@ __global__ void scatterMultiKernel(const int* __restrict__ atomIndex, const floa
                 sy += (unsigned long long) (long long) (fy * 0x100000000ull);
                 sz += (unsigned long long) (long long) (fz * 0x100000000ull);
             }
-            atomicAdd(&forceBuffers[row], sx);
-            atomicAdd(&forceBuffers[row + padded], sy);
-            atomicAdd(&forceBuffers[row + 2 * (long long) padded], sz);
+            if (store) {
+                forceBuffers[row] = sx;
+                forceBuffers[row + padded] = sy;
+                forceBuffers[row + 2 * (long long) padded] = sz;
+            }
+            else {
+                atomicAdd(&forceBuffers[row], sx);
+                atomicAdd(&forceBuffers[row + padded], sy);
+                atomicAdd(&forceBuffers[row + 2 * (long long) padded], sz);
+            }
         }
     }
 }
@@ -162,6 +193,10 @@ public:
         return true;
     }
 
+    bool supportsScatterTarget() const override {
+        return true;
+    }
+
     void initializeInContext(CudaContext& cu, const MOLINKForce& force, const System& system) override {
         if (force.usesPeriodicBoundaryConditions())
             throw OpenMMException("MOLINKForce: backend '" + name + "' has no minimum-image mode (" +
@@ -201,9 +236,9 @@ public:
             enqueueModules(b);
         else if (task == 2) {
             if (cu.getEnergyBuffer().getElementSize() == (int) sizeof(double))
-                scatter<double>(cu, b.stream, includeForces, includeEnergy);
+                scatter<double>(cu, b, includeForces, includeEnergy);
             else
-                scatter<float>(cu, b.stream, includeForces, includeEnergy);
+                scatter<float>(cu, b, includeForces, includeEnergy);
         }
         else
             throw OpenMMException("MOLINKForce: backend '" + name + "' has no task " + std::to_string(task));
@@ -412,20 +447,22 @@ private:
         checkLaunch("gather");
     }
 
+    // 目标缓冲: 默认 OpenMM 的力缓冲 / energyBuffer; 异步执行时是公共层的私有缓冲(同布局, docs/MOLINK_ASYNC_EXECUTION_DESIGN.md)。
     template <class EnergyT>
-    void scatter(CudaContext& cu, cudaStream_t stream, bool includeForces, bool includeEnergy) {
+    void scatter(CudaContext& cu, const MolinkCudaBindings& b, bool includeForces, bool includeEnergy) {
+        unsigned long long* forceOut =
+            b.forceTarget != nullptr ? b.forceTarget : (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer());
+        EnergyT* energyOut = b.energyTarget != nullptr ? (EnergyT*) b.energyTarget : (EnergyT*) molinkDevPtr(cu.getEnergyBuffer());
         if (mods.size() == 1)  // 只有一个模块: 与以前同一个 kernel
-            scatterKernel<EnergyT><<<blocks(), kThreads, 0, stream>>>(
+            scatterKernel<EnergyT><<<blocks(), kThreads, 0, b.stream>>>(
                 (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float*) molinkDevPtr(mods[0].forces),
-                (const double*) molinkDevPtr(mods[0].energy), (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()),
-                (EnergyT*) molinkDevPtr(cu.getEnergyBuffer()), includeForces, includeEnergy, cu.getPaddedNumAtoms(),
-                numAtoms);
+                (const double*) molinkDevPtr(mods[0].energy), forceOut, energyOut, includeForces, includeEnergy,
+                cu.getPaddedNumAtoms(), numAtoms, b.forceTarget != nullptr);
         else
-            scatterMultiKernel<EnergyT><<<blocks(), kThreads, 0, stream>>>(
+            scatterMultiKernel<EnergyT><<<blocks(), kThreads, 0, b.stream>>>(
                 (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float* const*) molinkDevPtr(forcePtrs),
-                (const double* const*) molinkDevPtr(energyPtrs), (int) mods.size(),
-                (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer()), (EnergyT*) molinkDevPtr(cu.getEnergyBuffer()),
-                includeForces, includeEnergy, cu.getPaddedNumAtoms(), numAtoms);
+                (const double* const*) molinkDevPtr(energyPtrs), (int) mods.size(), forceOut, energyOut,
+                includeForces, includeEnergy, cu.getPaddedNumAtoms(), numAtoms, b.forceTarget != nullptr);
         checkLaunch("scatter");
     }
 
