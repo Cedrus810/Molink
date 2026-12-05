@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "xla/pjrt/c/pjrt_c_api.h"
+#include "xla/pjrt/c/pjrt_c_api_gpu_extension.h"
 #include "xla/pjrt/c/pjrt_c_api_stream_extension.h"
 
 namespace pjrtu {
@@ -17,6 +18,7 @@ namespace pjrtu {
 struct Api {
   const PJRT_Api* api = nullptr;
   const PJRT_Stream_Extension* stream = nullptr;
+  const PJRT_Gpu_Custom_Call* gpu_custom_call = nullptr;  // 可选：只有含 custom_call 的模型（cueq）要用
   void* handle = nullptr;
 };
 
@@ -37,7 +39,7 @@ inline void ok(const PJRT_Api* api, PJRT_Error* e, const char* what) {
   if (e) throw std::runtime_error(std::string(what) + ": " + take_error(api, e));
 }
 
-// dlopen 插件、GetPjrtApi、PJRT_Plugin_Initialize、找 Stream 扩展。同一插件重复 dlopen 得到同一句柄，初始化只做一次。
+// dlopen 插件、GetPjrtApi、PJRT_Plugin_Initialize、找 Stream 扩展（必需）与 Gpu_Custom_Call 扩展（可选）。同一插件重复 dlopen 得到同一句柄，初始化只做一次。
 inline Api load(const std::string& path) {
   Api a;
   a.handle = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
@@ -57,8 +59,11 @@ inline Api load(const std::string& path) {
     ok(a.api, a.api->PJRT_Plugin_Initialize(&i), "PJRT_Plugin_Initialize");
     initialized = true;
   }
-  for (PJRT_Extension_Base* e = a.api->extension_start; e; e = e->next)
+  for (PJRT_Extension_Base* e = a.api->extension_start; e; e = e->next) {
     if (e->type == PJRT_Extension_Type_Stream) a.stream = reinterpret_cast<const PJRT_Stream_Extension*>(e);
+    if (e->type == PJRT_Extension_Type_Gpu_Custom_Call)
+      a.gpu_custom_call = reinterpret_cast<const PJRT_Gpu_Custom_Call*>(e);
+  }
   if (!a.stream) throw std::runtime_error("PJRT plugin has no Stream extension");
   return a;
 }

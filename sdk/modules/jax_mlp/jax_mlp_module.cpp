@@ -3,6 +3,12 @@
 // meta 的 signature / arch 核对、没开 primary-context shim 时的提示。meta 由 molink.jaxmlp.export 产出。
 //
 // 实例配置: {"plugin": "<xla_cuda_plugin.so>", "executable": "<model.pjrt>", "meta": "<meta.json>"}
+// meta.format = "molink.jaxmlp/2"（export --custom-call-lib cueq）:create 在 DeserializeAndLoad 前装 cuEquivariance 库、
+//                        在宿主设备的 primary context 下按序回放 meta.cueq_plans（相对 meta 目录）、注册 uniform_1d_cuda;
+//                        handle_mode 只支持 "stable"（回放 handle 必须等于导出时的值，否则报错）。
+//                        docs/DESIGN_2026-12-03_CUEQ_ROUTE_B.md §5.5;PJRT 插件须与导出环境同一套（openmm_dev_cueq 的 xla_cuda_plugin.so）。
+//                        运行脚本必设 CUEQUIVARIANCE_OPS_U1D_ALGOS=4（用户 2026-12-04;否则 5090 首次 create 慢 5–7 倍;
+//                        experiments/2026-12-04_cueq_cache/RESULTS.md）。本模块不替用户设这个变量。
 // meta.form = "edges":   MOLINKForce 侧 addNeighborList(<name>, 全部原子, [], d_max >= meta.rcut_nm),只能有这一张表;
 //                        System 需要一个带 cutoff 的 NonbondedForce(OpenMM 才建邻居表;参数可全为 0)。
 // meta.form = "positions": 不要邻居表。
@@ -28,6 +34,7 @@
 #include <string>
 #include <vector>
 
+#include "cueq_loader.h"
 #include "molink/abi.h"
 #include "pjrt_util.h"
 
@@ -175,9 +182,22 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         if (pc == std::string::npos) throw std::runtime_error("create JSON has no \"config\"");
         const std::string plugin = str_value(json, "plugin", pc);
         const std::string exe_path = str_value(json, "executable", pc);
-        const std::string meta = slurp(str_value(json, "meta", pc));
-        if (!has_key(meta, "format") || str_value(meta, "format") != "molink.jaxmlp/1")
-            throw std::runtime_error("meta.json is not from molink.jaxmlp.export (format molink.jaxmlp/1); re-export");
+        const std::string meta_path = str_value(json, "meta", pc);
+        const std::string meta = slurp(meta_path);
+        const std::string format = has_key(meta, "format") ? str_value(meta, "format") : "";
+        if (format != "molink.jaxmlp/1" && format != "molink.jaxmlp/2")
+            throw std::runtime_error("meta.json is not from molink.jaxmlp.export (format molink.jaxmlp/1 or /2); re-export");
+        std::string cueq_plans;  // 非空 = 含 cuEquivariance custom_call
+        if (format == "molink.jaxmlp/2") {
+            const std::string mode = has_key(meta, "handle_mode") && !is_null(meta, "handle_mode")
+                                         ? str_value(meta, "handle_mode") : "null";
+            if (mode != "stable")
+                throw std::runtime_error("meta handle_mode '" + mode + "' not supported (only \"stable\")");
+            const std::string rel = str_value(meta, "cueq_plans");
+            const size_t slash = meta_path.rfind('/');
+            cueq_plans = (rel.empty() || rel[0] == '/' || slash == std::string::npos) ? rel
+                                                                                       : meta_path.substr(0, slash + 1) + rel;
+        }
         const std::string form = str_value(meta, "form");
         if (form != "edges" && form != "positions") throw std::runtime_error("meta form must be edges or positions");
         m->edges = form == "edges";
@@ -250,6 +270,17 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         const PJRT_Api* api = m->A.api;
         m->client = pjrtu::client_create(api);
         m->dev = pjrtu::device_for_ordinal(api, m->client, (int) m->cudev);
+        if (!cueq_plans.empty()) {  // XLA 装载时按名字找 handler:必须在 DeserializeAndLoad 之前
+            cueq::Loaded L = cueq::load_and_replay(cueq_plans, m->cudev, verbose());
+            const bool fresh = cueq::register_uniform_1d(m->A, L.ops_jax, L.record.ops_jax);
+            if (verbose()) {
+                double total = 0;
+                for (double t : L.replay_seconds) total += t;
+                std::fprintf(stderr, "[jax_mlp] cueq: %zu plan(s) replayed on device %d in %.3f s, %s %s\n",
+                             L.handles.size(), (int) m->cudev, total, cueq::kTarget,
+                             fresh ? "registered" : "already registered");
+            }
+        }
         const std::string blob = slurp(exe_path);
         PJRT_Executable_DeserializeAndLoad_Args d{};
         d.struct_size = PJRT_Executable_DeserializeAndLoad_Args_STRUCT_SIZE;

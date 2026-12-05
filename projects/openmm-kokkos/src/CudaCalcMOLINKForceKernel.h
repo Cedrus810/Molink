@@ -63,6 +63,9 @@ private:
     CudaArray tables;
     std::vector<double> hostTables;
     size_t numTableValues;
+    // hostTables 是设备上 tables 的完整镜像(只有 uploadParameters 写 tables)。第一次整体上传; 之后每张表只上传与镜像
+    // 逐位不同的那一段 [首个不同, 末个不同](2026-11-27 B6)。
+    bool tablesUploaded = false;
     // "abi.module" 各模块在 params / tables / globals 里的位置(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3); 模块 0 在最前。
     MolinkModuleLayout layout;
     // Kokkos 侧(primary context): 自建 stream、其上的执行实例、完成 event。

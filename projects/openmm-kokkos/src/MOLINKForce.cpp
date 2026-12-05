@@ -236,6 +236,22 @@ void MOLINKForce::setTableValues(int index, const std::vector<double>& values, i
     m.tableValues[index] = values;
 }
 
+void MOLINKForce::setTableValuesRange(int index, int offset, const std::vector<double>& values, int module) {
+    ModuleData& m = modw(module);
+    checkTableIndex(index, (int) m.tableNames.size());
+    std::vector<double>& t = m.tableValues[index];
+    if (offset < 0 || (size_t) offset > t.size() || values.size() > t.size() - (size_t) offset)
+        throw OpenMMException("MOLINKForce: table '" + m.tableNames[index] + "' has " + std::to_string(t.size()) +
+                              " values; cannot write " + std::to_string(values.size()) + " at offset " + std::to_string(offset));
+    std::copy(values.begin(), values.end(), t.begin() + offset);
+}
+
+const std::vector<double>& MOLINKForce::getTableValuesRef(int index, int module) const {
+    const ModuleData& m = mod(module);
+    checkTableIndex(index, (int) m.tableNames.size());
+    return m.tableValues[index];
+}
+
 void MOLINKForce::getTableValues(int index, std::vector<double>& values, int module) const {
     const ModuleData& m = mod(module);
     checkTableIndex(index, (int) m.tableNames.size());

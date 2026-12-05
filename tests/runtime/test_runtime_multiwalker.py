@@ -35,7 +35,9 @@ from molink.runtime.state_store import default_workdir, remove_workdir
 from molink.runtime.transport import protocol as P
 
 NW, N, STRIDE, TOTAL, CK = 3, 10, 2, 200, 40
-BASE = os.path.join(tempfile.gettempdir(), "molink_rt_tests", "protocol_mw")
+# 2026-11-27 C1: MOLINK_TEST_ROUND_METHOD=round_probe_np runs the same checks with ndarray tables
+METHOD = os.environ.get("MOLINK_TEST_ROUND_METHOD", "round_probe")
+BASE = os.path.join(tempfile.gettempdir(), "molink_rt_tests", "protocol_mw_" + METHOD)
 
 MTD = {"name": "mtd", "kind": "table", "cvs": ["phi", "psi"], "sigma": [0.35, 0.3], "height": 1.2,
        "grid_bin": [60, 50]}
@@ -43,7 +45,7 @@ MTD = {"name": "mtd", "kind": "table", "cvs": ["phi", "psi"], "sigma": [0.35, 0.
 
 def _cfg():
     return duck_config(cvs=[{"name": "phi", "units": "rad"}, {"name": "psi", "units": "rad"}],
-                       biases=[MTD], sidecar={"method": "round_probe", "update_stride": STRIDE, "walkers": NW})
+                       biases=[MTD], sidecar={"method": METHOD, "update_stride": STRIDE, "walkers": NW})
 
 
 def _cv(w, step):
@@ -59,7 +61,7 @@ def _upd(step):
 
 def _client(ep, w, cfg, logs, mode="strict", shape=None):
     return SidecarClient(ep, "mw", w, cv_names=["phi", "psi"], segment_steps=N, update_stride=STRIDE,
-                         method="round_probe", biases=[b.to_dict() for b in cfg.biases], process=None,
+                         method=METHOD, biases=[b.to_dict() for b in cfg.biases], process=None,
                          log=logs.append, poll_s=0.1, mode=mode, shape=shape)
 
 
@@ -136,8 +138,8 @@ def test_rounds_equal_reference(expected):
     out, proc, clients, hills, tables, _ = _run("plain")
     print(f"\n  {NW} walkers, {len(hills)} hills in {len(hills) // NW} rounds: identical to on_round in-process: "
           f"{_key(hills) == hills_ref}; every walker's last table identical: "
-          f"{all(t == table_ref for t in tables.values())}")
-    assert _key(hills) == hills_ref and all(t == table_ref for t in tables.values())
+          f"{all(P.same_value(t, table_ref) for t in tables.values())}")
+    assert _key(hills) == hills_ref and all(P.same_value(t, table_ref) for t in tables.values())
     assert [h["walker"] for h in hills] == list(range(NW)) * (len(hills) // NW)
 
 

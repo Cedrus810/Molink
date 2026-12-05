@@ -102,6 +102,7 @@ public:
     int getNeighborListInitialCapacity(int index, int module = 0) const;
     const std::string& getTableName(int index, int module = 0) const;
     void setTableValues(int index, const std::vector<double>& values, int module = 0);
+    void setTableValuesRange(int index, int offset, const std::vector<double>& values, int module = 0);
 
     void updateParametersInContext(OpenMM::Context& context);
 

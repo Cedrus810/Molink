@@ -39,11 +39,15 @@ def test_table_frames():
     f = P.encode(m)
     assert len(f) == 3 and len(f[1]) == 8 * len(tab), [len(x) for x in f]
     back = P.decode(f)
-    assert back == m and all(type(x) is float for x in back["parameters"]["mtd"])
-    assert [x.hex() for x in back["parameters"]["mtd"]] == [x.hex() for x in tab]  # bitwise, incl. -0.0 / denormal
+    # 2026-11-27 C1: tables come back as read-only float64 ndarrays (no .tolist()), bitwise the same values
+    mtd = back["parameters"]["mtd"]
+    assert isinstance(mtd, np.ndarray) and mtd.dtype == np.float64 and not mtd.flags.writeable
+    assert [x.hex() for x in mtd.tolist()] == [x.hex() for x in tab]  # bitwise, incl. -0.0 / denormal
+    assert P.same_value(back, m) and {k: v for k, v in back.items() if k != "parameters"} == \
+        {k: v for k, v in m.items() if k != "parameters"} and back["parameters"]["k_phi"] == 2.5
     r = P.make(P.READY, "r", 0, 1, resume_step=None, last_seq=0, update_id=0, target={"mtd": tab}, target_step=0,
                incarnation=1)
-    assert len(P.encode(r)) == 2 and P.decode(P.encode(r)) == r
+    assert len(P.encode(r)) == 2 and P.same_value(P.decode(P.encode(r)), r)
     r0 = dict(r, target=None)
     assert len(P.encode(r0)) == 1 and P.decode(P.encode(r0)) == r0
     s = P.make(P.CV_SAMPLE, "r", 0, 1, 1, 10, sim_time_ps=0.02, bias_version_used=0, cv=[1.0, 2.0], cv_units=["nm"] * 2,

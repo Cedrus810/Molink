@@ -2,6 +2,8 @@
 #include "openmm/common/ContextSelector.h"
 #include "openmm/OpenMMException.h"
 #include <algorithm>
+#include <cstring>
+#include <utility>
 #include <string>
 
 using namespace OpenMM;
@@ -271,13 +273,28 @@ void CudaCalcMOLINKForceKernel::uploadParameters(const MOLINKForce& force, int f
     if (declared != numTableValues)
         throw OpenMMException("MOLINKForce: tables were added or reshaped after the Context was created "
                               "(only their values can be updated)");
-    std::vector<double> values;
+    // 2026-11-27 B6(openmm-ES docs/design_opes_gpu_table.md): 每张表只把与镜像逐位不同的 [lo, hi) 拷进镜像并上传;
+    // 第一次整体上传。逐位比较(memcmp): -0.0 与 0.0、不同的 NaN 位型都算改了。直接读 Force 里的存储, 不经临时 vector。
+    std::vector<std::pair<size_t, size_t>> spans;
     size_t offset = 0;
     for (int m = 0; m < force.getNumModules(); ++m)
         for (int t = 0; t < force.getNumTables(m); ++t) {
-            force.getTableValues(t, values, m);
-            std::copy(values.begin(), values.end(), hostTables.begin() + offset);
-            offset += values.size();
+            const std::vector<double>& values = force.getTableValuesRef(t, m);
+            const size_t n = values.size();
+            double* mirror = hostTables.data() + offset;
+            if (!tablesUploaded) {
+                std::copy(values.begin(), values.end(), mirror);
+            }
+            else if (n > 0 && std::memcmp(values.data(), mirror, n * sizeof(double)) != 0) {
+                size_t lo = 0, hi = n;
+                while (std::memcmp(values.data() + lo, mirror + lo, sizeof(double)) == 0)
+                    ++lo;
+                while (std::memcmp(values.data() + hi - 1, mirror + hi - 1, sizeof(double)) == 0)
+                    --hi;
+                std::copy(values.begin() + lo, values.begin() + hi, mirror + lo);
+                spans.emplace_back(offset + lo, hi - lo);
+            }
+            offset += n;
         }
     if (kokkosStream != nullptr) {
         // 上传是 OpenMM context 里的同步拷贝, 不与 Kokkos stream 排序: 先等在途的 Kokkos kernel 读完旧参数。
@@ -288,8 +305,14 @@ void CudaCalcMOLINKForceKernel::uploadParameters(const MOLINKForce& force, int f
     }
     ContextSelector selector(cu);
     params.upload(hostParams);
-    if (numTableValues > 0)
-        tables.upload(hostTables);
+    if (numTableValues > 0) {
+        if (!tablesUploaded)
+            tables.upload(hostTables);
+        else
+            for (const auto& sp : spans)
+                tables.uploadSubArray(hostTables.data() + sp.first, (int) sp.first, (int) sp.second);
+        tablesUploaded = true;
+    }
 }
 
 double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForces, bool includeEnergy) {

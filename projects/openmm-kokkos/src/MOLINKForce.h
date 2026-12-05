@@ -240,7 +240,16 @@ public:
      * values.size() 必须等于 shape 各维之积(行优先)。
      */
     void setTableValues(int index, const std::vector<double>& values, int module = 0);
+    /**
+     * 只改一段(2026-11-27, openmm-ES docs/design_opes_gpu_table.md B6): 把 values 写进表的 [offset, offset + values.size()),
+     * 其余元素不变。须 0 <= offset 且 offset + values.size() <= 表长。之后同样要 updateParametersInContext。
+     */
+    void setTableValuesRange(int index, int offset, const std::vector<double>& values, int module = 0);
     void getTableValues(int index, std::vector<double>& values, int module = 0) const;
+    /**
+     * 表的值的只读引用(C++ 用, 不拷贝; SWIG 不导出)。在下一次 setTableValues / setTableValuesRange 之前有效。
+     */
+    const std::vector<double>& getTableValuesRef(int index, int module = 0) const;
 
     /**
      * 仅 "abi.module": 声明一张邻居表(docs/NEIGHBOR_LIST_DESIGN.md)。runtime 每次力评估从 OpenMM 自己的 nonbonded
