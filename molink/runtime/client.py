@@ -143,7 +143,7 @@ class SidecarClient:
             # strict only: an async replay may legitimately produce another target (several walkers: hills deposited
             # in arrival order, which differs after a relaunch)
             if self.mode == "strict" and prev is not None and \
-                    (prev["update_id"], prev["parameters"]) != (m["update_id"], m["parameters"]):
+                    (prev["update_id"] != m["update_id"] or not P.same_value(prev["parameters"], m["parameters"])):
                 raise SidecarStateConflict(
                     f"replayed RESULT for step {m['step']} differs: update_id {prev['update_id']} -> {m['update_id']}, "
                     f"parameters {prev['parameters']} -> {m['parameters']}")

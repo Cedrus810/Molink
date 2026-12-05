@@ -24,6 +24,7 @@ import os
 import threading
 import time
 
+import numpy as np
 import openmm as mm
 import openmm.unit as u
 
@@ -54,6 +55,11 @@ def _trajectory_spec(spec, segment_steps: int, n_particles: int) -> dict | None:
     if os.path.basename(name) != name or not name.endswith(".dcd"):
         raise ValueError(f"trajectory.file {name!r}: a file name ending in .dcd (written in the output directory)")
     return {"every_steps": every, "atoms": atoms, "file": name}
+
+
+def tables_file(step: int) -> str:
+    """The tables of checkpoint `step` (2026-11-27 C2): written with checkpoint_<step>.chk, named in state.json."""
+    return f"tables_{step}.npz"
 
 
 def _now():
@@ -236,14 +242,15 @@ class SegmentRunner:
                  "parameters": self.target.parameters(self.context), "cv_names": self.readout.cv_names,
                  "checkpoint": name,
                  "written": _now(), **self._extra_state()}
+        arrays = self._checkpoint_arrays(state, step)  # tables out of the JSON (2026-11-27 C2): {key: float64 array}
         text = json.dumps(state)   # compact (user 2026-11-06 C2); readers use json.load
         if not self.async_checkpoint:
-            self._write_checkpoint(step, name, data, text)
+            self._write_checkpoint(step, name, data, text, arrays)
             return
 
         def job():
             try:
-                self._write_checkpoint(step, name, data, text)
+                self._write_checkpoint(step, name, data, text, arrays)
             except BaseException as e:  # noqa: BLE001 - kept and raised in the main thread (_join_writer)
                 self._writer_error = (step, e)
 
@@ -260,11 +267,18 @@ class SegmentRunner:
             raise RuntimeError(f"writing checkpoint {err[0]} in the background failed: {err[1]!r}; the previous "
                                f"checkpoint in {self.outdir} is intact (resume from it)") from err[1]
 
-    def _write_checkpoint(self, step: int, name: str, data: bytes, text: str) -> None:
-        """The disk half of _checkpoint (any thread): the order of the files is what resume relies on."""
+    def _write_checkpoint(self, step: int, name: str, data: bytes, text: str, arrays: dict | None = None) -> None:
+        """The disk half of _checkpoint (any thread): the order of the files is what resume relies on.
+        2026-11-27 C2: the tables of this checkpoint (if any) go to tables_<step>.npz, after the .chk and before
+        state.json (state.json, written last, is what makes the checkpoint; it names the .npz)."""
         with open(os.path.join(self.outdir, name + ".tmp"), "wb") as fh:
             fh.write(data)
         os.replace(os.path.join(self.outdir, name + ".tmp"), os.path.join(self.outdir, name))
+        if arrays:
+            tname = tables_file(step)
+            with open(os.path.join(self.outdir, tname + ".tmp"), "wb") as fh:
+                np.savez(fh, **arrays)
+            os.replace(os.path.join(self.outdir, tname + ".tmp"), os.path.join(self.outdir, tname))
         with open(self.p_state + ".tmp", "w") as fh:
             fh.write(text)
         os.replace(self.p_state + ".tmp", self.p_state)
@@ -278,13 +292,18 @@ class SegmentRunner:
         valid = [k for k in kept if k <= step]  # newer ones belong to a timeline abandoned by resume_from
         for old in kept:  # checkpoints written by this runner, beyond the newest keep_checkpoints (always keep `step`)
             if old != step and (old > step or valid.index(old) >= self.keep_checkpoints):
-                for f in (f"checkpoint_{old}.chk", f"state_{old}.json"):
+                for f in (f"checkpoint_{old}.chk", f"state_{old}.json", tables_file(old)):
                     # membership in the listing instead of os.path.exists: a stat right after the removal cost
                     # ~0.65 s on the project NFS (2026-11-05)
                     if f in listing:
                         os.remove(os.path.join(self.outdir, f))
 
     def _extra_state(self) -> dict:
+        return {}
+
+    def _checkpoint_arrays(self, state: dict, step: int) -> dict:
+        """Hook (2026-11-27 C2): take the arrays out of `state` (in place, placeholders instead) and return them;
+        _write_checkpoint stores them in tables_<step>.npz. Default: none (state.json as before)."""
         return {}
 
     # ---- run identity (user sections + run/platform; field-by-field, no hashes)
@@ -402,7 +421,7 @@ class SegmentRunner:
                 self.log(f"resuming from the older checkpoint {self.resume_from} (newest {newest}); the newer "
                          "checkpoints belong to an abandoned timeline and are removed now")
                 for f in os.listdir(self.outdir):  # review P1-4: never leave them for a later crash to resume from
-                    for pre, suf in (("checkpoint_", ".chk"), ("state_", ".json")):
+                    for pre, suf in (("checkpoint_", ".chk"), ("state_", ".json"), ("tables_", ".npz")):
                         if f.startswith(pre) and f.endswith(suf) and f[len(pre):-len(suf)].isdigit() \
                                 and int(f[len(pre):-len(suf)]) > self.resume_from:
                             os.remove(os.path.join(self.outdir, f))

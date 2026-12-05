@@ -88,43 +88,114 @@ def validate(m: dict) -> dict:
 
 # Table frames (2026-11-05, docs/protocol.md §1 "Framing"): the 1-D float tables in RESULT.parameters and READY.target
 # travel as raw little-endian float64 frames after the JSON frame; the JSON keeps {"$frame": k} (k >= 1) in their place.
-# decode() turns them back into Python lists of floats, so every consumer sees exactly what plain JSON gave (float64
-# round-trips bitwise in both). Messages without tables stay one JSON frame. JSON encode/decode of a 23k-point table
-# cost ~25 + 5 ms per update in a strict run (experiments/2026-11-02_perf_sidecar/RESULTS.md).
+# JSON encode/decode of a 23k-point table cost ~25 + 5 ms per update in a strict run
+# (experiments/2026-11-02_perf_sidecar/RESULTS.md).
+# 2026-11-27 (openmm-ES docs/design_boundary_binary.md C1 / C2; molink experiments/2026-11-27_boundary_binary):
+#   * a table may be a 1-D float64 ndarray (or, as before, a list of floats); decode() hands back ndarrays
+#     (np.frombuffer, read-only), no .tolist(). float64 only changes container: the values are bitwise the same.
+#   * ndarrays anywhere in the dict tree of those fields travel as frames (per-walker targets nest one level;
+#     B2: {bias: {"kernels": n x (1+2d), "zed", "kdenorm"}}); non-1-D arrays carry "shape" next to "$frame";
+#     lists are framed only at the top level, as before, so the wire format of list tables is unchanged.
+#   * the Sidecar state (HELLO.resume_state, READY.state, CHECKPOINT_DONE.state): ndarrays anywhere in its dict tree
+#     travel as frames too (C2: last_target; C3: the method state, e.g. OPES kernels n x (1+2d); not inside lists).
+#   * same_value(): == for tables that may be ndarrays (np.array_equal semantics; NaN never enters a table).
 TABLE_FIELDS = {RESULT: "parameters", READY: "target"}
+STATE_FIELDS = {HELLO: "resume_state", READY: "state", CHECKPOINT_DONE: "state"}
 FRAME_KEY = "$frame"
+SHAPE_KEY = "shape"
 _F64 = np.dtype("<f8")
 
 
+def _finite(a: np.ndarray) -> np.ndarray:
+    if not np.isfinite(a).all():
+        raise ValueError("Out of range float values are not JSON compliant")  # = json.dumps(allow_nan=False)
+    return a
+
+
+def _ndarray_frame(a: np.ndarray) -> np.ndarray:
+    if a.dtype != np.float64 or a.ndim < 1:
+        raise ValueError(f"table arrays must be float64 with ndim >= 1, got {a.dtype} with shape {a.shape}")
+    return np.ascontiguousarray(_finite(a), dtype=_F64)
+
+
+def _put_frame(a: np.ndarray, frames: list) -> dict:
+    """Append the frame of float64 array a; the placeholder is {"$frame": k}, plus "shape" when a is not 1-D
+    (2026-11-27 B2: OPES kernels n x (1 + 2d))."""
+    frames.append(a.tobytes())
+    return {FRAME_KEY: len(frames)} if a.ndim == 1 else {FRAME_KEY: len(frames), SHAPE_KEY: list(a.shape)}
+
+
 def _table_array(v):
-    """A 1-D list of numbers that decodes back to the same Python floats -> float64 array; else None (stays JSON)."""
+    """A table value to frame -> float64 array; else None (stays JSON). Lists: 1-D, >= 2 Python floats (as before)."""
+    if isinstance(v, np.ndarray):
+        return _ndarray_frame(v)
     if not isinstance(v, list) or len(v) < 2 or not isinstance(v[0], float):
         return None
     a = np.asarray(v)
     if a.dtype != np.float64 or a.ndim != 1:
         return None
-    if not np.isfinite(a).all():
-        raise ValueError("Out of range float values are not JSON compliant")  # = json.dumps(allow_nan=False)
-    return a.astype(_F64, copy=False)
+    return _finite(a).astype(_F64, copy=False)
+
+
+def _frame_arrays(d: dict, frames: list) -> dict:
+    """Copy of the dict tree d with every ndarray replaced by {"$frame": k} (k = its 1-based frame index)."""
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, np.ndarray):
+            out[k] = _put_frame(_ndarray_frame(v), frames)
+        elif isinstance(v, dict):
+            out[k] = _frame_arrays(v, frames)
+        else:
+            out[k] = v
+    return out
 
 
 def encode(m: dict) -> list[bytes]:
     """Frames of one message: [JSON] or [JSON, table 1, table 2, ...]."""
+    frames = []
     field = TABLE_FIELDS.get(m.get("message"))
     tables = m.get(field) if field else None
-    frames = []
     if isinstance(tables, dict):
         repl = {}
         for k, v in tables.items():
             a = _table_array(v)
-            if a is None:
-                repl[k] = v
+            if a is not None:
+                repl[k] = _put_frame(a, frames)
+            elif isinstance(v, dict):
+                repl[k] = _frame_arrays(v, frames)
             else:
-                frames.append(a.tobytes())
-                repl[k] = {FRAME_KEY: len(frames)}
+                repl[k] = v
         if frames:
             m = dict(m, **{field: repl})
+    sfield = STATE_FIELDS.get(m.get("message"))
+    st = m.get(sfield) if sfield else None
+    if isinstance(st, dict):
+        n = len(frames)
+        framed = _frame_arrays(st, frames)  # a copy of the dict tree; the live state is not touched
+        if len(frames) > n:
+            m = dict(m, **{sfield: framed})
     return [json.dumps(m, allow_nan=False).encode()] + frames
+
+
+def _unframe(d: dict, extra, kind, used: list) -> None:
+    """In place: {"$frame": k} -> read-only float64 ndarray over frame k (no copy for bytes frames)."""
+    for k, v in d.items():
+        if isinstance(v, dict) and FRAME_KEY in v and set(v) <= {FRAME_KEY, SHAPE_KEY}:
+            i = v[FRAME_KEY]
+            if not isinstance(i, int) or not 1 <= i <= len(extra) or len(extra[i - 1]) % 8:
+                raise ProtocolError(f"{kind}: bad table frame {i!r} for {k!r} ({len(extra)} frames)")
+            buf = extra[i - 1]
+            a = np.frombuffer(buf if isinstance(buf, bytes) else bytes(buf), dtype=_F64)
+            shape = v.get(SHAPE_KEY)
+            if shape is not None:
+                if not (isinstance(shape, list) and shape and all(isinstance(x, int) and x >= 0 for x in shape)
+                        and int(np.prod(shape)) == a.size):
+                    raise ProtocolError(f"{kind}: bad shape {shape!r} for frame {i} of {k!r} ({a.size} values)")
+                a = a.reshape(shape)
+            d[k] = a
+            used[0] += 1
+        elif isinstance(v, dict):
+            _unframe(v, extra, kind, used)
 
 
 def decode(frames) -> dict:
@@ -138,17 +209,28 @@ def decode(frames) -> dict:
     if not isinstance(m, dict):
         raise ProtocolError(f"message is not an object: {type(m).__name__}")
     extra = frames[1:]
-    field = TABLE_FIELDS.get(m.get("message"))
+    kind = m.get("message")
+    used = [0]
+    field = TABLE_FIELDS.get(kind)
     tables = m.get(field) if field else None
-    used = 0
     if isinstance(tables, dict):
-        for k, v in tables.items():
-            if isinstance(v, dict) and set(v) == {FRAME_KEY}:
-                i = v[FRAME_KEY]
-                if not isinstance(i, int) or not 1 <= i <= len(extra) or len(extra[i - 1]) % 8:
-                    raise ProtocolError(f"{m.get('message')}: bad table frame {i!r} for {k!r} ({len(extra)} frames)")
-                tables[k] = np.frombuffer(bytes(extra[i - 1]), dtype=_F64).tolist()
-                used += 1
-    if used != len(extra):
-        raise ProtocolError(f"{m.get('message')}: {len(extra)} table frames, {used} referenced")
+        _unframe(tables, extra, kind, used)
+    sfield = STATE_FIELDS.get(kind)
+    st = m.get(sfield) if sfield else None
+    if isinstance(st, dict) and extra:
+        _unframe(st, extra, kind, used)
+    if used[0] != len(extra):
+        raise ProtocolError(f"{kind}: {len(extra)} table frames, {used[0]} referenced")
     return validate(m)
+
+
+def same_value(a, b) -> bool:
+    """a == b for parameter sets whose tables may be ndarrays (dict values recursed; ndarray vs list or ndarray:
+    np.array_equal, i.e. Python float == elementwise; anything else: ==)."""
+    if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
+        if a is None or b is None or isinstance(a, dict) or isinstance(b, dict):
+            return False
+        return bool(np.array_equal(np.asarray(a), np.asarray(b)))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same_value(a[k], b[k]) for k in a)
+    return a == b

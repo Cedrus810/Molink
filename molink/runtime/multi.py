@@ -318,7 +318,7 @@ class MultiWorker(Worker):
             members = [m]
             self.method.on_round(members, rescale=False)
         target = self.method.prepare(m["step"])
-        if target is not None and target != self.last_target:
+        if target is not None and not P.same_value(target, self.last_target):  # tables may be ndarrays (C1)
             self.update_id += 1
             self.last_target = target
         self.target_step = m["step"]

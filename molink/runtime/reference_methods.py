@@ -181,7 +181,17 @@ class RoundProbeMethod:
         return {"hills": out}
 
 
-METHODS = {"schedule": ScheduleMethod, "probe": ProbeMethod, "round_probe": RoundProbeMethod}
+class RoundProbeArrayMethod(RoundProbeMethod):
+    """RoundProbeMethod whose table is a 1-D float64 ndarray (2026-11-27 C1: what the om_sampling methods return
+    after openmm-ES docs/design_boundary_binary.md); same values bitwise."""
+
+    def table_values(self):
+        import numpy as np
+        return np.asarray(super().table_values(), dtype=np.float64)
+
+
+METHODS = {"schedule": ScheduleMethod, "probe": ProbeMethod, "round_probe": RoundProbeMethod,
+           "round_probe_np": RoundProbeArrayMethod}
 # probe / round_probe: protocol tests only
 
 

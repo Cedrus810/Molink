@@ -10,6 +10,8 @@
   module        libmolink_jax_mlp.so                       MOLINK_JAX_MLP_LIB
   pjrt_plugin   JAX 的 CUDA PJRT 插件 xla_cuda_plugin.so    MOLINK_PJRT_PLUGIN
   MOLINKForce 的 CUDA kernel 插件目录                       OPENMM_KOKKOS_PLUGIN_DIR(设了就在第一次调用时 loadPluginsFromDirectory)
+含 cuEquivariance 的导出(meta 格式 molink.jaxmlp/2):运行脚本必设 CUEQUIVARIANCE_OPS_U1D_ALGOS=4(用户 2026-12-04:"写脚本但是务必
+文档提示之后所有人";experiments/2026-12-04_cueq_cache/RESULTS.md)。
 生产使用要 primary-context shim(LD_PRELOAD libprimary_ctx_shim.so;用户 2026-11-19 的决定);没开时结果对但每步慢几 ms,模块打一行提示。
 """
 from __future__ import annotations
@@ -25,8 +27,8 @@ def read_meta(model_dir: str) -> dict:
     if not os.path.isfile(p):
         raise ValueError(f"jax_mlp: {p} not found (model_dir must be a molink.jaxmlp.export --out directory)")
     meta = json.load(open(p))
-    if meta.get("format") != "molink.jaxmlp/1":
-        raise ValueError(f"jax_mlp: {p} is not from molink.jaxmlp.export (format molink.jaxmlp/1); re-export")
+    if meta.get("format") not in ("molink.jaxmlp/1", "molink.jaxmlp/2"):  # /2 = 含 cueq custom_call(模块负责装载)
+        raise ValueError(f"jax_mlp: {p} is not from molink.jaxmlp.export (format molink.jaxmlp/1 or /2); re-export")
     return meta
 
 

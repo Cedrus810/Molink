@@ -41,6 +41,8 @@ import threading
 import time
 import traceback
 
+import numpy as np
+
 import zmq
 
 from . import state_store as S
@@ -343,7 +345,7 @@ class Worker:
         tm = self.timing.get(m["seq"]) if TIMING else None
         if tm is not None:
             tm["prepare_done"] = time.monotonic()
-        if target is not None and target != self.last_target:
+        if target is not None and not P.same_value(target, self.last_target):  # tables may be ndarrays (C1)
             self.update_id += 1
             self.last_target = target
         self.target_step = m["step"]
@@ -353,7 +355,8 @@ class Worker:
         if tm is not None:
             tm["emitted"] = time.monotonic()
         self.last_emitted["result"] = (ctx["session"], m["step"])
-        self.logs["results"].append(dict(rec, summary=summary) if summary is not None else dict(rec, parameters=target))
+        self.logs["results"].append(dict(rec, summary=summary) if summary is not None
+                                     else dict(rec, parameters=_plain(target)))
 
     def _method_commit(self, m, ctx, j):
         self.method.on_commit(m)
@@ -492,8 +495,41 @@ def _json_norm(x):
 
 
 def _snapshot(x):
-    """Deep, JSON-exact copy of a lane's state part at capture time."""
-    return json.loads(json.dumps(x, allow_nan=False))
+    """Deep, JSON-exact copy of a lane's state part at capture time. ndarrays (tables, C1) found through dicts are
+    copied as arrays (finite, as allow_nan=False required) and put back; the rest goes through JSON as before."""
+    arrays = []
+
+    def strip(o):
+        if isinstance(o, np.ndarray):
+            if not np.isfinite(o).all():
+                raise ValueError("Out of range float values are not JSON compliant")
+            arrays.append(np.array(o, copy=True))
+            return {_SNAP_KEY: len(arrays) - 1}
+        if isinstance(o, dict):
+            return {k: strip(v) for k, v in o.items()}
+        return o
+
+    def put(o):
+        if isinstance(o, dict):
+            if len(o) == 1 and _SNAP_KEY in o:
+                return arrays[o[_SNAP_KEY]]
+            return {k: put(v) for k, v in o.items()}
+        return o
+
+    y = json.loads(json.dumps(strip(x), allow_nan=False))
+    return put(y) if arrays else y
+
+
+_SNAP_KEY = "$snapshot_array"
+
+
+def _plain(x):
+    """ndarrays -> lists of Python floats (the JSON text is the same as for the list tables before C1)."""
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    return x
 
 
 def _alive(pid: int) -> bool:

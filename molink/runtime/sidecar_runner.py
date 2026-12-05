@@ -42,13 +42,14 @@ import json
 import os
 import time
 
+import numpy as np
 import openmm as mm
 
 from .client import SidecarClient, SidecarError, SidecarStateConflict
 from .client import _alive as _pid_alive
 from .interfaces import MethodSpec
 from .process import SidecarProcess, dump_config
-from .segment import SegmentRunner
+from .segment import SegmentRunner, tables_file
 from .transport import protocol as P
 from .transport.zmq import default_endpoint
 
@@ -192,7 +193,7 @@ class SidecarRunner(SegmentRunner):
             self.target.set_parameters(self.context, diff)
             changed = True
         for tname in tnames:
-            if tname in params and params[tname] != self.target.tables.get(tname):
+            if tname in params and not P.same_value(params[tname], self.target.tables.get(tname)):  # ndarray (C1)
                 self.target.set_table(self.context, tname, params[tname])
                 changed = True
         return changed
@@ -242,6 +243,7 @@ class SidecarRunner(SegmentRunner):
             raise ValueError(f"{self.p_state} was not written by a SidecarRunner (no 'sidecar' block)")
         step = super()._resume(st)
         sc = st["sidecar"]
+        _load_checkpoint_arrays(self.outdir, sc)  # 2026-11-27 C2: tables_<step>.npz back into the state (old: no-op)
         for tname, values in (sc.get("tables") or {}).items():  # active tables are MD state: not in the OpenMM checkpoint
             self.target.set_table(self.context, tname, values)
         self._connect()
@@ -387,6 +389,26 @@ class SidecarRunner(SegmentRunner):
             sc["tables"] = dict(tables)
         return {"sidecar": sc}
 
+    def _checkpoint_arrays(self, state: dict, step: int) -> dict:
+        """2026-11-27 C2 / C3 (openmm-ES docs/design_boundary_binary.md): the ndarrays of the MD tables (sidecar.tables)
+        and anywhere in the Sidecar state's dict tree (sidecar.state: last_target, the method state, ...; not inside
+        lists) leave the JSON: copied now (the writer may run in the background), stored in tables_<step>.npz as
+        a0, a1, ...; the JSON keeps {"$npz": "a<k>"} and sidecar.tables_file. Lists stay in the JSON as before."""
+        sc = state.get("sidecar")
+        if not isinstance(sc, dict):
+            return {}
+        arrays = {}
+        sc = dict(sc)
+        if isinstance(sc.get("tables"), dict):
+            sc["tables"] = _strip_arrays(sc["tables"], arrays)
+        if isinstance(sc.get("state"), dict):
+            sc["state"] = _strip_arrays(sc["state"], arrays)
+        if not arrays:
+            return {}
+        sc["tables_file"] = tables_file(step)
+        state["sidecar"] = sc
+        return arrays
+
     def _run(self, total_steps: int) -> None:
         super()._run(total_steps)
         if self.client.pending and not self.ckpts_written and self.context.getStepCount() >= total_steps:
@@ -411,3 +433,54 @@ class SidecarRunner(SegmentRunner):
                 self.client.close(2000 if ok else 0)  # let the BYE leave before the socket closes
                 self.log(f"sidecar summary: waited {self.wait_total:.2f} s in total, {self.client.resyncs} resyncs, "
                          f"{self.client.relaunches} relaunches, gone={self.client.gone}")
+
+
+_NPZ_KEY = "$npz"
+
+
+def _strip_arrays(d: dict, arrays: dict) -> dict:
+    """Copy of the dict tree d with each ndarray moved into `arrays` (as a copy) and {"$npz": key} left in place."""
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, np.ndarray):
+            key = f"a{len(arrays)}"
+            arrays[key] = np.array(v, dtype=np.float64, copy=True)
+            out[k] = {_NPZ_KEY: key}
+        elif isinstance(v, dict):
+            out[k] = _strip_arrays(v, arrays)
+        else:
+            out[k] = v
+    return out
+
+
+def _put_arrays(d: dict, npz) -> None:
+    for k, v in d.items():
+        if isinstance(v, dict):
+            if set(v) == {_NPZ_KEY}:
+                d[k] = npz[v[_NPZ_KEY]]
+            else:
+                _put_arrays(v, npz)
+
+
+def _load_checkpoint_arrays(outdir: str, sc: dict) -> None:
+    """In place: the placeholders in sidecar.tables and anywhere in sidecar.state -> the arrays of sc["tables_file"].
+    state.json written before 2026-11-27 has no tables_file (its tables are JSON lists): nothing to do."""
+    name = sc.get("tables_file")
+    if name is None:
+        return
+    with np.load(os.path.join(outdir, name), allow_pickle=False) as z:
+        npz = {k: z[k] for k in z.files}
+    if isinstance(sc.get("tables"), dict):
+        _put_arrays(sc["tables"], npz)
+    if isinstance(sc.get("state"), dict):
+        _put_arrays(sc["state"], npz)
+
+
+def read_checkpoint_state(path: str) -> dict:
+    """state.json (or state_<step>.json) of a Sidecar run with its arrays put back (tables_<step>.npz next to it,
+    2026-11-27 C2 / C3). For tools that read the Sidecar state from a run directory (e.g. openmm-ES
+    analysis/opes_dg.py): json.load alone gives {"$npz": "a<k>"} placeholders. Older files are returned as they are."""
+    st = json.load(open(path))
+    if isinstance(st.get("sidecar"), dict):
+        _load_checkpoint_arrays(os.path.dirname(os.path.abspath(path)), st["sidecar"])
+    return st

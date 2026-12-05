@@ -27,17 +27,31 @@ docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md 任务 1。由 sdk/examples/jax_dpa4/
          (--symbols O,H,H,... | --cfg cfg.npz --case cubic) [--periodic] [--capacity C [--pair-capacity C2]] --out DIR
          [--eval-pos a.npy,b.npy --eval-tags a,b --eval-box box.npy] [--matmul-precision highest]
 产物:model.mlir、compile_options.pb、meta.json、(--eval-pos 时)cpu_ref_<tag>.npz。
+
+--custom-call-lib cueq(docs/DESIGN_2026-12-03_CUEQ_ROUTE_B.md §5.2):模型里有 cuEquivariance `uniform_1d`(CUDA)时用。
+  要在 GPU 机器、装了 cuequivariance 的环境里跑;没设 JAX_PLATFORMS 时本工具设成 "cuda,cpu"(lower 走 CUDA)。
+  lower 期间记录 compile_uniform_1d_ctypes 的参数与 handle -> cueq_plans.txt(+ .json);只放行 uniform_1d_cuda,
+  其余 custom_call 照旧退出;meta.format = molink.jaxmlp/2(多 custom_calls / preload / cueq_plans / handle_mode)。
+  jaxc 第 5 个参数给 cueq_plans.txt;PJRT 插件用导出环境里的 xla_cuda_plugin.so。
+  运行(MD 进程)与 jaxc 都设 CUEQUIVARIANCE_OPS_U1D_ALGOS=4(用户 2026-12-04;experiments/2026-12-04_cueq_cache/RESULTS.md)。
+  --eval-pos 参照:适配器提供 reference_adapter()(同一模型、不含 custom_call,如 method="naive")时用它在 CPU 上算;
+  没有就退出(参照不能用被测的 cueq 路径自己算)。
+  不给 --custom-call-lib 时行为与原来完全相同。
 """
 import argparse
 import importlib
 import json
 import os
+import sys
 import time
 
+_USER_JAX_PLATFORMS = os.environ.get("JAX_PLATFORMS")
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 import numpy as np  # noqa: E402
 
 FORMAT = "molink.jaxmlp/1"
+FORMAT_CUSTOM_CALL = "molink.jaxmlp/2"
+CUSTOM_CALL_LIBS = ("cueq",)
 _TAIL = "forces f32[N,3]->{0}, energy f64[1]->{1}, flag i32[1]->{2}"
 
 
@@ -194,6 +208,14 @@ def brute_pairs(pos, box, rcut_nm):
     return np.array(out, dtype=np.int32).reshape(-1, 2)
 
 
+class _nullcontext:
+    def __enter__(self):
+        return None
+
+    def __exit__(self, *exc):
+        return False
+
+
 def load_adapter(spec, config, symbols):
     if not isinstance(spec, str) or spec.count(":") != 1:
         raise ValueError(f"--model must be 'module:attr', got {spec!r}")
@@ -218,7 +240,12 @@ def main(argv=None):
     ap.add_argument("--eval-pos", default=None, help="comma list of .npy positions (nm) for CPU float32 references")
     ap.add_argument("--eval-box", default=None, help=".npy box (nm) for the periodic case")
     ap.add_argument("--eval-tags", default=None, help="comma list of tags -> cpu_ref_<tag>.npz")
+    ap.add_argument("--custom-call-lib", action="append", choices=CUSTOM_CALL_LIBS, default=[],
+                    help="allow custom calls from this library (cueq: cuEquivariance uniform_1d; needs a GPU)")
     a = ap.parse_args(argv)
+    use_cueq = "cueq" in a.custom_call_lib
+    if use_cueq and _USER_JAX_PLATFORMS is None and "jax" not in sys.modules:
+        os.environ["JAX_PLATFORMS"] = "cuda,cpu"
     os.makedirs(a.out, exist_ok=True)
     if a.cfg:
         c = np.load(a.cfg)
@@ -234,6 +261,10 @@ def main(argv=None):
     jax.config.update("jax_enable_x64", True)
     from jax._src.lib import xla_client
 
+    if use_cueq and jax.default_backend() != "gpu":
+        raise SystemExit(f"export: --custom-call-lib cueq lowers on CUDA, but the default JAX backend is "
+                         f"{jax.default_backend()!r} (JAX_PLATFORMS={os.environ.get('JAX_PLATFORMS')!r}); "
+                         "run on a GPU machine with JAX_PLATFORMS=cuda,cpu")
     t0 = time.time()
     model = load_adapter(a.model, config, sym)
     form = form_of(model)
@@ -252,14 +283,31 @@ def main(argv=None):
         fn, spec = make_fn_positions(model, n, ng)
         donate = tuple(range(2 + ng, 5 + ng))
     t1 = time.time()
-    with jax.default_matmul_precision(a.matmul_precision):
-        low = jax.jit(fn, donate_argnums=donate, keep_unused=True).lower(*spec)
+    plans = None
+    if use_cueq:
+        from molink.jaxmlp import cueq
+        with cueq.record() as plans, jax.default_matmul_precision(a.matmul_precision):
+            low = jax.jit(fn, donate_argnums=donate, keep_unused=True).lower(*spec)
+    else:
+        with jax.default_matmul_precision(a.matmul_precision):
+            low = jax.jit(fn, donate_argnums=donate, keep_unused=True).lower(*spec)
     text = low.as_text()
     nalias = text.count("tf.aliasing_output")
     if nalias != 3:
         raise SystemExit(f"export: expected 3 aliased inputs, got {nalias}")
-    if "custom_call" in text:
+    if not use_cueq and "custom_call" in text:
         raise SystemExit("export: lowered module contains custom_call (PJRT plugin alone may not provide it)")
+    if use_cueq:
+        calls = cueq.custom_calls(text)
+        other = sorted({t for t, _h in calls if t != cueq.TARGET})
+        if other:
+            raise SystemExit(f"export: custom_call target(s) {other} are not provided by --custom-call-lib cueq")
+        if not plans:
+            raise SystemExit("export: --custom-call-lib cueq given but lowering made no uniform_1d plan")
+        in_hlo = {h for _t, h in calls}
+        recorded = {p["handle_at_export"] for p in plans}
+        if in_hlo != recorded:  # HLO 里的 handle 不是本次记录的 plan 给的 -> 运行期回放会缺 plan
+            raise SystemExit(f"export: uniform_1d_cuda handles in HLO {sorted(in_hlo, key=str)} != recorded {sorted(recorded)}")
     with open(os.path.join(a.out, "model.mlir"), "w") as fh:
         fh.write(text)
     opts = xla_client.CompileOptions()
@@ -267,7 +315,7 @@ def main(argv=None):
     opts.executable_build_options.num_partitions = 1
     with open(os.path.join(a.out, "compile_options.pb"), "wb") as fh:
         fh.write(opts.SerializeAsString())
-    meta = {"format": FORMAT, "form": form, "model": getattr(model, "name", a.model), "model_adapter": a.model,
+    meta = {"format": FORMAT_CUSTOM_CALL if use_cueq else FORMAT, "form": form, "model": getattr(model, "name", a.model), "model_adapter": a.model,
             "model_config": config, "n_atoms": n, "periodic": periodic,
             "symbols": ",".join(sym), "globals": gnames, "globals_default": gdef,
             "matmul_precision": a.matmul_precision, "jax": jax.__version__, "units": "nm, kJ/mol",
@@ -276,12 +324,34 @@ def main(argv=None):
         meta.update({"rcut_nm": float(model.rcut_nm), "capacity": a.capacity,
                      "pair_capacity": a.pair_capacity if a.pair_capacity else a.capacity,
                      "compact": bool(a.pair_capacity)})
+    if use_cueq:
+        preload, ops_jax = cueq.library_paths()
+        cueq.write_plans(os.path.join(a.out, cueq.PLANS_FILE), preload, ops_jax, plans)
+        with open(os.path.join(a.out, cueq.PLANS_FILE[:-4] + ".json"), "w") as fh:
+            json.dump({"preload": preload, "ops_jax": ops_jax, "plans": plans}, fh, indent=1)
+        meta.update({"custom_calls": [{"target": cueq.TARGET, "api_version": 1, "symbol": cueq.SYMBOL,
+                                       "library": ops_jax}],
+                     "preload": preload, "cueq_plans": cueq.PLANS_FILE, "cueq_plan_count": len(plans),
+                     "cueq_handles": [p["handle_at_export"] for p in plans], "handle_mode": "stable",
+                     "versions": cueq.versions()})
     with open(os.path.join(a.out, "meta.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
     print(f"exported {form} N={n} C={a.capacity} C2={a.pair_capacity} G={ng} precision={a.matmul_precision} "
           f"periodic={periodic}: {len(text)} bytes, load {t1 - t0:.1f}s, lower {time.time() - t1:.1f}s", flush=True)
 
     tags = a.eval_tags.split(",") if a.eval_tags else []
+    if use_cueq and a.eval_pos:
+        if not hasattr(model, "reference_adapter"):
+            raise SystemExit("export: --eval-pos with --custom-call-lib cueq needs model.reference_adapter() "
+                             "(same model without custom calls) for the CPU reference")
+        ref_model = model.reference_adapter()
+        if form == "edges":
+            fn, _ = make_fn(ref_model, n, a.capacity, periodic, a.pair_capacity, ng)
+        else:
+            fn, _ = make_fn_positions(ref_model, n, ng)
+        eval_device = jax.devices("cpu")[0]
+    else:
+        eval_device = None
     for k, pos_path in enumerate(a.eval_pos.split(",") if a.eval_pos else []):
         tag = tags[k] if k < len(tags) else str(k)
         pos = np.load(pos_path).astype(np.float64)
@@ -301,7 +371,8 @@ def main(argv=None):
             npairs = len(pairs)
         else:
             args = [pos.astype(np.float32), b] + gl + tail
-        with jax.default_matmul_precision(a.matmul_precision):
+        with jax.default_matmul_precision(a.matmul_precision), \
+                (jax.default_device(eval_device) if eval_device is not None else _nullcontext()):
             f, e, flag = jax.jit(fn)(*args)
         np.savez(os.path.join(a.out, f"cpu_ref_{tag}.npz"), E=float(np.asarray(e)[0]), F=np.asarray(f, np.float64),
                  pairs=-1 if npairs is None else npairs)
