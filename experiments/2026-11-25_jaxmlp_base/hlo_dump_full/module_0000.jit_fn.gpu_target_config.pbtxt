@@ -1,0 +1,50 @@
+gpu_device_info {
+  threads_per_block_limit: 1024
+  threads_per_warp: 32
+  shared_memory_per_block: 49152
+  shared_memory_per_core: 65536
+  threads_per_core_limit: 1024
+  core_count: 68
+  fpus_per_core: 64
+  block_dim_limit_x: 2147483647
+  block_dim_limit_y: 65535
+  block_dim_limit_z: 65535
+  memory_bandwidth: 616000000000
+  l2_cache_size: 5767168
+  clock_rate_ghz: 1.65
+  device_memory_size: 11327176704
+  shared_memory_per_block_optin: 65536
+  cuda_compute_capability {
+    major: 7
+    minor: 5
+    feature_extension: NONE
+  }
+  registers_per_core_limit: 65536
+  registers_per_block_limit: 65536
+  driver_version: "13.4.0"
+  kernel_mode_driver_version: "615.71.9"
+  runtime_version: "12.9.0"
+  compile_time_toolkit_version: "12.9.0"
+  dnn_version: "9.24.0"
+  cub_version: "3.2.0"
+  device_vendor: "NVIDIA Corporation"
+  platform_version: "Compute Capability 7.5"
+  pci_bus_id: "<undefined>"
+  name: "NVIDIA GeForce RTX 2080 Ti"
+  model_str: "sm_7.5 with 11327176704B RAM, 68 cores, 1650000KHz clock, 7000000KHz mem clock, 5767168B L2$"
+  numa_node: -1
+  thread_dim_limit_x: 1024
+  thread_dim_limit_y: 1024
+  thread_dim_limit_z: 64
+  device_address_bits: 64
+  pcie_bandwidth: 17179869184
+  mem_clock_ghz: 7
+  max_blocks_per_multiprocessor: 16
+  collective_memory_granularity: 2097152
+}
+platform_name: "CUDA"
+device_description_str: "NVIDIA GeForce RTX 2080 Ti"
+runtime_version {
+  major: 12
+  minor: 9
+}

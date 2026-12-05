@@ -1,0 +1,13 @@
+[correctness] compact (C2 15837) vs no compaction (C 46665), mixed, group 1
+  cubic: E compact -20469397.458280 full -20469397.458101; max |dE| 0.000567 (noise 0.000287 / 0.000565), max |dF| 0.00684 (noise 0.00586 / 0.00684); max|F| 1.49e+04
+  [PASS] cubic: compact within 2x run-to-run noise of no compaction
+  md: E compact -20471236.816250 full -20471236.815750; max |dE| 0.0005 (noise 0.000524 / 0.000467), max |dF| 0.00238 (noise 0.00261 / 0.00208); max|F| 4881
+  [PASS] md: compact within 2x run-to-run noise of no compaction
+[overflow] C2 = pairs within cutoff - 10 -> error
+  error at evaluation 2: MOLINKForce: abi.module enqueue failed (status 3): neighbor pairs exceeded the exported capacity (candidate pairs 46665 or pairs within the cutoff 12476); the last 1-2 steps used truncated edges; re-export with larger --capacity / --pair-capacity
+  [PASS] overflow stops within 3 evaluations, message names --pair-capacity
+[timing] Verlet 0.5 fs, warm-up 20 steps, 100 steps x 3 rounds
+  full: 71.44, 71.22, 71.14 ms/step (median 71.22)
+  compact: 25.73, 25.72, 25.68 ms/step (median 25.72)
+  compact / full = 0.361
+failures: 0

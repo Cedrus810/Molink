@@ -1,0 +1,2 @@
+[old] list: encode 10.00 ms, decode 3.32 ms -> list
+[new] list: encode 9.94 ms, decode 0.01 ms -> ndarray; ndarray: encode 0.23 ms, decode 0.007 ms

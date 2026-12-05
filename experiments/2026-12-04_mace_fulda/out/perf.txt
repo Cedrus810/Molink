@@ -1,0 +1,37 @@
+cueq: Context + 500 warm-up steps 173.7 s
+naive: Context + 500 warm-up steps 4.1 s
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+torch: Context + 500 warm-up steps 27.4 s
+round 0 naive: 6.5424 ms/step; others: none
+round 0 cueq: 1.9063 ms/step; others: none
+round 0 torch: 26.8039 ms/step; others: none
+round 1 cueq: 1.9142 ms/step; others: none
+round 1 naive: 6.5726 ms/step; others: none
+round 1 torch: 26.6955 ms/step; others: none
+round 2 cueq: 1.9036 ms/step; others: none
+round 2 naive: 6.5716 ms/step; others: none
+round 2 torch: 26.7983 ms/step; others: none
+round 3 naive: 6.5750 ms/step; others: none
+round 3 torch: 26.7515 ms/step; others: none
+round 3 cueq: 1.9131 ms/step; others: none
+round 4 naive: 6.5765 ms/step; others: none
+round 4 torch: 26.8651 ms/step; others: none
+round 4 cueq: 1.9075 ms/step; others: none
+round 5 cueq: 1.9184 ms/step; others: none
+round 5 naive: 6.5834 ms/step; others: none
+round 5 torch: 26.9006 ms/step; others: none
+round 6 cueq: 1.9162 ms/step; others: none
+round 6 naive: 6.5774 ms/step; others: none
+round 6 torch: 26.9263 ms/step; others: none
+round 7 cueq: 1.9163 ms/step; others: none
+round 7 naive: 6.5740 ms/step; others: none
+round 7 torch: 26.9255 ms/step; others: none
+round 8 cueq: 1.8998 ms/step; others: none
+round 8 naive: 6.5678 ms/step; others: none
+round 8 torch: 26.5914 ms/step; others: none
+round 9 naive: 6.5785 ms/step; others: none
+round 9 torch: 26.7845 ms/step; others: none
+round 9 cueq: 1.9170 ms/step; others: none
+naive / cueq: ratio 3.439 [3.433, 3.445], diff 4.661 ms/step
+torch / cueq: ratio 14.025 [13.996, 14.052], diff 24.893 ms/step
+medians: {'cueq': 1.9137, 'naive': 6.5745, 'torch': 26.8011}

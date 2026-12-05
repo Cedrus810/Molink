@@ -1,0 +1,5 @@
+E1204 08:50:54.908850 3759823 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmmml/models/macepotential.py:173: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  model = torch.load(self.modelPath, map_location=device)

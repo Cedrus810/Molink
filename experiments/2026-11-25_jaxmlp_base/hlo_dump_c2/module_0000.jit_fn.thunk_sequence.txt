@@ -1,0 +1,501 @@
+001: kCustomKernel   [source         | next=494 (493)] loop_broadcast_fusion grid: [8, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+002: kCustomKernel   [source         | next=080 (78) ] loop_broadcast_fusion_12 grid: [6063, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+003: kCustomKernel   [source         | next=339 (336)] loop_broadcast_fusion_4 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+004: kCustomKernel   [source         | next=334 (330)] loop_broadcast_fusion_15 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+005: kCustomKernel   [source         | next=438 (433)] loop_broadcast_fusion_14 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+006: kCustomKernel   [source         | next=436 (430)] loop_broadcast_fusion_13 grid: [1609, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+007: kCustomKernel   [source         | next=008 (1)  ] input_concatenate_fusion_24 grid: [1, 1, 1] threads: [3, 1, 1]  shared_memory: 0 bytes
+008: kCustomKernel   [prev=007 (1)   | next=010 (2)  ] loop_divide_fusion_13 grid: [1, 1, 1] threads: [9, 1, 1]  shared_memory: 0 bytes
+009: kCustomKernel   [source         | next=010 (1)  ] loop_convert_fusion_1 grid: [1094, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+010: kCublasLtMatmul [prev=009 (1)   | next=011 (1)  ] kCublasLtMatmul
+011: kCustomKernel   [prev=010 (1)   | next=012 (1)  ] loop_subtract_fusion grid: [1094, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+012: kCublasLtMatmul [prev=011 (1)   | next=013 (1)  ] kCublasLtMatmul
+013: kCustomKernel   [prev=012 (1)   | next=014 (1)  ] loop_and_fusion grid: [365, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+014: kCustomKernel   [prev=013 (1)   | next=015 (1)  ] loop_reduce_window_fusion_1 grid: [23, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+015: kCustomKernel   [prev=014 (1)   | next=017 (2)  ] loop_reduce_window_fusion grid: [2, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+016: kCustomKernel   [source         | next=017 (1)  ] loop_broadcast_fusion_16 grid: [124, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+017: kCustomKernel   [prev=016 (1)   | next=021 (4)  ] input_scatter_fusion_28 grid: [365, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+018: kCustomKernel   [prev=016 (2)   | next=021 (3)  ] input_scatter_fusion_27 grid: [365, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+019: kCustomKernel   [prev=013 (6)   | next=020 (1)  ] input_reduce_fusion_11 grid: [23, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+020: kCustomKernel   [prev=019 (1)   | next=021 (1)  ] input_reduce_fusion_52 grid: [1, 1, 1] threads: [32, 1, 1]  shared_memory: 0 bytes
+021: kCustomKernel   [prev=020 (1)   | next=026 (5)  ] input_concatenate_fusion_37 grid: [124, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+022: kCustomKernel   [prev=018 (4)   | next=023 (1)  ] loop_convert_fusion grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+023: kCublasLtMatmul [prev=022 (1)   | next=024 (1)  ] kCublasLtMatmul
+024: kCustomKernel   [prev=023 (1)   | next=025 (1)  ] loop_subtract_fusion_1 grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+025: kCublasLtMatmul [prev=024 (1)   | next=026 (1)  ] kCublasLtMatmul
+026: kCustomKernel   [prev=025 (1)   | next=027 (1)  ] input_concatenate_fusion_32 grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+027: kCustomKernel   [prev=026 (1)   | next=028 (1)  ] loop_multiply_select_sqrt_fusion grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+028: kCustomKernel   [prev=027 (1)   | next=029 (1)  ] loop_multiply_sine_fusion grid: [990, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+029: kCublasLtMatmul [prev=028 (1)   | next=030 (1)  ] kCublasLtMatmul
+030: kCustomKernel   [prev=029 (1)   | next=031 (1)  ] loop_multiply_fusion_24 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+031: kCublasLtMatmul [prev=030 (1)   | next=037 (6)  ] kCublasLtMatmul
+032: kCustomKernel   [prev=018 (14)  | next=034 (2)  ] input_concatenate_fusion_35 grid: [124, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+033: kCustomKernel   [prev=018 (15)  | next=034 (1)  ] input_concatenate_fusion_35 grid: [124, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+034: kCustomKernel   [prev=033 (1)   | next=035 (1)  ] loop_and_convert_fusion grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+035: kCustomKernel   [prev=034 (1)   | next=036 (1)  ] loop_select_fusion_6 grid: [495, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+036: kCublasLtMatmul [prev=035 (1)   | next=037 (1)  ] kCublasLtMatmul
+037: kCublasLtMatmul [prev=036 (1)   | next=040 (3)  ] kCublasLtMatmul
+038: kCustomKernel   [prev=036 (2)   | next=039 (1)  ] loop_select_fusion_6 grid: [495, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+039: kCublasLtMatmul [prev=038 (1)   | next=040 (1)  ] kCublasLtMatmul
+040: kCustomKernel   [prev=039 (1)   | next=041 (1)  ] loop_multiply_fusion_20 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+041: kCublasLtMatmul [prev=040 (1)   | next=044 (3)  ] kCublasLtMatmul
+042: kCustomKernel   [prev=027 (15)  | next=044 (2)  ] input_concatenate_fusion_29 grid: [743, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+043: kCustomKernel   [source         | next=044 (1)  ] loop_broadcast_fusion_2 grid: [306, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+044: kCustomKernel   [prev=043 (1)   | next=047 (3)  ] input_scatter_fusion_26 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+045: kCustomKernel   [source         | next=046 (1)  ] loop_broadcast_fusion_19 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+046: kCustomKernel   [prev=045 (1)   | next=047 (1)  ] input_scatter_fusion_25 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+047: kCustomKernel   [prev=046 (1)   | next=048 (1)  ] loop_multiply_fusion_16 grid: [306, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+048: kCustomKernel   [prev=047 (1)   | next=049 (1)  ] wrapped_slice grid: [39, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+049: kCublasLtMatmul [prev=048 (1)   | next=050 (1)  ] kCublasLtMatmul
+050: kCublasLtMatmul [prev=049 (1)   | next=051 (1)  ] kCublasLtMatmul
+051: kCustomKernel   [prev=050 (1)   | next=073 (22) ] input_reduce_fusion_48 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+052: kCustomKernel   [prev=027 (25)  | next=053 (1)  ] input_concatenate_fusion_27 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+053: kCustomKernel   [prev=052 (1)   | next=056 (3)  ] input_reduce_fusion_44 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+054: kCustomKernel   [prev=027 (27)  | next=055 (1)  ] input_concatenate_fusion_28 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+055: kCustomKernel   [prev=054 (1)   | next=056 (1)  ] input_reduce_fusion_44 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+056: kCustomKernel   [prev=055 (1)   | next=057 (1)  ] input_reduce_fusion_46 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+057: kCustomKernel   [prev=056 (1)   | next=058 (1)  ] input_add_reduce_fusion_1 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+058: kCustomKernel   [prev=057 (1)   | next=059 (1)  ] input_reduce_fusion_42 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+059: kCustomKernel   [prev=058 (1)   | next=060 (1)  ] loop_divide_fusion_5 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+060: kCustomKernel   [prev=059 (1)   | next=061 (1)  ] loop_add_multiply_subtract_fusion grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+061: kCustomKernel   [prev=060 (1)   | next=062 (1)  ] loop_transpose_fusion_19 grid: [1114, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+062: kCustomKernel   [prev=061 (1)   | next=063 (1)  ] loop_multiply_fusion_26 grid: [990, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+063: kCustomKernel   [prev=062 (1)   | next=064 (1)  ] loop_multiply_fusion_17 grid: [15837, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+064: kCublasLtMatmul [prev=063 (1)   | next=065 (1)  ] kCublasLtMatmul
+065: kCustomKernel   [prev=064 (1)   | next=066 (1)  ] input_concatenate_fusion_23 grid: [6187, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+066: kCustomKernel   [prev=065 (1)   | next=072 (6)  ] input_transpose_fusion_13 grid: [990, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+067: kCustomKernel   [prev=029 (38)  | next=068 (1)  ] input_reduce_fusion_40 grid: [1980, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+068: kCustomKernel   [prev=067 (1)   | next=069 (1)  ] loop_divide_fusion_4 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+069: kCustomKernel   [prev=068 (1)   | next=070 (1)  ] loop_multiply_fusion_25 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+070: kCublasLtMatmul [prev=069 (1)   | next=072 (2)  ] kCublasLtMatmul
+071: kCustomKernel   [source         | next=072 (1)  ] loop_broadcast_fusion_7 grid: [153, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+072: kCustomKernel   [prev=071 (1)   | next=073 (1)  ] input_scatter_fusion_24 grid: [15837, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+073: kCustomKernel   [prev=072 (1)   | next=074 (1)  ] loop_add_fusion_8 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+074: kCublasLtMatmul [prev=073 (1)   | next=075 (1)  ] kCublasLtMatmul
+075: kCustomKernel   [prev=074 (1)   | next=077 (2)  ] loop_select_fusion_4 grid: [17817, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+076: kCustomKernel   [prev=065 (11)  | next=077 (1)  ] loop_gather_fusion grid: [7795, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+077: kCublasLtMatmul [prev=076 (1)   | next=079 (2)  ] kCublasLtMatmul
+078: kCustomKernel   [prev=070 (8)   | next=079 (1)  ] loop_transpose_fusion_12 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+079: kCublasLtMatmul [prev=078 (1)   | next=080 (1)  ] kCublasLtMatmul
+080: kCustomKernel   [prev=079 (1)   | next=081 (1)  ] input_scatter_fusion_37 grid: [2104, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+081: kCublasLtMatmul [prev=080 (1)   | next=082 (1)  ] kCublasLtMatmul
+082: kCustomKernel   [prev=081 (1)   | next=083 (1)  ] loop_slice_fusion_27 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+083: kCublasLtMatmul [prev=082 (1)   | next=085 (2)  ] kCublasLtMatmul
+084: kCustomKernel   [prev=081 (3)   | next=085 (1)  ] loop_slice_fusion_26 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+085: kCublasLtMatmul [prev=084 (1)   | next=086 (1)  ] kCublasLtMatmul
+086: kCustomKernel   [prev=085 (1)   | next=087 (1)  ] loop_slice_fusion_25 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+087: kCublasLtMatmul [prev=086 (1)   | next=088 (1)  ] kCublasLtMatmul
+088: kCustomKernel   [prev=087 (1)   | next=089 (1)  ] loop_divide_fusion grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+089: kCustomKernel   [prev=088 (1)   | next=090 (1)  ] input_concatenate_fusion_22 grid: [47511, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+090: kCustomKernel   [prev=089 (1)   | next=091 (1)  ] loop_slice_fusion_24 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+091: kCublasLtMatmul [prev=090 (1)   | next=092 (1)  ] kCublasLtMatmul
+092: kCustomKernel   [prev=091 (1)   | next=093 (1)  ] loop_slice_fusion_23 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+093: kCublasLtMatmul [prev=092 (1)   | next=094 (1)  ] kCublasLtMatmul
+094: kCustomKernel   [prev=093 (1)   | next=095 (1)  ] loop_slice_fusion_25 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+095: kCublasLtMatmul [prev=094 (1)   | next=096 (1)  ] kCublasLtMatmul
+096: kCustomKernel   [prev=095 (1)   | next=097 (1)  ] loop_divide_fusion grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+097: kCustomKernel   [prev=096 (1)   | next=098 (1)  ] input_concatenate_fusion_26 grid: [47511, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+098: kCustomKernel   [prev=097 (1)   | next=099 (1)  ] loop_slice_fusion_24 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+099: kCublasLtMatmul [prev=098 (1)   | next=101 (2)  ] kCublasLtMatmul
+100: kCustomKernel   [prev=097 (3)   | next=101 (1)  ] loop_slice_fusion_23 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+101: kCublasLtMatmul [prev=100 (1)   | next=102 (1)  ] kCublasLtMatmul
+102: kCustomKernel   [prev=101 (1)   | next=103 (1)  ] input_concatenate_fusion_21 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+103: kCublasLtMatmul [prev=102 (1)   | next=106 (3)  ] kCublasLtMatmul
+104: kCustomKernel   [prev=074 (30)  | next=105 (1)  ] input_reduce_fusion_37 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+105: kCustomKernel   [prev=104 (1)   | next=106 (1)  ] input_multiply_reduce_fusion_5 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+106: kCublasLtMatmul [prev=105 (1)   | next=107 (1)  ] kCublasLtMatmul
+107: kCustomKernel   [prev=106 (1)   | next=108 (1)  ] input_reduce_fusion_8 grid: [990, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+108: kCustomKernel   [prev=107 (1)   | next=110 (2)  ] loop_select_fusion grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+109: kCustomKernel   [source         | next=110 (1)  ] loop_broadcast_fusion_17 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+110: kCustomKernel   [prev=109 (1)   | next=111 (1)  ] input_scatter_fusion_19 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+111: kCustomKernel   [prev=110 (1)   | next=112 (1)  ] loop_exponential_fusion_1 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+112: kCustomKernel   [prev=111 (1)   | next=113 (1)  ] input_scatter_fusion_18 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+113: kCustomKernel   [prev=112 (1)   | next=115 (2)  ] loop_divide_fusion_11 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+114: kCustomKernel   [source         | next=115 (1)  ] loop_broadcast_fusion_9 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+115: kCustomKernel   [prev=114 (1)   | next=116 (1)  ] input_scatter_fusion_17 grid: [17817, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+116: kCustomKernel   [prev=115 (1)   | next=117 (1)  ] input_concatenate_fusion_10 grid: [345, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+117: kCublasLtMatmul [prev=116 (1)   | next=118 (1)  ] kCublasLtMatmul
+118: kCustomKernel   [prev=117 (1)   | next=119 (1)  ] input_concatenate_fusion_20 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+119: kCublasLtMatmul [prev=118 (1)   | next=120 (1)  ] kCublasLtMatmul
+120: kCustomKernel   [prev=119 (1)   | next=121 (1)  ] loop_multiply_fusion_15 grid: [1989, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+121: kCublasLtMatmul [prev=120 (1)   | next=123 (2)  ] kCublasLtMatmul
+122: kCustomKernel   [prev=115 (7)   | next=123 (1)  ] input_concatenate_fusion_9 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+123: kCublasLtMatmul [prev=122 (1)   | next=124 (1)  ] kCublasLtMatmul
+124: kCustomKernel   [prev=123 (1)   | next=125 (1)  ] loop_divide_fusion_9 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+125: kCustomKernel   [prev=124 (1)   | next=126 (1)  ] loop_transpose_fusion_11 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+126: kCublasLtMatmul [prev=125 (1)   | next=127 (1)  ] kCublasLtMatmul
+127: kCustomKernel   [prev=126 (1)   | next=128 (1)  ] loop_add_fusion_4 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+128: kCublasLtMatmul [prev=127 (1)   | next=129 (1)  ] kCublasLtMatmul
+129: kCustomKernel   [prev=128 (1)   | next=130 (1)  ] input_reduce_fusion_36 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+130: kCustomKernel   [prev=129 (1)   | next=132 (2)  ] input_reduce_fusion_35 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+131: kCustomKernel   [prev=128 (3)   | next=132 (1)  ] input_reduce_fusion_10 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+132: kCustomKernel   [prev=131 (1)   | next=133 (1)  ] input_concatenate_fusion_31 grid: [612, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+133: kCustomKernel   [prev=132 (1)   | next=134 (1)  ] input_reduce_fusion_34 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+134: kCustomKernel   [prev=133 (1)   | next=136 (2)  ] input_reduce_fusion_33 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+135: kCustomKernel   [prev=132 (3)   | next=136 (1)  ] input_reduce_fusion_9 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+136: kCustomKernel   [prev=135 (1)   | next=137 (1)  ] input_concatenate_fusion_33 grid: [612, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+137: kCublasLtMatmul [prev=136 (1)   | next=138 (1)  ] kCublasLtMatmul
+138: kCustomKernel   [prev=137 (1)   | next=139 (1)  ] loop_transpose_fusion_14 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+139: kCublasLtMatmul [prev=138 (1)   | next=140 (1)  ] kCublasLtMatmul
+140: kCublasLtMatmul [prev=139 (1)   | next=141 (1)  ] kCublasLtMatmul
+141: kCustomKernel   [prev=140 (1)   | next=142 (1)  ] input_concatenate_fusion_19 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+142: kCublasLtMatmul [prev=141 (1)   | next=145 (3)  ] kCublasLtMatmul
+143: kCustomKernel   [prev=137 (6)   | next=144 (1)  ] input_reduce_fusion_32 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+144: kCustomKernel   [prev=143 (1)   | next=145 (1)  ] loop_exponential_fusion_2 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+145: kCustomKernel   [prev=144 (1)   | next=146 (1)  ] loop_multiply_fusion_8 grid: [5967, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+146: kCublasLtMatmul [prev=145 (1)   | next=147 (1)  ] kCublasLtMatmul
+147: kCustomKernel   [prev=146 (1)   | next=148 (1)  ] loop_transpose_fusion_10 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+148: kCublasLtMatmul [prev=147 (1)   | next=150 (2)  ] kCublasLtMatmul
+149: kCustomKernel   [prev=137 (12)  | next=150 (1)  ] input_concatenate_fusion_2 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+150: kCublasLtMatmul [prev=149 (1)   | next=151 (1)  ] kCublasLtMatmul
+151: kCustomKernel   [prev=150 (1)   | next=152 (1)  ] loop_divide_fusion_6 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+152: kCustomKernel   [prev=151 (1)   | next=153 (1)  ] loop_transpose_fusion_18 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+153: kCublasLtMatmul [prev=152 (1)   | next=154 (1)  ] kCublasLtMatmul
+154: kCustomKernel   [prev=153 (1)   | next=155 (1)  ] loop_add_fusion_3 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+155: kCublasLtMatmul [prev=154 (1)   | next=156 (1)  ] kCublasLtMatmul
+156: kCustomKernel   [prev=155 (1)   | next=157 (1)  ] loop_select_fusion_4 grid: [17817, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+157: kCublasLtMatmul [prev=156 (1)   | next=159 (2)  ] kCublasLtMatmul
+158: kCustomKernel   [prev=079 (79)  | next=159 (1)  ] input_scatter_fusion_38 grid: [2104, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+159: kCublasLtMatmul [prev=158 (1)   | next=160 (1)  ] kCublasLtMatmul
+160: kCustomKernel   [prev=159 (1)   | next=161 (1)  ] loop_slice_fusion_27 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+161: kCublasLtMatmul [prev=160 (1)   | next=163 (2)  ] kCublasLtMatmul
+162: kCustomKernel   [prev=159 (3)   | next=163 (1)  ] loop_slice_fusion_26 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+163: kCublasLtMatmul [prev=162 (1)   | next=164 (1)  ] kCublasLtMatmul
+164: kCustomKernel   [prev=163 (1)   | next=165 (1)  ] loop_slice_fusion_25 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+165: kCublasLtMatmul [prev=164 (1)   | next=166 (1)  ] kCublasLtMatmul
+166: kCustomKernel   [prev=165 (1)   | next=167 (1)  ] loop_divide_fusion grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+167: kCustomKernel   [prev=166 (1)   | next=168 (1)  ] input_concatenate_fusion_22 grid: [47511, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+168: kCustomKernel   [prev=167 (1)   | next=169 (1)  ] loop_slice_fusion_24 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+169: kCublasLtMatmul [prev=168 (1)   | next=170 (1)  ] kCublasLtMatmul
+170: kCustomKernel   [prev=169 (1)   | next=171 (1)  ] loop_slice_fusion_23 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+171: kCublasLtMatmul [prev=170 (1)   | next=172 (1)  ] kCublasLtMatmul
+172: kCustomKernel   [prev=171 (1)   | next=173 (1)  ] loop_slice_fusion_25 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+173: kCublasLtMatmul [prev=172 (1)   | next=174 (1)  ] kCublasLtMatmul
+174: kCustomKernel   [prev=173 (1)   | next=175 (1)  ] loop_divide_fusion grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+175: kCustomKernel   [prev=174 (1)   | next=176 (1)  ] input_concatenate_fusion_26 grid: [47511, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+176: kCustomKernel   [prev=175 (1)   | next=177 (1)  ] loop_slice_fusion_24 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+177: kCublasLtMatmul [prev=176 (1)   | next=179 (2)  ] kCublasLtMatmul
+178: kCustomKernel   [prev=175 (3)   | next=179 (1)  ] loop_slice_fusion_23 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+179: kCublasLtMatmul [prev=178 (1)   | next=180 (1)  ] kCublasLtMatmul
+180: kCustomKernel   [prev=179 (1)   | next=181 (1)  ] input_concatenate_fusion_21 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+181: kCublasLtMatmul [prev=180 (1)   | next=184 (3)  ] kCublasLtMatmul
+182: kCustomKernel   [prev=155 (27)  | next=183 (1)  ] input_reduce_fusion_37 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+183: kCustomKernel   [prev=182 (1)   | next=184 (1)  ] input_multiply_reduce_fusion_5 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+184: kCublasLtMatmul [prev=183 (1)   | next=185 (1)  ] kCublasLtMatmul
+185: kCustomKernel   [prev=184 (1)   | next=186 (1)  ] input_reduce_fusion_30 grid: [990, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+186: kCustomKernel   [prev=185 (1)   | next=188 (2)  ] loop_select_fusion_2 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+187: kCustomKernel   [source         | next=188 (1)  ] loop_broadcast_fusion_18 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+188: kCustomKernel   [prev=187 (1)   | next=189 (1)  ] input_scatter_fusion_19 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+189: kCustomKernel   [prev=188 (1)   | next=190 (1)  ] loop_exponential_fusion_1 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+190: kCustomKernel   [prev=189 (1)   | next=191 (1)  ] input_scatter_fusion_18 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+191: kCustomKernel   [prev=190 (1)   | next=192 (1)  ] loop_divide_fusion_11 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+192: kCustomKernel   [prev=191 (1)   | next=193 (1)  ] input_scatter_fusion_17 grid: [17817, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+193: kCustomKernel   [prev=192 (1)   | next=194 (1)  ] input_concatenate_fusion_16 grid: [345, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+194: kCublasLtMatmul [prev=193 (1)   | next=195 (1)  ] kCublasLtMatmul
+195: kCustomKernel   [prev=194 (1)   | next=196 (1)  ] input_concatenate_fusion_20 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+196: kCublasLtMatmul [prev=195 (1)   | next=197 (1)  ] kCublasLtMatmul
+197: kCustomKernel   [prev=196 (1)   | next=198 (1)  ] loop_multiply_fusion_15 grid: [1989, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+198: kCublasLtMatmul [prev=197 (1)   | next=200 (2)  ] kCublasLtMatmul
+199: kCustomKernel   [prev=192 (7)   | next=200 (1)  ] input_concatenate_fusion_8 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+200: kCublasLtMatmul [prev=199 (1)   | next=201 (1)  ] kCublasLtMatmul
+201: kCustomKernel   [prev=200 (1)   | next=202 (1)  ] loop_divide_fusion_9 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+202: kCustomKernel   [prev=201 (1)   | next=203 (1)  ] loop_transpose_fusion_9 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+203: kCublasLtMatmul [prev=202 (1)   | next=204 (1)  ] kCublasLtMatmul
+204: kCustomKernel   [prev=203 (1)   | next=205 (1)  ] loop_add_fusion_7 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+205: kCublasLtMatmul [prev=204 (1)   | next=206 (1)  ] kCublasLtMatmul
+206: kCustomKernel   [prev=205 (1)   | next=207 (1)  ] input_reduce_fusion_36 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+207: kCustomKernel   [prev=206 (1)   | next=209 (2)  ] input_reduce_fusion_35 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+208: kCustomKernel   [prev=205 (3)   | next=209 (1)  ] input_reduce_fusion_10 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+209: kCustomKernel   [prev=208 (1)   | next=210 (1)  ] input_concatenate_fusion_30 grid: [612, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+210: kCustomKernel   [prev=209 (1)   | next=211 (1)  ] input_reduce_fusion_34 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+211: kCustomKernel   [prev=210 (1)   | next=213 (2)  ] input_reduce_fusion_33 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+212: kCustomKernel   [prev=209 (3)   | next=213 (1)  ] input_reduce_fusion_9 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+213: kCustomKernel   [prev=212 (1)   | next=214 (1)  ] input_concatenate_fusion_33 grid: [612, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+214: kCublasLtMatmul [prev=213 (1)   | next=215 (1)  ] kCublasLtMatmul
+215: kCustomKernel   [prev=214 (1)   | next=216 (1)  ] loop_transpose_fusion_14 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+216: kCublasLtMatmul [prev=215 (1)   | next=217 (1)  ] kCublasLtMatmul
+217: kCublasLtMatmul [prev=216 (1)   | next=218 (1)  ] kCublasLtMatmul
+218: kCustomKernel   [prev=217 (1)   | next=219 (1)  ] input_concatenate_fusion_19 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+219: kCublasLtMatmul [prev=218 (1)   | next=222 (3)  ] kCublasLtMatmul
+220: kCustomKernel   [prev=214 (6)   | next=221 (1)  ] input_reduce_fusion_32 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+221: kCustomKernel   [prev=220 (1)   | next=222 (1)  ] loop_exponential_fusion_2 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+222: kCustomKernel   [prev=221 (1)   | next=223 (1)  ] loop_multiply_fusion_8 grid: [5967, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+223: kCublasLtMatmul [prev=222 (1)   | next=224 (1)  ] kCublasLtMatmul
+224: kCustomKernel   [prev=223 (1)   | next=225 (1)  ] loop_transpose_fusion_10 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+225: kCublasLtMatmul [prev=224 (1)   | next=227 (2)  ] kCublasLtMatmul
+226: kCustomKernel   [prev=214 (12)  | next=227 (1)  ] input_concatenate_fusion_2 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+227: kCublasLtMatmul [prev=226 (1)   | next=228 (1)  ] kCublasLtMatmul
+228: kCustomKernel   [prev=227 (1)   | next=229 (1)  ] loop_divide_fusion_6 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+229: kCustomKernel   [prev=228 (1)   | next=230 (1)  ] loop_transpose_fusion_18 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+230: kCublasLtMatmul [prev=229 (1)   | next=231 (1)  ] kCublasLtMatmul
+231: kCustomKernel   [prev=230 (1)   | next=232 (1)  ] loop_add_fusion_3 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+232: kCublasLtMatmul [prev=231 (1)   | next=233 (1)  ] kCublasLtMatmul
+233: kCustomKernel   [prev=232 (1)   | next=234 (1)  ] loop_transpose_fusion_13 grid: [3099, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+234: kCublasLtMatmul [prev=233 (1)   | next=235 (1)  ] kCublasLtMatmul
+235: kCustomKernel   [prev=234 (1)   | next=236 (1)  ] input_concatenate_fusion_13 grid: [3099, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+236: kCublasLtMatmul [prev=235 (1)   | next=237 (1)  ] kCublasLtMatmul
+237: kCustomKernel   [prev=236 (1)   | next=238 (1)  ] loop_multiply_fusion_13 grid: [11934, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+238: kCublasLtMatmul [prev=237 (1)   | next=239 (1)  ] kCublasLtMatmul
+239: kCustomKernel   [prev=238 (1)   | next=240 (1)  ] loop_transpose_fusion_7 grid: [3099, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+240: kCublasLtMatmul [prev=239 (1)   | next=242 (2)  ] kCublasLtMatmul
+241: kCustomKernel   [prev=232 (9)   | next=242 (1)  ] input_concatenate_fusion_2 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+242: kCublasLtMatmul [prev=241 (1)   | next=243 (1)  ] kCublasLtMatmul
+243: kCustomKernel   [prev=242 (1)   | next=244 (1)  ] loop_divide_fusion_6 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+244: kCustomKernel   [prev=243 (1)   | next=245 (1)  ] loop_transpose_fusion_18 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+245: kCublasLtMatmul [prev=244 (1)   | next=246 (1)  ] kCublasLtMatmul
+246: kCustomKernel   [prev=245 (1)   | next=247 (1)  ] loop_slice_fusion_28 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+247: kCublasLtMatmul [prev=246 (1)   | next=248 (1)  ] kCublasLtMatmul
+248: kCustomKernel   [prev=247 (1)   | next=249 (1)  ] loop_add_fusion_22 grid: [459, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+249: kCublasLtMatmul [prev=248 (1)   | next=250 (1)  ] kCublasLtMatmul
+250: kCustomKernel   [prev=249 (1)   | next=251 (1)  ] loop_pad_fusion grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+251: kCublasLtMatmul [prev=250 (1)   | next=252 (1)  ] kCublasLtMatmul
+252: kCustomKernel   [prev=251 (1)   | next=254 (2)  ] loop_pad_fusion_1 grid: [459, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+253: kCustomKernel   [prev=251 (2)   | next=254 (1)  ] loop_multiply_fusion_4 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+254: kCublasLtMatmul [prev=253 (1)   | next=256 (2)  ] kCublasLtMatmul
+255: kCustomKernel   [prev=253 (2)   | next=256 (1)  ] loop_multiply_fusion_21 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+256: kCublasLtMatmul [prev=255 (1)   | next=257 (1)  ] kCublasLtMatmul
+257: kCustomKernel   [prev=256 (1)   | next=258 (1)  ] input_transpose_fusion_12 grid: [1836, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+258: kCublasLtMatmul [prev=257 (1)   | next=259 (1)  ] kCublasLtMatmul
+259: kCustomKernel   [prev=258 (1)   | next=260 (1)  ] input_concatenate_fusion_7 grid: [11934, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+260: kCublasLtMatmul [prev=259 (1)   | next=261 (1)  ] kCublasLtMatmul
+261: kCustomKernel   [prev=260 (1)   | next=262 (1)  ] input_transpose_fusion_10 grid: [1836, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+262: kCublasLtMatmul [prev=261 (1)   | next=263 (1)  ] kCublasLtMatmul
+263: kCustomKernel   [prev=262 (1)   | next=264 (1)  ] input_transpose_fusion_11 grid: [1836, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+264: kCublasLtMatmul [prev=263 (1)   | next=265 (1)  ] kCublasLtMatmul
+265: kCustomKernel   [prev=264 (1)   | next=266 (1)  ] loop_add_fusion_10 grid: [3099, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+266: kCublasLtMatmul [prev=265 (1)   | next=267 (1)  ] kCublasLtMatmul
+267: kCustomKernel   [prev=266 (1)   | next=268 (1)  ] loop_add_fusion_1 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+268: kCublasLtMatmul [prev=267 (1)   | next=269 (1)  ] kCublasLtMatmul
+269: kCustomKernel   [prev=268 (1)   | next=270 (1)  ] loop_multiply_fusion_21 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+270: kCublasLtMatmul [prev=269 (1)   | next=271 (1)  ] kCublasLtMatmul
+271: kCustomKernel   [prev=270 (1)   | next=272 (1)  ] input_transpose_fusion_9 grid: [918, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+272: kCublasLtMatmul [prev=271 (1)   | next=273 (1)  ] kCublasLtMatmul
+273: kCustomKernel   [prev=272 (1)   | next=274 (1)  ] input_reduce_fusion_5 grid: [3978, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+274: kCustomKernel   [prev=273 (1)   | next=275 (1)  ] input_reduce_fusion_50 grid: [5, 1, 1] threads: [1024, 1, 1]  shared_memory: 0 bytes
+275: kCustomKernel   [prev=274 (1)   | next=277 (2)  ] loop_pad_fusion_1 grid: [459, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+276: kCustomKernel   [prev=269 (7)   | next=277 (1)  ] loop_multiply_fusion_3 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+277: kCublasLtMatmul [prev=276 (1)   | next=279 (2)  ] kCublasLtMatmul
+278: kCustomKernel   [prev=272 (6)   | next=279 (1)  ] input_concatenate_fusion_6 grid: [5967, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+279: kCublasLtMatmul [prev=278 (1)   | next=280 (1)  ] kCublasLtMatmul
+280: kCustomKernel   [prev=279 (1)   | next=281 (1)  ] input_transpose_fusion_8 grid: [918, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+281: kCublasLtMatmul [prev=280 (1)   | next=283 (2)  ] kCublasLtMatmul
+282: kCustomKernel   [prev=279 (3)   | next=283 (1)  ] input_transpose_fusion_7 grid: [918, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+283: kCublasLtMatmul [prev=282 (1)   | next=284 (1)  ] kCublasLtMatmul
+284: kCustomKernel   [prev=283 (1)   | next=285 (1)  ] loop_add_fusion_12 grid: [3099, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+285: kCublasLtMatmul [prev=284 (1)   | next=286 (1)  ] kCublasLtMatmul
+286: kCustomKernel   [prev=285 (1)   | next=288 (2)  ] input_reduce_fusion_4 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+287: kCustomKernel   [prev=285 (2)   | next=288 (1)  ] input_reduce_fusion_24 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+288: kCustomKernel   [prev=287 (1)   | next=289 (1)  ] input_reduce_fusion_23 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+289: kCustomKernel   [prev=288 (1)   | next=290 (1)  ] loop_add_fusion_19 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+290: kCustomKernel   [prev=289 (1)   | next=292 (2)  ] input_reduce_fusion_3 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+291: kCustomKernel   [prev=289 (2)   | next=292 (1)  ] input_reduce_fusion_22 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+292: kCustomKernel   [prev=291 (1)   | next=293 (1)  ] input_reduce_fusion_21 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+293: kCustomKernel   [prev=292 (1)   | next=294 (1)  ] loop_add_fusion_21 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+294: kCublasLtMatmul [prev=293 (1)   | next=295 (1)  ] kCublasLtMatmul
+295: kCustomKernel   [prev=294 (1)   | next=296 (1)  ] loop_multiply_fusion_6 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+296: kCublasLtMatmul [prev=295 (1)   | next=297 (1)  ] kCublasLtMatmul
+297: kCustomKernel   [prev=296 (1)   | next=299 (2)  ] loop_pad_fusion_4 grid: [153, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+298: kCustomKernel   [prev=296 (2)   | next=299 (1)  ] loop_multiply_fusion_2 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+299: kCublasLtMatmul [prev=298 (1)   | next=301 (2)  ] kCublasLtMatmul
+300: kCustomKernel   [prev=298 (2)   | next=301 (1)  ] input_transpose_fusion_6 grid: [306, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+301: kCublasLtMatmul [prev=300 (1)   | next=302 (1)  ] kCublasLtMatmul
+302: kCustomKernel   [prev=301 (1)   | next=303 (1)  ] input_concatenate_fusion_5 grid: [1989, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+303: kCublasLtMatmul [prev=302 (1)   | next=304 (1)  ] kCublasLtMatmul
+304: kCustomKernel   [prev=303 (1)   | next=306 (2)  ] loop_transpose_fusion_5 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+305: kCustomKernel   [prev=303 (2)   | next=306 (1)  ] loop_transpose_fusion_6 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+306: kCustomKernel   [prev=305 (1)   | next=307 (1)  ] input_concatenate_fusion_12 grid: [1033, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+307: kCublasLtMatmul [prev=306 (1)   | next=308 (1)  ] kCublasLtMatmul
+308: kCustomKernel   [prev=307 (1)   | next=309 (1)  ] input_multiply_reduce_fusion_1 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+309: kCustomKernel   [prev=308 (1)   | next=310 (1)  ] input_convert_reduce_fusion_1 grid: [3960, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+310: kCublasLtMatmul [prev=309 (1)   | next=311 (1)  ] kCublasLtMatmul
+311: kCustomKernel   [prev=310 (1)   | next=312 (1)  ] loop_slice_fusion_10 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+312: kCublasLtMatmul [prev=311 (1)   | next=313 (1)  ] kCublasLtMatmul
+313: kCustomKernel   [prev=312 (1)   | next=314 (1)  ] loop_slice_fusion_11 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+314: kCublasLtMatmul [prev=313 (1)   | next=315 (1)  ] kCublasLtMatmul
+315: kCustomKernel   [prev=314 (1)   | next=316 (1)  ] loop_broadcast_fusion_5 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+316: kCustomKernel   [prev=315 (1)   | next=317 (1)  ] input_scatter_fusion_32 grid: [11878, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+317: kCustomKernel   [prev=316 (1)   | next=318 (1)  ] loop_multiply_fusion_12 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+318: kCublasLtMatmul [prev=317 (1)   | next=319 (1)  ] kCublasLtMatmul
+319: kCustomKernel   [prev=318 (1)   | next=320 (1)  ] loop_slice_fusion_8 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+320: kCublasLtMatmul [prev=319 (1)   | next=321 (1)  ] kCublasLtMatmul
+321: kCustomKernel   [prev=320 (1)   | next=322 (1)  ] loop_slice_fusion_9 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+322: kCublasLtMatmul [prev=321 (1)   | next=323 (1)  ] kCublasLtMatmul
+323: kCustomKernel   [prev=322 (1)   | next=324 (1)  ] loop_add_fusion_6 grid: [13858, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+324: kCustomKernel   [prev=323 (1)   | next=325 (1)  ] input_scatter_fusion_33 grid: [11878, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+325: kCustomKernel   [prev=324 (1)   | next=326 (1)  ] loop_multiply_fusion_12 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+326: kCublasLtMatmul [prev=325 (1)   | next=327 (1)  ] kCublasLtMatmul
+327: kCustomKernel   [prev=326 (1)   | next=328 (1)  ] loop_slice_fusion_6 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+328: kCublasLtMatmul [prev=327 (1)   | next=331 (3)  ] kCublasLtMatmul
+329: kCustomKernel   [prev=326 (3)   | next=330 (1)  ] loop_slice_fusion_7 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+330: kCublasLtMatmul [prev=329 (1)   | next=331 (1)  ] kCublasLtMatmul
+331: kCustomKernel   [prev=330 (1)   | next=332 (1)  ] loop_multiply_fusion_19 grid: [13858, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+332: kCublasLtMatmul [prev=331 (1)   | next=333 (1)  ] kCublasLtMatmul
+333: kCublasLtMatmul [prev=332 (1)   | next=340 (7)  ] kCublasLtMatmul
+334: kCustomKernel   [prev=188 (146) | next=338 (4)  ] input_scatter_fusion_11 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+335: kCustomKernel   [prev=309 (26)  | next=336 (1)  ] input_scatter_fusion_13 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+336: kCustomKernel   [prev=335 (1)   | next=337 (1)  ] loop_negate_fusion_2 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+337: kCustomKernel   [prev=336 (1)   | next=338 (1)  ] input_scatter_fusion_12 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+338: kCustomKernel   [prev=337 (1)   | next=339 (1)  ] loop_select_fusion_3 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+339: kCustomKernel   [prev=338 (1)   | next=340 (1)  ] input_scatter_fusion_21 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+340: kCublasLtMatmul [prev=339 (1)   | next=342 (2)  ] kCublasLtMatmul
+341: kCustomKernel   [prev=338 (3)   | next=342 (1)  ] input_scatter_fusion_23 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+342: kCublasLtMatmul [prev=341 (1)   | next=343 (1)  ] kCublasLtMatmul
+343: kCustomKernel   [prev=342 (1)   | next=344 (1)  ] input_reduce_fusion_20 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+344: kCustomKernel   [prev=343 (1)   | next=345 (1)  ] loop_transpose_fusion_20 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+345: kCustomKernel   [prev=344 (1)   | next=346 (1)  ] input_scatter_fusion_1 grid: [17817, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+346: kCublasLtMatmul [prev=345 (1)   | next=347 (1)  ] kCublasLtMatmul
+347: kCustomKernel   [prev=346 (1)   | next=348 (1)  ] loop_add_fusion_3 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+348: kCublasLtMatmul [prev=347 (1)   | next=349 (1)  ] kCublasLtMatmul
+349: kCustomKernel   [prev=348 (1)   | next=350 (1)  ] loop_multiply_fusion_21 grid: [1550, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+350: kCublasLtMatmul [prev=349 (1)   | next=351 (1)  ] kCublasLtMatmul
+351: kCustomKernel   [prev=350 (1)   | next=352 (1)  ] input_transpose_fusion_9 grid: [918, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+352: kCublasLtMatmul [prev=351 (1)   | next=353 (1)  ] kCublasLtMatmul
+353: kCustomKernel   [prev=352 (1)   | next=354 (1)  ] input_reduce_fusion_5 grid: [3978, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+354: kCustomKernel   [prev=353 (1)   | next=355 (1)  ] input_reduce_fusion_50 grid: [5, 1, 1] threads: [1024, 1, 1]  shared_memory: 0 bytes
+355: kCustomKernel   [prev=354 (1)   | next=357 (2)  ] loop_pad_fusion_1 grid: [459, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+356: kCustomKernel   [prev=349 (7)   | next=357 (1)  ] loop_multiply_fusion_3 grid: [230, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+357: kCublasLtMatmul [prev=356 (1)   | next=359 (2)  ] kCublasLtMatmul
+358: kCustomKernel   [prev=352 (6)   | next=359 (1)  ] input_concatenate_fusion_6 grid: [5967, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+359: kCublasLtMatmul [prev=358 (1)   | next=360 (1)  ] kCublasLtMatmul
+360: kCustomKernel   [prev=359 (1)   | next=361 (1)  ] input_transpose_fusion_8 grid: [918, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+361: kCublasLtMatmul [prev=360 (1)   | next=362 (1)  ] kCublasLtMatmul
+362: kCustomKernel   [prev=361 (1)   | next=363 (1)  ] input_transpose_fusion_7 grid: [918, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+363: kCublasLtMatmul [prev=362 (1)   | next=364 (1)  ] kCublasLtMatmul
+364: kCustomKernel   [prev=363 (1)   | next=365 (1)  ] loop_add_fusion_12 grid: [3099, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+365: kCublasLtMatmul [prev=364 (1)   | next=366 (1)  ] kCublasLtMatmul
+366: kCustomKernel   [prev=365 (1)   | next=368 (2)  ] input_reduce_fusion_4 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+367: kCustomKernel   [prev=365 (2)   | next=368 (1)  ] input_reduce_fusion_24 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+368: kCustomKernel   [prev=367 (1)   | next=369 (1)  ] input_reduce_fusion_23 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+369: kCustomKernel   [prev=368 (1)   | next=370 (1)  ] loop_add_fusion_18 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+370: kCustomKernel   [prev=369 (1)   | next=372 (2)  ] input_reduce_fusion_3 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+371: kCustomKernel   [prev=369 (2)   | next=372 (1)  ] input_reduce_fusion_22 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+372: kCustomKernel   [prev=371 (1)   | next=373 (1)  ] input_reduce_fusion_21 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+373: kCustomKernel   [prev=372 (1)   | next=374 (1)  ] loop_add_fusion_21 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+374: kCublasLtMatmul [prev=373 (1)   | next=375 (1)  ] kCublasLtMatmul
+375: kCustomKernel   [prev=374 (1)   | next=376 (1)  ] loop_multiply_fusion_6 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+376: kCublasLtMatmul [prev=375 (1)   | next=377 (1)  ] kCublasLtMatmul
+377: kCustomKernel   [prev=376 (1)   | next=379 (2)  ] loop_pad_fusion_5 grid: [153, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+378: kCustomKernel   [prev=376 (2)   | next=379 (1)  ] loop_multiply_fusion_2 grid: [77, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+379: kCublasLtMatmul [prev=378 (1)   | next=381 (2)  ] kCublasLtMatmul
+380: kCustomKernel   [prev=376 (4)   | next=381 (1)  ] input_transpose_fusion_6 grid: [306, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+381: kCublasLtMatmul [prev=380 (1)   | next=382 (1)  ] kCublasLtMatmul
+382: kCustomKernel   [prev=381 (1)   | next=383 (1)  ] input_concatenate_fusion_5 grid: [1989, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+383: kCublasLtMatmul [prev=382 (1)   | next=384 (1)  ] kCublasLtMatmul
+384: kCustomKernel   [prev=383 (1)   | next=386 (2)  ] loop_transpose_fusion_5 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+385: kCustomKernel   [prev=383 (2)   | next=386 (1)  ] loop_transpose_fusion_6 grid: [517, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+386: kCustomKernel   [prev=385 (1)   | next=387 (1)  ] input_concatenate_fusion_12 grid: [1033, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+387: kCublasLtMatmul [prev=386 (1)   | next=388 (1)  ] kCublasLtMatmul
+388: kCustomKernel   [prev=387 (1)   | next=389 (1)  ] input_multiply_reduce_fusion_2 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+389: kCustomKernel   [prev=388 (1)   | next=390 (1)  ] input_convert_reduce_fusion_1 grid: [3960, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+390: kCublasLtMatmul [prev=389 (1)   | next=391 (1)  ] kCublasLtMatmul
+391: kCustomKernel   [prev=390 (1)   | next=392 (1)  ] loop_slice_fusion_10 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+392: kCublasLtMatmul [prev=391 (1)   | next=393 (1)  ] kCublasLtMatmul
+393: kCustomKernel   [prev=392 (1)   | next=394 (1)  ] loop_slice_fusion_11 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+394: kCublasLtMatmul [prev=393 (1)   | next=395 (1)  ] kCublasLtMatmul
+395: kCustomKernel   [prev=394 (1)   | next=396 (1)  ] input_scatter_fusion_32 grid: [11878, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+396: kCustomKernel   [prev=395 (1)   | next=397 (1)  ] loop_multiply_fusion_12 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+397: kCublasLtMatmul [prev=396 (1)   | next=398 (1)  ] kCublasLtMatmul
+398: kCustomKernel   [prev=397 (1)   | next=399 (1)  ] loop_slice_fusion_8 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+399: kCublasLtMatmul [prev=398 (1)   | next=400 (1)  ] kCublasLtMatmul
+400: kCustomKernel   [prev=399 (1)   | next=401 (1)  ] loop_slice_fusion_9 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+401: kCublasLtMatmul [prev=400 (1)   | next=402 (1)  ] kCublasLtMatmul
+402: kCustomKernel   [prev=401 (1)   | next=403 (1)  ] loop_add_fusion_6 grid: [13858, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+403: kCustomKernel   [prev=402 (1)   | next=404 (1)  ] input_scatter_fusion_33 grid: [11878, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+404: kCustomKernel   [prev=403 (1)   | next=405 (1)  ] loop_multiply_fusion_12 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+405: kCublasLtMatmul [prev=404 (1)   | next=406 (1)  ] kCublasLtMatmul
+406: kCustomKernel   [prev=405 (1)   | next=407 (1)  ] loop_slice_fusion_6 grid: [7919, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+407: kCublasLtMatmul [prev=406 (1)   | next=408 (1)  ] kCublasLtMatmul
+408: kCustomKernel   [prev=407 (1)   | next=409 (1)  ] loop_slice_fusion_7 grid: [5939, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+409: kCublasLtMatmul [prev=408 (1)   | next=410 (1)  ] kCublasLtMatmul
+410: kCustomKernel   [prev=409 (1)   | next=411 (1)  ] loop_multiply_fusion_19 grid: [13858, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+411: kCublasLtMatmul [prev=410 (1)   | next=412 (1)  ] kCublasLtMatmul
+412: kCublasLtMatmul [prev=411 (1)   | next=419 (7)  ] kCublasLtMatmul
+413: kCustomKernel   [prev=389 (24)  | next=414 (1)  ] input_scatter_fusion_13 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+414: kCustomKernel   [prev=413 (1)   | next=415 (1)  ] loop_negate_fusion_2 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+415: kCustomKernel   [prev=414 (1)   | next=417 (2)  ] input_scatter_fusion_12 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+416: kCustomKernel   [prev=110 (306) | next=417 (1)  ] input_scatter_fusion_11 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+417: kCustomKernel   [prev=416 (1)   | next=418 (1)  ] loop_select_fusion_3 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+418: kCustomKernel   [prev=417 (1)   | next=419 (1)  ] input_scatter_fusion_21 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+419: kCublasLtMatmul [prev=418 (1)   | next=421 (2)  ] kCublasLtMatmul
+420: kCustomKernel   [prev=417 (3)   | next=421 (1)  ] input_scatter_fusion_23 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+421: kCublasLtMatmul [prev=420 (1)   | next=422 (1)  ] kCublasLtMatmul
+422: kCustomKernel   [prev=421 (1)   | next=423 (1)  ] input_reduce_fusion_20 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+423: kCustomKernel   [prev=422 (1)   | next=424 (1)  ] loop_transpose_fusion_21 grid: [173, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+424: kCustomKernel   [prev=423 (1)   | next=425 (1)  ] input_scatter_fusion_1 grid: [17817, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+425: kCublasLtMatmul [prev=424 (1)   | next=426 (1)  ] kCublasLtMatmul
+426: kCustomKernel   [prev=425 (1)   | next=479 (53) ] input_reduce_fusion_12 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+427: kCustomKernel   [prev=425 (2)   | next=428 (1)  ] input_reduce_fusion_49 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+428: kCustomKernel   [prev=427 (1)   | next=429 (1)  ] loop_add_fusion_23 grid: [153, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+429: kCublasLtMatmul [prev=428 (1)   | next=430 (1)  ] kCublasLtMatmul
+430: kCublasLtMatmul [prev=429 (1)   | next=431 (1)  ] kCublasLtMatmul
+431: kCustomKernel   [prev=430 (1)   | next=432 (1)  ] loop_pad_fusion_6 grid: [306, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+432: kCublasLtMatmul [prev=431 (1)   | next=433 (1)  ] kCublasLtMatmul
+433: kCustomKernel   [prev=432 (1)   | next=434 (1)  ] input_multiply_reduce_fusion_3 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+434: kCustomKernel   [prev=433 (1)   | next=479 (45) ] input_reduce_fusion_38 grid: [3960, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+435: kCublasLtMatmul [prev=432 (3)   | next=436 (1)  ] kCublasLtMatmul
+436: kCustomKernel   [prev=435 (1)   | next=437 (1)  ] input_scatter_fusion_5 grid: [2104, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+437: kCublasLtMatmul [prev=436 (1)   | next=438 (1)  ] kCublasLtMatmul
+438: kCustomKernel   [prev=437 (1)   | next=439 (1)  ] input_scatter_fusion_31 grid: [13858, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+439: kCublasLtMatmul [prev=438 (1)   | next=440 (1)  ] kCublasLtMatmul
+440: kCustomKernel   [prev=439 (1)   | next=441 (1)  ] input_scatter_fusion_5 grid: [2104, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+441: kCublasLtMatmul [prev=440 (1)   | next=442 (1)  ] kCublasLtMatmul
+442: kCustomKernel   [prev=441 (1)   | next=446 (4)  ] input_scatter_fusion_31 grid: [13858, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+443: kCustomKernel   [prev=425 (18)  | next=445 (2)  ] loop_slice_fusion_29 grid: [153, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+444: kCustomKernel   [prev=441 (3)   | next=445 (1)  ] loop_broadcast_fusion_1 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+445: kCustomKernel   [prev=444 (1)   | next=446 (1)  ] input_scatter_fusion_29 grid: [15837, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+446: kCustomKernel   [prev=445 (1)   | next=447 (1)  ] input_multiply_reduce_fusion grid: [3960, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+447: kCublasLtMatmul [prev=446 (1)   | next=448 (1)  ] kCublasLtMatmul
+448: kCustomKernel   [prev=447 (1)   | next=449 (1)  ] input_reduce_fusion_39 grid: [1980, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+449: kCustomKernel   [prev=448 (1)   | next=450 (1)  ] loop_multiply_fusion_27 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+450: kCustomKernel   [prev=449 (1)   | next=451 (1)  ] loop_add_fusion_13 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+451: kCublasLtMatmul [prev=450 (1)   | next=453 (2)  ] kCublasLtMatmul
+452: kCustomKernel   [prev=447 (5)   | next=453 (1)  ] loop_reduce_fusion grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+453: kCublasLtMatmul [prev=452 (1)   | next=454 (1)  ] kCublasLtMatmul
+454: kCustomKernel   [prev=453 (1)   | next=455 (1)  ] loop_add_fusion_9 grid: [3960, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+455: kCublasLtMatmul [prev=454 (1)   | next=456 (1)  ] kCublasLtMatmul
+456: kCustomKernel   [prev=455 (1)   | next=457 (1)  ] wrapped_slice_2 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+457: kCublasLtMatmul [prev=456 (1)   | next=458 (1)  ] kCublasLtMatmul
+458: kCustomKernel   [prev=457 (1)   | next=459 (1)  ] loop_add_fusion_14 grid: [1980, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+459: kCublasLtMatmul [prev=458 (1)   | next=460 (1)  ] kCublasLtMatmul
+460: kCustomKernel   [prev=459 (1)   | next=485 (25) ] input_reduce_fusion_41 grid: [495, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+461: kCublasLtMatmul [prev=459 (2)   | next=462 (1)  ] kCublasLtMatmul
+462: kCublasLtMatmul [prev=461 (1)   | next=463 (1)  ] kCublasLtMatmul
+463: kCustomKernel   [prev=462 (1)   | next=467 (4)  ] loop_transpose_fusion grid: [7795, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+464: kCustomKernel   [prev=443 (21)  | next=466 (2)  ] input_transpose_fusion_1 grid: [990, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+465: kCustomKernel   [prev=462 (3)   | next=466 (1)  ] loop_broadcast_fusion_8 grid: [10022, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+466: kCustomKernel   [prev=465 (1)   | next=467 (1)  ] wrapped_scatter grid: [990, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+467: kCustomKernel   [prev=466 (1)   | next=468 (1)  ] loop_transpose_fusion_2 grid: [10022, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+468: kCustomKernel   [prev=467 (1)   | next=473 (5)  ] wrapped_scatter_1 grid: [7795, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+469: kCublasLtMatmul [prev=467 (2)   | next=470 (1)  ] kCublasLtMatmul
+470: kCublasLtMatmul [prev=469 (1)   | next=472 (2)  ] kCublasLtMatmul
+471: kCustomKernel   [prev=462 (9)   | next=472 (1)  ] loop_broadcast_fusion_6 grid: [10022, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+472: kCustomKernel   [prev=471 (1)   | next=473 (1)  ] input_scatter_fusion_36 grid: [7795, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+473: kCustomKernel   [prev=472 (1)   | next=475 (2)  ] input_transpose_fusion grid: [2970, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+474: kCustomKernel   [prev=462 (12)  | next=475 (1)  ] loop_broadcast_fusion_11 grid: [2228, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+475: kCustomKernel   [prev=474 (1)   | next=476 (1)  ] wrapped_scatter_2 grid: [10022, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+476: kCustomKernel   [prev=475 (1)   | next=477 (1)  ] wrapped_slice_1 grid: [3094, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+477: kCublasLtMatmul [prev=476 (1)   | next=478 (1)  ] kCublasLtMatmul
+478: kCustomKernel   [prev=477 (1)   | next=479 (1)  ] input_reduce_fusion_13 grid: [15837, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+479: kCustomKernel   [prev=478 (1)   | next=480 (1)  ] input_add_reduce_fusion grid: [990, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+480: kCustomKernel   [prev=479 (1)   | next=482 (2)  ] loop_transpose_fusion_1 grid: [1114, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+481: kCustomKernel   [prev=479 (2)   | next=482 (1)  ] loop_broadcast_fusion_3 grid: [1114, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+482: kCustomKernel   [prev=481 (1)   | next=483 (1)  ] wrapped_scatter_3 grid: [1114, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+483: kCustomKernel   [prev=482 (1)   | next=484 (1)  ] loop_broadcast_fusion_10 grid: [1114, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+484: kCustomKernel   [prev=483 (1)   | next=485 (1)  ] input_scatter_fusion_7 grid: [1114, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+485: kCustomKernel   [prev=484 (1)   | next=486 (1)  ] input_add_reduce_fusion_2 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+486: kCustomKernel   [prev=485 (1)   | next=487 (1)  ] input_reduce_fusion_47 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+487: kCustomKernel   [prev=486 (1)   | next=488 (1)  ] loop_add_fusion_15 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+488: kCustomKernel   [prev=487 (1)   | next=489 (1)  ] input_reduce_fusion_45 grid: [248, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+489: kCustomKernel   [prev=488 (1)   | next=490 (1)  ] loop_add_fusion_17 grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+490: kCustomKernel   [prev=489 (1)   | next=491 (1)  ] loop_multiply_fusion_28 grid: [248, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+491: kCustomKernel   [prev=490 (1)   | next=492 (1)  ] loop_add_fusion_16 grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+492: kCublasLtMatmul [prev=491 (1)   | next=493 (1)  ] kCublasLtMatmul
+493: kCublasLtMatmul [prev=492 (1)   | next=494 (1)  ] kCublasLtMatmul
+494: kCustomKernel   [prev=493 (1)   | next=496 (2)  ] input_scatter_fusion_3 grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+495: kCustomKernel   [prev=493 (2)   | next=496 (1)  ] input_scatter_fusion_4 grid: [372, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+496: kCustomKernel   [prev=495 (1)   | sink          ] loop_negate_fusion grid: [8, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+497: kCustomKernel   [prev=493 (4)   | next=499 (2)  ] input_reduce_fusion_14 grid: [39, 1, 1] threads: [256, 1, 1]  shared_memory: 0 bytes
+498: kCopy           [source         | next=499 (1)  ] kCopy
+499: kCustomKernel   [prev=498 (1)   | next=500 (1)  ] input_scatter_fusion_2 grid: [3, 1, 1] threads: [128, 1, 1]  shared_memory: 0 bytes
+500: kCustomKernel   [prev=499 (1)   | sink          ] loop_multiply_fusion_29 grid: [1, 1, 1] threads: [1, 1, 1]  shared_memory: 0 bytes
+501: kCustomKernel   [prev=020 (481) | sink          ] loop_maximum_fusion grid: [1, 1, 1] threads: [1, 1, 1]  shared_memory: 0 bytes

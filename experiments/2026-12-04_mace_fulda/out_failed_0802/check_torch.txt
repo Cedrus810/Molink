@@ -1,0 +1,2 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Model dtype is torch.float64 and requested dtype is torch.float32. The model will be converted to the requested dtype.

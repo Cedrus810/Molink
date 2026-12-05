@@ -1,0 +1,123 @@
+{
+  "capacity": 46665,
+  "n_atoms": 306,
+  "unordered_pairs": 7263,
+  "directed_edges": 14526,
+  "repeats": 5,
+  "energy": {
+    "ref64": 3.3380438652509365,
+    "naive32": 3.338043689727783,
+    "cueq32": 3.338043689727783
+  },
+  "force_max_abs": {
+    "ref64": 0.11898673520049499,
+    "naive32": 0.11898667365312576,
+    "cueq32": 0.11898666620254517
+  },
+  "noise": {
+    "energy": {
+      "ref64": 0.0,
+      "naive32": 0.0,
+      "cueq32": 0.0
+    },
+    "force": {
+      "ref64": 5.551115123125783e-17,
+      "naive32": 3.725290298461914e-08,
+      "cueq32": 3.725290298461914e-08
+    },
+    "output": {
+      "ref64": 9.71445146547012e-17,
+      "naive32": 4.470348358154297e-08,
+      "cueq32": 4.470348358154297e-08
+    },
+    "vjp": {
+      "ref64": 4.163336342344337e-17,
+      "naive32": 2.2351741790771484e-08,
+      "cueq32": 2.2351741790771484e-08
+    }
+  },
+  "errors": {
+    "energy_cueq_minus_ref": 1.7552315334512514e-07,
+    "energy_naive32_minus_ref": 1.7552315334512514e-07,
+    "output_cueq_minus_ref": 6.538861588301081e-08,
+    "output_naive32_minus_ref": 6.538861588301081e-08,
+    "force_cueq_minus_ref": 1.3045212514384286e-07,
+    "force_naive32_minus_ref": 1.2646773883684403e-07,
+    "vjp_cueq_minus_ref": [
+      1.7142373036696523e-08,
+      2.5014005311518872e-08,
+      9.382281876733163e-10
+    ],
+    "vjp_naive32_minus_ref": [
+      1.6676711749388784e-08,
+      2.7109036473960124e-08,
+      9.455041452874997e-10
+    ]
+  },
+  "equivariance_max_abs": {
+    "ref64": 1.0885514711844735e-11,
+    "naive32": 0.00494384765625,
+    "cueq32": 0.00555419921875
+  },
+  "finite_difference": {
+    "h_nm": 1e-05,
+    "coordinates": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "max_abs_error": 1.180278342075014e-09,
+    "limit": 1e-05
+  },
+  "lowering": {
+    "naive32": {
+      "custom_call_count": 0,
+      "custom_call_lines": [],
+      "api_version": null
+    },
+    "cueq32": {
+      "custom_call_count": 1,
+      "custom_call_lines": [
+        "%272 = stablehlo.custom_call @uniform_1d_cuda(%269, %270, %271, %c, %c_0) {backend_config = \"\", mhlo.backend_config = {first_batch_size = 46665 : i64, handle = 0 : i64, num_indices = 2 : i64}, operand_layouts = [dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<0> : tensor<1xindex>, dense<0> : tensor<1xindex>], result_layouts = [dense<[2, 1, 0]> : tensor<3xindex>]} : (tensor<46665x5x32xf32>, tensor<306x4x32xf32>, tensor<46665x9x1xf32>, tensor<46665xi64>, tensor<46665xi64>) -> tensor<306x11x32xf32>"
+      ],
+      "api_version": 1
+    }
+  },
+  "compile_seconds": {
+    "energy": {
+      "ref64": 25.899335569003597,
+      "naive32": 22.218760989024304,
+      "cueq32": 4.933164248941466
+    },
+    "vjp": {
+      "ref64": 15.67680003598798,
+      "naive32": 13.587816348997876,
+      "cueq32": 2.357251312932931
+    }
+  },
+  "checks": {
+    "forward_energy": true,
+    "forward_output": true,
+    "force": true,
+    "vjp": true,
+    "equivariance": true,
+    "finite_difference": true,
+    "lowering_target": true
+  },
+  "pass": true
+}

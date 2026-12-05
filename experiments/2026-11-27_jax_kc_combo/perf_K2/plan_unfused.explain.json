@@ -1,0 +1,32 @@
+{
+ "operators": [
+  {
+   "id": "op-0000",
+   "name": "kd0",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0001",
+   "name": "kc0",
+   "type": "cv_contact_bias"
+  }
+ ],
+ "skipped_observers": [],
+ "fusion": null,
+ "launches": 4,
+ "kernels_per_region": 7,
+ "backend_choice": {
+  "options_us": {
+   "kernelcraft:fused": 32.0283934363164,
+   "kernelcraft:unfused": 32.0283934363164,
+   "openmm_native": 24.0
+  },
+  "chosen": "openmm_native",
+  "why": "预测最快:openmm_native 24.0 µs;kernelcraft:fused 32.0、kernelcraft:unfused 32.0",
+  "fixed_us": {
+   "region": 3.769672999624163,
+   "module_overhead": 4.4
+  },
+  "missing": []
+ }
+}

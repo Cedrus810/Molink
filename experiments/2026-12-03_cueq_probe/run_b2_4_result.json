@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "checks": {
+    "normal_pass": true,
+    "energy_check": true,
+    "force_check": true,
+    "finite_check": true,
+    "bad_plans_rejected": true
+  },
+  "energy_error": 1.75523e-07,
+  "force_error": 1.25578e-07,
+  "energy_noise": 0,
+  "force_noise": 4.09782e-08,
+  "bad_plans_error": "cannot open cueq record /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/run_b2_4_model/does_not_exist.plans.txt"
+}

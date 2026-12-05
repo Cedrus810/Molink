@@ -1,0 +1,123 @@
+{
+  "capacity": 15837,
+  "n_atoms": 306,
+  "unordered_pairs": 7263,
+  "directed_edges": 14526,
+  "repeats": 5,
+  "energy": {
+    "ref64": 3.3380438652509365,
+    "naive32": 3.338043689727783,
+    "cueq32": 3.338043689727783
+  },
+  "force_max_abs": {
+    "ref64": NaN,
+    "naive32": NaN,
+    "cueq32": NaN
+  },
+  "noise": {
+    "energy": {
+      "ref64": 0.0,
+      "naive32": 0.0,
+      "cueq32": 2.384185791015625e-07
+    },
+    "force": {
+      "ref64": 0.0,
+      "naive32": 0.0,
+      "cueq32": 0.0
+    },
+    "vjp": {
+      "ref64": 4.163336342344337e-17,
+      "naive32": 2.9802322387695312e-08,
+      "cueq32": 2.2351741790771484e-08
+    }
+  },
+  "errors": {
+    "energy_cueq_minus_ref": 1.7552315334512514e-07,
+    "energy_naive32_minus_ref": 1.7552315334512514e-07,
+    "output_cueq_minus_ref": 7.28391964105457e-08,
+    "output_naive32_minus_ref": 6.538861581362188e-08,
+    "force_cueq_minus_ref": NaN,
+    "force_naive32_minus_ref": NaN,
+    "vjp_cueq_minus_ref": [
+      1.7142373036696523e-08,
+      2.7109036473960124e-08,
+      9.382281876733163e-10
+    ],
+    "vjp_naive32_minus_ref": [
+      1.6676711749388784e-08,
+      2.7109036473960124e-08,
+      9.455041452874997e-10
+    ]
+  },
+  "equivariance_max_abs": {
+    "ref64": 5.115907697472721e-13,
+    "naive32": 0.00017547607421875,
+    "cueq32": 0.00014495849609375
+  },
+  "finite_difference": {
+    "h_nm": 1e-05,
+    "coordinates": [
+      0,
+      53,
+      107,
+      161,
+      215,
+      269,
+      323,
+      377,
+      431,
+      485,
+      539,
+      593,
+      647,
+      701,
+      755,
+      809,
+      863,
+      917
+    ],
+    "max_abs_error": NaN,
+    "limit": 1e-05
+  },
+  "lowering": {
+    "naive32": {
+      "custom_call_count": 2,
+      "custom_call_lines": [
+        "%0:3 = stablehlo.custom_call @cusolver_getrf_ffi(%arg0) {backend_config = \"\", mhlo.backend_config = {}, mhlo.frontend_attributes = {num_batch_dims = \"0\"}, operand_layouts = [dense<[0, 1]> : tensor<2xindex>], output_operand_aliases = [#stablehlo.output_operand_alias<output_tuple_indices = [0], operand_index = 0, operand_tuple_indices = []>], result_layouts = [dense<[0, 1]> : tensor<2xindex>, dense<0> : tensor<1xindex>, dense<> : tensor<0xindex>], sdy.sharding_rule = #sdy.op_sharding_rule<([i, j])->([k, l], [m], []) {i=3, j=3, k=3, l=3, m=3}, custom>} : (tensor<3x3xf32>) -> (tensor<3x3xf32>, tensor<3xi32>, tensor<i32>)",
+        "%9 = stablehlo.custom_call @cu_lu_pivots_to_permutation(%2) {backend_config = \"\", mhlo.backend_config = {}, mhlo.frontend_attributes = {num_batch_dims = \"0\"}, operand_layouts = [dense<0> : tensor<1xindex>], result_layouts = [dense<0> : tensor<1xindex>], sdy.sharding_rule = #sdy.op_sharding_rule<([i])->([j]) {i=3, j=3}, custom>} : (tensor<3xi32>) -> tensor<3xi32>"
+      ],
+      "api_version": null
+    },
+    "cueq32": {
+      "custom_call_count": 3,
+      "custom_call_lines": [
+        "%266 = stablehlo.custom_call @uniform_1d_cuda(%263, %264, %265, %c, %c_0) {backend_config = \"\", mhlo.backend_config = {first_batch_size = 15837 : i64, handle = 0 : i64, num_indices = 2 : i64}, operand_layouts = [dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<0> : tensor<1xindex>, dense<0> : tensor<1xindex>], result_layouts = [dense<[2, 1, 0]> : tensor<3xindex>]} : (tensor<15837x5x32xf32>, tensor<306x4x32xf32>, tensor<15837x9x1xf32>, tensor<15837xi64>, tensor<15837xi64>) -> tensor<306x11x32xf32>",
+        "%0:3 = stablehlo.custom_call @cusolver_getrf_ffi(%arg0) {backend_config = \"\", mhlo.backend_config = {}, mhlo.frontend_attributes = {num_batch_dims = \"0\"}, operand_layouts = [dense<[0, 1]> : tensor<2xindex>], output_operand_aliases = [#stablehlo.output_operand_alias<output_tuple_indices = [0], operand_index = 0, operand_tuple_indices = []>], result_layouts = [dense<[0, 1]> : tensor<2xindex>, dense<0> : tensor<1xindex>, dense<> : tensor<0xindex>], sdy.sharding_rule = #sdy.op_sharding_rule<([i, j])->([k, l], [m], []) {i=3, j=3, k=3, l=3, m=3}, custom>} : (tensor<3x3xf32>) -> (tensor<3x3xf32>, tensor<3xi32>, tensor<i32>)",
+        "%9 = stablehlo.custom_call @cu_lu_pivots_to_permutation(%2) {backend_config = \"\", mhlo.backend_config = {}, mhlo.frontend_attributes = {num_batch_dims = \"0\"}, operand_layouts = [dense<0> : tensor<1xindex>], result_layouts = [dense<0> : tensor<1xindex>], sdy.sharding_rule = #sdy.op_sharding_rule<([i])->([j]) {i=3, j=3}, custom>} : (tensor<3xi32>) -> tensor<3xi32>"
+      ],
+      "api_version": 1
+    }
+  },
+  "compile_seconds": {
+    "energy": {
+      "ref64": 11.379140703007579,
+      "naive32": 8.7128915800713,
+      "cueq32": 4.0804507080465555
+    },
+    "vjp": {
+      "ref64": 5.691926150000654,
+      "naive32": 5.14319944800809,
+      "cueq32": 2.715452377917245
+    }
+  },
+  "checks": {
+    "forward_energy": true,
+    "forward_output": true,
+    "force": false,
+    "vjp": true,
+    "equivariance": true,
+    "finite_difference": false,
+    "lowering_target": false
+  },
+  "pass": false
+}

@@ -1,0 +1,40 @@
+openmm 8.6.1 b399af4725573963b46d6c1083fdcf7a37615857 python 3.14.7
+single cubic context 0: E 586.7052841
+single cubic context 1: E 586.7052841
+single cubic context 2: E 586.7052841
+single md context 0: E 578.7901697
+single md context 1: E 578.7901697
+single md context 2: E 578.7901697
+loop step 100: E 140.7012932, max|F| 122.7
+loop step 200: E 244.7094272, max|F| 321.8
+loop step 300: E 218.2773043, max|F| 194.4
+loop step 400: E 244.1919964, max|F| 324.3
+loop step 500: E 231.4264038, max|F| 210.4
+loop wall 1.220 ms/step (500 steps incl. 5 state reads)
+saved /home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/run_shim_180/gpu_86_new.npz
+loaded:
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/libOpenMM.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/libOpenMMAmoeba.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/libOpenMMDrude.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/libOpenMMRPMD.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMAmoebaCUDA.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMAmoebaOpenCL.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMAmoebaReference.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMCPU.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMCUDA.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMDrudeCUDA.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMDrudeOpenCL.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMDrudeReference.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMOpenCL.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMPME.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMRPMDCUDA.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMRPMDOpenCL.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/lib/plugins/libOpenMMRPMDReference.so
+  /home/ruigengji/miniforge3/envs/openmm_8.6_dev/targets/x86_64-linux/lib/libnvrtc.so.13.4.92
+  /home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so
+  /home/ruigengji/miniforge3/envs/openmm_dev/targets/x86_64-linux/lib/libcudart.so.12.9.79
+  /home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/build/libmolink_jax_mlp.so
+  /home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/build/shim/libprimary_ctx_shim.so
+  /home/ruigengji/molink/projects/openmm-kokkos/build/mb86-20261125T104726/cuda/libOpenMMMOLINK.so
+  /home/ruigengji/molink/projects/openmm-kokkos/build/mb86-20261125T104726/cuda/plugins/libOpenMMMOLINKCuda.so
+  /home/ruigengji/molink/projects/openmm-kokkos/build/mb86-20261125T104726/cuda/python/_molinkforce.so

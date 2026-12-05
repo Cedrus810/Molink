@@ -1,0 +1,11 @@
+坐标逐位相同: True;max|dx| 0
+  E_all: 251.40821797477562 vs 251.40821797477562 -> bitwise
+  F_all: max|d| 3.43e-05 (bitwise: False)
+  E_g1: 250.50744100761813 vs 250.50744100761813 -> bitwise
+  F_g1: max|d| 3.05e-05 (bitwise: False)
+  E_g2: 0.900776967157499 vs 0.900776967157499 -> bitwise
+  F_g2: max|d| 0 (bitwise: True)
+  p_kd0: 50.0 vs 150.0 -> diff 100
+  p_kd1: 51.0 vs 51.0 -> bitwise
+  p_kc0: 2.0 vs 2.0 -> bitwise
+  p_kc1: 3.0 vs 3.0 -> bitwise

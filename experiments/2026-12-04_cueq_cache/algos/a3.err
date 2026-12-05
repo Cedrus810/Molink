@@ -1,0 +1,22 @@
+E1204 14:53:41.943722 1526691 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1204 14:53:42.007292 1526600 service.cc:154] XLA service 0x561881089da0 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1204 14:53:42.007306 1526600 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1204 14:53:42.009137 1526600 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1204 14:53:42.009192 1526600 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1204 14:53:42.009214 1526600 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (1.579 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.994 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (1.676 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.223 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.944 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (1.562 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (1.569 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.722 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 9.269 s, uniform_1d_cuda registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 52 enqueues; max neighbor pairs seen -1 (capacity 46665)

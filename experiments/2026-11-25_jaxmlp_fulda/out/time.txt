@@ -1,0 +1,8 @@
+[time] jax full: 14.368, 14.341, 14.305 ms/step (median 14.341); E after 320 steps -20471937.8794
+[time] jax c2: 5.122, 5.119, 5.122 ms/step (median 5.122); E after 320 steps -20471937.8823
+load model from: /home/ruigengji/molink/experiments/2026-11-19_dpa4_fulda/frozen_dpa4_mini_graph_t2_sm120.pt2 to gpu 0
+[time] deepmd frozen_dpa4_mini_graph_t2_sm120.pt2: 5.065, 5.039, 5.048 ms/step (median 5.048); E after 320 steps -20471937.8865
+[time] jax full: 14.387, 14.342, 14.302 ms/step (median 14.342); E after 320 steps -20471937.8852
+[time] jax c2: 5.121, 5.118, 5.121 ms/step (median 5.121); E after 320 steps -20471937.8807
+load model from: /home/ruigengji/molink/experiments/2026-11-19_dpa4_fulda/frozen_dpa4_mini_graph_t2_sm120.pt2 to gpu 0
+[time] deepmd frozen_dpa4_mini_graph_t2_sm120.pt2: 5.071, 5.040, 5.051 ms/step (median 5.051); E after 320 steps -20471937.8835

@@ -1,0 +1,6 @@
+rows: 5 vs 5 (比较前 5)
+逐位相同(整份文件): False
+  每行最大差 potential: 2.62e-05
+  每行最大差 kinetic: 2.69e-05
+  每行最大差 total: 4.13e-05
+  每行最大差 module: 2.62e-05

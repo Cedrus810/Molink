@@ -1,0 +1,168 @@
+{
+ "operators": [
+  {
+   "id": "op-0000",
+   "name": "kd0",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0001",
+   "name": "kd1",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0002",
+   "name": "kd2",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0003",
+   "name": "kd3",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0004",
+   "name": "kc0",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0005",
+   "name": "kc1",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0006",
+   "name": "kc2",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0007",
+   "name": "kc3",
+   "type": "cv_contact_bias"
+  }
+ ],
+ "skipped_observers": [],
+ "fusion": {
+  "accepted": [
+   {
+    "id": "fg-002",
+    "kind": "chain",
+    "members": [
+     "op-0008",
+     "op-0009"
+    ],
+    "lowering": "kc_tpl_kick_drift"
+   },
+   {
+    "id": "fg-000.0",
+    "kind": "batch",
+    "members": [
+     "op-0000",
+     "op-0001",
+     "op-0002",
+     "op-0003"
+    ],
+    "lowering": "kc_tpl_distance_batch"
+   },
+   {
+    "id": "fg-001.0",
+    "kind": "batch",
+    "members": [
+     "op-0004",
+     "op-0005",
+     "op-0006",
+     "op-0007"
+    ],
+    "lowering": "kc_tpl_contact_block"
+   }
+  ],
+  "rejected": [],
+  "not_lowerable": []
+ },
+ "launches": 4,
+ "kernels_per_region": 4,
+ "backend_choice": {
+  "options_us": {
+   "kernelcraft:fused": 21.756713127810507,
+   "kernelcraft:unfused": 103.60455474639312,
+   "openmm_native": 96.0
+  },
+  "chosen": "kernelcraft:fused",
+  "why": "预测最快:kernelcraft:fused 21.8 µs;kernelcraft:unfused 103.6、openmm_native 96.0",
+  "fixed_us": {
+   "region": 3.769672999624163,
+   "module_overhead": 4.4
+  },
+  "missing": []
+ },
+ "cse": {
+  "kinds": {
+   "pair": {
+    "requested": 40,
+    "unique": 39
+   },
+   "pair_switch": {
+    "requested": 36,
+    "unique": 36
+   },
+   "point": {
+    "requested": 8,
+    "unique": 8
+   }
+  },
+  "duplicated": true,
+  "shared": {
+   "pair": {
+    "keys": 1,
+    "examples": [
+     {
+      "key": [
+       30,
+       36,
+       true
+      ],
+      "users": [
+       "kc1",
+       "kd2"
+      ],
+      "requests": 2
+     }
+    ]
+   }
+  },
+  "deps": {
+   "kc0": {
+    "pair": 9,
+    "pair_switch": 9
+   },
+   "kc1": {
+    "pair": 9,
+    "pair_switch": 9
+   },
+   "kc2": {
+    "pair": 9,
+    "pair_switch": 9
+   },
+   "kc3": {
+    "pair": 9,
+    "pair_switch": 9
+   },
+   "kd0": {
+    "pair": 1,
+    "point": 2
+   },
+   "kd1": {
+    "pair": 1,
+    "point": 2
+   },
+   "kd2": {
+    "pair": 1,
+    "point": 2
+   },
+   "kd3": {
+    "pair": 1,
+    "point": 2
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.2",
+  "name": "jaxpbsa_online",
+  "kind": "observable_record",
+  "entry_point": "molink.observer.entries.jaxpbsa:build_hir",
+  "selection_atoms": [],
+  "param_contract": [],
+  "outputs": [
+    {"name": "e_coul_rl", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "e_lj_rl", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "g_pb_complex", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "g_pb_receptor", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "g_pb_ligand", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "delta_g_pb", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "sasa_complex", "kind": "quantity", "unit": "angstrom**2"},
+    {"name": "sasa_receptor", "kind": "quantity", "unit": "angstrom**2"},
+    {"name": "sasa_ligand", "kind": "quantity", "unit": "angstrom**2"},
+    {"name": "delta_g_sa", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "delta_g_mmpbsa", "kind": "quantity", "unit": "kcal/mol"},
+    {"name": "iter_c", "kind": "count"},
+    {"name": "iter_r", "kind": "count"},
+    {"name": "iter_l", "kind": "count"},
+    {"name": "converged", "kind": "flag"},
+    {"name": "sa_ok", "kind": "flag"},
+    {"name": "margin_A", "kind": "quantity", "unit": "angstrom"},
+    {"name": "margin_lig_A", "kind": "quantity", "unit": "angstrom"},
+    {"name": "flag", "kind": "text", "nullable": true,
+     "description": "violation reason (PBSAReporter._violation); written by the MOLINK runtime as its own column"}
+  ],
+  "config": null
+}

@@ -1,0 +1,23 @@
+# DPA4（OpenMMML-DPA4C 的 DeepmdForce）作为 force_provider，adapter = openmm_force（CONTRACT v0.2 §3.7、§4.2 的写法）。
+# 用户 2026-11-19："那么 就是直接给人家直接接molink 里面也是可以的"；"先这么走"；"可以"。
+# 能力声明；这一份 Force 算什么（模型文件、元素、电荷）在实例配置里，见 molink/forces/entries/dpa4_deepmd.py。
+# side_effects 不写 → 按契约 §3.1 降为 opaque（可以接入，不参与 kernel 级重排）。
+abi_version: "0.2"
+name: dpa4_deepmd
+version: "0.1.0"
+kind: force_provider
+timing: {policy: same_step}
+physics:
+  result: [energy, forces]
+  force_semantics: conservative_gradient
+  energy_units: kJ/mol
+  force_units: kJ/mol/nm
+  position_units: nm
+process: {model: in_process}
+resources:
+  gpu: {device: same_as_md, critical_path: true, memory: {framework_prealloc: false}}
+adapter:
+  type: openmm_force
+  framework: torch
+  options: {builder: "molink.forces.entries.dpa4_deepmd:build"}
+startup: {reuse: resident}

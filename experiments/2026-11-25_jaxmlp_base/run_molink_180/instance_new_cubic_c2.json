@@ -1,0 +1,1 @@
+{"model_dir": "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/new_cubic_c2", "module": "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/build/libmolink_jax_mlp.so", "pjrt_plugin": "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so", "periodic": true, "force_group": 1}

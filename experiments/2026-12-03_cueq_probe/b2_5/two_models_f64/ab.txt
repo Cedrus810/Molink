@@ -1,0 +1,10 @@
+{
+ "order": "ab",
+ "A_energy": 3.2173924446105957,
+ "B_error": "MOLINKForce: molink_module_create failed for build/libmolink_jax_mlp.so: cueq handle mismatch for plan 0 (b1_uniform_1d): exported 0, replayed 2 (model_f64/cueq_plans.txt). uniform_1d handles are per-process indices in first-compile order: either this process compiled other uniform_1d plans first (e.g. another cueq model; load one cueq model per process), or the plans file does not belong to this export (re-export).",
+ "A_after_energy": 3.2173924446105957,
+ "A_after_max_dF": 2.9802322387695312e-08,
+ "A_new_context_energy": 3.2173924446105957,
+ "pass": true,
+ "jax_imported": false
+}

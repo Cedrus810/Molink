@@ -1,0 +1,94 @@
+{
+ "dtype": "float64",
+ "conv": "uniform_1d",
+ "sc": "uniform_1d",
+ "backend": "gpu",
+ "configs": {
+  "cubic": {
+   "n_edges": 24972,
+   "n_edges_mace": 24972,
+   "energy_eV": -212275.40734969897,
+   "energy_ref_eV": -212275.40734969956,
+   "dE_eV": 5.820766091346741e-10,
+   "max_dF_eVA": 1.3766765505351941e-14,
+   "max_abs_F_ref": 13.969179492507049,
+   "layers": {
+    "node_embedding": {
+     "max_abs_diff": 0.0,
+     "max_abs_ref": 0.6925144238059059
+    },
+    "int0.out0": {
+     "max_abs_diff": 7.147060721024445e-16,
+     "max_abs_ref": 0.5515428833179072
+    },
+    "prod0": {
+     "max_abs_diff": 3.164135620181696e-15,
+     "max_abs_ref": 0.8049034923880336
+    },
+    "int1.out0": {
+     "max_abs_diff": 5.898059818321144e-15,
+     "max_abs_ref": 1.0047312102749066
+    },
+    "int1.out1": {
+     "max_abs_diff": 2.4424906541753444e-15,
+     "max_abs_ref": 3.0039074242871413
+    },
+    "prod1": {
+     "max_abs_diff": 6.689093723366568e-15,
+     "max_abs_ref": 5.20622625230715
+    },
+    "readout0": {
+     "max_abs_diff": 1.7763568394002505e-15,
+     "max_abs_ref": 1.8949528191406988
+    },
+    "readout1": {
+     "max_abs_diff": 1.7763568394002505e-15,
+     "max_abs_ref": 2.6793542400065187
+    }
+   }
+  },
+  "md": {
+   "n_edges": 25338,
+   "n_edges_mace": 25338,
+   "energy_eV": -212293.47850193453,
+   "energy_ref_eV": -212293.4785019351,
+   "dE_eV": 5.820766091346741e-10,
+   "max_dF_eVA": 1.3211653993039363e-14,
+   "max_abs_F_ref": 5.115327057258223,
+   "layers": {
+    "node_embedding": {
+     "max_abs_diff": 0.0,
+     "max_abs_ref": 0.6925144238059059
+    },
+    "int0.out0": {
+     "max_abs_diff": 7.090682208055199e-16,
+     "max_abs_ref": 0.5428741079194498
+    },
+    "prod0": {
+     "max_abs_diff": 1.5265566588595902e-15,
+     "max_abs_ref": 0.8101322540122028
+    },
+    "int1.out0": {
+     "max_abs_diff": 4.170275236248244e-15,
+     "max_abs_ref": 0.7110487346121235
+    },
+    "int1.out1": {
+     "max_abs_diff": 2.6645352591003757e-15,
+     "max_abs_ref": 2.4042907478104913
+    },
+    "prod1": {
+     "max_abs_diff": 4.218847493575595e-15,
+     "max_abs_ref": 2.9855602522281295
+    },
+    "readout0": {
+     "max_abs_diff": 1.5543122344752192e-15,
+     "max_abs_ref": 1.848281432300404
+    },
+    "readout1": {
+     "max_abs_diff": 1.3322676295501878e-15,
+     "max_abs_ref": 2.7101846333500275
+    }
+   }
+  }
+ }
+}

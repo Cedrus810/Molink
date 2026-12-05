@@ -1,0 +1,84 @@
+E1204 14:40:07.621546 1510999 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1204 14:40:07.708379 1510718 service.cc:154] XLA service 0x562cc0e74bc0 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1204 14:40:07.708419 1510718 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1204 14:40:07.711678 1510718 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1204 14:40:07.711747 1510718 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1204 14:40:07.711783 1510718 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.032 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.057 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.047 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.009 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.041 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.088 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.165 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.019 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.458 s, uniform_1d_cuda registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+Traceback (most recent call last):
+  File "/home/ruigengji/molink/experiments/2026-12-04_cueq_cache/../2026-12-03_mace_jax/mace_gpu.py", line 56, in <module>
+    e, f, x = g1(ctx)
+              ^^^^^^^
+  File "/home/ruigengji/molink/experiments/2026-12-04_cueq_cache/../2026-12-03_mace_jax/mace_gpu.py", line 41, in g1
+    st = ctx.getState(getEnergy=True, getForces=forces, getPositions=forces, groups={1})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 6157, in getState
+    state = _openmm.Context_getState(self, types, enforcePeriodicBox, groups_mask)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: MOLINKForce: abi.module enqueue failed (status 3): wait_stream: execute_uniform_1d_cuda threw: file=/home/jenkins/agent/workspace/build-lib/cuequivariance_ops/cuda/equivariance/uniform1d/../common/kernel.cuh line=721: CUDA driver error encountered
+Obtained 49 stack frames
+#1 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so(+0x32199) [0x7f80cdcfd199]
+#2 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so(+0x93962) [0x7f80cdd5e962]
+#3 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so(+0x7268d) [0x7f80cdd3d68d]
+#4 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so(+0x5ce3d) [0x7f80cdd27e3d]
+#5 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so(+0x5eff7) [0x7f80cdd29ff7]
+#6 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so: kernelcatcher::equivariance::uniform_1d::execute_uniform_1d_cuda(long, int, std::vector<void*, std::allocator<void*> > const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bool, void*) +0x532 [0x7f80cdd10432]
+#7 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so: execute_uniform_1d_cuda_ffi(void*, long, long, long, xla::ffi::RemainingArgs, xla::ffi::RemainingRets) +0x50e [0x7f82e11220de]
+#8 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so: xla::ffi::Handler<(xla::ffi::ExecutionStage)3, xla::ffi::Error (*)(void*, long, long, long, xla::ffi::RemainingArgs, xla::ffi::RemainingRets), xla::ffi::internal::CtxTag<xla::ffi::PlatformStream<void*> >, xla::ffi::internal::AttrTag<long>, xla::ffi::internal::AttrTag<long>, xla::ffi::internal::AttrTag<long>, xla::ffi::internal::RemainingArgsTag, xla::ffi::internal::RemainingRetsTag>::Call(XLA_FFI_CallFrame*) const +0x95b [0x7f82e112fc3b]
+#9 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so: execute_uniform_1d_cuda_handler +0x9 [0x7f82e11262b9]
+#10 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0x152d598c) [0x7f8251f1598c]
+#11 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0x152d5831) [0x7f8251f15831]
+#12 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xcef2a9d) [0x7f8249b32a9d]
+#13 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xcef3329) [0x7f8249b33329]
+#14 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xd02baaa) [0x7f8249c6baaa]
+#15 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xce2ad66) [0x7f8249a6ad66]
+#16 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xce30c70) [0x7f8249a70c70]
+#17 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb7875c6) [0x7f82483c75c6]
+#18 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xce4888b) [0x7f8249a8888b]
+#19 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb785081) [0x7f82483c5081]
+#20 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb7cf87c) [0x7f824840f87c]
+#21 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb7c0c2f) [0x7f8248400c2f]
+#22 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb7bf886) [0x7f82483ff886]
+#23 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb81daa1) [0x7f824845daa1]
+#24 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb81e4a0) [0x7f824845e4a0]
+#25 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb81fdc5) [0x7f824845fdc5]
+#26 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb74b0ea) [0x7f824838b0ea]
+#27 in /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so(+0xb74a286) [0x7f824838a286]
+#28 in /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so: molink_module_enqueue +0xa05 [0x7f82e118c2b5]
+#29 in /home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/plugins/libOpenMMMOLINKCuda.so(+0x5128f) [0x7f829bf8128f]
+#30 in /home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/plugins/libOpenMMMOLINKCuda.so(+0x549e0) [0x7f829bf849e0]
+#31 in /home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/plugins/libOpenMMMOLINKCuda.so: OpenMM::CudaCalcMOLINKForceKernel::execute(OpenMM::ContextImpl&, bool, bool) +0xa2a [0x7f829bf60c6a]
+#32 in /home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/../../../libOpenMM.so: OpenMM::ContextImpl::calcForcesAndEnergy(bool, bool, int) +0xcc [0x7f83e5e76a8c]
+#33 in /home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/../../../libOpenMM.so: OpenMM::Context::getState(int, bool, int) const +0xc7f [0x7f83e5e728ff]
+#34 in /home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so(+0x16da59) [0x7f83e6330a59]
+#35 in /home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so(+0x16e3de) [0x7f83e63313de]
+#36 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python(+0x21d359) [0x562c85205359]
+#37 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: _PyObject_MakeTpCall +0x2bc [0x562c851dbfac]
+#38 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: _PyEval_EvalFrameDefault +0xa45 [0x562c851e6315]
+#39 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: PyEval_EvalCode +0x9f [0x562c8529e75f]
+#40 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python(+0x2f24ea) [0x562c852da4ea]
+#41 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python(+0x2ed015) [0x562c852d5015]
+#42 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python(+0x2ea020) [0x562c852d2020]
+#43 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: _PyRun_SimpleFileObject +0x1c6 [0x562c852d1ce6]
+#44 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: _PyRun_AnyFileObject +0x44 [0x562c852d1a14]
+#45 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: Py_RunMain +0x39e [0x562c852ce5ae]
+#46 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python: Py_BytesMain +0x37 [0x562c85286677]
+#47 in /usr/lib/libc.so.6(+0x27cce) [0x7f83f3827cce]
+#48 in /usr/lib/libc.so.6: __libc_start_main +0x8b [0x7f83f3827e0b]
+#49 in /home/ruigengji/miniforge3/envs/openmm_dev/bin/python(+0x29e4e7) [0x562c852864e7]
+
+[jax_mlp] destroy after 0 enqueues; max neighbor pairs seen -1 (capacity 46665)

@@ -1,0 +1,345 @@
+E1203 21:31:45.324975 1105851 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1203 21:31:45.382983 1105761 service.cc:154] XLA service 0x55d3ab3e4d90 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1203 21:31:45.383000 1105761 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1203 21:31:45.384749 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:31:45.384788 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:31:45.384808 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (3.139 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (1.109 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (2.455 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.249 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.999 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (2.767 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (2.324 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.920 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 13.963 s, uniform_1d_cuda registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:03.770415 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:03.770488 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:03.770522 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:04.407673 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:04.407725 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:04.407751 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:04.980452 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:04.980517 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:04.980550 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:06.509832 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:06.509896 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:06.509923 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:08.067071 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:08.067153 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:08.067190 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:09.587139 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:09.587207 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:09.587241 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:11.102107 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:11.102198 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:11.102232 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:12.644226 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:12.644306 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:12.644342 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:13.276556 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:13.276609 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:13.276635 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:13.838428 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:13.838492 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:13.838525 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:14.422049 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:14.422113 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:14.422161 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:15.924716 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:15.924773 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:15.924800 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:17.427482 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:17.427537 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:17.427563 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:18.988839 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:18.988905 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:18.988932 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:20.512656 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:20.512711 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:20.512737 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:22.037261 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:22.037325 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:22.037359 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 506 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 21:32:47.562422 1105761 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 21:32:47.562497 1105761 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 21:32:47.562531 1105761 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] reuse  /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 325 enqueues; max neighbor pairs seen -1 (capacity 46665)

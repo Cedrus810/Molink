@@ -1,0 +1,93 @@
+E1203 23:57:04.651606 1147226 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1203 23:57:04.710394 1147138 service.cc:154] XLA service 0x560d63eab4f0 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1203 23:57:04.710415 1147138 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1203 23:57:04.712982 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:04.713025 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:04.713046 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:06.566562 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:06.566634 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:06.566666 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:07.842267 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:07.842330 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:07.842362 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:09.073905 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:09.073957 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:09.073982 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:11.014937 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:11.015003 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:11.015035 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:12.959717 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:12.959781 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:12.959808 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:14.936285 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:14.936353 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:14.936386 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:16.968838 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:16.968900 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:16.968927 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:18.968247 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:18.968304 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:18.968331 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:20.209540 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:20.209599 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:20.209627 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:21.450954 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:21.451023 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:21.451057 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:22.772819 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:22.772889 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:22.772923 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:24.770232 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:24.770288 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:24.770315 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:26.748336 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:26.748408 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:26.748442 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:28.671451 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:28.671518 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:28.671561 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:30.655060 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:30.655145 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:30.655181 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:32.639270 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:32.639333 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:32.639363 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 506 enqueues; max neighbor pairs seen -1 (capacity 46665)
+I1203 23:57:53.122149 1147138 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 23:57:53.122227 1147138 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 23:57:53.122261 1147138 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 325 enqueues; max neighbor pairs seen -1 (capacity 46665)

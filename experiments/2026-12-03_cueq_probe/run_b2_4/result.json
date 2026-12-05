@@ -1,0 +1,1 @@
+{"pass":true,"checks":{"energy":true,"force":true,"finite":true},"repeats":5,"energy":3.33804,"energy_error":1.75523e-07,"energy_baseline":1.75523e-07,"energy_noise":0,"force_error":1.25578e-07,"force_baseline":1.26468e-07,"force_noise":4.09782e-08}

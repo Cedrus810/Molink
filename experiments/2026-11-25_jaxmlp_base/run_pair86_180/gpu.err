@@ -1,0 +1,7 @@
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so
+[jax_mlp] primary-context shim not active: results are correct but each step pays a context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so

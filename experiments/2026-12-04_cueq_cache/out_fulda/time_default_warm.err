@@ -1,0 +1,6 @@
+E1204 15:56:39.682794 3797979 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1204 15:56:39.699788 3797852 service.cc:154] XLA service 0x5613c3f37060 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1204 15:56:39.699796 3797852 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 5090, Compute Capability 12.0a (Driver: 13.4.0[615.71.9]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1204 15:56:39.700714 3797852 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1204 15:56:39.700749 3797852 gpu_helpers.cc:165] XLA backend will use up to 23.59GiB (25325207552 bytes) on device 0 for BFCAllocator.
+I1204 15:56:39.700769 3797852 gpu_helpers.cc:206] XLA backend will use up to 8443133952 bytes on device 0 for CollectiveBFCAllocator.

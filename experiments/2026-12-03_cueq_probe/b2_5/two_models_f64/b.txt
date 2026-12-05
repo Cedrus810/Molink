@@ -1,0 +1,6 @@
+{
+ "order": "b",
+ "B_energy": 3.2173926979523912,
+ "pass": true,
+ "jax_imported": false
+}

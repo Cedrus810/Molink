@@ -1,0 +1,79 @@
+{
+  "capacity": 15837,
+  "n_atoms": 306,
+  "unordered_pairs": 7263,
+  "directed_edges": 14526,
+  "arms": {
+    "naive32": {
+      "forward": {
+        "custom_calls": [],
+        "compile_plans": []
+      },
+      "vjp": {
+        "custom_calls": [],
+        "compile_plans": []
+      }
+    },
+    "cueq32": {
+      "forward": {
+        "custom_calls": [
+          {
+            "target": "uniform_1d_cuda",
+            "api_version": 1,
+            "backend_config": "{first_batch_size = 15837 : i64, handle = 0 : i64, num_indices = 2 : i64}",
+            "handle": 0,
+            "first_batch_size": 15837,
+            "num_indices": 2,
+            "line": "%272 = stablehlo.custom_call @uniform_1d_cuda(%269, %270, %271, %c, %c_0) {backend_config = \"\", mhlo.backend_config = {first_batch_size = 15837 : i64, handle = 0 : i64, num_indices = 2 : i64}, operand_layouts = [dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<0> : tensor<1xindex>, dense<0> : tensor<1xindex>], result_layouts = [dense<[2, 1, 0]> : tensor<3xindex>]} : (tensor<15837x5x32xf32>, tensor<306x4x32xf32>, tensor<15837x9x1xf32>, tensor<15837xi64>, tensor<15837xi64>) -> tensor<306x11x32xf32>"
+          }
+        ],
+        "compile_plans": [
+          {
+            "name": "b1_uniform_1d",
+            "handle_at_export": 0,
+            "scalars": [
+              0,
+              32,
+              3,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "vjp": {
+        "custom_calls": [
+          {
+            "target": "uniform_1d_cuda",
+            "api_version": 1,
+            "backend_config": "{first_batch_size = 15837 : i64, handle = 1 : i64, num_indices = 2 : i64}",
+            "handle": 1,
+            "first_batch_size": 15837,
+            "num_indices": 2,
+            "line": "%297:2 = stablehlo.custom_call @uniform_1d_cuda(%296, %293, %294, %295, %c, %c_0) {backend_config = \"\", mhlo.backend_config = {first_batch_size = 15837 : i64, handle = 1 : i64, num_indices = 2 : i64}, operand_layouts = [dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>, dense<0> : tensor<1xindex>, dense<0> : tensor<1xindex>], result_layouts = [dense<[2, 1, 0]> : tensor<3xindex>, dense<[2, 1, 0]> : tensor<3xindex>]} : (tensor<15837x5x32xf32>, tensor<306x4x32xf32>, tensor<15837x9x1xf32>, tensor<306x11x32xf32>, tensor<15837xi64>, tensor<15837xi64>) -> (tensor<15837x5x32xf32>, tensor<15837x9x1xf32>)"
+          }
+        ],
+        "compile_plans": [
+          {
+            "name": "b1_uniform_1d_jvp101_T",
+            "handle_at_export": 1,
+            "scalars": [
+              0,
+              32,
+              4,
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "checks": {
+    "naive_forward_no_custom_call": true,
+    "naive_vjp_no_custom_call": true,
+    "cueq_forward_only_uniform": true,
+    "cueq_vjp_only_uniform": true
+  },
+  "pass": true
+}

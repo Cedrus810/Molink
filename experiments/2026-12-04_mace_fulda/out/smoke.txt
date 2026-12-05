@@ -1,0 +1,10 @@
+cueq: Context + 10 warm-up steps 226.6 s
+naive: Context + 10 warm-up steps 1.5 s
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+torch: Context + 10 warm-up steps 51.7 s
+round 0 naive: 6.5395 ms/step; others: none
+round 0 cueq: 1.9247 ms/step; others: none
+round 0 torch: 26.8102 ms/step; others: none
+naive / cueq: ratio 3.398 [3.398, 3.398], diff 4.615 ms/step
+torch / cueq: ratio 13.930 [13.930, 13.930], diff 24.885 ms/step
+medians: {'cueq': 1.9247, 'naive': 6.5395, 'torch': 26.8102}

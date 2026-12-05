@@ -1,0 +1,53 @@
+{
+ "K": 2,
+ "n_atoms": 306,
+ "box": [
+  1.5,
+  1.5,
+  1.5
+ ],
+ "cv": [
+  {
+   "type": "distance",
+   "i": 0,
+   "j": 6,
+   "k": 50.0,
+   "d0": 0.8972992489484499,
+   "g": "kd0"
+  },
+  {
+   "type": "contact",
+   "a": [
+    3,
+    6,
+    9
+   ],
+   "b": [
+    15,
+    18,
+    21
+   ],
+   "r0": 0.5,
+   "p": 6,
+   "k": 2.0,
+   "c0": 1.7078505261547225,
+   "g": "kc0"
+  }
+ ],
+ "globals": [
+  {
+   "name": "kd0",
+   "default": 50.0
+  },
+  {
+   "name": "kc0",
+   "default": 2.0
+  }
+ ],
+ "plans": {
+  "unfused": "/home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/perf_K2/plan_unfused.txt",
+  "fused": "/home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/perf_K2/plan_fused.txt"
+ },
+ "phasea": "/home/ruigengji/OpenMMML-DPA4C/experiments/2026-10-19_phaseA_checks",
+ "rcut_jax_nm": 0.5
+}

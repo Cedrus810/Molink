@@ -1,0 +1,632 @@
+{
+ "abi_version": 12,
+ "explain": {
+  "cse": {
+   "deps": {
+    "cvc0": {
+     "pair": 8,
+     "pair_switch": 8
+    },
+    "cvc1": {
+     "pair": 8,
+     "pair_switch": 8
+    },
+    "cvc2": {
+     "pair": 8,
+     "pair_switch": 8
+    }
+   },
+   "duplicated": true,
+   "kinds": {
+    "pair": {
+     "requested": 24,
+     "unique": 22
+    },
+    "pair_switch": {
+     "requested": 24,
+     "unique": 22
+    }
+   },
+   "shared": {
+    "pair": {
+     "examples": [
+      {
+       "key": [
+        2,
+        41,
+        true
+       ],
+       "requests": 2,
+       "users": [
+        "cvc0",
+        "cvc1"
+       ]
+      },
+      {
+       "key": [
+        4,
+        42,
+        true
+       ],
+       "requests": 2,
+       "users": [
+        "cvc1",
+        "cvc2"
+       ]
+      }
+     ],
+     "keys": 2
+    },
+    "pair_switch": {
+     "examples": [
+      {
+       "key": [
+        2,
+        41,
+        true,
+        0.5,
+        6
+       ],
+       "requests": 2,
+       "users": [
+        "cvc0",
+        "cvc1"
+       ]
+      },
+      {
+       "key": [
+        4,
+        42,
+        true,
+        0.5,
+        6
+       ],
+       "requests": 2,
+       "users": [
+        "cvc1",
+        "cvc2"
+       ]
+      }
+     ],
+     "keys": 2
+    }
+   }
+  },
+  "fusion": {
+   "accepted": [
+    {
+     "id": "fg-000",
+     "kind": "batch",
+     "lowering": "kc_tpl_contact_batch",
+     "members": [
+      "op-0002",
+      "op-0003",
+      "op-0004"
+     ]
+    },
+    {
+     "id": "fg-001",
+     "kind": "chain",
+     "lowering": "kc_tpl_kick_drift",
+     "members": [
+      "op-0006",
+      "op-0007"
+     ]
+    }
+   ],
+   "not_lowerable": [],
+   "rejected": []
+  },
+  "kernels_per_region": 9,
+  "launches": 5,
+  "operators": [
+   {
+    "id": "op-0000",
+    "name": "bond",
+    "type": "harmonic_bond"
+   },
+   {
+    "id": "op-0001",
+    "name": "lj",
+    "type": "lj_cutoff"
+   },
+   {
+    "id": "op-0002",
+    "name": "cvc0",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0003",
+    "name": "cvc1",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0004",
+    "name": "cvc2",
+    "type": "cv_contact_bias"
+   }
+  ],
+  "skipped_observers": [
+   "rmsd"
+  ]
+ },
+ "force_region_version": 1,
+ "globals": [
+  "k_cvc0",
+  "c0_shared",
+  "k_cvc1",
+  "k_cvc2"
+ ],
+ "launches": [
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    64,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0008",
+   "op": 1,
+   "op_name": "force_zero",
+   "slots": [
+    5,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    1000.0,
+    0.5,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    8,
+    64,
+    0,
+    0
+   ],
+   "label": "op-0000",
+   "op": 2,
+   "op_name": "harmonic_bond",
+   "slots": [
+    6,
+    0,
+    7,
+    5,
+    8,
+    2,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.5,
+    0.3,
+    0.95,
+    0.0
+   ],
+   "ints": [
+    64,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0001",
+   "op": 3,
+   "op_name": "lj_cutoff",
+   "slots": [
+    6,
+    0,
+    9,
+    10,
+    5,
+    11,
+    3,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    64,
+    3,
+    9,
+    0
+   ],
+   "label": "fg-000",
+   "op": 13,
+   "op_name": "kc_tpl_contact_batch",
+   "slots": [
+    6,
+    0,
+    12,
+    13,
+    14,
+    5,
+    15,
+    1,
+    4,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    5,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0010",
+   "op": 10,
+   "op_name": "energy_reduce",
+   "slots": [
+    16,
+    1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  }
+ ],
+ "n_atoms": 64,
+ "params": [
+  {
+   "default": 1.0,
+   "global": 0,
+   "index": 1,
+   "kind": "static",
+   "param": "cvc0.k",
+   "slot": 14
+  },
+  {
+   "default": 1.0,
+   "global": 1,
+   "index": 2,
+   "kind": "static",
+   "param": "cvc0.c0",
+   "slot": 14
+  },
+  {
+   "default": 2.0,
+   "global": 2,
+   "index": 4,
+   "kind": "static",
+   "param": "cvc1.k",
+   "slot": 14
+  },
+  {
+   "default": 1.0,
+   "global": 1,
+   "index": 5,
+   "kind": "static",
+   "param": "cvc1.c0",
+   "slot": 14
+  },
+  {
+   "default": 3.0,
+   "global": 3,
+   "index": 7,
+   "kind": "static",
+   "param": "cvc2.k",
+   "slot": 14
+  },
+  {
+   "default": 1.0,
+   "global": 1,
+   "index": 8,
+   "kind": "static",
+   "param": "cvc2.c0",
+   "slot": 14
+  }
+ ],
+ "pbc": true,
+ "roles": {
+  "box": 0,
+  "energy": 16,
+  "forces": 5,
+  "positions": 6
+ },
+ "slots": [
+  {
+   "key": "static:box",
+   "nbytes": 24,
+   "role": "box"
+  },
+  {
+   "key": "static:energy_partials",
+   "nbytes": 40,
+   "role": "scratch"
+  },
+  {
+   "key": "energy_partial_op0@t+1",
+   "nbytes": 8,
+   "offset": 0,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "energy_partial_op1@t+1",
+   "nbytes": 8,
+   "offset": 8,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "static:fg-000.cv",
+   "nbytes": 24,
+   "role": "scratch"
+  },
+  {
+   "key": "forces@t",
+   "nbytes": 1536,
+   "role": "forces"
+  },
+  {
+   "key": "positions@t",
+   "nbytes": 1536,
+   "role": "positions"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "dtype": "int32",
+   "key": "static:bonds",
+   "nbytes": 64,
+   "role": "static"
+  },
+  {
+   "key": "scratch:bond",
+   "nbytes": 64,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "dtype": "int32",
+   "key": "static:excl_ptr",
+   "nbytes": 260,
+   "role": "static"
+  },
+  {
+   "data": [
+    1,
+    0,
+    3,
+    2,
+    5,
+    4,
+    7,
+    6,
+    9,
+    8,
+    11,
+    10,
+    13,
+    12,
+    15,
+    14
+   ],
+   "dtype": "int32",
+   "key": "static:excl_idx",
+   "nbytes": 64,
+   "role": "static"
+  },
+  {
+   "key": "scratch:lj",
+   "nbytes": 512,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    40,
+    41,
+    1,
+    2,
+    3,
+    4,
+    41,
+    42,
+    3,
+    4,
+    5,
+    6,
+    42,
+    43,
+    5
+   ],
+   "dtype": "int32",
+   "key": "static:fg-000.gidx",
+   "nbytes": 72,
+   "role": "static"
+  },
+  {
+   "data": [
+    0,
+    3,
+    3,
+    3,
+    6,
+    2,
+    0,
+    0,
+    6,
+    3,
+    9,
+    3,
+    6,
+    3,
+    1,
+    9,
+    12,
+    3,
+    15,
+    3,
+    6,
+    4,
+    2,
+    18
+   ],
+   "dtype": "int32",
+   "key": "static:fg-000.ints",
+   "nbytes": 96,
+   "role": "static"
+  },
+  {
+   "data": [
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    2.0,
+    1.0,
+    0.5,
+    3.0,
+    1.0
+   ],
+   "dtype": "float64",
+   "key": "static:fg-000.dbls",
+   "nbytes": 72,
+   "role": "static"
+  },
+  {
+   "key": "scratch:fg-000",
+   "nbytes": 216,
+   "role": "scratch"
+  },
+  {
+   "key": "energy_total@t+1",
+   "nbytes": 8,
+   "role": "energy"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "edges",
+ "model": "DPA4",
+ "model_adapter": "molink.jaxmlp.models.dpa4:load",
+ "model_config": {
+  "ckpt": "/home/ruigengji/MLP/DPA4/DPA4-OMol/DPA4-Mini-OMol25-100M-v20260820.pt",
+  "charge_spin": [
+   0,
+   1
+  ]
+ },
+ "n_atoms": 306,
+ "periodic": true,
+ "symbols": "O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.10.2",
+ "units": "nm, kJ/mol",
+ "signature": "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2",
+ "arch": "sm_120",
+ "rcut_nm": 0.6,
+ "capacity": 46665,
+ "pair_capacity": 46665,
+ "compact": false
+}

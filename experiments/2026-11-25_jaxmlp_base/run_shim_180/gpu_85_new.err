@@ -1,0 +1,15 @@
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+E1125 10:58:27.669404  110313 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0
+[primary_ctx_shim] cuCtxCreate_v2(flags=0x9, dev=0) -> primary 0x56497bc49580; SetFlags result 0; effective flags 0x1
+[primary_ctx_shim] cuCtxDestroy_v2(0x56497bc49580) -> primary release dev=0 result 0

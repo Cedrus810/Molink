@@ -1,0 +1,2 @@
+/home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/run_180/a3_once_a/energies.csv first step 100 total 1732.2383744906995 -> last step 400 total 1732.243440571741, drift +0.005066
+/home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/run_180/a3_split_r1/energies.csv first step 100 total 1732.2383782517595 -> last step 400 total 1732.461348779325, drift +0.222971

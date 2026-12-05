@@ -1,0 +1,8 @@
+langevin C1 both fresh       : at start positions equal True, velocities equal True; first differing step: none in 100  (1 s)
+langevin C2 both loaded      : at start positions equal True, velocities equal True; first differing step: none in 100  (1 s)
+langevin C3 A reloads itself : at start positions equal True, velocities equal True; first differing step: none in 100  (1 s)
+langevin C4 A never loads    : at start positions equal True, velocities equal True; first differing step: none in 100  (1 s)
+verlet   C1 both fresh       : at start positions equal True, velocities equal True; first differing step: none in 100  (1 s)
+verlet   C2 both loaded      : at start positions equal True, velocities equal True; first differing step: none in 100  (1 s)
+verlet   C3 A reloads itself : at start positions equal True, velocities equal True; first differing step: +1 (max|dx| 2.35e-09 nm)  (1 s)
+verlet   C4 A never loads    : at start positions equal True, velocities equal True; first differing step: +1 (max|dx| 2.35e-09 nm)  (1 s)

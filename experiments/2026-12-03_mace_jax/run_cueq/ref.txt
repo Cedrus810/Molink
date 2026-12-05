@@ -1,0 +1,8 @@
+   cubic pairs 12486: E -20481463.182192 ref -20481463.179723 err 2.468e-03 (base 1.425e-02, noise 1.178e-02) ok; F err 3.360e-02 (base 3.018e-02, noise 3.418e-03, max|F| 13478.2) ok
+      md pairs 12669: E -20483206.784741 ref -20483206.780690 err 4.051e-03 (base 4.051e-03, noise 0.000e+00) ok; F err 3.431e-02 (base 3.111e-02, noise 1.465e-03, max|F| 4935.5) ok
+ loop100 pairs 12576: E -20483464.086812 ref -20483464.085241 err 1.571e-03 (base 1.571e-03, noise 1.178e-02) ok; F err 2.133e-02 (base 2.022e-02, noise 3.418e-03, max|F| 8934.1) ok
+ loop200 pairs 12588: E -20483435.607621 ref -20483435.610914 err 3.293e-03 (base 8.485e-03, noise 1.178e-02) ok; F err 2.867e-02 (base 2.652e-02, noise 3.418e-03, max|F| 3912.2) ok
+ loop300 pairs 12538: E -20483430.566639 ref -20483430.569757 err 3.118e-03 (base 3.118e-03, noise 1.178e-02) ok; F err 3.345e-02 (base 3.370e-02, noise 3.418e-03, max|F| 5269.0) ok
+ loop400 pairs 12622: E -20483385.197804 ref -20483385.203199 err 5.395e-03 (base 5.395e-03, noise 1.178e-02) ok; F err 2.236e-02 (base 2.309e-02, noise 3.418e-03, max|F| 3902.1) ok
+ loop500 pairs 12472: E -20483538.629740 ref -20483538.640039 err 1.030e-02 (base 1.479e-03, noise 1.178e-02) ok; F err 3.072e-02 (base 2.917e-02, noise 3.418e-03, max|F| 7901.0) ok
+pass True

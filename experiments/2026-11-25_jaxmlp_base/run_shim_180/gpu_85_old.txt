@@ -1,0 +1,13 @@
+single cubic context 0: E 586.7052841
+single cubic context 1: E 586.7052841
+single cubic context 2: E 586.7052841
+single md context 0: E 578.7901697
+single md context 1: E 578.7901697
+single md context 2: E 578.7901697
+loop step 100: E 159.9718074, max|F| 178.1
+loop step 200: E 253.1680334, max|F| 362.7
+loop step 300: E 267.9068292, max|F| 281.5
+loop step 400: E 255.1393339, max|F| 279.9
+loop step 500: E 198.1902969, max|F| 161.6
+loop wall 1.228 ms/step (500 steps incl. 5 state reads)
+saved /home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/run_shim_180/gpu_85_old.npz

@@ -1,0 +1,26 @@
+E1204 08:02:12.481883 3743943 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[cueq] reuse  /home/canna/miniforge3/envs/openmm_dev/lib/plugins/../libnvrtc.so.12
+[cueq] reuse  /home/canna/miniforge3/envs/openmm_dev/lib/plugins/.././libcublasLt.so.12
+[cueq] reuse  /home/canna/miniforge3/envs/openmm_dev/lib/plugins/.././libcublas.so.12
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so
+[cueq] loaded /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (3.378 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (1.515 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (2.683 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.484 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (3.293 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (5.089 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (2.738 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (2.127 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 21.306 s, uniform_1d_cuda registered
+Traceback (most recent call last):
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/check_arm.py", line 25, in <module>
+    ctx = arms.context(ARM, mm.VerletIntegrator(0.0005), MDIR, LIB)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/arms.py", line 55, in context
+    return mm.Context(system(arm, model_dir, lib), integ, mm.Platform.getPlatformByName("CUDA"), {"Precision": "mixed"})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 6217, in __init__
+    _openmm.Context_swiginit(self, _openmm.new_Context(*args))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so: cannot read /home/ruigengji/molink/experiments/2026-12-04_mace_fulda/models/cueq/model.pjrt

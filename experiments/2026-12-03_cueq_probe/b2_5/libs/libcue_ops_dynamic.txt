@@ -1,0 +1,13 @@
+  NEEDED               libnvrtc.so.12
+  NEEDED               libcuda.so.1
+  NEEDED               libcublas.so.12
+  NEEDED               libdl.so.2
+  NEEDED               librt.so.1
+  NEEDED               libcublasLt.so.12
+  NEEDED               libstdc++.so.6
+  NEEDED               libm.so.6
+  NEEDED               libgcc_s.so.1
+  NEEDED               libpthread.so.0
+  NEEDED               libc.so.6
+  NEEDED               ld-linux-x86-64.so.2
+  SONAME               libcue_ops.so

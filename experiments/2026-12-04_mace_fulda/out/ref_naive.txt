@@ -1,0 +1,8 @@
+ naive    cubic pairs 12486: E err 2.468e-03 (base 1.425e-02, noise 1.178e-02) ok; F err 3.262e-02 (base 3.018e-02, noise 3.418e-03) ok
+ naive       md pairs 12669: E err 4.051e-03 (base 4.051e-03, noise 0.000e+00) ok; F err 3.444e-02 (base 3.111e-02, noise 1.587e-03) ok
+ naive  loop100 pairs 12576: E err 3.439e-05 (base 3.439e-05, noise 1.178e-02) ok; F err 2.511e-02 (base 2.754e-02, noise 3.418e-03) ok
+ naive  loop200 pairs 12588: E err 7.880e-04 (base 7.880e-04, noise 1.178e-02) ok; F err 3.028e-02 (base 2.906e-02, noise 3.418e-03) ok
+ naive  loop300 pairs 12538: E err 6.586e-03 (base 6.586e-03, noise 1.178e-02) ok; F err 4.453e-02 (base 4.306e-02, noise 3.418e-03) ok
+ naive  loop400 pairs 12622: E err 1.936e-03 (base 1.936e-03, noise 1.178e-02) ok; F err 3.104e-02 (base 3.617e-02, noise 3.418e-03) ok
+ naive  loop500 pairs 12500: E err 3.332e-03 (base 3.332e-03, noise 1.178e-02) ok; F err 2.494e-02 (base 2.516e-02, noise 3.418e-03) ok
+naive pass True; first Context 25.3 s, process start -> first energy 27.2 s; jax imported False, torch imported False

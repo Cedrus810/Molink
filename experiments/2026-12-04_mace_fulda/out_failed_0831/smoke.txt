@@ -1,0 +1,3 @@
+cueq: Context + 10 warm-up steps 176.6 s
+naive: Context + 10 warm-up steps 2.2 s
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.

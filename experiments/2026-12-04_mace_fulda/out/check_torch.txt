@@ -1,0 +1,16 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+single cubic 0: E -98944.744689 kJ/mol, max|F| 1.348e+04, Context() 16.73 s, first eval 0.74 s
+single cubic 1: E -98944.732911 kJ/mol, max|F| 1.348e+04, Context() 0.21 s, first eval 0.14 s
+single cubic 2: E -98944.744689 kJ/mol, max|F| 1.348e+04, Context() 0.13 s, first eval 12.45 s
+spread cubic: 3 distinct / 100, range 2.356e-02 kJ/mol
+single md 0: E -100688.264211 kJ/mol, max|F| 4936, Context() 0.17 s, first eval 0.05 s
+single md 1: E -100688.311323 kJ/mol, max|F| 4936, Context() 0.25 s, first eval 11.31 s
+single md 2: E -100688.311323 kJ/mol, max|F| 4936, Context() 0.56 s, first eval 0.05 s
+spread md: 4 distinct / 100, range 3.533e-02 kJ/mol
+loop 100: E -100997.189130, max|F| 5307
+loop 200: E -101038.800771, max|F| 4040
+loop 300: E -101054.006157, max|F| 4257
+loop 400: E -100996.246891, max|F| 5142
+loop 500: E -100974.445830, max|F| 7253
+loop 48.974 ms/step (incl. 5 state reads); jax imported False, torch imported True
+saved /home/ruigengji/molink/experiments/2026-12-04_mace_fulda/out/check_torch.npz

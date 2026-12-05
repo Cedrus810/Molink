@@ -1,0 +1,102 @@
+"""JaxForce:像 openmm-torch 的 TorchForce 一样,一行把 JAX 导出的模型加进 OpenMM System(docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md 任务 5)。
+
+    from molink.jaxmlp.force import JaxForce, ensure_neighbor_source
+    ensure_neighbor_source(system, 0.6, periodic=True)   # 只有按边形式、且 System 里没有带 cutoff 的 NonbondedForce 时才需要
+    system.addForce(JaxForce("导出目录"))                  # 导出目录 = molink.jaxmlp.export 的 --out(含 model.pjrt、meta.json)
+
+运行时不 import jax:JaxForce 返回一个 MOLINKForce("abi.module"),模块是 sdk/modules/jax_mlp 的 libmolink_jax_mlp.so,
+经 PJRT 执行导出的 .pjrt。全局参数按 meta 的名字、顺序、默认值 addGlobalParameter,Context.setParameter 改,下一次力评估生效。
+需要的路径(参数不给时取环境变量):
+  module        libmolink_jax_mlp.so                       MOLINK_JAX_MLP_LIB
+  pjrt_plugin   JAX 的 CUDA PJRT 插件 xla_cuda_plugin.so    MOLINK_PJRT_PLUGIN
+  MOLINKForce 的 CUDA kernel 插件目录                       OPENMM_KOKKOS_PLUGIN_DIR(设了就在第一次调用时 loadPluginsFromDirectory)
+生产使用要 primary-context shim(LD_PRELOAD libprimary_ctx_shim.so;用户 2026-11-19 的决定);没开时结果对但每步慢几 ms,模块打一行提示。
+"""
+from __future__ import annotations
+
+import json
+import os
+
+_plugins_loaded = False
+
+
+def read_meta(model_dir: str) -> dict:
+    p = os.path.join(model_dir, "meta.json")
+    if not os.path.isfile(p):
+        raise ValueError(f"jax_mlp: {p} not found (model_dir must be a molink.jaxmlp.export --out directory)")
+    meta = json.load(open(p))
+    if meta.get("format") != "molink.jaxmlp/1":
+        raise ValueError(f"jax_mlp: {p} is not from molink.jaxmlp.export (format molink.jaxmlp/1); re-export")
+    return meta
+
+
+def zero_nonbonded(n_atoms: int, cutoff_nm: float, periodic: bool):
+    """参数全为 0 的 NonbondedForce(不贡献能量),只为让 OpenMM 建邻居表(docs/NEIGHBOR_LIST_DESIGN.md §2.7)。不加进 System。"""
+    import openmm as mm
+    nb = mm.NonbondedForce()
+    nb.setNonbondedMethod(mm.NonbondedForce.CutoffPeriodic if periodic else mm.NonbondedForce.CutoffNonPeriodic)
+    nb.setCutoffDistance(cutoff_nm)
+    for _ in range(n_atoms):
+        nb.addParticle(0.0, 0.1, 0.0)
+    return nb
+
+
+def neighbor_source_status(system, rcut_nm: float) -> bool:
+    """System 能否给按边模型提供邻居表。返回 True = 还要加一个零参数 NonbondedForce;已有合格的返回 False;不合格抛 ValueError。"""
+    import openmm as mm
+    nbs = [system.getForce(i) for i in range(system.getNumForces()) if isinstance(system.getForce(i), mm.NonbondedForce)]
+    if not nbs:
+        return True
+    nb = nbs[0]
+    if nb.getNonbondedMethod() == mm.NonbondedForce.NoCutoff:
+        raise ValueError("jax_mlp: the System's NonbondedForce has no cutoff, so there is no OpenMM neighbor list "
+                         "(docs/NEIGHBOR_LIST_DESIGN.md §1.2 item 12); use a cutoff method")
+    cutoff = nb.getCutoffDistance()
+    cutoff = cutoff.value_in_unit(cutoff.unit) if hasattr(cutoff, "unit") else float(cutoff)
+    if cutoff + 1e-12 < rcut_nm:
+        raise ValueError(f"jax_mlp: NonbondedForce cutoff {cutoff:g} nm < model cutoff {rcut_nm:g} nm "
+                         "(neighbor list d_max must not exceed the table cutoff)")
+    return False
+
+
+def ensure_neighbor_source(system, rcut_nm: float, periodic: bool):
+    """按边模型需要 OpenMM 邻居表:System 里没有 NonbondedForce 时加一个零参数的并返回它;已有合格的返回 None。"""
+    if neighbor_source_status(system, rcut_nm):
+        nb = zero_nonbonded(system.getNumParticles(), rcut_nm, periodic)
+        system.addForce(nb)
+        return nb
+    return None
+
+
+def _load_plugins():
+    global _plugins_loaded
+    d = os.environ.get("OPENMM_KOKKOS_PLUGIN_DIR")
+    if d and not _plugins_loaded:
+        import openmm as mm
+        mm.Platform.loadPluginsFromDirectory(d)
+        _plugins_loaded = True
+
+
+def JaxForce(model_dir: str, module: str | None = None, pjrt_plugin: str | None = None, force_group: int | None = None,
+             list_name: str = "jax_mlp"):
+    """返回配好的 MOLINKForce(一个 Force,同 TorchForce);调用方 system.addForce。"""
+    meta = read_meta(model_dir)
+    module = module or os.environ.get("MOLINK_JAX_MLP_LIB")
+    pjrt_plugin = pjrt_plugin or os.environ.get("MOLINK_PJRT_PLUGIN")
+    if not module:
+        raise ValueError("JaxForce: module (libmolink_jax_mlp.so) not given and MOLINK_JAX_MLP_LIB not set")
+    if not pjrt_plugin:
+        raise ValueError("JaxForce: pjrt_plugin (xla_cuda_plugin.so) not given and MOLINK_PJRT_PLUGIN not set")
+    _load_plugins()
+    import molinkforce
+    f = molinkforce.MOLINKForce("abi.module")
+    f.setModuleLibrary(module)
+    f.setModuleConfig(json.dumps({"plugin": pjrt_plugin, "executable": os.path.join(model_dir, "model.pjrt"),
+                                  "meta": os.path.join(model_dir, "meta.json")}))
+    for name, default in zip(meta.get("globals", []), meta.get("globals_default", [])):
+        f.addGlobalParameter(name, float(default))
+    if meta["form"] == "edges":
+        f.addNeighborList(list_name, list(range(int(meta["n_atoms"]))), [], float(meta["rcut_nm"]))
+    if force_group is not None:
+        f.setForceGroup(int(force_group))
+    return f

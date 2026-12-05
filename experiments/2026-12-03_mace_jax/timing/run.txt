@@ -1,0 +1,13 @@
+round 0 cueq: 6.586 ms/step; other GPU processes: none
+round 0 naive: 38.191 ms/step; other GPU processes: none
+round 1 naive: 38.301 ms/step; other GPU processes: none
+round 1 cueq: 6.598 ms/step; other GPU processes: none
+round 2 cueq: 6.603 ms/step; other GPU processes: none
+round 2 naive: 38.306 ms/step; other GPU processes: none
+round 3 naive: 38.316 ms/step; other GPU processes: none
+round 3 cueq: 6.630 ms/step; other GPU processes: none
+round 4 cueq: 6.611 ms/step; other GPU processes: none
+round 4 naive: 38.460 ms/step; other GPU processes: none
+round 5 naive: 38.531 ms/step; other GPU processes: none
+round 5 cueq: 6.615 ms/step; other GPU processes: none
+median cueq 6.607, naive 38.311, ratio 0.172

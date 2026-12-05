@@ -1,0 +1,14 @@
+single cubic context 0: E 3.217392445, Context() 3.07 s
+single cubic context 1: E 3.217392445, Context() 0.04 s
+single cubic context 2: E 3.217392445, Context() 0.05 s
+single md context 0: E 3.33804369, Context() 0.04 s
+single md context 1: E 3.33804369, Context() 0.05 s
+single md context 2: E 3.33804369, Context() 0.05 s
+loop step 100: E 3.206686974, max|F| 0.177
+loop step 200: E 3.237548351, max|F| 0.1463
+loop step 300: E 3.344322205, max|F| 0.1248
+loop step 400: E 3.342703819, max|F| 0.1362
+loop step 500: E 3.381171227, max|F| 0.13
+loop wall 1.458 ms/step (500 steps incl. 5 state reads)
+jax imported in MD process: False
+saved /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/run/gpu.npz

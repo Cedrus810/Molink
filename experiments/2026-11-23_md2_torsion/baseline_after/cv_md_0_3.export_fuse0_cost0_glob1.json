@@ -1,0 +1,702 @@
+{
+ "abi_version": 12,
+ "explain": {
+  "cse": {
+   "deps": {
+    "cvc0": {
+     "pair": 8,
+     "pair_switch": 8
+    },
+    "cvc1": {
+     "pair": 8,
+     "pair_switch": 8
+    },
+    "cvc2": {
+     "pair": 8,
+     "pair_switch": 8
+    }
+   },
+   "duplicated": true,
+   "kinds": {
+    "pair": {
+     "requested": 24,
+     "unique": 22
+    },
+    "pair_switch": {
+     "requested": 24,
+     "unique": 22
+    }
+   },
+   "shared": {
+    "pair": {
+     "examples": [
+      {
+       "key": [
+        2,
+        41,
+        true
+       ],
+       "requests": 2,
+       "users": [
+        "cvc0",
+        "cvc1"
+       ]
+      },
+      {
+       "key": [
+        4,
+        42,
+        true
+       ],
+       "requests": 2,
+       "users": [
+        "cvc1",
+        "cvc2"
+       ]
+      }
+     ],
+     "keys": 2
+    },
+    "pair_switch": {
+     "examples": [
+      {
+       "key": [
+        2,
+        41,
+        true,
+        0.5,
+        6
+       ],
+       "requests": 2,
+       "users": [
+        "cvc0",
+        "cvc1"
+       ]
+      },
+      {
+       "key": [
+        4,
+        42,
+        true,
+        0.5,
+        6
+       ],
+       "requests": 2,
+       "users": [
+        "cvc1",
+        "cvc2"
+       ]
+      }
+     ],
+     "keys": 2
+    }
+   }
+  },
+  "fusion": null,
+  "kernels_per_region": 18,
+  "launches": 7,
+  "operators": [
+   {
+    "id": "op-0000",
+    "name": "bond",
+    "type": "harmonic_bond"
+   },
+   {
+    "id": "op-0001",
+    "name": "lj",
+    "type": "lj_cutoff"
+   },
+   {
+    "id": "op-0002",
+    "name": "cvc0",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0003",
+    "name": "cvc1",
+    "type": "cv_contact_bias"
+   },
+   {
+    "id": "op-0004",
+    "name": "cvc2",
+    "type": "cv_contact_bias"
+   }
+  ],
+  "skipped_observers": [
+   "rmsd"
+  ]
+ },
+ "force_region_version": 1,
+ "globals": [
+  "k_cvc0",
+  "c0_shared",
+  "k_cvc1",
+  "k_cvc2"
+ ],
+ "launches": [
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    64,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0008",
+   "op": 1,
+   "op_name": "force_zero",
+   "slots": [
+    7,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    1000.0,
+    0.5,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    8,
+    64,
+    0,
+    0
+   ],
+   "label": "op-0000",
+   "op": 2,
+   "op_name": "harmonic_bond",
+   "slots": [
+    8,
+    0,
+    9,
+    7,
+    10,
+    2,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.5,
+    0.3,
+    0.95,
+    0.0
+   ],
+   "ints": [
+    64,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0001",
+   "op": 3,
+   "op_name": "lj_cutoff",
+   "slots": [
+    8,
+    0,
+    11,
+    12,
+    7,
+    13,
+    3,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.5,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "ints": [
+    3,
+    3,
+    64,
+    6
+   ],
+   "label": "op-0002",
+   "op": 5,
+   "op_name": "cv_contact_bias",
+   "slots": [
+    8,
+    0,
+    14,
+    15,
+    7,
+    16,
+    17,
+    4,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.5,
+    2.0,
+    1.0,
+    0.0
+   ],
+   "ints": [
+    3,
+    3,
+    64,
+    6
+   ],
+   "label": "op-0003",
+   "op": 5,
+   "op_name": "cv_contact_bias",
+   "slots": [
+    8,
+    0,
+    18,
+    19,
+    7,
+    20,
+    21,
+    5,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.5,
+    3.0,
+    1.0,
+    0.0
+   ],
+   "ints": [
+    3,
+    3,
+    64,
+    6
+   ],
+   "label": "op-0004",
+   "op": 5,
+   "op_name": "cv_contact_bias",
+   "slots": [
+    8,
+    0,
+    22,
+    23,
+    7,
+    24,
+    25,
+    6,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "dbls": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ints": [
+    5,
+    0,
+    0,
+    0
+   ],
+   "label": "op-0010",
+   "op": 10,
+   "op_name": "energy_reduce",
+   "slots": [
+    26,
+    1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  }
+ ],
+ "n_atoms": 64,
+ "params": [
+  {
+   "default": 1.0,
+   "global": 0,
+   "index": 1,
+   "kind": "launch",
+   "launch": 3,
+   "param": "cvc0.k"
+  },
+  {
+   "default": 1.0,
+   "global": 1,
+   "index": 2,
+   "kind": "launch",
+   "launch": 3,
+   "param": "cvc0.c0"
+  },
+  {
+   "default": 2.0,
+   "global": 2,
+   "index": 1,
+   "kind": "launch",
+   "launch": 4,
+   "param": "cvc1.k"
+  },
+  {
+   "default": 1.0,
+   "global": 1,
+   "index": 2,
+   "kind": "launch",
+   "launch": 4,
+   "param": "cvc1.c0"
+  },
+  {
+   "default": 3.0,
+   "global": 3,
+   "index": 1,
+   "kind": "launch",
+   "launch": 5,
+   "param": "cvc2.k"
+  },
+  {
+   "default": 1.0,
+   "global": 1,
+   "index": 2,
+   "kind": "launch",
+   "launch": 5,
+   "param": "cvc2.c0"
+  }
+ ],
+ "pbc": true,
+ "roles": {
+  "box": 0,
+  "energy": 26,
+  "forces": 7,
+  "positions": 8
+ },
+ "slots": [
+  {
+   "key": "static:box",
+   "nbytes": 24,
+   "role": "box"
+  },
+  {
+   "key": "static:energy_partials",
+   "nbytes": 40,
+   "role": "scratch"
+  },
+  {
+   "key": "energy_partial_op0@t+1",
+   "nbytes": 8,
+   "offset": 0,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "energy_partial_op1@t+1",
+   "nbytes": 8,
+   "offset": 8,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "energy_partial_op2@t+1",
+   "nbytes": 8,
+   "offset": 16,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "energy_partial_op3@t+1",
+   "nbytes": 8,
+   "offset": 24,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "energy_partial_op4@t+1",
+   "nbytes": 8,
+   "offset": 32,
+   "parent": 1,
+   "role": "view"
+  },
+  {
+   "key": "forces@t",
+   "nbytes": 1536,
+   "role": "forces"
+  },
+  {
+   "key": "positions@t",
+   "nbytes": 1536,
+   "role": "positions"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "dtype": "int32",
+   "key": "static:bonds",
+   "nbytes": 64,
+   "role": "static"
+  },
+  {
+   "key": "scratch:bond",
+   "nbytes": 64,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "dtype": "int32",
+   "key": "static:excl_ptr",
+   "nbytes": 260,
+   "role": "static"
+  },
+  {
+   "data": [
+    1,
+    0,
+    3,
+    2,
+    5,
+    4,
+    7,
+    6,
+    9,
+    8,
+    11,
+    10,
+    13,
+    12,
+    15,
+    14
+   ],
+   "dtype": "int32",
+   "key": "static:excl_idx",
+   "nbytes": 64,
+   "role": "static"
+  },
+  {
+   "key": "scratch:lj",
+   "nbytes": 512,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    0,
+    1,
+    2
+   ],
+   "dtype": "int32",
+   "key": "static:cvc0.ga",
+   "nbytes": 12,
+   "role": "static"
+  },
+  {
+   "data": [
+    40,
+    41,
+    1
+   ],
+   "dtype": "int32",
+   "key": "static:cvc0.gb",
+   "nbytes": 12,
+   "role": "static"
+  },
+  {
+   "key": "scratch:cvc0",
+   "nbytes": 72,
+   "role": "scratch"
+  },
+  {
+   "key": "cv_value.cvc0@t+1",
+   "nbytes": 8,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    2,
+    3,
+    4
+   ],
+   "dtype": "int32",
+   "key": "static:cvc1.ga",
+   "nbytes": 12,
+   "role": "static"
+  },
+  {
+   "data": [
+    41,
+    42,
+    3
+   ],
+   "dtype": "int32",
+   "key": "static:cvc1.gb",
+   "nbytes": 12,
+   "role": "static"
+  },
+  {
+   "key": "scratch:cvc1",
+   "nbytes": 72,
+   "role": "scratch"
+  },
+  {
+   "key": "cv_value.cvc1@t+1",
+   "nbytes": 8,
+   "role": "scratch"
+  },
+  {
+   "data": [
+    4,
+    5,
+    6
+   ],
+   "dtype": "int32",
+   "key": "static:cvc2.ga",
+   "nbytes": 12,
+   "role": "static"
+  },
+  {
+   "data": [
+    42,
+    43,
+    5
+   ],
+   "dtype": "int32",
+   "key": "static:cvc2.gb",
+   "nbytes": 12,
+   "role": "static"
+  },
+  {
+   "key": "scratch:cvc2",
+   "nbytes": 72,
+   "role": "scratch"
+  },
+  {
+   "key": "cv_value.cvc2@t+1",
+   "nbytes": 8,
+   "role": "scratch"
+  },
+  {
+   "key": "energy_total@t+1",
+   "nbytes": 8,
+   "role": "energy"
+  }
+ ]
+}

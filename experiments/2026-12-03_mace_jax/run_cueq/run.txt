@@ -1,0 +1,5 @@
+2026-12-03T23:55:35+09:00
+kasuga01
+NVIDIA GeForce RTX 2080 Ti, 580.196.07, 0 %, 4 MiB
+jaxc: 25 s
+gpu: 37 s

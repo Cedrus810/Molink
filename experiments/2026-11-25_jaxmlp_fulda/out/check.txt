@@ -1,0 +1,7 @@
+  cubic full: E -20469397.458658; noise dE 0.000294 dF 0.00586; vs CPU f32 ref max|dE| 0.00146 max|dF| 0.0569 (max|F| 1.49e+04)
+  cubic c2: E -20469397.457835; noise dE 0.000851 dF 0.0107; vs CPU f32 ref max|dE| 0.00199 max|dF| 0.0569 (max|F| 1.49e+04)
+  [PASS] cubic: compact vs full max|dE| 0.000823 max|dF| 0.00977 (2x noise: 0.0017 / 0.0215)
+  md full: E -20471236.816004; noise dE 0.000438 dF 0.00235; vs CPU f32 ref max|dE| 0.000705 max|dF| 0.0538 (max|F| 4881)
+  md c2: E -20471236.816141; noise dE 0.000484 dF 0.00244; vs CPU f32 ref max|dE| 0.000952 max|dF| 0.054 (max|F| 4881)
+  [PASS] md: compact vs full max|dE| 0.000686 max|dF| 0.00244 (2x noise: 0.000968 / 0.00488)
+failures: 0

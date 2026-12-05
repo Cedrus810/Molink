@@ -1,0 +1,190 @@
+class mace.modules.models.ScaleShiftMACE
+dtype torch.float64
+r_max 6.0
+num_interactions 2
+atomic_numbers [1, 6, 7, 8, 9, 15, 16, 17, 35, 53]
+avg_num_neighbors None
+num_elements None
+child node_embedding: LinearNodeEmbeddingBlock
+child radial_embedding: RadialEmbeddingBlock
+child spherical_harmonics: SphericalHarmonics
+child atomic_energies_fn: AtomicEnergiesBlock
+child interactions: ModuleList
+child products: ModuleList
+child readouts: ModuleList
+child scale_shift: ScaleShiftBlock
+ScaleShiftMACE(
+  (node_embedding): LinearNodeEmbeddingBlock(
+    (linear): Linear(10x0e -> 128x0e | 1280 weights)
+  )
+  (radial_embedding): RadialEmbeddingBlock(
+    (bessel_fn): BesselBasis(r_max=6.0, num_basis=8, trainable=False)
+    (cutoff_fn): PolynomialCutoff(p=5.0, r_max=6.0)
+  )
+  (spherical_harmonics): SphericalHarmonics()
+  (atomic_energies_fn): AtomicEnergiesBlock(energies=[[-13.5720, -1030.5672, -1486.3750, -2043.9337, -2715.3185, -9287.4071, -10834.4845, -12522.6493, -70045.2839, -8102.5246]])
+  (interactions): ModuleList(
+    (0): RealAgnosticInteractionBlock(
+      (linear_up): Linear(128x0e -> 128x0e | 16384 weights)
+      (conv_tp): TensorProduct(128x0e x 1x0e+1x1o+1x2e+1x3o -> 128x0e+128x1o+128x2e+128x3o | 512 paths | 512 weights)
+      (conv_tp_weights): FullyConnectedNet[8, 64, 64, 64, 512]
+      (linear): Linear(128x0e+128x1o+128x2e+128x3o -> 128x0e+128x1o+128x2e+128x3o | 65536 weights)
+      (skip_tp): FullyConnectedTensorProduct(128x0e+128x1o+128x2e+128x3o x 10x0e -> 128x0e+128x1o+128x2e+128x3o | 655360 paths | 655360 weights)
+      (reshape): reshape_irreps()
+    )
+    (1): RealAgnosticResidualInteractionBlock(
+      (linear_up): Linear(128x0e+128x1o -> 128x0e+128x1o | 32768 weights)
+      (conv_tp): TensorProduct(128x0e+128x1o x 1x0e+1x1o+1x2e+1x3o -> 256x0e+384x1o+384x2e+256x3o | 1280 paths | 1280 weights)
+      (conv_tp_weights): FullyConnectedNet[8, 64, 64, 64, 1280]
+      (linear): Linear(256x0e+384x1o+384x2e+256x3o -> 128x0e+128x1o+128x2e+128x3o | 163840 weights)
+      (skip_tp): FullyConnectedTensorProduct(128x0e+128x1o x 10x0e -> 128x0e | 163840 paths | 163840 weights)
+      (reshape): reshape_irreps()
+    )
+  )
+  (products): ModuleList(
+    (0): EquivariantProductBasisBlock(
+      (symmetric_contractions): SymmetricContraction(
+        (contractions): ModuleList(
+          (0): Contraction(
+            (contractions_weighting): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (contractions_features): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (weights): ParameterList(
+                (0): Parameter containing: [torch.float64 of size 10x4x128]
+                (1): Parameter containing: [torch.float64 of size 10x1x128]
+            )
+            (graph_opt_main): GraphModule()
+          )
+          (1): Contraction(
+            (contractions_weighting): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (contractions_features): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (weights): ParameterList(
+                (0): Parameter containing: [torch.float64 of size 10x6x128]
+                (1): Parameter containing: [torch.float64 of size 10x1x128]
+            )
+            (graph_opt_main): GraphModule()
+          )
+        )
+      )
+      (linear): Linear(128x0e+128x1o -> 128x0e+128x1o | 32768 weights)
+    )
+    (1): EquivariantProductBasisBlock(
+      (symmetric_contractions): SymmetricContraction(
+        (contractions): ModuleList(
+          (0): Contraction(
+            (contractions_weighting): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (contractions_features): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (weights): ParameterList(
+                (0): Parameter containing: [torch.float64 of size 10x4x128]
+                (1): Parameter containing: [torch.float64 of size 10x1x128]
+            )
+            (graph_opt_main): GraphModule()
+          )
+        )
+      )
+      (linear): Linear(128x0e -> 128x0e | 16384 weights)
+    )
+  )
+  (readouts): ModuleList(
+    (0): LinearReadoutBlock(
+      (linear): Linear(128x0e+128x1o -> 1x0e | 128 weights)
+    )
+    (1): NonLinearReadoutBlock(
+      (linear_1): Linear(128x0e -> 16x0e | 2048 weights)
+      (non_linearity): Activation [x] (16x0e -> 16x0e)
+      (linear_2): Linear(16x0e -> 1x0e | 16 weights)
+    )
+  )
+  (scale_shift): ScaleShiftBlock(scale=1.0818, shift=0.0000)
+)
+== state_dict
+atomic_numbers (10,) torch.int64
+r_max () torch.float64
+num_interactions () torch.int64
+node_embedding.linear.weight (1280,) torch.float64
+node_embedding.linear.bias (0,) torch.float64
+node_embedding.linear.output_mask (128,) torch.float64
+radial_embedding.bessel_fn.bessel_weights (8,) torch.float64
+radial_embedding.bessel_fn.r_max () torch.float64
+radial_embedding.bessel_fn.prefactor () torch.float64
+radial_embedding.cutoff_fn.p () torch.float64
+radial_embedding.cutoff_fn.r_max () torch.float64
+atomic_energies_fn.atomic_energies (10,) torch.float64
+interactions.0.linear_up.weight (16384,) torch.float64
+interactions.0.linear_up.bias (0,) torch.float64
+interactions.0.linear_up.output_mask (128,) torch.float64
+interactions.0.conv_tp.weight (0,) torch.float64
+interactions.0.conv_tp.output_mask (2048,) torch.float64
+interactions.0.conv_tp_weights.layer0.weight (8, 64) torch.float64
+interactions.0.conv_tp_weights.layer1.weight (64, 64) torch.float64
+interactions.0.conv_tp_weights.layer2.weight (64, 64) torch.float64
+interactions.0.conv_tp_weights.layer3.weight (64, 512) torch.float64
+interactions.0.linear.weight (65536,) torch.float64
+interactions.0.linear.bias (0,) torch.float64
+interactions.0.linear.output_mask (2048,) torch.float64
+interactions.0.skip_tp.weight (655360,) torch.float64
+interactions.0.skip_tp.output_mask (2048,) torch.float64
+interactions.1.linear_up.weight (32768,) torch.float64
+interactions.1.linear_up.bias (0,) torch.float64
+interactions.1.linear_up.output_mask (512,) torch.float64
+interactions.1.conv_tp.weight (0,) torch.float64
+interactions.1.conv_tp.output_mask (5120,) torch.float64
+interactions.1.conv_tp._compiled_main_left_right._w3j_1_2_1 (3, 5, 3) torch.float64
+interactions.1.conv_tp._compiled_main_left_right._w3j_1_1_2 (3, 3, 5) torch.float64
+interactions.1.conv_tp._compiled_main_left_right._w3j_1_3_2 (3, 7, 5) torch.float64
+interactions.1.conv_tp._compiled_main_left_right._w3j_1_2_3 (3, 5, 7) torch.float64
+interactions.1.conv_tp_weights.layer0.weight (8, 64) torch.float64
+interactions.1.conv_tp_weights.layer1.weight (64, 64) torch.float64
+interactions.1.conv_tp_weights.layer2.weight (64, 64) torch.float64
+interactions.1.conv_tp_weights.layer3.weight (64, 1280) torch.float64
+interactions.1.linear.weight (163840,) torch.float64
+interactions.1.linear.bias (0,) torch.float64
+interactions.1.linear.output_mask (2048,) torch.float64
+interactions.1.skip_tp.weight (163840,) torch.float64
+interactions.1.skip_tp.output_mask (128,) torch.float64
+products.0.symmetric_contractions.contractions.0.weights_max (10, 23, 128) torch.float64
+products.0.symmetric_contractions.contractions.0.U_matrix_1 (16, 1) torch.float64
+products.0.symmetric_contractions.contractions.0.U_matrix_2 (16, 16, 4) torch.float64
+products.0.symmetric_contractions.contractions.0.U_matrix_3 (16, 16, 16, 23) torch.float64
+products.0.symmetric_contractions.contractions.0.weights.0 (10, 4, 128) torch.float64
+products.0.symmetric_contractions.contractions.0.weights.1 (10, 1, 128) torch.float64
+products.0.symmetric_contractions.contractions.1.weights_max (10, 51, 128) torch.float64
+products.0.symmetric_contractions.contractions.1.U_matrix_1 (3, 16, 1) torch.float64
+products.0.symmetric_contractions.contractions.1.U_matrix_2 (3, 16, 16, 6) torch.float64
+products.0.symmetric_contractions.contractions.1.U_matrix_3 (3, 16, 16, 16, 51) torch.float64
+products.0.symmetric_contractions.contractions.1.weights.0 (10, 6, 128) torch.float64
+products.0.symmetric_contractions.contractions.1.weights.1 (10, 1, 128) torch.float64
+products.0.linear.weight (32768,) torch.float64
+products.0.linear.bias (0,) torch.float64
+products.0.linear.output_mask (512,) torch.float64
+products.1.symmetric_contractions.contractions.0.weights_max (10, 23, 128) torch.float64
+products.1.symmetric_contractions.contractions.0.U_matrix_1 (16, 1) torch.float64
+products.1.symmetric_contractions.contractions.0.U_matrix_2 (16, 16, 4) torch.float64
+products.1.symmetric_contractions.contractions.0.U_matrix_3 (16, 16, 16, 23) torch.float64
+products.1.symmetric_contractions.contractions.0.weights.0 (10, 4, 128) torch.float64
+products.1.symmetric_contractions.contractions.0.weights.1 (10, 1, 128) torch.float64
+products.1.linear.weight (16384,) torch.float64
+products.1.linear.bias (0,) torch.float64
+products.1.linear.output_mask (128,) torch.float64
+readouts.0.linear.weight (128,) torch.float64
+readouts.0.linear.bias (0,) torch.float64
+readouts.0.linear.output_mask (1,) torch.float64
+readouts.1.linear_1.weight (2048,) torch.float64
+readouts.1.linear_1.bias (0,) torch.float64
+readouts.1.linear_1.output_mask (16,) torch.float64
+readouts.1.linear_2.weight (16,) torch.float64
+readouts.1.linear_2.bias (0,) torch.float64
+readouts.1.linear_2.output_mask (1,) torch.float64
+scale_shift.scale () torch.float64
+scale_shift.shift () torch.float64

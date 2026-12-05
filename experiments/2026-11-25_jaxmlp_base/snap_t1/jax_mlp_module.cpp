@@ -1,0 +1,431 @@
+// 通用 JAX MLP 模块(abi.module;docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md 任务 1)。
+// 由 sdk/examples/jax_dpa4/jax_dpa4_module.cpp 复制(那份没有 DPA4 专有逻辑),加上:基本形式(不要邻居表)、全局参数、
+// meta 的 signature / arch 核对、没开 primary-context shim 时的提示。meta 由 molink.jaxmlp.export 产出。
+//
+// 实例配置: {"plugin": "<xla_cuda_plugin.so>", "executable": "<model.pjrt>", "meta": "<meta.json>"}
+// meta.form = "edges":   MOLINKForce 侧 addNeighborList(<name>, 全部原子, [], d_max >= meta.rcut_nm),只能有这一张表;
+//                        System 需要一个带 cutoff 的 NonbondedForce(OpenMM 才建邻居表;参数可全为 0)。
+// meta.form = "positions": 不要邻居表。
+// meta.globals 非空:MOLINKForce 按同样的名字、顺序 addGlobalParameter(create 时核对)。
+// 缓冲区: positions / forces / energy(标准);按边另要 neighbor_pairs / neighbor_counts;周期时 box(host);
+//         有全局参数时 globals(host double[G])。
+//
+// 每次 enqueue(全部排在 runtime 给的 stream 上,不同步 host):
+//   1. 若上次读回的溢出标记已置位 -> 报错(候选对数超过 C,或截断内对数超过 C2;需按更大容量重新导出)。
+//      用户 2026-11-19 同意这道检查(防边被悄悄丢掉、力算错;误拦代价 = 重新导出再重跑)。标记读回滞后 1–2 步。
+//   2. 按边:neighbor_pairs 前 min(绑定容量, C) 对 -> 模块的 pairs 缓冲;(起点, 对数) + 绑定容量 -> counts 缓冲。
+//      周期时 box(host f64[9])-> 模块的 box 缓冲;有全局参数时 globals(host f64[G])-> 模块的 globals 缓冲。
+//   3. event -> PJRT 外部就绪 stream -> positions 的 view;其余输入 view;forces / energy / flag 三个输出 donate 到宿主 / 模块缓冲。
+//   4. 输出就绪 -> relay stream -> event -> runtime 的 stream;flag 异步拷回 pinned host。
+#include <cuda.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+#include <string>
+#include <vector>
+
+#include "molink/abi.h"
+#include "pjrt_util.h"
+
+namespace {
+
+thread_local std::string g_create_error;
+
+const char* kTail = "forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2";
+
+// 与 molink/jaxmlp/export.py 的 signature() 同一个字符串
+std::string expected_signature(bool edges, bool globals) {
+    std::string s = edges ? "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], " : "pos f32[N,3], box f64[3,3], ";
+    if (globals) s += "globals f64[G], ";
+    return s + kTail;
+}
+
+std::string slurp(const std::string& p) {
+    std::ifstream f(p, std::ios::binary);
+    if (!f) throw std::runtime_error("cannot read " + p);
+    return std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+}
+
+bool has_key(const std::string& json, const std::string& key, size_t from = 0) {
+    return json.find("\"" + key + "\"", from) != std::string::npos;
+}
+
+size_t key_pos(const std::string& json, const std::string& key, size_t from = 0) {
+    const size_t p = json.find("\"" + key + "\"", from);
+    if (p == std::string::npos) throw std::runtime_error("JSON has no \"" + key + "\"");
+    return json.find(':', p) + 1;
+}
+
+size_t skip_ws(const std::string& json, size_t p) {
+    while (p < json.size() && (json[p] == ' ' || json[p] == '\n' || json[p] == '\t' || json[p] == '\r')) p++;
+    return p;
+}
+
+std::string str_value(const std::string& json, const std::string& key, size_t from = 0) {
+    size_t p = json.find('"', key_pos(json, key, from));
+    const size_t e = json.find('"', p + 1);
+    return json.substr(p + 1, e - p - 1);
+}
+
+bool is_null(const std::string& json, const std::string& key, size_t from = 0) {
+    return json.compare(skip_ws(json, key_pos(json, key, from)), 4, "null") == 0;
+}
+
+double num_value(const std::string& json, const std::string& key, size_t from = 0) {
+    return std::strtod(json.c_str() + key_pos(json, key, from), nullptr);
+}
+
+bool bool_value(const std::string& json, const std::string& key, size_t from = 0) {
+    return json.compare(skip_ws(json, key_pos(json, key, from)), 4, "true") == 0;
+}
+
+// "key": ["a", "b"] -> {a, b}(名字里不含引号与转义,够用于参数名)
+std::vector<std::string> string_list(const std::string& json, const std::string& key, size_t from = 0) {
+    const size_t lb = json.find('[', key_pos(json, key, from)), rb = json.find(']', lb);
+    std::vector<std::string> out;
+    for (size_t p = json.find('"', lb); p != std::string::npos && p < rb; p = json.find('"', p + 1)) {
+        const size_t e = json.find('"', p + 1);
+        out.push_back(json.substr(p + 1, e - p - 1));
+        p = e;
+    }
+    return out;
+}
+
+std::string join(const std::vector<std::string>& v) {
+    std::string s;
+    for (const std::string& x : v) s += (s.empty() ? "" : ", ") + x;
+    return "[" + s + "]";
+}
+
+bool debug_counts() {
+    static bool v = std::getenv("MOLINK_JAX_MLP_COUNTS") != nullptr;
+    return v;
+}
+
+bool verbose() {
+    static bool v = std::getenv("MOLINK_JAX_PROBE_VERBOSE") != nullptr;
+    return v;
+}
+
+struct CtxGuard {
+    CUcontext saved = nullptr;
+    CtxGuard() { cuCtxGetCurrent(&saved); }
+    ~CtxGuard() { cuCtxSetCurrent(saved); }
+};
+
+void cu(CUresult r, const char* what) {
+    if (r != CUDA_SUCCESS) {
+        const char* s = nullptr;
+        cuGetErrorString(r, &s);
+        throw std::runtime_error(std::string(what) + ": " + (s ? s : "?"));
+    }
+}
+
+}  // namespace
+
+struct molink_module {
+    pjrtu::Api A;
+    PJRT_Client* client = nullptr;
+    PJRT_Device* dev = nullptr;
+    PJRT_LoadedExecutable* exe = nullptr;
+    bool edges = true;
+    int n_atoms = 0, cap = 0, pair_cap = 0, n_glob = 0;
+    bool periodic = false;
+    CUcontext create_ctx = nullptr, primary = nullptr;
+    CUdevice cudev = 0;
+    CUstream ext = nullptr;
+    // 模块自己的设备缓冲(create 时在宿主 context 里分配)
+    CUdeviceptr d_pairs = 0, d_counts = 0, d_box = 0, d_flag = 0, d_glob = 0;
+    int32_t* h_flag = nullptr;  // pinned
+    CUevent ev = nullptr, ev_out = nullptr;
+    CUstream relay = nullptr;
+    // 本次绑定
+    void* pos = nullptr;
+    void* forces = nullptr;
+    void* energy = nullptr;
+    void* nb_pairs = nullptr;
+    void* nb_counts = nullptr;
+    const double* box = nullptr;
+    const double* globals = nullptr;
+    int bind_cap = 0;
+    long enqueues = 0;
+    int max_count = -1;  // 只在 MOLINK_JAX_MLP_COUNTS 时记录(每步同步读回,测容量用)
+    std::string last_error;
+};
+
+extern "C" {
+
+const char* molink_module_create_error(void) { return g_create_error.empty() ? nullptr : g_create_error.c_str(); }
+
+molink_status molink_module_create(const molink_manifest_desc* desc, molink_module** out) {
+    g_create_error.clear();
+    if (!desc || !out || desc->abi_version != MOLINK_ABI_VERSION) {
+        g_create_error = "bad descriptor or ABI version";
+        return MOLINK_ERR_INVALID_ARG;
+    }
+    CtxGuard guard;
+    auto* m = new molink_module();
+    try {
+        const std::string json(desc->manifest_json, desc->manifest_len);
+        const size_t pc = json.find("\"config\"");
+        if (pc == std::string::npos) throw std::runtime_error("create JSON has no \"config\"");
+        const std::string plugin = str_value(json, "plugin", pc);
+        const std::string exe_path = str_value(json, "executable", pc);
+        const std::string meta = slurp(str_value(json, "meta", pc));
+        if (!has_key(meta, "format") || str_value(meta, "format") != "molink.jaxmlp/1")
+            throw std::runtime_error("meta.json is not from molink.jaxmlp.export (format molink.jaxmlp/1); re-export");
+        const std::string form = str_value(meta, "form");
+        if (form != "edges" && form != "positions") throw std::runtime_error("meta form must be edges or positions");
+        m->edges = form == "edges";
+        const std::vector<std::string> gmeta = string_list(meta, "globals");
+        m->n_glob = (int) gmeta.size();
+        const std::string sig = str_value(meta, "signature");
+        if (sig != expected_signature(m->edges, m->n_glob > 0))
+            throw std::runtime_error("executable exported with a different signature (" + sig +
+                                     "); re-export with molink.jaxmlp.export");
+        m->n_atoms = (int) num_value(meta, "n_atoms");
+        m->periodic = bool_value(meta, "periodic");
+        if ((int) num_value(json, "n_atoms") != m->n_atoms)
+            throw std::runtime_error("executable exported for " + std::to_string(m->n_atoms) + " atoms, System has " +
+                                     std::to_string((long) num_value(json, "n_atoms")) + " (re-export)");
+        if (bool_value(json, "periodic") != m->periodic)
+            throw std::runtime_error(std::string("executable exported as ") + (m->periodic ? "periodic" : "non-periodic") +
+                                     ", System differs (re-export)");
+        // 全局参数:create JSON 的 globals(本模块 addGlobalParameter 的名字、顺序)必须与 meta 相同
+        const std::vector<std::string> gforce = string_list(json, "globals");
+        if (gforce != gmeta)
+            throw std::runtime_error("global parameters " + join(gforce) + " on the MOLINKForce module differ from the export " +
+                                     join(gmeta) + " (same names, same order)");
+        double rcut = 0, dmax = 0;
+        if (m->edges) {
+            m->cap = (int) num_value(meta, "capacity");
+            m->pair_cap = has_key(meta, "pair_capacity") ? (int) num_value(meta, "pair_capacity") : m->cap;
+            rcut = num_value(meta, "rcut_nm");
+            // 恰好一张邻居表,d_max >= rcut
+            const size_t pl = json.find("\"neighbor_lists\"");
+            if (pl == std::string::npos) throw std::runtime_error("MOLINKForce needs addNeighborList(...) for an edges model");
+            const size_t lb = json.find('[', pl), rb = json.find(']', lb);
+            const std::string lists = json.substr(lb, rb - lb + 1);
+            if (std::count(lists.begin(), lists.end(), '{') != 1) throw std::runtime_error("exactly one neighbor list expected");
+            dmax = num_value(lists, "d_max");
+            if (dmax + 1e-12 < rcut)
+                throw std::runtime_error("neighbor list d_max " + std::to_string(dmax) + " nm < model cutoff " +
+                                         std::to_string(rcut) + " nm");
+        }
+
+        cu(cuCtxGetCurrent(&m->create_ctx), "cuCtxGetCurrent");
+        if (!m->create_ctx) throw std::runtime_error("no current CUDA context at create");
+        cu(cuCtxGetDevice(&m->cudev), "cuCtxGetDevice");
+        // .pjrt 与 GPU 架构绑定:meta 记了架构(jaxc 编完后补写)就和本卡比
+        if (!is_null(meta, "arch")) {
+            int maj = 0, min = 0;
+            cu(cuDeviceGetAttribute(&maj, CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR, m->cudev), "compute capability");
+            cu(cuDeviceGetAttribute(&min, CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR, m->cudev), "compute capability");
+            const std::string here = "sm_" + std::to_string(maj) + std::to_string(min), arch = str_value(meta, "arch");
+            if (arch != here)
+                throw std::runtime_error("executable compiled for " + arch + ", this GPU is " + here +
+                                         " (recompile with jaxc on this GPU)");
+        }
+        cu(cuDevicePrimaryCtxRetain(&m->primary, m->cudev), "cuDevicePrimaryCtxRetain");
+        if (m->edges) {
+            cu(cuMemAlloc(&m->d_pairs, (size_t) m->cap * 8), "cuMemAlloc pairs");
+            cu(cuMemsetD32(m->d_pairs, 0, (size_t) m->cap * 2), "memset pairs");
+            cu(cuMemAlloc(&m->d_counts, 12), "cuMemAlloc counts");
+            cu(cuMemsetD32(m->d_counts, 0, 3), "memset counts");
+        }
+        cu(cuMemAlloc(&m->d_box, 72), "cuMemAlloc box");
+        const double eye[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+        cu(cuMemcpyHtoD(m->d_box, eye, 72), "box init");
+        if (m->n_glob > 0) cu(cuMemAlloc(&m->d_glob, (size_t) m->n_glob * 8), "cuMemAlloc globals");
+        cu(cuMemAlloc(&m->d_flag, 4), "cuMemAlloc flag");
+        cu(cuMemsetD32(m->d_flag, 0, 1), "memset flag");
+        cu(cuMemAllocHost((void**) &m->h_flag, 4), "cuMemAllocHost");
+        *m->h_flag = 0;
+
+        m->A = pjrtu::load(plugin);
+        const PJRT_Api* api = m->A.api;
+        m->client = pjrtu::client_create(api);
+        m->dev = pjrtu::device_for_ordinal(api, m->client, (int) m->cudev);
+        const std::string blob = slurp(exe_path);
+        PJRT_Executable_DeserializeAndLoad_Args d{};
+        d.struct_size = PJRT_Executable_DeserializeAndLoad_Args_STRUCT_SIZE;
+        d.client = m->client;
+        d.serialized_executable = blob.data();
+        d.serialized_executable_size = blob.size();
+        pjrtu::ok(api, api->PJRT_Executable_DeserializeAndLoad(&d), "PJRT_Executable_DeserializeAndLoad");
+        m->exe = d.loaded_executable;
+        PJRT_Get_Stream_For_External_Ready_Events_Args s{};
+        s.struct_size = PJRT_Get_Stream_For_External_Ready_Events_Args_STRUCT_SIZE;
+        s.device = m->dev;
+        pjrtu::ok(api, m->A.stream->get_stream(&s), "get_stream");
+        m->ext = reinterpret_cast<CUstream>(s.stream);
+        cuCtxSetCurrent(guard.saved);
+        cu(cuEventCreate(&m->ev, CU_EVENT_DISABLE_TIMING), "cuEventCreate");
+        cu(cuEventCreate(&m->ev_out, CU_EVENT_DISABLE_TIMING), "cuEventCreate");
+        cu(cuStreamCreate(&m->relay, CU_STREAM_NON_BLOCKING), "cuStreamCreate");
+        // 只提示、不拦(用户 2026-11-19:生产用 shim;没开时结果对但每步多一次 context 切换,实测 4.3–4.5 ms/步)
+        if (m->create_ctx != m->primary)
+            std::fprintf(stderr, "[jax_mlp] primary-context shim not active: results are correct but each step pays a "
+                                 "context switch (~4 ms measured); LD_PRELOAD libprimary_ctx_shim.so\n");
+        if (verbose())
+            std::fprintf(stderr, "[jax_mlp] create: %s, host ctx %s primary; N %d capacity %d periodic %d globals %d rcut %.3f d_max %.3f\n",
+                         form.c_str(), m->create_ctx == m->primary ? "==" : "!=", m->n_atoms, m->cap, (int) m->periodic,
+                         m->n_glob, rcut, dmax);
+    } catch (const std::exception& e) {
+        g_create_error = e.what();
+        delete m;
+        return MOLINK_ERR_INVALID_ARG;
+    }
+    *out = m;
+    return MOLINK_OK;
+}
+
+molink_status molink_module_destroy(molink_module* m) {
+    if (!m) return MOLINK_OK;
+    CtxGuard guard;
+    if (m->A.api) {
+        const PJRT_Api* api = m->A.api;
+        if (m->exe) {
+            PJRT_LoadedExecutable_Destroy_Args a{};
+            a.struct_size = PJRT_LoadedExecutable_Destroy_Args_STRUCT_SIZE;
+            a.executable = m->exe;
+            PJRT_Error* e = api->PJRT_LoadedExecutable_Destroy(&a);
+            if (e) pjrtu::take_error(api, e);
+        }
+        if (m->client) {
+            PJRT_Client_Destroy_Args a{};
+            a.struct_size = PJRT_Client_Destroy_Args_STRUCT_SIZE;
+            a.client = m->client;
+            PJRT_Error* e = api->PJRT_Client_Destroy(&a);
+            if (e) pjrtu::take_error(api, e);
+        }
+    }
+    cuCtxSetCurrent(m->create_ctx);
+    if (m->relay) cuStreamSynchronize(m->relay);
+    if (m->ev) cuEventDestroy(m->ev);
+    if (m->ev_out) cuEventDestroy(m->ev_out);
+    if (m->relay) cuStreamDestroy(m->relay);
+    for (CUdeviceptr p : {m->d_pairs, m->d_counts, m->d_box, m->d_flag, m->d_glob})
+        if (p) cuMemFree(p);
+    if (m->h_flag) cuMemFreeHost(m->h_flag);
+    if (m->primary) cuDevicePrimaryCtxRelease(m->cudev);
+    if (verbose())
+        std::fprintf(stderr, "[jax_mlp] destroy after %ld enqueues; max neighbor pairs seen %d (capacity %d)\n", m->enqueues,
+                     m->max_count, m->cap);
+    delete m;
+    return MOLINK_OK;
+}
+
+const char* molink_module_describe(const molink_module*) {
+    return "{\"name\": \"jax_mlp\", \"kind\": \"force_provider\", \"buffers\": [\"positions\", \"forces\", \"energy\", "
+           "\"neighbor_pairs\", \"neighbor_counts\", \"box\", \"globals\"]}";
+}
+
+molink_status molink_module_select_variant(molink_module* m, const char* v) {
+    return (m && v && !std::strcmp(v, "native_cuda")) ? MOLINK_OK : MOLINK_ERR_UNSUPPORTED;
+}
+
+molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_map* map) {
+    if (!m || !map) return MOLINK_ERR_INVALID_ARG;
+    m->pos = m->forces = m->energy = m->nb_pairs = m->nb_counts = nullptr;
+    m->box = m->globals = nullptr;
+    const size_t fb = (size_t) m->n_atoms * 3 * sizeof(float);
+    for (size_t i = 0; i < map->n_slots; i++) {
+        const molink_buffer_slot& s = map->slots[i];
+        if (!s.name) continue;
+        const bool dev = s.location == MOLINK_LOC_DEVICE;
+        if (dev && !std::strcmp(s.name, "positions") && s.nbytes == fb) m->pos = s.ptr;
+        else if (dev && !std::strcmp(s.name, "forces") && s.nbytes == fb) m->forces = s.ptr;
+        else if (dev && !std::strcmp(s.name, "energy") && s.nbytes == sizeof(double)) m->energy = s.ptr;
+        else if (dev && !std::strcmp(s.name, "neighbor_pairs")) {
+            m->nb_pairs = s.ptr;
+            m->bind_cap = (int) (s.nbytes / 8);
+        } else if (dev && !std::strcmp(s.name, "neighbor_counts") && s.nbytes >= 8) m->nb_counts = s.ptr;
+        else if (!dev && !std::strcmp(s.name, "box") && s.nbytes == 72) m->box = static_cast<const double*>(s.ptr);
+        else if (!dev && !std::strcmp(s.name, "globals") && s.nbytes == (size_t) m->n_glob * sizeof(double))
+            m->globals = static_cast<const double*>(s.ptr);
+    }
+    if (!m->pos || !m->forces || !m->energy || (m->edges && (!m->nb_pairs || !m->nb_counts)) || (m->periodic && !m->box) ||
+        (m->n_glob > 0 && !m->globals)) {
+        m->last_error = "need positions/forces/energy, neighbor_pairs/neighbor_counts (edges), box (periodic), globals (G > 0)";
+        return MOLINK_ERR_INVALID_ARG;
+    }
+    return MOLINK_OK;
+}
+
+molink_status molink_module_enqueue(molink_module* m, molink_stream stream, const molink_event*, size_t, molink_event*) {
+    if (!m || !m->pos) return MOLINK_ERR_INVALID_ARG;
+    CtxGuard guard;  // runtime 的 context
+    const PJRT_Api* api = m->A.api;
+    CUstream s = reinterpret_cast<CUstream>(stream);
+    std::vector<PJRT_Buffer*> v;
+    PJRT_Buffer* out[3] = {nullptr, nullptr, nullptr};
+    try {
+        if (*m->h_flag != 0)
+            throw std::runtime_error("neighbor pairs exceeded the exported capacity (candidate pairs " + std::to_string(m->cap) +
+                                     " or pairs within the cutoff " + std::to_string(m->pair_cap) +
+                                     "); the last 1-2 steps used truncated edges; re-export with larger --capacity / "
+                                     "--pair-capacity");
+        if (m->edges) {
+            const size_t ncopy = (size_t) std::min(m->bind_cap, m->cap);
+            cu(cuMemcpyDtoDAsync(m->d_pairs, (CUdeviceptr) m->nb_pairs, ncopy * 8, s), "copy pairs");
+            cu(cuMemcpyDtoDAsync(m->d_counts, (CUdeviceptr) m->nb_counts, 8, s), "copy counts");
+            cu(cuMemsetD32Async(m->d_counts + 8, (unsigned) m->bind_cap, 1, s), "set bind cap");
+        }
+        if (m->periodic) cu(cuMemcpyHtoDAsync(m->d_box, m->box, 72, s), "copy box");  // 可分页源:立即拷入暂存
+        if (m->n_glob > 0) cu(cuMemcpyHtoDAsync(m->d_glob, m->globals, (size_t) m->n_glob * 8, s), "copy globals");
+        cu(cuEventRecord(m->ev, s), "cuEventRecord");
+        cu(cuStreamWaitEvent(m->ext, m->ev, 0), "cuStreamWaitEvent");
+        const int64_t n = m->n_atoms, c = m->cap, g = m->n_glob;
+        v.push_back(pjrtu::view(api, m->client, m->dev, m->pos, PJRT_Buffer_Type_F32, {n, 3}, (intptr_t) m->ext));
+        if (m->edges) {
+            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_pairs, PJRT_Buffer_Type_S32, {c, 2}, 0));
+            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_counts, PJRT_Buffer_Type_S32, {3}, 0));
+        }
+        v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_box, PJRT_Buffer_Type_F64, {3, 3}, 0));
+        if (g > 0) v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_glob, PJRT_Buffer_Type_F64, {g}, 0));
+        v.push_back(pjrtu::view(api, m->client, m->dev, m->forces, PJRT_Buffer_Type_F32, {n, 3}, 0));
+        v.push_back(pjrtu::view(api, m->client, m->dev, m->energy, PJRT_Buffer_Type_F64, {1}, 0));
+        v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_flag, PJRT_Buffer_Type_S32, {1}, 0));
+        pjrtu::ok(api, pjrtu::execute(api, m->exe, v.data(), v.size(), out), "execute");
+        if (pjrtu::buffer_ptr(api, out[0]) != m->forces || pjrtu::buffer_ptr(api, out[1]) != m->energy ||
+            pjrtu::buffer_ptr(api, out[2]) != (void*) m->d_flag)
+            throw std::runtime_error("PJRT outputs are not aliased to forces/energy/flag");
+        PJRT_Wait_Until_Buffer_Ready_On_Stream_Args w{};
+        w.struct_size = PJRT_Wait_Until_Buffer_Ready_On_Stream_Args_STRUCT_SIZE;
+        w.stream = reinterpret_cast<intptr_t>(m->relay);
+        for (PJRT_Buffer* b : out) {
+            w.buffer = b;
+            pjrtu::ok(api, m->A.stream->wait_stream(&w), "wait_stream");
+        }
+        cuCtxSetCurrent(guard.saved);
+        cu(cuEventRecord(m->ev_out, m->relay), "relay event");
+        cu(cuStreamWaitEvent(s, m->ev_out, 0), "runtime stream wait");
+        cu(cuMemcpyDtoHAsync(m->h_flag, m->d_flag, 4, s), "flag readback");
+        m->enqueues++;
+        if (m->edges && debug_counts()) {  // 调试:同步读回本次对数(会同步 host,只在测容量时开)
+            int32_t c2[2];
+            cu(cuStreamSynchronize(s), "debug sync");
+            cu(cuMemcpyDtoH(c2, (CUdeviceptr) m->nb_counts, 8), "debug counts");
+            m->max_count = std::max(m->max_count, (int) c2[1]);
+        }
+    } catch (const std::exception& e) {
+        m->last_error = e.what();
+        for (PJRT_Buffer* b : v) pjrtu::buffer_destroy(api, b);
+        for (PJRT_Buffer* b : out) pjrtu::buffer_destroy(api, b);
+        return MOLINK_ERR_CONTRACT;
+    }
+    for (PJRT_Buffer* b : v) pjrtu::buffer_destroy(api, b);
+    for (PJRT_Buffer* b : out) pjrtu::buffer_destroy(api, b);
+    return MOLINK_OK;
+}
+
+molink_status molink_module_validate(molink_module*, const molink_reference*, molink_report**) { return MOLINK_ERR_UNSUPPORTED; }
+molink_status molink_report_free(molink_report*) { return MOLINK_OK; }
+const char* molink_module_last_error(const molink_module* m) { return m ? m->last_error.c_str() : ""; }
+
+}  // extern "C"

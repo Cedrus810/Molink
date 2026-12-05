@@ -1,0 +1,11 @@
+{
+ "order": "ab",
+ "A_energy": 3.2173924446105957,
+ "B_error": null,
+ "B_energy": 3.2173924446105957,
+ "A_after_energy": 3.2173924446105957,
+ "A_after_max_dF": 2.9802322387695312e-08,
+ "A_new_context_energy": 3.2173924446105957,
+ "pass": false,
+ "jax_imported": false
+}

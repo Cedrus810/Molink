@@ -1,0 +1,273 @@
+E1204 16:43:42.082854 3804989 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] loaded /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] loaded /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (2.528 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.967 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (1.248 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.638 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.703 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (2.712 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (1.662 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (2.015 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 12.473 s, uniform_1d_cuda registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 1 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 20 enqueues; max neighbor pairs seen -1 (capacity 46665)
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+[cueq] reuse  /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
+[cueq] plan 0 mace_int0_conv_tp device 0 handle_at_export 0 replayed 0 (0.000 s)
+[cueq] plan 1 mace_prod0_sc device 0 handle_at_export 1 replayed 1 (0.000 s)
+[cueq] plan 2 mace_int1_conv_tp device 0 handle_at_export 2 replayed 2 (0.000 s)
+[cueq] plan 3 mace_prod1_sc device 0 handle_at_export 3 replayed 3 (0.000 s)
+[cueq] plan 4 mace_prod1_sc_jvp01_T device 0 handle_at_export 4 replayed 4 (0.000 s)
+[cueq] plan 5 mace_int1_conv_tp_jvp111_T device 0 handle_at_export 5 replayed 5 (0.000 s)
+[cueq] plan 6 mace_prod0_sc_jvp01_T device 0 handle_at_export 6 replayed 6 (0.000 s)
+[cueq] plan 7 mace_int0_conv_tp_jvp101_T device 0 handle_at_export 7 replayed 7 (0.000 s)
+[jax_mlp] cueq: 8 plan(s) replayed on device 0 in 0.000 s, uniform_1d_cuda already registered
+[jax_mlp] create: edges, host ctx == primary; N 306 capacity 46665 periodic 1 globals 0 rcut 0.600 d_max 0.600
+[jax_mlp] destroy after 506 enqueues; max neighbor pairs seen -1 (capacity 46665)

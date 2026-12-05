@@ -1,0 +1,42 @@
+{
+ "operators": [
+  {
+   "id": "op-0000",
+   "name": "kd0",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0001",
+   "name": "kd1",
+   "type": "cv_distance_bias"
+  },
+  {
+   "id": "op-0002",
+   "name": "kc0",
+   "type": "cv_contact_bias"
+  },
+  {
+   "id": "op-0003",
+   "name": "kc1",
+   "type": "cv_contact_bias"
+  }
+ ],
+ "skipped_observers": [],
+ "fusion": null,
+ "launches": 6,
+ "kernels_per_region": 12,
+ "backend_choice": {
+  "options_us": {
+   "kernelcraft:fused": 55.88711387300864,
+   "kernelcraft:unfused": 55.88711387300864,
+   "openmm_native": 48.0
+  },
+  "chosen": "openmm_native",
+  "why": "预测最快:openmm_native 48.0 µs;kernelcraft:fused 55.9、kernelcraft:unfused 55.9",
+  "fixed_us": {
+   "region": 3.769672999624163,
+   "module_overhead": 4.4
+  },
+  "missing": []
+ }
+}

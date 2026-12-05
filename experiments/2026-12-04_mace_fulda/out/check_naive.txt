@@ -1,0 +1,15 @@
+single cubic 0: E -20481463.182192 kJ/mol, max|F| 1.348e+04, Context() 25.31 s, first eval 0.04 s
+single cubic 1: E -20481463.182192 kJ/mol, max|F| 1.348e+04, Context() 1.27 s, first eval 0.04 s
+single cubic 2: E -20481463.182192 kJ/mol, max|F| 1.348e+04, Context() 1.41 s, first eval 0.04 s
+spread cubic: 2 distinct / 100, range 1.178e-02 kJ/mol
+single md 0: E -20483206.784741 kJ/mol, max|F| 4936, Context() 0.95 s, first eval 0.04 s
+single md 1: E -20483206.784741 kJ/mol, max|F| 4936, Context() 1.03 s, first eval 0.04 s
+single md 2: E -20483206.784741 kJ/mol, max|F| 4936, Context() 0.97 s, first eval 0.04 s
+spread md: 1 distinct / 100, range 0.000e+00 kJ/mol
+loop 100: E -20483464.086812, max|F| 8934
+loop 200: E -20483435.607621, max|F| 3912
+loop 300: E -20483430.566639, max|F| 5269
+loop 400: E -20483385.186026, max|F| 3902
+loop 500: E -20483525.638612, max|F| 8584
+loop 6.609 ms/step (incl. 5 state reads); jax imported False, torch imported False
+saved /home/ruigengji/molink/experiments/2026-12-04_mace_fulda/out/check_naive.npz

@@ -90,6 +90,17 @@ PTP1B 完整 api.Job（C3 + OPES），fulda 5090，构建 `async-20261124T204854
 对方说复合作业的 CV 比 C3 少（没有 contacts / coordination，另有 2 个 cvpath），每步却慢约 44 µs，认为多个 MOLINKForce 时每个 Force 的固定开销不小；
 分析完可能提"一个模块带多张表"（M4）的需求。
 
+nsys 拆分（对方告知，未核实；2026-11-25 11:12，fulda 5090，复合作业同步，取中位步；细节在 `openmm-ES/experiments/2026-11-25_ptp1b_job_async/RESULTS.md`"composite 的额外开销在哪"）：
+- 3 条链（wall / op 表 / os 表）先后执行，跨度 17.8 / 34.7 / 20.5 µs；C3 作业只有 1 个 Force，1 条链，跨度 58 µs。
+- 每步合计，复合作业对 C3 作业：
+  - gatherKernel：发射 3 次共 13.2 µs（每次 4.4），C3 发射 1 次 6.3 µs；
+  - geomBiasKernel：3 次共 29.9 µs，C3 21.4 µs；
+  - scatterKernel：3 次共 5.8 µs（每次 1.9）；
+  - 另有 3 次 583,824 B 的力缓冲 memset，每次 0.6–1.1 µs。
+- 复合作业比 C3 作业每步慢约 22 µs，普通步和邻居表步都是：229.5 对 207.2，318.8 对 296.3。C3 的 CV 更多，所以对方认为这 22 µs 约等于多出 2 个 Force 的固定开销。
+- 另外约 20 µs 出在每 500 步的段边界（复合 48.6 对 C3 28.4 µs/步）。对方说这部分在他们那边（readout / 表提交 / Sidecar），与 M4 无关。
+- 对方估计：M4 在这个作业上最多省约 22 µs/步（307 的约 7%），另外 dwpd 也不用算两遍。做不做由用户定。
+
 ## 2. 施工中修过的（都在冒烟里发现）
 
 1. **私有能量缓冲大小**（构建 `async-20261124T122138`）：在 kernel initialize 时按 OpenMM energyBuffer 的元素大小分配，那时 energyBuffer 还没分配，读成 4 字节；double 写进去高 4 字节不清零，能量随评估次数累加（2×、3×…）。改为固定 8 字节、执行时定类型。定位：`probe_energy.py`、`probe_energy2.py`（带临时调试读回，已删）。

@@ -1,0 +1,8 @@
+   cubic pairs 7113: E 3.21739244 ref 3.21739270 err 2.534e-07 (base 4.918e-07, noise 4.768e-07) ok; F err 1.504e-07 (base 1.158e-07, noise 2.980e-08) ok
+      md pairs 7263: E 3.33804369 ref 3.33804390 err 2.057e-07 (base 2.057e-07, noise 4.768e-07) ok; F err 1.236e-07 (base 1.135e-07, noise 2.980e-08) ok
+ loop100 pairs 7145: E 3.20668674 ref 3.20668705 err 3.158e-07 (base 3.158e-07, noise 4.768e-07) ok; F err 1.103e-07 (base 1.177e-07, noise 2.980e-08) ok
+ loop200 pairs 7119: E 3.23754835 ref 3.23754869 err 3.399e-07 (base 5.783e-07, noise 4.768e-07) ok; F err 1.052e-07 (base 1.228e-07, noise 2.980e-08) ok
+ loop300 pairs 7221: E 3.34432220 ref 3.34432241 err 2.043e-07 (base 2.043e-07, noise 4.768e-07) ok; F err 1.002e-07 (base 1.186e-07, noise 2.980e-08) ok
+ loop400 pairs 7180: E 3.34270382 ref 3.34270407 err 2.483e-07 (base 2.483e-07, noise 4.768e-07) ok; F err 1.364e-07 (base 1.077e-07, noise 2.980e-08) ok
+ loop500 pairs 7274: E 3.38117099 ref 3.38117138 err 3.933e-07 (base 1.548e-07, noise 4.768e-07) ok; F err 1.455e-07 (base 1.306e-07, noise 2.980e-08) ok
+pass True

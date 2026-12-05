@@ -1,0 +1,51 @@
+[2026-12-04T16:22:05+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:22:36+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:23:08+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:23:38+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:24:08+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:24:38+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:25:08+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:25:39+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:26:10+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:26:40+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:27:11+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:27:43+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:28:14+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:28:44+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:29:15+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:29:45+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:30:16+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:30:46+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:31:16+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:32:02+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:32:34+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:33:04+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:33:35+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:34:06+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:34:37+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:35:08+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:35:39+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:36:09+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:36:40+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:37:11+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:37:41+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:38:12+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:38:42+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:39:14+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:39:44+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:40:14+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:40:45+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:41:16+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+[2026-12-04T16:41:47+09:00] GPU busy, waiting: 3799710, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+2026-12-04T16:42:30+09:00
+ 16:42:30 up 58 days,  1:12,  1 user,  load average: 3.36, 4.46, 3.69
+0 %, 2 MiB
+[2026-12-04T16:42:30+09:00] time 1
+[2026-12-04T16:42:57+09:00] time 1 rc=0 E0 -20481463.18219186 context+first_eval 16.34 s  ms/step 1.884 1.886 1.905 median 1.886 | 3 local libs reused, 2 local libs loaded
+[2026-12-04T16:42:57+09:00] time 2
+[2026-12-04T16:43:13+09:00] time 2 rc=0 E0 -20481463.170413863 context+first_eval 10.06 s  ms/step 1.884 1.887 1.899 median 1.887 | 3 local libs reused, 2 local libs loaded
+[2026-12-04T16:43:13+09:00] time 3
+[2026-12-04T16:43:37+09:00] time 3 rc=0 E0 -20481463.170413863 context+first_eval 16.68 s  ms/step 1.883 1.886 1.904 median 1.886 | 3 local libs reused, 2 local libs loaded
+[2026-12-04T16:43:37+09:00] check
+[2026-12-04T16:44:00+09:00] check rc=0
+[2026-12-04T16:44:00+09:00] done

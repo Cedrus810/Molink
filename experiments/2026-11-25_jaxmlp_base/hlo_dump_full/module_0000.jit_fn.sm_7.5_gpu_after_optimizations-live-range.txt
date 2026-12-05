@@ -1,0 +1,2333 @@
+HloLiveRange (max 1026):
+  InstructionSequence:
+    0:Arg_4.1
+    1:Arg_5.1
+    2:loop_broadcast_fusion
+    3:get-tuple-element.401
+    4:constant_790_0
+    5:Arg_0.687
+    6:Arg_1.681
+    7:loop_clamp_fusion
+    8:loop_clamp_fusion.1
+    9:loop_convert_fusion
+    10:Arg_3.3
+    11:input_concatenate_fusion.25
+    12:loop_divide_fusion.13
+    13:custom-call.161
+    14:get-tuple-element.66.0
+    15:loop_subtract_fusion
+    16:custom-call.162
+    17:get-tuple-element.67.0
+    18:Arg_2.67
+    19:loop_and_fusion
+    20:input_concatenate_fusion.31
+    21:loop_multiply_select_sqrt_fusion
+    22:get-tuple-element.393
+    23:get-tuple-element.391
+    24:input_concatenate_fusion.29
+    25:input_reduce_fusion.42
+    26:input_concatenate_fusion.28
+    27:input_reduce_fusion.43
+    28:input_reduce_fusion.45
+    29:loop_compare_fusion
+    30:get-tuple-element.389
+    31:input_add_reduce_fusion.1
+    32:get-tuple-element.388
+    33:get-tuple-element.387
+    34:input_reduce_fusion.41
+    35:loop_divide_fusion.5
+    36:loop_broadcast_fusion.14
+    37:constant_1207_0
+    38:loop_broadcast_fusion.8
+    39:constant_1226_0
+    40:loop_broadcast_fusion.7
+    41:constant_1198_0
+    42:loop_broadcast_fusion.12
+    43:constant_1189_0
+    44:loop_broadcast_fusion.6
+    45:get-tuple-element.404
+    46:constant_716_0
+    47:constant_1141_0
+    48:constant_1150_0
+    49:input_concatenate_fusion.24
+    50:constant_1155_0
+    51:get-tuple-element.392
+    52:constant_1129_0
+    53:loop_multiply_sine_fusion
+    54:get-tuple-element.385
+    55:constant_1805_0
+    56:custom-call.163
+    57:get-tuple-element.68.0
+    58:input_reduce_fusion.39
+    59:loop_divide_fusion.4
+    60:loop_multiply_fusion.22
+    61:constant_801_0
+    62:custom-call.171
+    63:get-tuple-element.77.0
+    64:constant_1794_0
+    65:input_concatenate_fusion.32
+    66:constant_792_0
+    67:loop_and_convert_fusion
+    68:get-tuple-element.384
+    69:input_concatenate_fusion.37
+    70:loop_transpose_fusion.12
+    71:bitcast.68.0
+    72:constant_1806_0
+    73:custom-call.172
+    74:get-tuple-element.78.0
+    75:input_scatter_fusion.36
+    76:bitcast.177.0
+    77:constant_1422_0
+    78:loop_broadcast_fusion.3
+    79:get-tuple-element.407
+    80:constant_1289_0
+    81:constant_1190_0
+    82:loop_multiply_fusion.17
+    83:bitcast.55.0
+    84:constant_745_0
+    85:custom-call.170
+    86:get-tuple-element.76.0
+    87:constant_1208_0
+    88:loop_add_multiply_subtract_fusion
+    89:get-tuple-element.376
+    90:get-tuple-element.378
+    91:get-tuple-element.375
+    92:get-tuple-element.380
+    93:get-tuple-element.379
+    94:get-tuple-element.373
+    95:get-tuple-element.374
+    96:get-tuple-element.377
+    97:get-tuple-element.381
+    98:loop_transpose_fusion.14
+    99:input_concatenate_fusion.23
+    100:constant_1199_0
+    101:loop_gather_fusion
+    102:get-tuple-element.371
+    103:bitcast.71.0
+    104:loop_and_concatenate_convert_fusion
+    105:get-tuple-element.394
+    106:constant_1729_0
+    107:loop_broadcast_fusion.9
+    108:constant_1233_0
+    109:input_transpose_fusion.13
+    110:loop_slice_fusion.28
+    111:constant_1242_0
+    112:input_scatter_fusion.24
+    113:constant_1227_0
+    114:loop_broadcast_fusion.10
+    115:input_concatenate_fusion.30
+    116:loop_multiply_fusion.21
+    117:constant_804_0
+    118:custom-call.164
+    119:get-tuple-element.69.0
+    120:constant_1134_0
+    121:constant_802_0
+    122:get-tuple-element.370
+    123:get-tuple-element.369
+    124:loop_select_fusion.6
+    125:bitcast.23.0
+    126:constant_1135_0
+    127:custom-call.165
+    128:get-tuple-element.70.0
+    129:cublas-lt-matmul.27
+    130:get-tuple-element.71.0
+    131:get-tuple-element.368
+    132:get-tuple-element.367
+    133:loop_select_fusion.7
+    134:bitcast.27.0
+    135:constant_1136_0
+    136:custom-call.166
+    137:get-tuple-element.72.0
+    138:loop_multiply_fusion.20
+    139:constant_806_0
+    140:custom-call.167
+    141:get-tuple-element.73.0
+    142:input_scatter_fusion.26
+    143:loop_broadcast_fusion.18
+    144:input_scatter_fusion.25
+    145:loop_multiply_fusion.16
+    146:wrapped_slice
+    147:custom-call.168
+    148:get-tuple-element.74.0
+    149:bitcast.32.0
+    150:constant_807_0
+    151:custom-call.169
+    152:get-tuple-element.75.0
+    153:input_reduce_fusion.47
+    154:get-tuple-element.366
+    155:constant_1228_0
+    156:get-tuple-element.365
+    157:loop_add_fusion.8
+    158:bitcast.662.0
+    159:constant_1721_0
+    160:custom-call.173
+    161:get-tuple-element.79.0
+    162:loop_broadcast_fusion.15
+    163:get-tuple-element.411
+    164:get-tuple-element.395
+    165:loop_broadcast_fusion.16
+    166:get-tuple-element.412
+    167:get-tuple-element.413
+    168:constant_1444_0
+    169:constant_1307_0
+    170:constant_1306_0
+    171:input_reduce_fusion.36
+    172:constant_1319_0
+    173:constant_1318_0
+    174:input_multiply_reduce_fusion.5
+    175:get-tuple-element.361
+    176:bitcast.109.0
+    177:constant_1807_0
+    178:custom-call.185
+    179:get-tuple-element.91.0
+    180:input_reduce_fusion.8
+    181:get-tuple-element.383
+    182:get-tuple-element.396
+    183:loop_select_fusion
+    184:input_scatter_fusion.19
+    185:loop_exponential_fusion.1
+    186:get-tuple-element.415
+    187:input_scatter_fusion.18
+    188:loop_divide_fusion.9
+    189:constant_1304_0
+    190:get-tuple-element.372
+    191:bitcast.64.0
+    192:get-tuple-element.405
+    193:input_scatter_fusion.35
+    194:bitcast.70.0
+    195:loop_select_fusion.4
+    196:bitcast.77.0
+    197:custom-call.174
+    198:get-tuple-element.80.0
+    199:custom-call.175
+    200:get-tuple-element.81.0
+    201:constant_1285_0
+    202:constant_1290_0
+    203:loop_slice_fusion.27
+    204:bitcast.82.0
+    205:constant_713_0
+    206:custom-call.177
+    207:get-tuple-element.83.0
+    208:loop_slice_fusion.26
+    209:bitcast.80.0
+    210:constant_714_0
+    211:custom-call.176
+    212:get-tuple-element.82.0
+    213:loop_slice_fusion.25
+    214:bitcast.85.0
+    215:constant_711_0
+    216:custom-call.178
+    217:get-tuple-element.84.0
+    218:loop_divide_fusion
+    219:input_concatenate_fusion.22
+    220:loop_slice_fusion.24
+    221:bitcast.91.0
+    222:constant_708_0
+    223:custom-call.180
+    224:get-tuple-element.86.0
+    225:loop_slice_fusion.23
+    226:bitcast.89.0
+    227:constant_709_0
+    228:custom-call.179
+    229:get-tuple-element.85.0
+    230:loop_slice_fusion.22
+    231:bitcast.94.0
+    232:constant_707_0
+    233:custom-call.181
+    234:get-tuple-element.87.0
+    235:loop_divide_fusion.1
+    236:input_concatenate_fusion.27
+    237:loop_slice_fusion.21
+    238:bitcast.100.0
+    239:constant_705_0
+    240:custom-call.183
+    241:get-tuple-element.89.0
+    242:loop_slice_fusion.20
+    243:bitcast.98.0
+    244:constant_706_0
+    245:custom-call.182
+    246:get-tuple-element.88.0
+    247:input_concatenate_fusion.21
+    248:bitcast.103.0
+    249:custom-call.184
+    250:get-tuple-element.90.0
+    251:input_scatter_fusion.17
+    252:get-tuple-element.362
+    253:input_concatenate_fusion.9
+    254:bitcast.136.0
+    255:constant_682_0
+    256:custom-call.189
+    257:get-tuple-element.102.0
+    258:loop_divide_fusion.11
+    259:constant_684_0
+    260:constant_685_0
+    261:input_concatenate_fusion.10
+    262:constant_1722_0
+    263:custom-call.186
+    264:get-tuple-element.92.0
+    265:input_concatenate_fusion.20
+    266:custom-call.187
+    267:get-tuple-element.93.0
+    268:loop_multiply_fusion.15
+    269:bitcast.130.0
+    270:custom-call.188
+    271:get-tuple-element.94.0
+    272:loop_transpose_fusion.11
+    273:bitcast.139.0
+    274:constant_1723_0
+    275:custom-call.190
+    276:get-tuple-element.103.0
+    277:constant_1351_0
+    278:loop_add_fusion.4
+    279:constant_1724_0
+    280:custom-call.191
+    281:get-tuple-element.104.0
+    282:constant_1727_0
+    283:constant_1375_0
+    284:input_reduce_fusion.35
+    285:constant_1363_0
+    286:input_reduce_fusion.10
+    287:input_reduce_fusion.34
+    288:input_concatenate_fusion.34
+    289:constant_1734_0
+    290:constant_1732_0
+    291:constant_1389_0
+    292:input_reduce_fusion.33
+    293:input_reduce_fusion.9
+    294:input_reduce_fusion.32
+    295:input_concatenate_fusion.35
+    296:bitcast.709.0
+    297:constant_1735_0
+    298:custom-call.192
+    299:get-tuple-element.105.0
+    300:input_concatenate_fusion.2
+    301:bitcast.171.0
+    302:constant_671_0
+    303:custom-call.198
+    304:get-tuple-element.119.0
+    305:loop_divide_fusion.6
+    306:constant_1400_0
+    307:input_reduce_fusion.31
+    308:loop_exponential_fusion.2
+    309:loop_transpose_fusion.15
+    310:get-tuple-element.360
+    311:bitcast.151.0
+    312:constant_820_0
+    313:custom-call.193
+    314:get-tuple-element.106.0
+    315:get-tuple-element.359
+    316:bitcast.154.0
+    317:constant_821_0
+    318:custom-call.194
+    319:get-tuple-element.112.0
+    320:input_concatenate_fusion.19
+    321:custom-call.195
+    322:get-tuple-element.113.0
+    323:loop_multiply_fusion.8
+    324:bitcast.167.0
+    325:custom-call.196
+    326:get-tuple-element.114.0
+    327:loop_transpose_fusion.10
+    328:bitcast.169.0
+    329:constant_823_0
+    330:custom-call.197
+    331:get-tuple-element.118.0
+    332:loop_transpose_fusion.19
+    333:bitcast.174.0
+    334:constant_1736_0
+    335:custom-call.199
+    336:get-tuple-element.210.0
+    337:loop_add_fusion.3
+    338:bitcast.752.0
+    339:constant_1737_0
+    340:custom-call.200
+    341:get-tuple-element.211.0
+    342:loop_select_fusion.5
+    343:bitcast.181.0
+    344:custom-call.201
+    345:get-tuple-element.212.0
+    346:custom-call.202
+    347:get-tuple-element.213.0
+    348:loop_slice_fusion.19
+    349:bitcast.186.0
+    350:constant_666_0
+    351:custom-call.204
+    352:get-tuple-element.215.0
+    353:loop_slice_fusion.18
+    354:bitcast.184.0
+    355:constant_667_0
+    356:custom-call.203
+    357:get-tuple-element.214.0
+    358:loop_slice_fusion.17
+    359:bitcast.189.0
+    360:constant_665_0
+    361:custom-call.205
+    362:get-tuple-element.216.0
+    363:loop_divide_fusion.2
+    364:input_concatenate_fusion.18
+    365:loop_slice_fusion.16
+    366:bitcast.195.0
+    367:constant_663_0
+    368:custom-call.207
+    369:get-tuple-element.218.0
+    370:loop_slice_fusion.15
+    371:bitcast.193.0
+    372:constant_664_0
+    373:custom-call.206
+    374:get-tuple-element.217.0
+    375:get-tuple-element.410
+    376:loop_broadcast_fusion.17
+    377:get-tuple-element.416
+    378:get-tuple-element.417
+    379:get-tuple-element.382
+    380:constant_1443_0
+    381:input_reduce_fusion.30
+    382:constant_1456_0
+    383:constant_1455_0
+    384:input_multiply_reduce_fusion.4
+    385:get-tuple-element.355
+    386:bitcast.210.0
+    387:constant_1808_0
+    388:custom-call.212
+    389:get-tuple-element.223.0
+    390:input_reduce_fusion.29
+    391:loop_select_fusion.2
+    392:input_scatter_fusion.16
+    393:loop_exponential_fusion
+    394:get-tuple-element.419
+    395:input_scatter_fusion.15
+    396:loop_divide_fusion.10
+    397:loop_slice_fusion.14
+    398:bitcast.198.0
+    399:constant_662_0
+    400:custom-call.208
+    401:get-tuple-element.219.0
+    402:loop_divide_fusion.3
+    403:input_concatenate_fusion.26
+    404:loop_slice_fusion.13
+    405:bitcast.204.0
+    406:constant_660_0
+    407:custom-call.210
+    408:get-tuple-element.221.0
+    409:loop_slice_fusion.12
+    410:bitcast.202.0
+    411:constant_661_0
+    412:custom-call.209
+    413:get-tuple-element.220.0
+    414:input_concatenate_fusion.17
+    415:bitcast.207.0
+    416:custom-call.211
+    417:get-tuple-element.222.0
+    418:input_scatter_fusion.14
+    419:get-tuple-element.356
+    420:input_concatenate_fusion.8
+    421:bitcast.236.0
+    422:constant_652_0
+    423:custom-call.216
+    424:get-tuple-element.227.0
+    425:loop_divide_fusion.12
+    426:constant_1488_0
+    427:input_concatenate_fusion.16
+    428:constant_1738_0
+    429:custom-call.213
+    430:get-tuple-element.224.0
+    431:input_concatenate_fusion.15
+    432:custom-call.214
+    433:get-tuple-element.225.0
+    434:loop_multiply_fusion.14
+    435:bitcast.230.0
+    436:custom-call.215
+    437:get-tuple-element.226.0
+    438:loop_transpose_fusion.9
+    439:bitcast.239.0
+    440:constant_1739_0
+    441:custom-call.217
+    442:get-tuple-element.228.0
+    443:loop_add_fusion.7
+    444:constant_1740_0
+    445:custom-call.218
+    446:get-tuple-element.229.0
+    447:constant_1745_0
+    448:constant_1743_0
+    449:constant_1512_0
+    450:input_reduce_fusion.28
+    451:input_reduce_fusion.7
+    452:input_reduce_fusion.27
+    453:input_concatenate_fusion.33
+    454:constant_1750_0
+    455:constant_1748_0
+    456:constant_1526_0
+    457:input_reduce_fusion.26
+    458:input_reduce_fusion.6
+    459:input_reduce_fusion.25
+    460:input_concatenate_fusion.36
+    461:bitcast.799.0
+    462:constant_1751_0
+    463:custom-call.219
+    464:get-tuple-element.230.0
+    465:loop_transpose_fusion.16
+    466:get-tuple-element.354
+    467:bitcast.251.0
+    468:constant_830_0
+    469:custom-call.220
+    470:get-tuple-element.231.0
+    471:get-tuple-element.353
+    472:bitcast.254.0
+    473:constant_831_0
+    474:custom-call.221
+    475:get-tuple-element.232.0
+    476:input_concatenate_fusion.14
+    477:custom-call.222
+    478:get-tuple-element.233.0
+    479:constant_1537_0
+    480:input_reduce_fusion.24
+    481:loop_exponential_fusion.3
+    482:input_concatenate_fusion.1
+    483:bitcast.271.0
+    484:constant_646_0
+    485:custom-call.225
+    486:get-tuple-element.236.0
+    487:loop_divide_fusion.7
+    488:loop_multiply_fusion.7
+    489:bitcast.267.0
+    490:custom-call.223
+    491:get-tuple-element.234.0
+    492:loop_transpose_fusion.8
+    493:bitcast.269.0
+    494:constant_833_0
+    495:custom-call.224
+    496:get-tuple-element.235.0
+    497:loop_transpose_fusion.18
+    498:bitcast.274.0
+    499:constant_1752_0
+    500:custom-call.226
+    501:get-tuple-element.237.0
+    502:loop_add_fusion.2
+    503:bitcast.842.0
+    504:constant_1753_0
+    505:custom-call.227
+    506:get-tuple-element.238.0
+    507:input_concatenate_fusion
+    508:bitcast.292.0
+    509:constant_643_0
+    510:custom-call.232
+    511:get-tuple-element.243.0
+    512:loop_divide_fusion.8
+    513:constant_1802_0
+    514:loop_transpose_fusion.13
+    515:bitcast.280.0
+    516:constant_1809_0
+    517:custom-call.228
+    518:get-tuple-element.239.0
+    519:input_concatenate_fusion.13
+    520:custom-call.229
+    521:get-tuple-element.240.0
+    522:loop_multiply_fusion.13
+    523:bitcast.286.0
+    524:custom-call.230
+    525:get-tuple-element.241.0
+    526:loop_transpose_fusion.7
+    527:bitcast.288.0
+    528:constant_836_0
+    529:custom-call.231
+    530:get-tuple-element.242.0
+    531:loop_transpose_fusion.17
+    532:bitcast.295.0
+    533:constant_1754_0
+    534:custom-call.233
+    535:get-tuple-element.244.0
+    536:loop_slice_fusion.29
+    537:bitcast.297.0
+    538:constant_837_0
+    539:constant_1569_0
+    540:cublas-lt-matmul.28
+    541:get-tuple-element.245.0
+    542:loop_add_fusion.22
+    543:bitcast.299.0
+    544:constant_1618_0
+    545:custom-call.234
+    546:get-tuple-element.246.0
+    547:loop_pad_fusion
+    548:bitcast.877.0
+    549:custom-call.235
+    550:get-tuple-element.247.0
+    551:loop_multiply_fusion.23
+    552:bitcast.304.0
+    553:constant_1619_0
+    554:custom-call.236
+    555:get-tuple-element.248.0
+    556:input_transpose_fusion.12
+    557:bitcast.306.0
+    558:custom-call.237
+    559:get-tuple-element.249.0
+    560:input_concatenate_fusion.7
+    561:bitcast.1851.0
+    562:custom-call.238
+    563:get-tuple-element.250.0
+    564:input_transpose_fusion.11
+    565:bitcast.311.0
+    566:constant_1620_0
+    567:input_transpose_fusion.10
+    568:bitcast.313.0
+    569:constant_1621_0
+    570:custom-call.239
+    571:get-tuple-element.251.0
+    572:cublas-lt-matmul.29
+    573:get-tuple-element.252.0
+    574:loop_multiply_fusion.4
+    575:bitcast.316.0
+    576:loop_pad_fusion.1
+    577:bitcast.1579.0
+    578:cublas-lt-matmul.30
+    579:get-tuple-element.253.0
+    580:loop_add_fusion.12
+    581:bitcast.323.0
+    582:custom-call.240
+    583:get-tuple-element.254.0
+    584:loop_add_fusion.1
+    585:bitcast.934.0
+    586:custom-call.241
+    587:get-tuple-element.255.0
+    588:loop_multiply_fusion.24
+    589:bitcast.328.0
+    590:constant_1622_0
+    591:custom-call.242
+    592:get-tuple-element.256.0
+    593:input_transpose_fusion.9
+    594:bitcast.330.0
+    595:custom-call.243
+    596:get-tuple-element.257.0
+    597:input_concatenate_fusion.6
+    598:bitcast.1855.0
+    599:custom-call.244
+    600:get-tuple-element.258.0
+    601:input_transpose_fusion.8
+    602:bitcast.337.0
+    603:constant_1623_0
+    604:custom-call.245
+    605:get-tuple-element.259.0
+    606:input_transpose_fusion.7
+    607:bitcast.352.0
+    608:constant_1626_0
+    609:custom-call.246
+    610:get-tuple-element.261.0
+    611:loop_multiply_fusion.3
+    612:bitcast.340.0
+    613:loop_pad_fusion.2
+    614:bitcast.1583.0
+    615:cublas-lt-matmul.31
+    616:get-tuple-element.260.0
+    617:input_reduce_fusion.5
+    618:input_reduce_fusion.49
+    619:loop_add_fusion.14
+    620:bitcast.356.0
+    621:custom-call.247
+    622:get-tuple-element.262.0
+    623:input_reduce_fusion.23
+    624:input_reduce_fusion.4
+    625:input_reduce_fusion.22
+    626:loop_add_fusion.19
+    627:input_reduce_fusion.21
+    628:input_reduce_fusion.3
+    629:input_reduce_fusion.20
+    630:loop_add_fusion.21
+    631:bitcast.1011.0
+    632:custom-call.248
+    633:get-tuple-element.263.0
+    634:loop_multiply_fusion.6
+    635:bitcast.1017.0
+    636:custom-call.249
+    637:get-tuple-element.264.0
+    638:input_transpose_fusion.6
+    639:bitcast.376.0
+    640:custom-call.250
+    641:get-tuple-element.265.0
+    642:input_concatenate_fusion.5
+    643:bitcast.1867.0
+    644:custom-call.251
+    645:get-tuple-element.266.0
+    646:loop_transpose_fusion.5
+    647:loop_transpose_fusion.6
+    648:input_concatenate_fusion.12
+    649:custom-call.252
+    650:get-tuple-element.267.0
+    651:loop_multiply_fusion.2
+    652:bitcast.386.0
+    653:loop_pad_fusion.4
+    654:bitcast.1587.0
+    655:cublas-lt-matmul.32
+    656:get-tuple-element.268.0
+    657:input_multiply_reduce_fusion.1
+    658:get-tuple-element.351
+    659:input_convert_reduce_fusion.1
+    660:get-tuple-element.350
+    661:bitcast.414.0
+    662:custom-call.254
+    663:get-tuple-element.271.0
+    664:loop_slice_fusion.11
+    665:bitcast.419.0
+    666:custom-call.256
+    667:get-tuple-element.273.0
+    668:loop_slice_fusion.10
+    669:bitcast.417.0
+    670:custom-call.255
+    671:get-tuple-element.272.0
+    672:input_scatter_fusion.30
+    673:loop_multiply_fusion.12
+    674:bitcast.425.0
+    675:custom-call.257
+    676:get-tuple-element.274.0
+    677:loop_slice_fusion.9
+    678:bitcast.430.0
+    679:custom-call.259
+    680:get-tuple-element.276.0
+    681:loop_slice_fusion.8
+    682:bitcast.428.0
+    683:custom-call.258
+    684:get-tuple-element.275.0
+    685:loop_add_fusion.6
+    686:get-tuple-element.408
+    687:input_scatter_fusion.31
+    688:loop_multiply_fusion.11
+    689:bitcast.436.0
+    690:custom-call.260
+    691:get-tuple-element.277.0
+    692:loop_slice_fusion.7
+    693:bitcast.441.0
+    694:custom-call.262
+    695:get-tuple-element.279.0
+    696:loop_slice_fusion.6
+    697:bitcast.439.0
+    698:custom-call.261
+    699:get-tuple-element.278.0
+    700:loop_multiply_fusion.19
+    701:bitcast.444.0
+    702:custom-call.263
+    703:get-tuple-element.280.0
+    704:get-tuple-element.409
+    705:loop_broadcast_fusion.11
+    706:get-tuple-element.421
+    707:loop_broadcast_fusion.2
+    708:get-tuple-element.426
+    709:get-tuple-element.349
+    710:input_scatter_fusion.13
+    711:get-tuple-element.418
+    712:loop_negate_fusion.2
+    713:input_scatter_fusion.12
+    714:get-tuple-element.428
+    715:input_scatter_fusion.11
+    716:loop_select_fusion.3
+    717:input_scatter_fusion.23
+    718:bitcast.410.0
+    719:constant_657_0
+    720:get-tuple-element.422
+    721:input_scatter_fusion.21
+    722:bitcast.411.0
+    723:constant_658_0
+    724:custom-call.253
+    725:get-tuple-element.269.0
+    726:cublas-lt-matmul.33
+    727:get-tuple-element.270.0
+    728:get-tuple-element.352
+    729:input_reduce_fusion.19
+    730:get-tuple-element.358
+    731:get-tuple-element.357
+    732:loop_transpose_fusion.20
+    733:custom-call.264
+    734:get-tuple-element.281.0
+    735:input_scatter_fusion.1
+    736:custom-call.265
+    737:get-tuple-element.282.0
+    738:loop_add_fusion
+    739:bitcast.1062.0
+    740:custom-call.266
+    741:get-tuple-element.283.0
+    742:loop_multiply_fusion.25
+    743:bitcast.452.0
+    744:constant_1641_0
+    745:custom-call.267
+    746:get-tuple-element.284.0
+    747:input_transpose_fusion.5
+    748:bitcast.454.0
+    749:custom-call.268
+    750:get-tuple-element.285.0
+    751:input_concatenate_fusion.4
+    752:bitcast.1873.0
+    753:custom-call.269
+    754:get-tuple-element.286.0
+    755:input_transpose_fusion.4
+    756:bitcast.461.0
+    757:constant_1642_0
+    758:custom-call.270
+    759:get-tuple-element.287.0
+    760:input_transpose_fusion.3
+    761:bitcast.476.0
+    762:constant_1645_0
+    763:custom-call.271
+    764:get-tuple-element.289.0
+    765:loop_multiply_fusion.1
+    766:bitcast.464.0
+    767:loop_pad_fusion.3
+    768:bitcast.1591.0
+    769:cublas-lt-matmul.34
+    770:get-tuple-element.288.0
+    771:input_reduce_fusion.2
+    772:input_reduce_fusion.50
+    773:loop_add_fusion.13
+    774:bitcast.480.0
+    775:custom-call.272
+    776:get-tuple-element.290.0
+    777:input_reduce_fusion.18
+    778:input_reduce_fusion.1
+    779:input_reduce_fusion.17
+    780:loop_add_fusion.18
+    781:input_reduce_fusion.16
+    782:input_reduce_fusion
+    783:input_reduce_fusion.15
+    784:loop_add_fusion.20
+    785:bitcast.1139.0
+    786:custom-call.273
+    787:get-tuple-element.291.0
+    788:loop_multiply_fusion.5
+    789:bitcast.1145.0
+    790:custom-call.274
+    791:get-tuple-element.292.0
+    792:input_transpose_fusion.2
+    793:bitcast.500.0
+    794:custom-call.275
+    795:get-tuple-element.293.0
+    796:input_concatenate_fusion.3
+    797:bitcast.1885.0
+    798:custom-call.276
+    799:get-tuple-element.294.0
+    800:loop_transpose_fusion.3
+    801:loop_transpose_fusion.4
+    802:input_concatenate_fusion.11
+    803:custom-call.277
+    804:get-tuple-element.295.0
+    805:loop_multiply_fusion
+    806:bitcast.510.0
+    807:loop_pad_fusion.5
+    808:bitcast.1595.0
+    809:cublas-lt-matmul.35
+    810:get-tuple-element.296.0
+    811:input_multiply_reduce_fusion.2
+    812:get-tuple-element.347
+    813:input_convert_reduce_fusion
+    814:get-tuple-element.346
+    815:bitcast.538.0
+    816:custom-call.279
+    817:get-tuple-element.299.0
+    818:loop_slice_fusion.5
+    819:bitcast.543.0
+    820:custom-call.281
+    821:get-tuple-element.301.0
+    822:loop_slice_fusion.4
+    823:bitcast.541.0
+    824:custom-call.280
+    825:get-tuple-element.300.0
+    826:input_scatter_fusion.32
+    827:loop_multiply_fusion.10
+    828:bitcast.549.0
+    829:custom-call.282
+    830:get-tuple-element.302.0
+    831:loop_slice_fusion.3
+    832:bitcast.554.0
+    833:custom-call.284
+    834:get-tuple-element.304.0
+    835:loop_slice_fusion.2
+    836:bitcast.552.0
+    837:custom-call.283
+    838:get-tuple-element.303.0
+    839:loop_add_fusion.5
+    840:get-tuple-element.406
+    841:input_scatter_fusion.33
+    842:loop_multiply_fusion.9
+    843:bitcast.560.0
+    844:custom-call.285
+    845:get-tuple-element.305.0
+    846:loop_slice_fusion.1
+    847:bitcast.565.0
+    848:custom-call.287
+    849:get-tuple-element.307.0
+    850:loop_slice_fusion
+    851:bitcast.563.0
+    852:custom-call.286
+    853:get-tuple-element.306.0
+    854:loop_multiply_fusion.18
+    855:bitcast.568.0
+    856:custom-call.288
+    857:get-tuple-element.308.0
+    858:custom-call.293
+    859:get-tuple-element.314.0
+    860:cublas-lt-matmul.38
+    861:get-tuple-element.315.0
+    862:input_scatter_fusion.34
+    863:loop_broadcast_fusion.13
+    864:constant_1232_0
+    865:get-tuple-element.423
+    866:get-tuple-element.427
+    867:get-tuple-element.345
+    868:input_scatter_fusion.10
+    869:get-tuple-element.414
+    870:loop_negate_fusion.1
+    871:input_scatter_fusion.9
+    872:get-tuple-element.429
+    873:input_scatter_fusion.8
+    874:loop_select_fusion.1
+    875:input_scatter_fusion.22
+    876:bitcast.534.0
+    877:constant_697_0
+    878:get-tuple-element.424
+    879:input_scatter_fusion.20
+    880:bitcast.535.0
+    881:constant_698_0
+    882:custom-call.278
+    883:get-tuple-element.297.0
+    884:cublas-lt-matmul.36
+    885:get-tuple-element.298.0
+    886:get-tuple-element.348
+    887:input_reduce_fusion.14
+    888:get-tuple-element.364
+    889:get-tuple-element.363
+    890:loop_transpose_fusion.21
+    891:custom-call.289
+    892:get-tuple-element.309.0
+    893:input_scatter_fusion
+    894:custom-call.290
+    895:get-tuple-element.310.0
+    896:loop_slice_fusion.30
+    897:input_transpose_fusion.1
+    898:wrapped_scatter
+    899:loop_transpose_fusion.2
+    900:custom-call.294
+    901:get-tuple-element.316.0
+    902:cublas-lt-matmul.39
+    903:get-tuple-element.317.0
+    904:loop_transpose_fusion
+    905:wrapped_scatter.1
+    906:input_transpose_fusion
+    907:wrapped_scatter.2
+    908:loop_transpose_fusion.1
+    909:wrapped_scatter.3
+    910:input_scatter_fusion.7
+    911:wrapped_slice.1
+    912:custom-call.295
+    913:get-tuple-element.318.0
+    914:input_reduce_fusion.12
+    915:input_add_reduce_fusion
+    916:get-tuple-element.341
+    917:get-tuple-element.342
+    918:input_add_reduce_fusion.2
+    919:get-tuple-element.340
+    920:get-tuple-element.339
+    921:input_reduce_fusion.46
+    922:loop_add_fusion.15
+    923:input_reduce_fusion.44
+    924:get-tuple-element.335
+    925:get-tuple-element.336
+    926:get-tuple-element.337
+    927:get-tuple-element.338
+    928:get-tuple-element.390
+    929:loop_add_fusion.16
+    930:constant_1803_0
+    931:input_reduce_fusion.48
+    932:get-tuple-element.343
+    933:get-tuple-element.344
+    934:loop_add_fusion.23
+    935:custom-call.291
+    936:get-tuple-element.311.0
+    937:bitcast.575.0
+    938:custom-call.292
+    939:get-tuple-element.312.0
+    940:loop_pad_fusion.6
+    941:cublas-lt-matmul.37
+    942:get-tuple-element.313.0
+    943:input_multiply_reduce_fusion.3
+    944:get-tuple-element.333
+    945:loop_reduce_fusion
+    946:custom-call.296
+    947:get-tuple-element.319.0
+    948:loop_add_fusion.9
+    949:constant_805_0
+    950:custom-call.297
+    951:get-tuple-element.320.0
+    952:wrapped_slice.2
+    953:custom-call.298
+    954:get-tuple-element.321.0
+    955:loop_add_fusion.11
+    956:constant_803_0
+    957:loop_broadcast_fusion.1
+    958:constant_1241_0
+    959:input_scatter_fusion.27
+    960:loop_broadcast_fusion.4
+    961:get-tuple-element.431
+    962:constant_1149_0
+    963:loop_broadcast_fusion.5
+    964:get-tuple-element.434
+    965:constant_1140_0
+    966:custom-call.299
+    967:get-tuple-element.322.0
+    968:input_scatter_fusion.6
+    969:bitcast.616.0
+    970:constant_824_0
+    971:custom-call.300
+    972:get-tuple-element.323.0
+    973:input_scatter_fusion.28
+    974:get-tuple-element.432
+    975:get-tuple-element.435
+    976:custom-call.301
+    977:get-tuple-element.324.0
+    978:input_scatter_fusion.5
+    979:bitcast.623.0
+    980:constant_812_0
+    981:custom-call.302
+    982:get-tuple-element.325.0
+    983:input_scatter_fusion.29
+    984:input_multiply_reduce_fusion
+    985:get-tuple-element.332
+    986:bitcast.627.0
+    987:custom-call.303
+    988:get-tuple-element.326.0
+    989:input_reduce_fusion.38
+    990:loop_multiply_fusion.26
+    991:loop_add_fusion.10
+    992:constant_800_0
+    993:custom-call.304
+    994:get-tuple-element.327.0
+    995:cublas-lt-matmul.40
+    996:get-tuple-element.328.0
+    997:get-tuple-element.386
+    998:input_reduce_fusion.40
+    999:get-tuple-element.331
+    1000:constant_1668_0
+    1001:input_reduce_fusion.37
+    1002:input_reduce_fusion.11
+    1003:get-tuple-element.334
+    1004:input_multiply_fusion
+    1005:loop_multiply_fusion.27
+    1006:loop_add_fusion.17
+    1007:custom-call.305
+    1008:get-tuple-element.329.0
+    1009:custom-call.306
+    1010:get-tuple-element.330.0
+    1011:input_scatter_fusion.4
+    1012:get-tuple-element.402
+    1013:input_scatter_fusion.3
+    1014:loop_negate_fusion
+    1015:constant_634_0
+    1016:copy.233
+    1017:constant_1804_0
+    1018:constant_1617_0
+    1019:input_reduce_fusion.13
+    1020:input_scatter_fusion.2
+    1021:loop_multiply_fusion.28
+    1022:bitcast.640.0
+    1023:Arg_6.1
+    1024:loop_maximum_fusion
+    1025:tuple.164
+  BufferLiveRange:
+    Arg_4.1{}:0-0
+    Arg_5.1{}:0-1
+    loop_broadcast_fusion{}:2-1012
+    loop_broadcast_fusion{0}:2-1011
+    loop_broadcast_fusion{1}:2-1013
+    constant_790_0{}:4-20
+    Arg_0.687{}:0-1026
+    Arg_1.681{}:0-1026
+    loop_clamp_fusion{}:7-1011
+    loop_clamp_fusion.1{}:8-1013
+    loop_convert_fusion{}:9-13
+    Arg_3.3{}:0-1026
+    input_concatenate_fusion.25{}:11-12
+    loop_divide_fusion.13{}:12-1009
+    custom-call.161{}:13-14
+    custom-call.161{0}:13-15
+    custom-call.161{1}:13-13
+    loop_subtract_fusion{}:15-16
+    custom-call.162{}:16-17
+    custom-call.162{0}:16-20
+    custom-call.162{1}:16-16
+    Arg_2.67{}:0-1026
+    loop_and_fusion{}:19-1006
+    input_concatenate_fusion.31{}:20-1006
+    loop_multiply_select_sqrt_fusion{}:21-928
+    loop_multiply_select_sqrt_fusion{0}:21-929
+    loop_multiply_select_sqrt_fusion{1}:21-929
+    loop_multiply_select_sqrt_fusion{2}:21-1006
+    loop_multiply_select_sqrt_fusion{3}:21-1004
+    loop_multiply_select_sqrt_fusion{4}:21-1006
+    input_concatenate_fusion.29{}:24-929
+    input_reduce_fusion.42{}:25-929
+    input_concatenate_fusion.28{}:26-929
+    input_reduce_fusion.43{}:27-929
+    input_reduce_fusion.45{}:28-29
+    loop_compare_fusion{}:29-929
+    input_add_reduce_fusion.1{}:31-33
+    input_add_reduce_fusion.1{0}:31-922
+    input_add_reduce_fusion.1{1}:31-922
+    input_reduce_fusion.41{}:34-922
+    loop_divide_fusion.5{}:35-918
+    loop_broadcast_fusion.14{}:36-910
+    constant_1207_0{}:37-910
+    loop_broadcast_fusion.8{}:38-909
+    constant_1226_0{}:39-908
+    loop_broadcast_fusion.7{}:40-907
+    constant_1198_0{}:41-907
+    loop_broadcast_fusion.12{}:42-862
+    constant_1189_0{}:43-905
+    loop_broadcast_fusion.6{}:44-192
+    loop_broadcast_fusion.6{0}:44-75
+    loop_broadcast_fusion.6{1}:44-193
+    constant_716_0{}:46-978
+    constant_1141_0{}:47-193
+    constant_1150_0{}:48-180
+    input_concatenate_fusion.24{}:49-1006
+    constant_1155_0{}:50-991
+    constant_1129_0{}:52-1004
+    loop_multiply_sine_fusion{}:53-997
+    loop_multiply_sine_fusion{0}:53-56
+    loop_multiply_sine_fusion{1}:53-1004
+    constant_1805_0{}:55-56
+    custom-call.163{}:56-57
+    custom-call.163{0}:56-991
+    custom-call.163{1}:56-56
+    input_reduce_fusion.39{}:58-990
+    loop_divide_fusion.4{}:59-991
+    loop_multiply_fusion.22{}:60-62
+    constant_801_0{}:61-987
+    custom-call.171{}:62-63
+    custom-call.171{0}:62-984
+    custom-call.171{1}:62-62
+    constant_1794_0{}:64-288
+    input_concatenate_fusion.32{}:65-1004
+    constant_792_0{}:66-104
+    loop_and_convert_fusion{}:67-132
+    loop_and_convert_fusion{0}:67-133
+    loop_and_convert_fusion{1}:67-133
+    loop_and_convert_fusion{2}:67-1004
+    input_concatenate_fusion.37{}:69-180
+    loop_transpose_fusion.12{}:70-73
+    constant_1806_0{}:72-73
+    custom-call.172{}:73-74
+    custom-call.172{0}:73-193
+    custom-call.172{1}:73-73
+    input_scatter_fusion.36{}:75-702
+    constant_1422_0{}:77-700
+    loop_broadcast_fusion.3{}:78-840
+    loop_broadcast_fusion.3{0}:78-841
+    loop_broadcast_fusion.3{1}:78-672
+    loop_broadcast_fusion.3{2}:78-687
+    loop_broadcast_fusion.3{3}:78-826
+    constant_1289_0{}:80-841
+    constant_1190_0{}:81-101
+    loop_multiply_fusion.17{}:82-85
+    constant_745_0{}:84-912
+    custom-call.170{}:85-86
+    custom-call.170{0}:85-99
+    custom-call.170{1}:85-85
+    constant_1208_0{}:87-98
+    loop_add_multiply_subtract_fusion{}:88-97
+    loop_add_multiply_subtract_fusion{0}:88-98
+    loop_add_multiply_subtract_fusion{1}:88-98
+    loop_add_multiply_subtract_fusion{2}:88-98
+    loop_add_multiply_subtract_fusion{3}:88-98
+    loop_add_multiply_subtract_fusion{4}:88-98
+    loop_add_multiply_subtract_fusion{5}:88-98
+    loop_add_multiply_subtract_fusion{6}:88-98
+    loop_add_multiply_subtract_fusion{7}:88-98
+    loop_add_multiply_subtract_fusion{8}:88-98
+    loop_transpose_fusion.14{}:98-99
+    input_concatenate_fusion.23{}:99-109
+    constant_1199_0{}:100-109
+    loop_gather_fusion{}:101-190
+    loop_gather_fusion{0}:101-891
+    loop_gather_fusion{1}:101-816
+    loop_and_concatenate_convert_fusion{}:104-164
+    loop_and_concatenate_convert_fusion{0}:104-124
+    loop_and_concatenate_convert_fusion{1}:104-124
+    loop_and_concatenate_convert_fusion{2}:104-879
+    loop_and_concatenate_convert_fusion{3}:104-875
+    constant_1729_0{}:106-784
+    loop_broadcast_fusion.9{}:107-112
+    constant_1233_0{}:108-109
+    input_transpose_fusion.13{}:109-959
+    loop_slice_fusion.28{}:110-897
+    constant_1242_0{}:111-897
+    input_scatter_fusion.24{}:112-1002
+    constant_1227_0{}:113-934
+    loop_broadcast_fusion.10{}:114-142
+    input_concatenate_fusion.30{}:115-945
+    loop_multiply_fusion.21{}:116-118
+    constant_804_0{}:117-953
+    custom-call.164{}:118-119
+    custom-call.164{0}:118-129
+    custom-call.164{1}:118-118
+    constant_1134_0{}:120-129
+    constant_802_0{}:121-133
+    loop_select_fusion.6{}:124-127
+    constant_1135_0{}:126-127
+    custom-call.165{}:127-128
+    custom-call.165{0}:127-129
+    custom-call.165{1}:127-127
+    cublas-lt-matmul.27{}:129-130
+    cublas-lt-matmul.27{0}:129-948
+    cublas-lt-matmul.27{1}:129-129
+    loop_select_fusion.7{}:133-136
+    constant_1136_0{}:135-136
+    custom-call.166{}:136-137
+    custom-call.166{0}:136-948
+    custom-call.166{1}:136-136
+    loop_multiply_fusion.20{}:138-140
+    constant_806_0{}:139-946
+    custom-call.167{}:140-141
+    custom-call.167{0}:140-1001
+    custom-call.167{1}:140-140
+    input_scatter_fusion.26{}:142-943
+    loop_broadcast_fusion.18{}:143-144
+    input_scatter_fusion.25{}:144-1004
+    loop_multiply_fusion.16{}:145-938
+    wrapped_slice{}:146-941
+    custom-call.168{}:147-148
+    custom-call.168{0}:147-151
+    custom-call.168{1}:147-147
+    constant_807_0{}:150-935
+    custom-call.169{}:151-152
+    custom-call.169{0}:151-934
+    custom-call.169{1}:151-151
+    input_reduce_fusion.47{}:153-156
+    input_reduce_fusion.47{0}:153-934
+    input_reduce_fusion.47{1}:153-934
+    constant_1228_0{}:155-934
+    loop_add_fusion.8{}:157-160
+    constant_1721_0{}:159-894
+    custom-call.173{}:160-161
+    custom-call.173{0}:160-890
+    custom-call.173{1}:160-160
+    loop_broadcast_fusion.15{}:162-375
+    loop_broadcast_fusion.15{0}:162-418
+    loop_broadcast_fusion.15{1}:162-251
+    loop_broadcast_fusion.16{}:165-167
+    loop_broadcast_fusion.16{0}:165-874
+    loop_broadcast_fusion.16{1}:165-184
+    constant_1444_0{}:168-973
+    constant_1307_0{}:169-983
+    constant_1306_0{}:170-890
+    input_reduce_fusion.36{}:171-890
+    constant_1319_0{}:172-890
+    constant_1318_0{}:173-890
+    input_multiply_reduce_fusion.5{}:174-252
+    input_multiply_reduce_fusion.5{0}:174-178
+    input_multiply_reduce_fusion.5{1}:174-890
+    constant_1807_0{}:177-178
+    custom-call.185{}:178-179
+    custom-call.185{0}:178-879
+    custom-call.185{1}:178-178
+    input_reduce_fusion.8{}:180-379
+    input_reduce_fusion.8{0}:180-391
+    input_reduce_fusion.8{1}:180-183
+    input_reduce_fusion.8{2}:180-183
+    loop_select_fusion{}:183-874
+    input_scatter_fusion.19{}:184-874
+    loop_exponential_fusion.1{}:185-869
+    loop_exponential_fusion.1{0}:185-870
+    loop_exponential_fusion.1{1}:185-187
+    input_scatter_fusion.18{}:187-874
+    loop_divide_fusion.9{}:188-813
+    constant_1304_0{}:189-813
+    input_scatter_fusion.35{}:193-856
+    loop_select_fusion.4{}:195-858
+    custom-call.174{}:197-198
+    custom-call.174{0}:197-976
+    custom-call.174{1}:197-197
+    custom-call.175{}:199-200
+    custom-call.175{0}:199-219
+    custom-call.175{1}:199-199
+    constant_1285_0{}:201-854
+    constant_1290_0{}:202-850
+    loop_slice_fusion.27{}:203-206
+    constant_713_0{}:205-852
+    custom-call.177{}:206-207
+    custom-call.177{0}:206-850
+    custom-call.177{1}:206-206
+    loop_slice_fusion.26{}:208-211
+    constant_714_0{}:210-848
+    custom-call.176{}:211-212
+    custom-call.176{0}:211-850
+    custom-call.176{1}:211-211
+    loop_slice_fusion.25{}:213-216
+    constant_711_0{}:215-844
+    custom-call.178{}:216-217
+    custom-call.178{0}:216-218
+    custom-call.178{1}:216-216
+    loop_divide_fusion{}:218-850
+    input_concatenate_fusion.22{}:219-236
+    loop_slice_fusion.24{}:220-223
+    constant_708_0{}:222-837
+    custom-call.180{}:223-224
+    custom-call.180{0}:223-835
+    custom-call.180{1}:223-223
+    loop_slice_fusion.23{}:225-228
+    constant_709_0{}:227-833
+    custom-call.179{}:228-229
+    custom-call.179{0}:228-835
+    custom-call.179{1}:228-228
+    loop_slice_fusion.22{}:230-233
+    constant_707_0{}:232-829
+    custom-call.181{}:233-234
+    custom-call.181{0}:233-235
+    custom-call.181{1}:233-233
+    loop_divide_fusion.1{}:235-835
+    input_concatenate_fusion.27{}:236-247
+    loop_slice_fusion.21{}:237-240
+    constant_705_0{}:239-824
+    custom-call.183{}:240-241
+    custom-call.183{0}:240-247
+    custom-call.183{1}:240-240
+    loop_slice_fusion.20{}:242-245
+    constant_706_0{}:244-820
+    custom-call.182{}:245-246
+    custom-call.182{0}:245-247
+    custom-call.182{1}:245-245
+    input_concatenate_fusion.21{}:247-900
+    custom-call.184{}:249-250
+    custom-call.184{0}:249-813
+    custom-call.184{1}:249-249
+    input_scatter_fusion.17{}:251-890
+    input_concatenate_fusion.9{}:253-256
+    constant_682_0{}:255-809
+    custom-call.189{}:256-257
+    custom-call.189{0}:256-258
+    custom-call.189{1}:256-256
+    loop_divide_fusion.11{}:258-805
+    constant_684_0{}:259-794
+    constant_685_0{}:260-798
+    input_concatenate_fusion.10{}:261-263
+    constant_1722_0{}:262-803
+    custom-call.186{}:263-264
+    custom-call.186{0}:263-265
+    custom-call.186{1}:263-263
+    input_concatenate_fusion.20{}:265-266
+    custom-call.187{}:266-267
+    custom-call.187{0}:266-796
+    custom-call.187{1}:266-266
+    loop_multiply_fusion.15{}:268-270
+    custom-call.188{}:270-271
+    custom-call.188{0}:270-805
+    custom-call.188{1}:270-270
+    loop_transpose_fusion.11{}:272-275
+    constant_1723_0{}:274-790
+    custom-call.190{}:275-276
+    custom-call.190{0}:275-278
+    custom-call.190{1}:275-275
+    constant_1351_0{}:277-788
+    loop_add_fusion.4{}:278-280
+    constant_1724_0{}:279-786
+    custom-call.191{}:280-281
+    custom-call.191{0}:280-784
+    custom-call.191{1}:280-280
+    constant_1727_0{}:282-784
+    constant_1375_0{}:283-288
+    input_reduce_fusion.35{}:284-784
+    constant_1363_0{}:285-784
+    input_reduce_fusion.10{}:286-784
+    input_reduce_fusion.34{}:287-784
+    input_concatenate_fusion.34{}:288-780
+    constant_1734_0{}:289-780
+    constant_1732_0{}:290-780
+    constant_1389_0{}:291-295
+    input_reduce_fusion.33{}:292-780
+    input_reduce_fusion.9{}:293-780
+    input_reduce_fusion.32{}:294-780
+    input_concatenate_fusion.35{}:295-298
+    constant_1735_0{}:297-775
+    custom-call.192{}:298-299
+    custom-call.192{0}:298-773
+    custom-call.192{1}:298-298
+    input_concatenate_fusion.2{}:300-303
+    constant_671_0{}:302-769
+    custom-call.198{}:303-304
+    custom-call.198{0}:303-305
+    custom-call.198{1}:303-303
+    loop_divide_fusion.6{}:305-765
+    constant_1400_0{}:306-773
+    input_reduce_fusion.31{}:307-773
+    loop_exponential_fusion.2{}:308-751
+    loop_transpose_fusion.15{}:309-315
+    loop_transpose_fusion.15{0}:309-318
+    loop_transpose_fusion.15{1}:309-313
+    constant_820_0{}:312-313
+    custom-call.193{}:313-314
+    custom-call.193{0}:313-320
+    custom-call.193{1}:313-313
+    constant_821_0{}:317-318
+    custom-call.194{}:318-319
+    custom-call.194{0}:318-320
+    custom-call.194{1}:318-318
+    input_concatenate_fusion.19{}:320-321
+    custom-call.195{}:321-322
+    custom-call.195{0}:321-771
+    custom-call.195{1}:321-321
+    loop_multiply_fusion.8{}:323-325
+    custom-call.196{}:325-326
+    custom-call.196{0}:325-327
+    custom-call.196{1}:325-325
+    loop_transpose_fusion.10{}:327-330
+    constant_823_0{}:329-330
+    custom-call.197{}:330-331
+    custom-call.197{0}:330-765
+    custom-call.197{1}:330-330
+    loop_transpose_fusion.19{}:332-335
+    constant_1736_0{}:334-740
+    custom-call.199{}:335-336
+    custom-call.199{0}:335-453
+    custom-call.199{1}:335-335
+    loop_add_fusion.3{}:337-340
+    constant_1737_0{}:339-736
+    custom-call.200{}:340-341
+    custom-call.200{0}:340-732
+    custom-call.200{1}:340-340
+    loop_select_fusion.5{}:342-860
+    custom-call.201{}:344-345
+    custom-call.201{0}:344-966
+    custom-call.201{1}:344-344
+    custom-call.202{}:346-347
+    custom-call.202{0}:346-364
+    custom-call.202{1}:346-346
+    loop_slice_fusion.19{}:348-351
+    constant_666_0{}:350-698
+    custom-call.204{}:351-352
+    custom-call.204{0}:351-696
+    custom-call.204{1}:351-351
+    loop_slice_fusion.18{}:353-356
+    constant_667_0{}:355-694
+    custom-call.203{}:356-357
+    custom-call.203{0}:356-696
+    custom-call.203{1}:356-356
+    loop_slice_fusion.17{}:358-361
+    constant_665_0{}:360-690
+    custom-call.205{}:361-362
+    custom-call.205{0}:361-363
+    custom-call.205{1}:361-361
+    loop_divide_fusion.2{}:363-696
+    input_concatenate_fusion.18{}:364-403
+    loop_slice_fusion.16{}:365-368
+    constant_663_0{}:367-683
+    custom-call.207{}:368-369
+    custom-call.207{0}:368-681
+    custom-call.207{1}:368-368
+    loop_slice_fusion.15{}:370-373
+    constant_664_0{}:372-679
+    custom-call.206{}:373-374
+    custom-call.206{0}:373-681
+    custom-call.206{1}:373-373
+    loop_broadcast_fusion.17{}:376-378
+    loop_broadcast_fusion.17{0}:376-716
+    loop_broadcast_fusion.17{1}:376-392
+    constant_1443_0{}:380-732
+    input_reduce_fusion.30{}:381-732
+    constant_1456_0{}:382-732
+    constant_1455_0{}:383-732
+    input_multiply_reduce_fusion.4{}:384-419
+    input_multiply_reduce_fusion.4{0}:384-388
+    input_multiply_reduce_fusion.4{1}:384-732
+    constant_1808_0{}:387-388
+    custom-call.212{}:388-389
+    custom-call.212{0}:388-721
+    custom-call.212{1}:388-388
+    input_reduce_fusion.29{}:390-391
+    loop_select_fusion.2{}:391-716
+    input_scatter_fusion.16{}:392-716
+    loop_exponential_fusion{}:393-711
+    loop_exponential_fusion{0}:393-712
+    loop_exponential_fusion{1}:393-395
+    input_scatter_fusion.15{}:395-716
+    loop_divide_fusion.10{}:396-659
+    loop_slice_fusion.14{}:397-400
+    constant_662_0{}:399-675
+    custom-call.208{}:400-401
+    custom-call.208{0}:400-402
+    custom-call.208{1}:400-400
+    loop_divide_fusion.3{}:402-681
+    input_concatenate_fusion.26{}:403-414
+    loop_slice_fusion.13{}:404-407
+    constant_660_0{}:406-670
+    custom-call.210{}:407-408
+    custom-call.210{0}:407-414
+    custom-call.210{1}:407-407
+    loop_slice_fusion.12{}:409-412
+    constant_661_0{}:411-666
+    custom-call.209{}:412-413
+    custom-call.209{0}:412-414
+    custom-call.209{1}:412-412
+    input_concatenate_fusion.17{}:414-902
+    custom-call.211{}:416-417
+    custom-call.211{0}:416-659
+    custom-call.211{1}:416-416
+    input_scatter_fusion.14{}:418-732
+    input_concatenate_fusion.8{}:420-423
+    constant_652_0{}:422-655
+    custom-call.216{}:423-424
+    custom-call.216{0}:423-425
+    custom-call.216{1}:423-423
+    loop_divide_fusion.12{}:425-651
+    constant_1488_0{}:426-634
+    input_concatenate_fusion.16{}:427-429
+    constant_1738_0{}:428-649
+    custom-call.213{}:429-430
+    custom-call.213{0}:429-431
+    custom-call.213{1}:429-429
+    input_concatenate_fusion.15{}:431-432
+    custom-call.214{}:432-433
+    custom-call.214{0}:432-642
+    custom-call.214{1}:432-432
+    loop_multiply_fusion.14{}:434-436
+    custom-call.215{}:436-437
+    custom-call.215{0}:436-651
+    custom-call.215{1}:436-436
+    loop_transpose_fusion.9{}:438-441
+    constant_1739_0{}:440-636
+    custom-call.217{}:441-442
+    custom-call.217{0}:441-443
+    custom-call.217{1}:441-441
+    loop_add_fusion.7{}:443-445
+    constant_1740_0{}:444-632
+    custom-call.218{}:445-446
+    custom-call.218{0}:445-630
+    custom-call.218{1}:445-445
+    constant_1745_0{}:447-630
+    constant_1743_0{}:448-630
+    constant_1512_0{}:449-453
+    input_reduce_fusion.28{}:450-630
+    input_reduce_fusion.7{}:451-630
+    input_reduce_fusion.27{}:452-630
+    input_concatenate_fusion.33{}:453-626
+    constant_1750_0{}:454-626
+    constant_1748_0{}:455-626
+    constant_1526_0{}:456-460
+    input_reduce_fusion.26{}:457-626
+    input_reduce_fusion.6{}:458-626
+    input_reduce_fusion.25{}:459-626
+    input_concatenate_fusion.36{}:460-463
+    constant_1751_0{}:462-621
+    custom-call.219{}:463-464
+    custom-call.219{0}:463-619
+    custom-call.219{1}:463-463
+    loop_transpose_fusion.16{}:465-471
+    loop_transpose_fusion.16{0}:465-474
+    loop_transpose_fusion.16{1}:465-469
+    constant_830_0{}:468-469
+    custom-call.220{}:469-470
+    custom-call.220{0}:469-476
+    custom-call.220{1}:469-469
+    constant_831_0{}:473-474
+    custom-call.221{}:474-475
+    custom-call.221{0}:474-476
+    custom-call.221{1}:474-474
+    input_concatenate_fusion.14{}:476-477
+    custom-call.222{}:477-478
+    custom-call.222{0}:477-617
+    custom-call.222{1}:477-477
+    constant_1537_0{}:479-619
+    input_reduce_fusion.24{}:480-619
+    loop_exponential_fusion.3{}:481-597
+    input_concatenate_fusion.1{}:482-485
+    constant_646_0{}:484-615
+    custom-call.225{}:485-486
+    custom-call.225{0}:485-487
+    custom-call.225{1}:485-485
+    loop_divide_fusion.7{}:487-611
+    loop_multiply_fusion.7{}:488-490
+    custom-call.223{}:490-491
+    custom-call.223{0}:490-492
+    custom-call.223{1}:490-490
+    loop_transpose_fusion.8{}:492-495
+    constant_833_0{}:494-495
+    custom-call.224{}:495-496
+    custom-call.224{0}:495-611
+    custom-call.224{1}:495-495
+    loop_transpose_fusion.18{}:497-500
+    constant_1752_0{}:499-586
+    custom-call.226{}:500-501
+    custom-call.226{0}:500-536
+    custom-call.226{1}:500-500
+    loop_add_fusion.2{}:502-505
+    constant_1753_0{}:504-582
+    custom-call.227{}:505-506
+    custom-call.227{0}:505-580
+    custom-call.227{1}:505-505
+    input_concatenate_fusion{}:507-510
+    constant_643_0{}:509-578
+    custom-call.232{}:510-511
+    custom-call.232{0}:510-512
+    custom-call.232{1}:510-510
+    loop_divide_fusion.8{}:512-574
+    constant_1802_0{}:513-542
+    loop_transpose_fusion.13{}:514-517
+    constant_1809_0{}:516-517
+    custom-call.228{}:517-518
+    custom-call.228{0}:517-519
+    custom-call.228{1}:517-517
+    input_concatenate_fusion.13{}:519-520
+    custom-call.229{}:520-521
+    custom-call.229{0}:520-560
+    custom-call.229{1}:520-520
+    loop_multiply_fusion.13{}:522-524
+    custom-call.230{}:524-525
+    custom-call.230{0}:524-526
+    custom-call.230{1}:524-524
+    loop_transpose_fusion.7{}:526-529
+    constant_836_0{}:528-529
+    custom-call.231{}:529-530
+    custom-call.231{0}:529-574
+    custom-call.231{1}:529-529
+    loop_transpose_fusion.17{}:531-534
+    constant_1754_0{}:533-549
+    custom-call.233{}:534-535
+    custom-call.233{0}:534-536
+    custom-call.233{1}:534-534
+    loop_slice_fusion.29{}:536-540
+    constant_837_0{}:538-540
+    constant_1569_0{}:539-540
+    cublas-lt-matmul.28{}:540-541
+    cublas-lt-matmul.28{0}:540-1019
+    cublas-lt-matmul.28{1}:540-540
+    loop_add_fusion.22{}:542-545
+    constant_1618_0{}:544-545
+    custom-call.234{}:545-546
+    custom-call.234{0}:545-626
+    custom-call.234{1}:545-545
+    loop_pad_fusion{}:547-549
+    custom-call.235{}:549-550
+    custom-call.235{0}:549-580
+    custom-call.235{1}:549-549
+    loop_multiply_fusion.23{}:551-554
+    constant_1619_0{}:553-554
+    custom-call.236{}:554-555
+    custom-call.236{0}:554-556
+    custom-call.236{1}:554-554
+    input_transpose_fusion.12{}:556-558
+    custom-call.237{}:558-559
+    custom-call.237{0}:558-560
+    custom-call.237{1}:558-558
+    input_concatenate_fusion.7{}:560-562
+    custom-call.238{}:562-563
+    custom-call.238{0}:562-567
+    custom-call.238{1}:562-562
+    input_transpose_fusion.11{}:564-572
+    constant_1620_0{}:566-572
+    input_transpose_fusion.10{}:567-570
+    constant_1621_0{}:569-570
+    custom-call.239{}:570-571
+    custom-call.239{0}:570-572
+    custom-call.239{1}:570-570
+    cublas-lt-matmul.29{}:572-573
+    cublas-lt-matmul.29{0}:572-580
+    cublas-lt-matmul.29{1}:572-572
+    loop_multiply_fusion.4{}:574-578
+    loop_pad_fusion.1{}:576-578
+    cublas-lt-matmul.30{}:578-579
+    cublas-lt-matmul.30{0}:578-580
+    cublas-lt-matmul.30{1}:578-578
+    loop_add_fusion.12{}:580-582
+    custom-call.240{}:582-583
+    custom-call.240{0}:582-626
+    custom-call.240{1}:582-582
+    loop_add_fusion.1{}:584-586
+    custom-call.241{}:586-587
+    custom-call.241{0}:586-619
+    custom-call.241{1}:586-586
+    loop_multiply_fusion.24{}:588-591
+    constant_1622_0{}:590-591
+    custom-call.242{}:591-592
+    custom-call.242{0}:591-593
+    custom-call.242{1}:591-591
+    input_transpose_fusion.9{}:593-595
+    custom-call.243{}:595-596
+    custom-call.243{0}:595-617
+    custom-call.243{1}:595-595
+    input_concatenate_fusion.6{}:597-599
+    custom-call.244{}:599-600
+    custom-call.244{0}:599-606
+    custom-call.244{1}:599-599
+    input_transpose_fusion.8{}:601-604
+    constant_1623_0{}:603-604
+    custom-call.245{}:604-605
+    custom-call.245{0}:604-619
+    custom-call.245{1}:604-604
+    input_transpose_fusion.7{}:606-609
+    constant_1626_0{}:608-609
+    custom-call.246{}:609-610
+    custom-call.246{0}:609-619
+    custom-call.246{1}:609-609
+    loop_multiply_fusion.3{}:611-615
+    loop_pad_fusion.2{}:613-615
+    cublas-lt-matmul.31{}:615-616
+    cublas-lt-matmul.31{0}:615-619
+    cublas-lt-matmul.31{1}:615-615
+    input_reduce_fusion.5{}:617-618
+    input_reduce_fusion.49{}:618-619
+    loop_add_fusion.14{}:619-621
+    custom-call.247{}:621-622
+    custom-call.247{0}:621-626
+    custom-call.247{1}:621-621
+    input_reduce_fusion.23{}:623-626
+    input_reduce_fusion.4{}:624-626
+    input_reduce_fusion.22{}:625-626
+    loop_add_fusion.19{}:626-780
+    input_reduce_fusion.21{}:627-630
+    input_reduce_fusion.3{}:628-630
+    input_reduce_fusion.20{}:629-630
+    loop_add_fusion.21{}:630-632
+    custom-call.248{}:632-633
+    custom-call.248{0}:632-657
+    custom-call.248{1}:632-632
+    loop_multiply_fusion.6{}:634-636
+    custom-call.249{}:636-637
+    custom-call.249{0}:636-732
+    custom-call.249{1}:636-636
+    input_transpose_fusion.6{}:638-640
+    custom-call.250{}:640-641
+    custom-call.250{0}:640-642
+    custom-call.250{1}:640-640
+    input_concatenate_fusion.5{}:642-644
+    custom-call.251{}:644-645
+    custom-call.251{0}:644-647
+    custom-call.251{1}:644-644
+    loop_transpose_fusion.5{}:646-648
+    loop_transpose_fusion.6{}:647-648
+    input_concatenate_fusion.12{}:648-649
+    custom-call.252{}:649-650
+    custom-call.252{0}:649-732
+    custom-call.252{1}:649-649
+    loop_multiply_fusion.2{}:651-655
+    loop_pad_fusion.4{}:653-655
+    cublas-lt-matmul.32{}:655-656
+    cublas-lt-matmul.32{0}:655-732
+    cublas-lt-matmul.32{1}:655-655
+    input_multiply_reduce_fusion.1{}:657-728
+    input_multiply_reduce_fusion.1{0}:657-659
+    input_multiply_reduce_fusion.1{1}:657-732
+    input_convert_reduce_fusion.1{}:659-709
+    input_convert_reduce_fusion.1{0}:659-716
+    input_convert_reduce_fusion.1{1}:659-902
+    custom-call.254{}:662-663
+    custom-call.254{0}:662-685
+    custom-call.254{1}:662-662
+    loop_slice_fusion.11{}:664-666
+    custom-call.256{}:666-667
+    custom-call.256{0}:666-685
+    custom-call.256{1}:666-666
+    loop_slice_fusion.10{}:668-670
+    custom-call.255{}:670-671
+    custom-call.255{0}:670-685
+    custom-call.255{1}:670-670
+    input_scatter_fusion.30{}:672-673
+    loop_multiply_fusion.12{}:673-675
+    custom-call.257{}:675-676
+    custom-call.257{0}:675-681
+    custom-call.257{1}:675-675
+    loop_slice_fusion.9{}:677-679
+    custom-call.259{}:679-680
+    custom-call.259{0}:679-685
+    custom-call.259{1}:679-679
+    loop_slice_fusion.8{}:681-683
+    custom-call.258{}:683-684
+    custom-call.258{0}:683-685
+    custom-call.258{1}:683-683
+    loop_add_fusion.6{}:685-700
+    input_scatter_fusion.31{}:687-688
+    loop_multiply_fusion.11{}:688-690
+    custom-call.260{}:690-691
+    custom-call.260{0}:690-696
+    custom-call.260{1}:690-690
+    loop_slice_fusion.7{}:692-694
+    custom-call.262{}:694-695
+    custom-call.262{0}:694-700
+    custom-call.262{1}:694-694
+    loop_slice_fusion.6{}:696-698
+    custom-call.261{}:698-699
+    custom-call.261{0}:698-700
+    custom-call.261{1}:698-698
+    loop_multiply_fusion.19{}:700-966
+    custom-call.263{}:702-703
+    custom-call.263{0}:702-860
+    custom-call.263{1}:702-702
+    loop_broadcast_fusion.11{}:705-878
+    loop_broadcast_fusion.11{0}:705-717
+    loop_broadcast_fusion.11{1}:705-721
+    loop_broadcast_fusion.11{2}:705-875
+    loop_broadcast_fusion.11{3}:705-879
+    loop_broadcast_fusion.2{}:707-872
+    loop_broadcast_fusion.2{0}:707-710
+    loop_broadcast_fusion.2{1}:707-868
+    loop_broadcast_fusion.2{2}:707-715
+    loop_broadcast_fusion.2{3}:707-873
+    input_scatter_fusion.13{}:710-716
+    loop_negate_fusion.2{}:712-713
+    input_scatter_fusion.12{}:713-716
+    input_scatter_fusion.11{}:715-716
+    loop_select_fusion.3{}:716-1004
+    input_scatter_fusion.23{}:717-726
+    constant_657_0{}:719-726
+    input_scatter_fusion.21{}:721-724
+    constant_658_0{}:723-724
+    custom-call.253{}:724-725
+    custom-call.253{0}:724-726
+    custom-call.253{1}:724-724
+    cublas-lt-matmul.33{}:726-727
+    cublas-lt-matmul.33{0}:726-732
+    cublas-lt-matmul.33{1}:726-726
+    input_reduce_fusion.19{}:729-731
+    input_reduce_fusion.19{0}:729-732
+    input_reduce_fusion.19{1}:729-732
+    loop_transpose_fusion.20{}:732-735
+    custom-call.264{}:733-734
+    custom-call.264{0}:733-735
+    custom-call.264{1}:733-733
+    input_scatter_fusion.1{}:735-736
+    custom-call.265{}:736-737
+    custom-call.265{0}:736-780
+    custom-call.265{1}:736-736
+    loop_add_fusion{}:738-740
+    custom-call.266{}:740-741
+    custom-call.266{0}:740-773
+    custom-call.266{1}:740-740
+    loop_multiply_fusion.25{}:742-745
+    constant_1641_0{}:744-745
+    custom-call.267{}:745-746
+    custom-call.267{0}:745-747
+    custom-call.267{1}:745-745
+    input_transpose_fusion.5{}:747-749
+    custom-call.268{}:749-750
+    custom-call.268{0}:749-771
+    custom-call.268{1}:749-749
+    input_concatenate_fusion.4{}:751-753
+    custom-call.269{}:753-754
+    custom-call.269{0}:753-760
+    custom-call.269{1}:753-753
+    input_transpose_fusion.4{}:755-758
+    constant_1642_0{}:757-758
+    custom-call.270{}:758-759
+    custom-call.270{0}:758-773
+    custom-call.270{1}:758-758
+    input_transpose_fusion.3{}:760-763
+    constant_1645_0{}:762-763
+    custom-call.271{}:763-764
+    custom-call.271{0}:763-773
+    custom-call.271{1}:763-763
+    loop_multiply_fusion.1{}:765-769
+    loop_pad_fusion.3{}:767-769
+    cublas-lt-matmul.34{}:769-770
+    cublas-lt-matmul.34{0}:769-773
+    cublas-lt-matmul.34{1}:769-769
+    input_reduce_fusion.2{}:771-772
+    input_reduce_fusion.50{}:772-773
+    loop_add_fusion.13{}:773-775
+    custom-call.272{}:775-776
+    custom-call.272{0}:775-780
+    custom-call.272{1}:775-775
+    input_reduce_fusion.18{}:777-780
+    input_reduce_fusion.1{}:778-780
+    input_reduce_fusion.17{}:779-780
+    loop_add_fusion.18{}:780-1002
+    input_reduce_fusion.16{}:781-784
+    input_reduce_fusion{}:782-784
+    input_reduce_fusion.15{}:783-784
+    loop_add_fusion.20{}:784-786
+    custom-call.273{}:786-787
+    custom-call.273{0}:786-811
+    custom-call.273{1}:786-786
+    loop_multiply_fusion.5{}:788-790
+    custom-call.274{}:790-791
+    custom-call.274{0}:790-890
+    custom-call.274{1}:790-790
+    input_transpose_fusion.2{}:792-794
+    custom-call.275{}:794-795
+    custom-call.275{0}:794-796
+    custom-call.275{1}:794-794
+    input_concatenate_fusion.3{}:796-798
+    custom-call.276{}:798-799
+    custom-call.276{0}:798-801
+    custom-call.276{1}:798-798
+    loop_transpose_fusion.3{}:800-802
+    loop_transpose_fusion.4{}:801-802
+    input_concatenate_fusion.11{}:802-803
+    custom-call.277{}:803-804
+    custom-call.277{0}:803-890
+    custom-call.277{1}:803-803
+    loop_multiply_fusion{}:805-809
+    loop_pad_fusion.5{}:807-809
+    cublas-lt-matmul.35{}:809-810
+    cublas-lt-matmul.35{0}:809-890
+    cublas-lt-matmul.35{1}:809-809
+    input_multiply_reduce_fusion.2{}:811-886
+    input_multiply_reduce_fusion.2{0}:811-813
+    input_multiply_reduce_fusion.2{1}:811-890
+    input_convert_reduce_fusion{}:813-867
+    input_convert_reduce_fusion{0}:813-874
+    input_convert_reduce_fusion{1}:813-900
+    custom-call.279{}:816-817
+    custom-call.279{0}:816-839
+    custom-call.279{1}:816-816
+    loop_slice_fusion.5{}:818-820
+    custom-call.281{}:820-821
+    custom-call.281{0}:820-839
+    custom-call.281{1}:820-820
+    loop_slice_fusion.4{}:822-824
+    custom-call.280{}:824-825
+    custom-call.280{0}:824-839
+    custom-call.280{1}:824-824
+    input_scatter_fusion.32{}:826-827
+    loop_multiply_fusion.10{}:827-829
+    custom-call.282{}:829-830
+    custom-call.282{0}:829-835
+    custom-call.282{1}:829-829
+    loop_slice_fusion.3{}:831-833
+    custom-call.284{}:833-834
+    custom-call.284{0}:833-839
+    custom-call.284{1}:833-833
+    loop_slice_fusion.2{}:835-837
+    custom-call.283{}:837-838
+    custom-call.283{0}:837-839
+    custom-call.283{1}:837-837
+    loop_add_fusion.5{}:839-854
+    input_scatter_fusion.33{}:841-842
+    loop_multiply_fusion.9{}:842-844
+    custom-call.285{}:844-845
+    custom-call.285{0}:844-850
+    custom-call.285{1}:844-844
+    loop_slice_fusion.1{}:846-848
+    custom-call.287{}:848-849
+    custom-call.287{0}:848-854
+    custom-call.287{1}:848-848
+    loop_slice_fusion{}:850-852
+    custom-call.286{}:852-853
+    custom-call.286{0}:852-854
+    custom-call.286{1}:852-852
+    loop_multiply_fusion.18{}:854-976
+    custom-call.288{}:856-857
+    custom-call.288{0}:856-891
+    custom-call.288{1}:856-856
+    custom-call.293{}:858-859
+    custom-call.293{0}:858-860
+    custom-call.293{1}:858-858
+    cublas-lt-matmul.38{}:860-861
+    cublas-lt-matmul.38{0}:860-862
+    cublas-lt-matmul.38{1}:860-860
+    input_scatter_fusion.34{}:862-906
+    loop_broadcast_fusion.13{}:863-898
+    constant_1232_0{}:864-898
+    input_scatter_fusion.10{}:868-874
+    loop_negate_fusion.1{}:870-871
+    input_scatter_fusion.9{}:871-874
+    input_scatter_fusion.8{}:873-874
+    loop_select_fusion.1{}:874-1004
+    input_scatter_fusion.22{}:875-884
+    constant_697_0{}:877-884
+    input_scatter_fusion.20{}:879-882
+    constant_698_0{}:881-882
+    custom-call.278{}:882-883
+    custom-call.278{0}:882-884
+    custom-call.278{1}:882-882
+    cublas-lt-matmul.36{}:884-885
+    cublas-lt-matmul.36{0}:884-890
+    cublas-lt-matmul.36{1}:884-884
+    input_reduce_fusion.14{}:887-889
+    input_reduce_fusion.14{0}:887-890
+    input_reduce_fusion.14{1}:887-890
+    loop_transpose_fusion.21{}:890-893
+    custom-call.289{}:891-892
+    custom-call.289{0}:891-893
+    custom-call.289{1}:891-891
+    input_scatter_fusion{}:893-894
+    custom-call.290{}:894-895
+    custom-call.290{0}:894-1002
+    custom-call.290{1}:894-894
+    loop_slice_fusion.30{}:896-959
+    input_transpose_fusion.1{}:897-898
+    wrapped_scatter{}:898-899
+    loop_transpose_fusion.2{}:899-905
+    custom-call.294{}:900-901
+    custom-call.294{0}:900-902
+    custom-call.294{1}:900-900
+    cublas-lt-matmul.39{}:902-903
+    cublas-lt-matmul.39{0}:902-904
+    cublas-lt-matmul.39{1}:902-902
+    loop_transpose_fusion{}:904-905
+    wrapped_scatter.1{}:905-906
+    input_transpose_fusion{}:906-907
+    wrapped_scatter.2{}:907-911
+    loop_transpose_fusion.1{}:908-909
+    wrapped_scatter.3{}:909-910
+    input_scatter_fusion.7{}:910-918
+    wrapped_slice.1{}:911-912
+    custom-call.295{}:912-913
+    custom-call.295{0}:912-915
+    custom-call.295{1}:912-912
+    input_reduce_fusion.12{}:914-915
+    input_add_reduce_fusion{}:915-917
+    input_add_reduce_fusion{0}:915-918
+    input_add_reduce_fusion{1}:915-918
+    input_add_reduce_fusion.2{}:918-920
+    input_add_reduce_fusion.2{0}:918-922
+    input_add_reduce_fusion.2{1}:918-922
+    input_reduce_fusion.46{}:921-922
+    loop_add_fusion.15{}:922-929
+    input_reduce_fusion.44{}:923-927
+    input_reduce_fusion.44{0}:923-929
+    input_reduce_fusion.44{1}:923-929
+    input_reduce_fusion.44{2}:923-929
+    input_reduce_fusion.44{3}:923-929
+    loop_add_fusion.16{}:929-1006
+    constant_1803_0{}:930-934
+    input_reduce_fusion.48{}:931-933
+    input_reduce_fusion.48{0}:931-934
+    input_reduce_fusion.48{1}:931-934
+    loop_add_fusion.23{}:934-935
+    custom-call.291{}:935-936
+    custom-call.291{0}:935-941
+    custom-call.291{1}:935-935
+    custom-call.292{}:938-939
+    custom-call.292{0}:938-940
+    custom-call.292{1}:938-938
+    loop_pad_fusion.6{}:940-941
+    cublas-lt-matmul.37{}:941-942
+    cublas-lt-matmul.37{0}:941-943
+    cublas-lt-matmul.37{1}:941-941
+    input_multiply_reduce_fusion.3{}:943-1003
+    input_multiply_reduce_fusion.3{0}:943-1001
+    input_multiply_reduce_fusion.3{1}:943-1004
+    loop_reduce_fusion{}:945-946
+    custom-call.296{}:946-947
+    custom-call.296{0}:946-948
+    custom-call.296{1}:946-946
+    loop_add_fusion.9{}:948-950
+    constant_805_0{}:949-950
+    custom-call.297{}:950-951
+    custom-call.297{0}:950-952
+    custom-call.297{1}:950-950
+    wrapped_slice.2{}:952-953
+    custom-call.298{}:953-954
+    custom-call.298{0}:953-955
+    custom-call.298{1}:953-953
+    loop_add_fusion.11{}:955-995
+    constant_803_0{}:956-995
+    loop_broadcast_fusion.1{}:957-959
+    constant_1241_0{}:958-959
+    input_scatter_fusion.27{}:959-984
+    loop_broadcast_fusion.4{}:960-974
+    loop_broadcast_fusion.4{0}:960-973
+    loop_broadcast_fusion.4{1}:960-983
+    constant_1149_0{}:962-983
+    loop_broadcast_fusion.5{}:963-975
+    loop_broadcast_fusion.5{0}:963-968
+    loop_broadcast_fusion.5{1}:963-978
+    constant_1140_0{}:965-978
+    custom-call.299{}:966-967
+    custom-call.299{0}:966-968
+    custom-call.299{1}:966-966
+    input_scatter_fusion.6{}:968-971
+    constant_824_0{}:970-971
+    custom-call.300{}:971-972
+    custom-call.300{0}:971-973
+    custom-call.300{1}:971-971
+    input_scatter_fusion.28{}:973-984
+    custom-call.301{}:976-977
+    custom-call.301{0}:976-978
+    custom-call.301{1}:976-976
+    input_scatter_fusion.5{}:978-981
+    constant_812_0{}:980-981
+    custom-call.302{}:981-982
+    custom-call.302{0}:981-983
+    custom-call.302{1}:981-981
+    input_scatter_fusion.29{}:983-984
+    input_multiply_reduce_fusion{}:984-999
+    input_multiply_reduce_fusion{0}:984-1004
+    input_multiply_reduce_fusion{1}:984-987
+    custom-call.303{}:987-988
+    custom-call.303{0}:987-991
+    custom-call.303{1}:987-987
+    input_reduce_fusion.38{}:989-990
+    loop_multiply_fusion.26{}:990-991
+    loop_add_fusion.10{}:991-993
+    constant_800_0{}:992-993
+    custom-call.304{}:993-994
+    custom-call.304{0}:993-995
+    custom-call.304{1}:993-993
+    cublas-lt-matmul.40{}:995-996
+    cublas-lt-matmul.40{0}:995-1004
+    cublas-lt-matmul.40{1}:995-995
+    input_reduce_fusion.40{}:998-1004
+    constant_1668_0{}:1000-1004
+    input_reduce_fusion.37{}:1001-1006
+    input_reduce_fusion.11{}:1002-1004
+    input_multiply_fusion{}:1004-1006
+    loop_multiply_fusion.27{}:1005-1006
+    loop_add_fusion.17{}:1006-1007
+    custom-call.305{}:1007-1008
+    custom-call.305{0}:1007-1009
+    custom-call.305{1}:1007-1007
+    custom-call.306{}:1009-1010
+    custom-call.306{0}:1009-1013
+    custom-call.306{1}:1009-1009
+    input_scatter_fusion.4{}:1011-1014
+    input_scatter_fusion.3{}:1013-1014
+    loop_negate_fusion{}:1014-1026
+    constant_634_0{}:1015-1016
+    copy.233{}:1016-1020
+    constant_1804_0{}:1017-1020
+    constant_1617_0{}:1018-1019
+    input_reduce_fusion.13{}:1019-1020
+    input_scatter_fusion.2{}:1020-1021
+    loop_multiply_fusion.28{}:1021-1026
+    Arg_6.1{}:0-1024
+    loop_maximum_fusion{}:1024-1026
+    tuple.164{}:1025-1026
+  Live ranges at 854 (peak):
+    input_convert_reduce_fusion{1}: 107516160 bytes (cumulative: 107516160 bytes)
+    input_convert_reduce_fusion.1{1}: 107516160 bytes (cumulative: 215032320 bytes)
+    loop_select_fusion.4{}: 107516160 bytes (cumulative: 322548480 bytes)
+    loop_select_fusion.5{}: 107516160 bytes (cumulative: 430064640 bytes)
+    custom-call.174{0}: 83623680 bytes (cumulative: 513688320 bytes)
+    custom-call.201{0}: 83623680 bytes (cumulative: 597312000 bytes)
+    custom-call.263{0}: 83623680 bytes (cumulative: 680935680 bytes)
+    input_concatenate_fusion.17{}: 83623680 bytes (cumulative: 764559360 bytes)
+    input_concatenate_fusion.21{}: 83623680 bytes (cumulative: 848183040 bytes)
+    loop_add_fusion.5{}: 83623680 bytes (cumulative: 931806720 bytes)
+    loop_multiply_fusion.18{}: 83623680 bytes (cumulative: 1015430400 bytes)
+    loop_multiply_fusion.19{}: 83623680 bytes (cumulative: 1099054080 bytes)
+    custom-call.286{0}: 47784960 bytes (cumulative: 1146839040 bytes)
+    custom-call.171{0}: 35838720 bytes (cumulative: 1182677760 bytes)
+    custom-call.287{0}: 35838720 bytes (cumulative: 1218516480 bytes)
+    loop_broadcast_fusion.12{}: 30238920 bytes (cumulative: 1248755400 bytes)
+    cublas-lt-matmul.27{0}: 23892480 bytes (cumulative: 1272647880 bytes)
+    custom-call.163{0}: 23892480 bytes (cumulative: 1296540360 bytes)
+    custom-call.166{0}: 23892480 bytes (cumulative: 1320432840 bytes)
+    loop_slice_fusion.28{}: 23892480 bytes (cumulative: 1344325320 bytes)
+    loop_gather_fusion{0}: 23519160 bytes (cumulative: 1367844480 bytes)
+    input_scatter_fusion.35{}: 18292680 bytes (cumulative: 1386137160 bytes)
+    loop_broadcast_fusion.7{}: 13439520 bytes (cumulative: 1399576680 bytes)
+    custom-call.167{0}: 11946240 bytes (cumulative: 1411522920 bytes)
+    loop_multiply_sine_fusion{1}: 5973120 bytes (cumulative: 1417496040 bytes)
+    loop_broadcast_fusion.14{}: 3359880 bytes (cumulative: 1420855920 bytes)
+    loop_broadcast_fusion.8{}: 3359880 bytes (cumulative: 1424215800 bytes)
+    input_transpose_fusion.13{}: 2986560 bytes (cumulative: 1427202360 bytes)
+    input_add_reduce_fusion.1{1}: 1493280 bytes (cumulative: 1428695640 bytes)
+    input_concatenate_fusion.28{}: 1493280 bytes (cumulative: 1430188920 bytes)
+    input_concatenate_fusion.29{}: 1493280 bytes (cumulative: 1431682200 bytes)
+    input_concatenate_fusion.30{}: 1493280 bytes (cumulative: 1433175480 bytes)
+    loop_divide_fusion.5{}: 1493280 bytes (cumulative: 1434668760 bytes)
+    input_concatenate_fusion.31{}: 1119960 bytes (cumulative: 1435788720 bytes)
+    custom-call.274{0}: 1057536 bytes (cumulative: 1436846256 bytes)
+    custom-call.277{0}: 705024 bytes (cumulative: 1437551280 bytes)
+    Arg_1.681{}: 373320 bytes (cumulative: 1437924600 bytes)
+    input_add_reduce_fusion.1{0}: 373320 bytes (cumulative: 1438297920 bytes)
+    input_concatenate_fusion.24{}: 373320 bytes (cumulative: 1438671240 bytes)
+    input_concatenate_fusion.32{}: 373320 bytes (cumulative: 1439044560 bytes)
+    input_convert_reduce_fusion{0}: 373320 bytes (cumulative: 1439417880 bytes)
+    input_reduce_fusion.39{}: 373320 bytes (cumulative: 1439791200 bytes)
+    input_reduce_fusion.41{}: 373320 bytes (cumulative: 1440164520 bytes)
+    input_reduce_fusion.42{}: 373320 bytes (cumulative: 1440537840 bytes)
+    input_reduce_fusion.43{}: 373320 bytes (cumulative: 1440911160 bytes)
+    loop_divide_fusion.4{}: 373320 bytes (cumulative: 1441284480 bytes)
+    loop_multiply_select_sqrt_fusion{0}: 373320 bytes (cumulative: 1441657800 bytes)
+    loop_multiply_select_sqrt_fusion{1}: 373320 bytes (cumulative: 1442031120 bytes)
+    loop_multiply_select_sqrt_fusion{2}: 373320 bytes (cumulative: 1442404440 bytes)
+    loop_multiply_select_sqrt_fusion{3}: 373320 bytes (cumulative: 1442777760 bytes)
+    loop_multiply_select_sqrt_fusion{4}: 373320 bytes (cumulative: 1443151080 bytes)
+    loop_select_fusion{}: 373320 bytes (cumulative: 1443524400 bytes)
+    loop_select_fusion.3{}: 373320 bytes (cumulative: 1443897720 bytes)
+    custom-call.173{0}: 352512 bytes (cumulative: 1444250232 bytes)
+    input_scatter_fusion.17{}: 352512 bytes (cumulative: 1444602744 bytes)
+    loop_add_fusion.18{}: 352512 bytes (cumulative: 1444955256 bytes)
+    input_scatter_fusion.24{}: 313344 bytes (cumulative: 1445268600 bytes)
+    cublas-lt-matmul.28{0}: 235008 bytes (cumulative: 1445503608 bytes)
+    loop_clamp_fusion{}: 186660 bytes (cumulative: 1445690268 bytes)
+    loop_clamp_fusion.1{}: 186660 bytes (cumulative: 1445876928 bytes)
+    input_scatter_fusion.26{}: 156672 bytes (cumulative: 1446033600 bytes)
+    loop_multiply_fusion.16{}: 156672 bytes (cumulative: 1446190272 bytes)
+    loop_and_concatenate_convert_fusion{2}: 93330 bytes (cumulative: 1446283602 bytes)
+    loop_and_concatenate_convert_fusion{3}: 93330 bytes (cumulative: 1446376932 bytes)
+    loop_and_convert_fusion{2}: 93330 bytes (cumulative: 1446470262 bytes)
+    loop_compare_fusion{}: 93330 bytes (cumulative: 1446563592 bytes)
+    cublas-lt-matmul.35{0}: 78336 bytes (cumulative: 1446641928 bytes)
+    custom-call.169{0}: 78336 bytes (cumulative: 1446720264 bytes)
+    custom-call.185{0}: 78336 bytes (cumulative: 1446798600 bytes)
+    loop_and_fusion{}: 46665 bytes (cumulative: 1446845265 bytes)
+    loop_broadcast_fusion.11{2}: 39168 bytes (cumulative: 1446884433 bytes)
+    loop_broadcast_fusion.11{3}: 39168 bytes (cumulative: 1446923601 bytes)
+    constant_1721_0{}: 36864 bytes (cumulative: 1446960465 bytes)
+    constant_807_0{}: 32768 bytes (cumulative: 1446993233 bytes)
+    constant_745_0{}: 25600 bytes (cumulative: 1447018833 bytes)
+    wrapped_slice{}: 19584 bytes (cumulative: 1447038417 bytes)
+    constant_801_0{}: 12288 bytes (cumulative: 1447050705 bytes)
+    constant_806_0{}: 8192 bytes (cumulative: 1447058897 bytes)
+    constant_804_0{}: 4096 bytes (cumulative: 1447062993 bytes)
+    Arg_0.687{}: 3672 bytes (cumulative: 1447066665 bytes)
+    loop_broadcast_fusion{0}: 3672 bytes (cumulative: 1447070337 bytes)
+    loop_broadcast_fusion{1}: 3672 bytes (cumulative: 1447074009 bytes)
+    input_multiply_reduce_fusion.2{1}: 1224 bytes (cumulative: 1447075233 bytes)
+    input_multiply_reduce_fusion.5{1}: 1224 bytes (cumulative: 1447076457 bytes)
+    input_reduce_fusion.36{}: 1224 bytes (cumulative: 1447077681 bytes)
+    input_reduce_fusion.47{0}: 1224 bytes (cumulative: 1447078905 bytes)
+    input_reduce_fusion.47{1}: 1224 bytes (cumulative: 1447080129 bytes)
+    input_scatter_fusion.18{}: 1224 bytes (cumulative: 1447081353 bytes)
+    input_scatter_fusion.19{}: 1224 bytes (cumulative: 1447082577 bytes)
+    input_scatter_fusion.25{}: 1224 bytes (cumulative: 1447083801 bytes)
+    loop_broadcast_fusion.16{0}: 1224 bytes (cumulative: 1447085025 bytes)
+    loop_broadcast_fusion.2{1}: 1224 bytes (cumulative: 1447086249 bytes)
+    loop_broadcast_fusion.2{3}: 1224 bytes (cumulative: 1447087473 bytes)
+    loop_exponential_fusion.1{0}: 1224 bytes (cumulative: 1447088697 bytes)
+    constant_1198_0{}: 648 bytes (cumulative: 1447089345 bytes)
+    constant_1155_0{}: 128 bytes (cumulative: 1447089473 bytes)
+    constant_1227_0{}: 128 bytes (cumulative: 1447089601 bytes)
+    constant_1228_0{}: 128 bytes (cumulative: 1447089729 bytes)
+    constant_1285_0{}: 128 bytes (cumulative: 1447089857 bytes)
+    constant_1306_0{}: 128 bytes (cumulative: 1447089985 bytes)
+    constant_1307_0{}: 128 bytes (cumulative: 1447090113 bytes)
+    constant_1318_0{}: 128 bytes (cumulative: 1447090241 bytes)
+    constant_1319_0{}: 128 bytes (cumulative: 1447090369 bytes)
+    constant_1444_0{}: 128 bytes (cumulative: 1447090497 bytes)
+    Arg_3.3{}: 72 bytes (cumulative: 1447090569 bytes)
+    loop_divide_fusion.13{}: 72 bytes (cumulative: 1447090641 bytes)
+    constant_716_0{}: 68 bytes (cumulative: 1447090709 bytes)
+    constant_1129_0{}: 64 bytes (cumulative: 1447090773 bytes)
+    constant_1189_0{}: 56 bytes (cumulative: 1447090829 bytes)
+    loop_multiply_select_sqrt_fusion{}: 40 bytes (cumulative: 1447090869 bytes)
+    constant_1226_0{}: 36 bytes (cumulative: 1447090905 bytes)
+    constant_1242_0{}: 32 bytes (cumulative: 1447090937 bytes)
+    loop_broadcast_fusion.11{}: 32 bytes (cumulative: 1447090969 bytes)
+    loop_broadcast_fusion.2{}: 32 bytes (cumulative: 1447091001 bytes)
+    constant_1207_0{}: 24 bytes (cumulative: 1447091025 bytes)
+    input_convert_reduce_fusion{}: 16 bytes (cumulative: 1447091041 bytes)
+    input_multiply_reduce_fusion.2{}: 16 bytes (cumulative: 1447091057 bytes)
+    loop_broadcast_fusion{}: 16 bytes (cumulative: 1447091073 bytes)
+    loop_exponential_fusion.1{}: 16 bytes (cumulative: 1447091089 bytes)
+    loop_multiply_sine_fusion{}: 16 bytes (cumulative: 1447091105 bytes)
+    Arg_2.67{}: 12 bytes (cumulative: 1447091117 bytes)
+    Arg_6.1{}: 4 bytes (cumulative: 1447091121 bytes)
+  Stack trace breakdown for peak usage: 1 447 091 121 bytes
+    main.346 (100.0%, total: 1 447 091 121 bytes, current: 0 bytes, remaining: 1 447 091 121 bytes)
+      ├── input_convert_reduce_fusion.1{1} (7.4%, total: 107 516 160 bytes, current: 107 516 160 bytes, remaining: 1 339 574 961 bytes)
+      ├── input_convert_reduce_fusion{1} (7.4%, total: 107 516 160 bytes, current: 107 516 160 bytes, remaining: 1 232 058 801 bytes)
+      ├── loop_select_fusion.4 (7.4%, total: 107 516 160 bytes, current: 107 516 160 bytes, remaining: 1 124 542 641 bytes)
+      ├── loop_select_fusion.5 (7.4%, total: 107 516 160 bytes, current: 107 516 160 bytes, remaining: 1 017 026 481 bytes)
+      ├── custom-call.174{0} (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 933 402 801 bytes)
+      ├── custom-call.201{0} (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 849 779 121 bytes)
+      ├── custom-call.263{0} (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 766 155 441 bytes)
+      ├── input_concatenate_fusion.17 (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 682 531 761 bytes)
+      ├── input_concatenate_fusion.21 (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 598 908 081 bytes)
+      ├── loop_add_fusion.5 (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 515 284 401 bytes)
+      ├── loop_multiply_fusion.18 (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 431 660 721 bytes)
+      ├── loop_multiply_fusion.19 (5.8%, total: 83 623 680 bytes, current: 83 623 680 bytes, remaining: 348 037 041 bytes)
+      ├── custom-call.286{0} (3.3%, total: 47 784 960 bytes, current: 47 784 960 bytes, remaining: 300 252 081 bytes)
+      ├── custom-call.171{0} (2.5%, total: 35 838 720 bytes, current: 35 838 720 bytes, remaining: 264 413 361 bytes)
+      ├── custom-call.287{0} (2.5%, total: 35 838 720 bytes, current: 35 838 720 bytes, remaining: 228 574 641 bytes)
+      ├── loop_broadcast_fusion.12 (2.1%, total: 30 238 920 bytes, current: 30 238 920 bytes, remaining: 198 335 721 bytes)
+      ├── cublas-lt-matmul.27{0} (1.7%, total: 23 892 480 bytes, current: 23 892 480 bytes, remaining: 174 443 241 bytes)
+      ├── custom-call.163{0} (1.7%, total: 23 892 480 bytes, current: 23 892 480 bytes, remaining: 150 550 761 bytes)
+      ├── custom-call.166{0} (1.7%, total: 23 892 480 bytes, current: 23 892 480 bytes, remaining: 126 658 281 bytes)
+      ├── loop_slice_fusion.28 (1.7%, total: 23 892 480 bytes, current: 23 892 480 bytes, remaining: 102 765 801 bytes)
+      ├── loop_gather_fusion{0} (1.6%, total: 23 519 160 bytes, current: 23 519 160 bytes, remaining: 79 246 641 bytes)
+      ├── input_scatter_fusion.35 (1.3%, total: 18 292 680 bytes, current: 18 292 680 bytes, remaining: 60 953 961 bytes)
+      ├── loop_broadcast_fusion.7 (0.9%, total: 13 439 520 bytes, current: 13 439 520 bytes, remaining: 47 514 441 bytes)
+      ├── custom-call.167{0} (0.8%, total: 11 946 240 bytes, current: 11 946 240 bytes, remaining: 35 568 201 bytes)
+      ├── loop_multiply_sine_fusion{1} (0.4%, total: 5 973 120 bytes, current: 5 973 120 bytes, remaining: 29 595 081 bytes)
+      ├── loop_broadcast_fusion.14 (0.2%, total: 3 359 880 bytes, current: 3 359 880 bytes, remaining: 26 235 201 bytes)
+      ├── loop_broadcast_fusion.8 (0.2%, total: 3 359 880 bytes, current: 3 359 880 bytes, remaining: 22 875 321 bytes)
+      ├── input_transpose_fusion.13 (0.2%, total: 2 986 560 bytes, current: 2 986 560 bytes, remaining: 19 888 761 bytes)
+      ├── input_add_reduce_fusion.1{1} (0.1%, total: 1 493 280 bytes, current: 1 493 280 bytes, remaining: 18 395 481 bytes)
+      ├── input_concatenate_fusion.28 (0.1%, total: 1 493 280 bytes, current: 1 493 280 bytes, remaining: 16 902 201 bytes)
+      ├── input_concatenate_fusion.29 (0.1%, total: 1 493 280 bytes, current: 1 493 280 bytes, remaining: 15 408 921 bytes)
+      ├── input_concatenate_fusion.30 (0.1%, total: 1 493 280 bytes, current: 1 493 280 bytes, remaining: 13 915 641 bytes)
+      ├── loop_divide_fusion.5 (0.1%, total: 1 493 280 bytes, current: 1 493 280 bytes, remaining: 12 422 361 bytes)
+      ├── input_concatenate_fusion.31 (0.1%, total: 1 119 960 bytes, current: 1 119 960 bytes, remaining: 11 302 401 bytes)
+      ├── custom-call.274{0} (0.1%, total: 1 057 536 bytes, current: 1 057 536 bytes, remaining: 10 244 865 bytes)
+      ├── custom-call.277{0} (0.0%, total: 705 024 bytes, current: 705 024 bytes, remaining: 9 539 841 bytes)
+      ├── Arg_1.681 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 9 166 521 bytes)
+      ├── input_add_reduce_fusion.1{0} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 8 793 201 bytes)
+      ├── input_concatenate_fusion.24 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 8 419 881 bytes)
+      ├── input_concatenate_fusion.32 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 8 046 561 bytes)
+      ├── input_convert_reduce_fusion{0} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 7 673 241 bytes)
+      ├── input_reduce_fusion.39 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 7 299 921 bytes)
+      ├── input_reduce_fusion.41 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 6 926 601 bytes)
+      ├── input_reduce_fusion.42 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 6 553 281 bytes)
+      ├── input_reduce_fusion.43 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 6 179 961 bytes)
+      ├── loop_divide_fusion.4 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 5 806 641 bytes)
+      ├── loop_multiply_select_sqrt_fusion{0} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 5 433 321 bytes)
+      ├── loop_multiply_select_sqrt_fusion{1} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 5 060 001 bytes)
+      ├── loop_multiply_select_sqrt_fusion{2} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 4 686 681 bytes)
+      ├── loop_multiply_select_sqrt_fusion{3} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 4 313 361 bytes)
+      ├── loop_multiply_select_sqrt_fusion{4} (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 3 940 041 bytes)
+      ├── loop_select_fusion (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 3 566 721 bytes)
+      ├── loop_select_fusion.3 (0.0%, total: 373 320 bytes, current: 373 320 bytes, remaining: 3 193 401 bytes)
+      ├── custom-call.173{0} (0.0%, total: 352 512 bytes, current: 352 512 bytes, remaining: 2 840 889 bytes)
+      ├── input_scatter_fusion.17 (0.0%, total: 352 512 bytes, current: 352 512 bytes, remaining: 2 488 377 bytes)
+      ├── loop_add_fusion.18 (0.0%, total: 352 512 bytes, current: 352 512 bytes, remaining: 2 135 865 bytes)
+      ├── input_scatter_fusion.24 (0.0%, total: 313 344 bytes, current: 313 344 bytes, remaining: 1 822 521 bytes)
+      ├── cublas-lt-matmul.28{0} (0.0%, total: 235 008 bytes, current: 235 008 bytes, remaining: 1 587 513 bytes)
+      ├── loop_clamp_fusion (0.0%, total: 186 660 bytes, current: 186 660 bytes, remaining: 1 400 853 bytes)
+      ├── loop_clamp_fusion.1 (0.0%, total: 186 660 bytes, current: 186 660 bytes, remaining: 1 214 193 bytes)
+      ├── input_scatter_fusion.26 (0.0%, total: 156 672 bytes, current: 156 672 bytes, remaining: 1 057 521 bytes)
+      ├── loop_multiply_fusion.16 (0.0%, total: 156 672 bytes, current: 156 672 bytes, remaining: 900 849 bytes)
+      ├── loop_and_concatenate_convert_fusion{2} (0.0%, total: 93 330 bytes, current: 93 330 bytes, remaining: 807 519 bytes)
+      ├── loop_and_concatenate_convert_fusion{3} (0.0%, total: 93 330 bytes, current: 93 330 bytes, remaining: 714 189 bytes)
+      ├── loop_and_convert_fusion{2} (0.0%, total: 93 330 bytes, current: 93 330 bytes, remaining: 620 859 bytes)
+      ├── loop_compare_fusion (0.0%, total: 93 330 bytes, current: 93 330 bytes, remaining: 527 529 bytes)
+      ├── cublas-lt-matmul.35{0} (0.0%, total: 78 336 bytes, current: 78 336 bytes, remaining: 449 193 bytes)
+      ├── custom-call.169{0} (0.0%, total: 78 336 bytes, current: 78 336 bytes, remaining: 370 857 bytes)
+      ├── custom-call.185{0} (0.0%, total: 78 336 bytes, current: 78 336 bytes, remaining: 292 521 bytes)
+      ├── loop_and_fusion (0.0%, total: 46 665 bytes, current: 46 665 bytes, remaining: 245 856 bytes)
+      ├── loop_broadcast_fusion.11{2} (0.0%, total: 39 168 bytes, current: 39 168 bytes, remaining: 206 688 bytes)
+      ├── loop_broadcast_fusion.11{3} (0.0%, total: 39 168 bytes, current: 39 168 bytes, remaining: 167 520 bytes)
+      ├── constant_1721_0 (0.0%, total: 36 864 bytes, current: 36 864 bytes, remaining: 130 656 bytes)
+      ├── constant_807_0 (0.0%, total: 32 768 bytes, current: 32 768 bytes, remaining: 97 888 bytes)
+      ├── constant_745_0 (0.0%, total: 25 600 bytes, current: 25 600 bytes, remaining: 72 288 bytes)
+      ├── wrapped_slice (0.0%, total: 19 584 bytes, current: 19 584 bytes, remaining: 52 704 bytes)
+      ├── constant_801_0 (0.0%, total: 12 288 bytes, current: 12 288 bytes, remaining: 40 416 bytes)
+      ├── constant_806_0 (0.0%, total: 8 192 bytes, current: 8 192 bytes, remaining: 32 224 bytes)
+      ├── constant_804_0 (0.0%, total: 4 096 bytes, current: 4 096 bytes, remaining: 28 128 bytes)
+      ├── Arg_0.687 (0.0%, total: 3 672 bytes, current: 3 672 bytes, remaining: 24 456 bytes)
+      ├── loop_broadcast_fusion{0} (0.0%, total: 3 672 bytes, current: 3 672 bytes, remaining: 20 784 bytes)
+      ├── loop_broadcast_fusion{1} (0.0%, total: 3 672 bytes, current: 3 672 bytes, remaining: 17 112 bytes)
+      ├── input_multiply_reduce_fusion.2{1} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 15 888 bytes)
+      ├── input_multiply_reduce_fusion.5{1} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 14 664 bytes)
+      ├── input_reduce_fusion.36 (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 13 440 bytes)
+      ├── input_reduce_fusion.47{0} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 12 216 bytes)
+      ├── input_reduce_fusion.47{1} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 10 992 bytes)
+      ├── input_scatter_fusion.18 (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 9 768 bytes)
+      ├── input_scatter_fusion.19 (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 8 544 bytes)
+      ├── input_scatter_fusion.25 (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 7 320 bytes)
+      ├── loop_broadcast_fusion.16{0} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 6 096 bytes)
+      ├── loop_broadcast_fusion.2{1} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 4 872 bytes)
+      ├── loop_broadcast_fusion.2{3} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 3 648 bytes)
+      ├── loop_exponential_fusion.1{0} (0.0%, total: 1 224 bytes, current: 1 224 bytes, remaining: 2 424 bytes)
+      ├── constant_1198_0 (0.0%, total: 648 bytes, current: 648 bytes, remaining: 1 776 bytes)
+      ├── constant_1155_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 1 648 bytes)
+      ├── constant_1227_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 1 520 bytes)
+      ├── constant_1228_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 1 392 bytes)
+      ├── constant_1285_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 1 264 bytes)
+      ├── constant_1306_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 1 136 bytes)
+      ├── constant_1307_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 1 008 bytes)
+      ├── constant_1318_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 880 bytes)
+      ├── constant_1319_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 752 bytes)
+      ├── constant_1444_0 (0.0%, total: 128 bytes, current: 128 bytes, remaining: 624 bytes)
+      ├── Arg_3.3 (0.0%, total: 72 bytes, current: 72 bytes, remaining: 552 bytes)
+      ├── loop_divide_fusion.13 (0.0%, total: 72 bytes, current: 72 bytes, remaining: 480 bytes)
+      ├── constant_716_0 (0.0%, total: 68 bytes, current: 68 bytes, remaining: 412 bytes)
+      ├── constant_1129_0 (0.0%, total: 64 bytes, current: 64 bytes, remaining: 348 bytes)
+      ├── constant_1189_0 (0.0%, total: 56 bytes, current: 56 bytes, remaining: 292 bytes)
+      ├── loop_multiply_select_sqrt_fusion (0.0%, total: 40 bytes, current: 40 bytes, remaining: 252 bytes)
+      ├── constant_1226_0 (0.0%, total: 36 bytes, current: 36 bytes, remaining: 216 bytes)
+      ├── constant_1242_0 (0.0%, total: 32 bytes, current: 32 bytes, remaining: 184 bytes)
+      ├── loop_broadcast_fusion.11 (0.0%, total: 32 bytes, current: 32 bytes, remaining: 152 bytes)
+      ├── loop_broadcast_fusion.2 (0.0%, total: 32 bytes, current: 32 bytes, remaining: 120 bytes)
+      ├── constant_1207_0 (0.0%, total: 24 bytes, current: 24 bytes, remaining: 96 bytes)
+      ├── input_convert_reduce_fusion (0.0%, total: 16 bytes, current: 16 bytes, remaining: 80 bytes)
+      ├── input_multiply_reduce_fusion.2 (0.0%, total: 16 bytes, current: 16 bytes, remaining: 64 bytes)
+      ├── loop_broadcast_fusion (0.0%, total: 16 bytes, current: 16 bytes, remaining: 48 bytes)
+      ├── loop_exponential_fusion.1 (0.0%, total: 16 bytes, current: 16 bytes, remaining: 32 bytes)
+      ├── loop_multiply_sine_fusion (0.0%, total: 16 bytes, current: 16 bytes, remaining: 16 bytes)
+      ├── Arg_2.67 (0.0%, total: 12 bytes, current: 12 bytes, remaining: 4 bytes)
+      └── Arg_6.1 (0.0%, total: 4 bytes, current: 4 bytes, remaining: 0 bytes)

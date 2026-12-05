@@ -1,0 +1,13 @@
+{
+  "n_atoms": 306,
+  "n_pairs": 0,
+  "capacity": 15837,
+  "unordered_pairs": 7263,
+  "directed_edges": 14526,
+  "plans": 2,
+  "handles": [
+    0,
+    1
+  ],
+  "custom_call_uniform_1d_cuda": 2
+}

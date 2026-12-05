@@ -1,0 +1,26 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "edges",
+ "model": "mace_cueq:off24m",
+ "model_adapter": "mace_cueq:load",
+ "model_config": {
+  "dir": "/home/ruigengji/molink/experiments/2026-12-03_mace_jax/off24m",
+  "dtype": "float32",
+  "conv": "naive",
+  "sc": "naive"
+ },
+ "n_atoms": 306,
+ "periodic": true,
+ "symbols": "O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.11.1",
+ "units": "nm, kJ/mol",
+ "signature": "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2",
+ "arch": "sm_120",
+ "rcut_nm": 0.6,
+ "capacity": 46665,
+ "pair_capacity": 15837,
+ "compact": true
+}

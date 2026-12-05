@@ -1,0 +1,155 @@
+{
+ "K": 8,
+ "n_atoms": 306,
+ "box": [
+  1.5,
+  1.5,
+  1.5
+ ],
+ "cv": [
+  {
+   "type": "distance",
+   "i": 0,
+   "j": 6,
+   "k": 50.0,
+   "d0": 0.8972992489484499,
+   "g": "kd0"
+  },
+  {
+   "type": "distance",
+   "i": 15,
+   "j": 21,
+   "k": 51.0,
+   "d0": 0.7554895504537316,
+   "g": "kd1"
+  },
+  {
+   "type": "distance",
+   "i": 30,
+   "j": 36,
+   "k": 52.0,
+   "d0": 1.1344130730461173,
+   "g": "kd2"
+  },
+  {
+   "type": "distance",
+   "i": 45,
+   "j": 51,
+   "k": 53.0,
+   "d0": 0.6104513727715558,
+   "g": "kd3"
+  },
+  {
+   "type": "contact",
+   "a": [
+    3,
+    6,
+    9
+   ],
+   "b": [
+    15,
+    18,
+    21
+   ],
+   "r0": 0.5,
+   "p": 6,
+   "k": 2.0,
+   "c0": 1.7078505261547225,
+   "g": "kc0"
+  },
+  {
+   "type": "contact",
+   "a": [
+    24,
+    27,
+    30
+   ],
+   "b": [
+    36,
+    39,
+    42
+   ],
+   "r0": 0.5,
+   "p": 6,
+   "k": 3.0,
+   "c0": 2.124315512089119,
+   "g": "kc1"
+  },
+  {
+   "type": "contact",
+   "a": [
+    45,
+    48,
+    51
+   ],
+   "b": [
+    57,
+    60,
+    63
+   ],
+   "r0": 0.5,
+   "p": 6,
+   "k": 4.0,
+   "c0": 0.9673791294068763,
+   "g": "kc2"
+  },
+  {
+   "type": "contact",
+   "a": [
+    66,
+    69,
+    72
+   ],
+   "b": [
+    78,
+    81,
+    84
+   ],
+   "r0": 0.5,
+   "p": 6,
+   "k": 5.0,
+   "c0": 0.7140494607958927,
+   "g": "kc3"
+  }
+ ],
+ "globals": [
+  {
+   "name": "kd0",
+   "default": 50.0
+  },
+  {
+   "name": "kd1",
+   "default": 51.0
+  },
+  {
+   "name": "kd2",
+   "default": 52.0
+  },
+  {
+   "name": "kd3",
+   "default": 53.0
+  },
+  {
+   "name": "kc0",
+   "default": 2.0
+  },
+  {
+   "name": "kc1",
+   "default": 3.0
+  },
+  {
+   "name": "kc2",
+   "default": 4.0
+  },
+  {
+   "name": "kc3",
+   "default": 5.0
+  }
+ ],
+ "plans": {
+  "unfused": "/home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/perf_K8/plan_unfused.txt",
+  "fused": "/home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/perf_K8/plan_fused.txt"
+ },
+ "phasea": "/home/ruigengji/OpenMMML-DPA4C/experiments/2026-10-19_phaseA_checks",
+ "rcut_jax_nm": 0.5
+}

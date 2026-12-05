@@ -1,0 +1,8 @@
+  cueq    cubic pairs 12486: E err 2.468e-03 (base 1.425e-02, noise 1.178e-02) ok; F err 3.164e-02 (base 3.018e-02, noise 3.906e-03) ok
+  cueq       md pairs 12669: E err 4.051e-03 (base 4.051e-03, noise 0.000e+00) ok; F err 3.450e-02 (base 3.111e-02, noise 1.709e-03) ok
+  cueq  loop100 pairs 12576: E err 9.684e-04 (base 9.684e-04, noise 1.178e-02) ok; F err 3.423e-02 (base 2.715e-02, noise 3.906e-03) ok
+  cueq  loop200 pairs 12588: E err 3.000e-03 (base 8.778e-03, noise 1.178e-02) ok; F err 2.688e-02 (base 2.665e-02, noise 3.906e-03) ok
+  cueq  loop300 pairs 12538: E err 3.397e-03 (base 3.397e-03, noise 1.178e-02) ok; F err 2.108e-02 (base 2.124e-02, noise 3.906e-03) ok
+  cueq  loop400 pairs 12622: E err 2.704e-03 (base 2.704e-03, noise 1.178e-02) ok; F err 2.443e-02 (base 2.455e-02, noise 3.906e-03) ok
+  cueq  loop500 pairs 12500: E err 4.476e-04 (base 4.476e-04, noise 1.178e-02) ok; F err 2.234e-02 (base 2.437e-02, noise 3.906e-03) ok
+cueq pass True; first Context 235.6 s, process start -> first energy 238.4 s; jax imported False, torch imported False

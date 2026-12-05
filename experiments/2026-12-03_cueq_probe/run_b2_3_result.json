@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "checks": {
+    "no_meta_rejected": true,
+    "bad_lib_rejected": true,
+    "bad_handle_rejected": true,
+    "bad_symbol_rejected": true,
+    "forward_pjrt_exists": true,
+    "vjp_pjrt_exists": true,
+    "forward_meta_registered": true,
+    "vjp_meta_registered": true
+  },
+  "negative_exit_codes": {
+    "no_meta": 1,
+    "bad_lib": 1,
+    "bad_handle": 1,
+    "bad_symbol": 1
+  },
+  "forward_bytes": 58408,
+  "vjp_bytes": 74533
+}

@@ -1,0 +1,317 @@
+#ifndef OPENMM_MOLINK_MOLINKFORCE_H_
+#define OPENMM_MOLINK_MOLINKFORCE_H_
+
+/* MOLINKForce: MOLINK 的 OpenMM 插件 Force(由 KokkosForce 推广, docs/MERGE_KOKKOS_PLAN.md §3.1 M2)。
+ *
+ * 公共层(本 Force + MOLINKForceImpl + 各平台 CalcMOLINKForceKernel)负责接 OpenMM:
+ * 零拷贝坐标 / atomIndex、2^32 定点力缓冲、能量缓冲、参数上传、force group、checkpoint。
+ * "算什么"由后端决定, 按名字选择; 每个后端规定每粒子参数的个数与含义(getBackendParameterNames)。
+ *
+ * 已有后端:
+ *   "kokkos.restraint"  每粒子谐和位置约束, 参数 (k, x0, y0, z0):
+ *                       U = sum_i 0.5 k_i |D_i|^2, D_i = x_i - x0_i(可选最小镜像), k_i <= 0 表示不受约束。
+ *   "abi.tool_s"        Tool S C ABI 模块(sdk/examples/tool_s, abi.h), 参数 (x0, y0, z0), k 由模块固定(100);
+ *                       须用 setModuleLibrary() 指定模块 .so。仅 CUDA 平台。周期体系里模块拿到的是未折回的坐标
+ *                       (与 getState(Positions) 相同), 不做最小镜像; setUsesPeriodicBoundaryConditions(true) 报错。
+ *   "abi.module"        通用 C ABI 模块(docs/ABI_MODULE_LOADER_DESIGN.md)。每粒子参数与全局参数由实例声明
+ *                       (addPerParticleParameter / addGlobalParameter), 个数与含义由模块在 create 时核对;
+ *                       实例配置经 setModuleConfig(JSON) 交给 molink_module_create(§2.4); 每次力评估绑定 §2.3 的
+ *                       标准缓冲区(positions / forces / energy / globals / particle_params / box)。仅 CUDA 平台。
+ *
+ * 粒子表按 system 粒子索引对齐: 第 i 个 addParticle 对应 system 粒子 i; 表外的粒子参数全为 0。
+ *
+ * Global 参数(2026-11-02): 后端在后端表里声明若干全局槽(getBackendGlobalSlots), 每槽有含义与默认值。
+ * addGlobalParameter(name, default) 依次把一个 Context 参数名绑定到下一个槽; 之后 Context::setParameter(name, v)
+ * 在下一次力评估生效(公共层每次 execute 现取 Context 的值, 按值传给后端, 无设备上传、无 host 同步)。
+ * 未绑定的槽取槽默认值。参数值随 OpenMM checkpoint 保存与恢复。
+ *   "kokkos.restraint"  1 个槽 "scale"(默认 1): U = scale * sum_i 0.5 k_i |D_i|^2。不绑定时与无此槽时逐位相同。
+ *   "abi.tool_s"        无槽。
+ *   "abi.module"        槽由实例声明(getBackendGlobalSlots 为空, addGlobalParameter 不设上限), 顺序即 globals 缓冲的顺序。
+ *
+ * 多个模块(2026-11-20, docs/MULTI_MODULE_FORCE_DESIGN.md, M-B): "abi.module" 的一个 Force 可以挂 K 个模块(addModule)。
+ * 模块 0 由 setModuleLibrary / setModuleConfig 设; 每粒子参数、全局参数、表、邻居表都属于某个模块(各方法最后一个参数
+ * module, 缺省 0), 下标在模块内各自从 0 起, 与该模块收到的 create JSON 一致。runtime 共享 gather、box、邻居表转换
+ * (组相同的表只转一次)与 scatter; 模块一侧的约定不变。只有模块 0 时行为与之前逐位相同。
+ *
+ * 执行计划(M4, docs/MERGE_KOKKOS_PLAN.md §3.3): 每个后端在后端表里声明自己的任务及其读写的 buffer
+ * (getBackendTasks); MOLINK 调度器据此出单 stream 计划, 经 setExecutionOrder 交给插件按计划执行。
+ * 不设顺序时走后端手写的执行顺序(M3 及以前的路径)。
+ */
+
+#include "openmm/Force.h"
+#include "openmm/internal/windowsExport.h"
+#include <string>
+#include <vector>
+
+namespace OpenMM {
+
+/**
+ * 后端内部的一个任务(M4)。buffer 名的前缀表示归属: "openmm/" 由 OpenMM context 持有,
+ * "molink/" 由公共层持有(参数数组), 以后端名开头的为后端自有。
+ * kind 取 MOLINK IR 的 Task.kind: "compute" 或 "external"(调用外部模块)。
+ */
+struct MOLINKTask {
+    std::string id;
+    std::string kind;
+    std::vector<std::string> reads;
+    std::vector<std::string> writes;
+};
+
+/**
+ * 后端的一个全局参数槽: 含义名(不是 Context 参数名)与未绑定时的取值。
+ */
+struct MOLINKGlobalSlot {
+    std::string name;
+    double defaultValue;
+};
+
+class OPENMM_EXPORT MOLINKForce : public Force {
+public:
+    /**
+     * backend: 后端名, 例如 "kokkos.restraint"。未知后端抛 OpenMMException。
+     */
+    explicit MOLINKForce(const std::string& backend);
+
+    const std::string& getBackend() const {
+        return backend;
+    }
+
+    /**
+     * 后端规定的每粒子参数名, 顺序即存储顺序。未知后端抛 OpenMMException。
+     */
+    static std::vector<std::string> getBackendParameterNames(const std::string& backend);
+
+    /**
+     * 后端声明的任务, 顺序即手写执行顺序。未知后端抛 OpenMMException。
+     */
+    static std::vector<MOLINKTask> getBackendTasks(const std::string& backend);
+
+    /**
+     * 后端声明的全局参数槽, 顺序即绑定顺序。未知后端抛 OpenMMException。
+     */
+    static std::vector<MOLINKGlobalSlot> getBackendGlobalSlots(const std::string& backend);
+
+    /**
+     * 仅 "abi.module": 再挂一个模块(docs/MULTI_MODULE_FORCE_DESIGN.md §3.2), 返回模块下标(1, 2, …)。
+     * library 不能为空; config 同 setModuleConfig。须在建 Context 之前调用。
+     */
+    int addModule(const std::string& library, const std::string& config);
+    int getNumModules() const {
+        return (int) modules.size();
+    }
+
+    /**
+     * 把 Context 参数 name 绑定到下一个未绑定的槽, defaultValue 为建 Context 时的初值; 返回槽下标(模块内)。
+     * 槽已用完时抛 OpenMMException。name 在同一 Context 里与其他 Force 的同名参数是同一个参数(OpenMM 惯例);
+     * 同一 Force 的两个模块用同一个名字时也是同一个参数, 两个模块的 globals 里各有一份它的值。
+     */
+    int addGlobalParameter(const std::string& name, double defaultValue, int module = 0);
+
+    int getNumGlobalParameters(int module = 0) const {
+        return (int) mod(module).globalNames.size();
+    }
+
+    const std::string& getGlobalParameterName(int index, int module = 0) const;
+
+    double getGlobalParameterDefaultValue(int index, int module = 0) const;
+
+    void setGlobalParameterDefaultValue(int index, double defaultValue, int module = 0);
+
+    /**
+     * 按 MOLINK 调度器给出的顺序执行后端任务(任务 id 见 getBackendTasks)。空表示用后端的手写顺序。
+     * 合法性在建 Context 时检查(resolveExecutionOrder)。
+     */
+    void setExecutionOrder(const std::vector<std::string>& taskIds) {
+        executionOrder = taskIds;
+    }
+    const std::vector<std::string>& getExecutionOrder() const {
+        return executionOrder;
+    }
+
+    /**
+     * 把执行顺序解析成 getBackendTasks 里的下标; 未设顺序时返回空。
+     * 以下情况抛 OpenMMException(ARCH §6.3 legality: 只查声明):
+     *   顺序不是全部任务的一个排列(缺、重、未知 id);
+     *   某任务读的 buffer 由排在它后面的任务写(同一步内的 RAW 依赖被颠倒)。
+     */
+    std::vector<int> resolveExecutionOrder() const;
+
+    int getNumPerParticleParameters(int module = 0) const {
+        return mod(module).numParams;
+    }
+
+    /**
+     * 每粒子参数名(后端表规定的, 或 "abi.module" 实例声明的)。
+     */
+    const std::string& getPerParticleParameterName(int index, int module = 0) const;
+
+    /**
+     * 仅 "abi.module": 声明一个每粒子参数, 返回其下标; 须在该模块的 addParticle 之前调用。其他后端抛 OpenMMException。
+     */
+    int addPerParticleParameter(const std::string& name, int module = 0);
+
+    /**
+     * 增加一个粒子的参数; parameters.size() 必须等于 getNumPerParticleParameters(module)。
+     */
+    int addParticle(const std::vector<double>& parameters, int module = 0);
+
+    void setParticleParameters(int index, const std::vector<double>& parameters, int module = 0);
+
+    void getParticleParameters(int index, std::vector<double>& parameters, int module = 0) const;
+
+    int getNumParticles(int module = 0) const {
+        const ModuleData& m = mod(module);
+        return m.numParams == 0 ? 0 : (int) (m.values.size() / m.numParams);
+    }
+
+    /**
+     * 后端是否对位移做周期最小镜像。默认 false(真空)。
+     */
+    void setUsesPeriodicBoundaryConditions(bool periodic);
+    bool usesPeriodicBoundaryConditions() const override;
+
+    /**
+     * 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md, 2026-11-24): true 时 MOLINK 链(gather → 模块 → scatter)在本 Force
+     * 自建的侧流上与 OpenMM 之后的力计算(bonded / nonbonded 等)并行, 结果写私有缓冲, 在 post-computation 里汇合进
+     * OpenMM 的力 / 能量缓冲。力与关闭时逐位相同; 能量只差 double 加法顺序。默认 false(与以前完全一样)。
+     * 只对在 OpenMM context 里执行的后端("abi.module"、"abi.tool_s")生效, 其他后端忽略。建 Context 之后改无效。
+     */
+    void setAsyncExecution(bool enable) {  // 参数名不用 async: Python 关键字(SWIG 生成的包装会出语法错)
+        asyncExecution = enable;
+    }
+    bool getAsyncExecution() const {
+        return asyncExecution;
+    }
+    /**
+     * 异步执行时侧流用设备允许的最高优先级(cuCtxGetStreamPriorityRange 的 greatest)建; 只改调度, 不改结果。默认 false。
+     * openmm-ES 2026-11-24 提: PTP1B C5 开异步后 MOLINK 链被 nonbonded / PME 挤压, 成为关键路径。建 Context 之后改无效。
+     */
+    void setAsyncStreamHighPriority(bool enable) {
+        asyncHighPriority = enable;
+    }
+    bool getAsyncStreamHighPriority() const {
+        return asyncHighPriority;
+    }
+
+    /**
+     * 选后端的实现变体; 空 = 该平台的默认变体。CUDA 平台: "kokkos.restraint" 默认 "native_cuda"(OpenMM 自己的
+     * context 里执行, 不切换 context), "kokkos" 为可移植的 Kokkos 版本(primary context + event 桥接);
+     * "abi.tool_s" 只有 "native_cuda"。Reference 平台只有 "kokkos"。不存在的变体在建 Context 时报错。
+     */
+    void setVariant(const std::string& name) {
+        variant = name;
+    }
+    const std::string& getVariant() const {
+        return variant;
+    }
+
+    /**
+     * C ABI 后端("abi.*")要装载的模块共享库路径(模块 0; 其他模块由 addModule 给)。其他后端忽略。
+     */
+    void setModuleLibrary(const std::string& path) {
+        modules[0].library = path;
+    }
+    const std::string& getModuleLibrary(int module = 0) const {
+        return mod(module).library;
+    }
+
+    /**
+     * "abi.module": 实例配置(JSON 对象文本, 例如 CV 的原子编号), 原样嵌进 create JSON 的 "config"
+     * (docs/ABI_MODULE_LOADER_DESIGN.md §2.4)。runtime 不解析; 空 = {}。其他后端忽略。
+     */
+    void setModuleConfig(const std::string& json, int module = 0) {
+        modw(module).config = json;
+    }
+    const std::string& getModuleConfig(int module = 0) const {
+        return mod(module).config;
+    }
+
+    /**
+     * 仅 "abi.module": 声明一张表(docs/ABI_MODULE_LOADER_DESIGN.md §2.9), shape 为各维长度, 值初始为 0, 返回表下标。
+     * 须在建 Context 之前调用; 之后只能改值(setTableValues + updateParametersInContext)。
+     */
+    int addTable(const std::string& name, const std::vector<int>& shape, int module = 0);
+    int getNumTables(int module = 0) const {
+        return (int) mod(module).tableNames.size();
+    }
+    const std::string& getTableName(int index, int module = 0) const;
+    const std::vector<int>& getTableShape(int index, int module = 0) const;
+    /**
+     * values.size() 必须等于 shape 各维之积(行优先)。
+     */
+    void setTableValues(int index, const std::vector<double>& values, int module = 0);
+    void getTableValues(int index, std::vector<double>& values, int module = 0) const;
+
+    /**
+     * 仅 "abi.module": 声明一张邻居表(docs/NEIGHBOR_LIST_DESIGN.md)。runtime 每次力评估从 OpenMM 自己的 nonbonded
+     * 邻居表里挑出 groupA × groupB 的对(groupB 为空 = groupA 内部的对), 换成 system 序, 经标准缓冲区 neighbor_pairs /
+     * neighbor_counts 交给模块。对表是超集: 模块自己按 dMax 查距离(周期体系用 box 做最小镜像)。
+     * 要求: System 里有用 cutoff 的 NonbondedForce, 且 dMax <= 它的 cutoff(否则建 Context 时报错); CV 的开关函数在 dMax
+     * 处函数值与导数都为 0。须在建 Context 之前调用。返回表下标(模块内)。
+     * 同一 Force 里组(作为集合)相同的表只转换一次(docs/MULTI_MODULE_FORCE_DESIGN.md §3.4)。
+     */
+    int addNeighborList(const std::string& name, const std::vector<int>& groupA, const std::vector<int>& groupB, double dMax,
+                        int module = 0);
+    int getNumNeighborLists(int module = 0) const {
+        return (int) mod(module).neighborNames.size();
+    }
+    const std::string& getNeighborListName(int index, int module = 0) const;
+    const std::vector<int>& getNeighborListGroupA(int index, int module = 0) const;
+    const std::vector<int>& getNeighborListGroupB(int index, int module = 0) const;
+    double getNeighborListCutoff(int index, int module = 0) const;
+    /**
+     * 对表的初始容量(对数); 0 = 自动估。装不下时 runtime 自动扩容并重算本次力(同 OpenMM 自己的邻居表), 这里只影响初值
+     * (测试与调优用)。
+     */
+    void setNeighborListInitialCapacity(int index, int pairs, int module = 0);
+    int getNeighborListInitialCapacity(int index, int module = 0) const;
+
+    /**
+     * 把 setParticleParameters() / setTableValues() 的修改同步进已存在的 Context(不 reinitialize), 下一次力评估生效。
+     * 与 CustomExternalForce::updateParametersInContext 同语义: 只更新参数与表的值, 不能增减粒子、不能改表的形状、
+     * 不能增减模块。全部模块一起上传。
+     */
+    void updateParametersInContext(Context& context);
+
+protected:
+    friend class MOLINKForceImpl;
+    ForceImpl* createImpl() const override;
+
+private:
+    // 一个模块的全部实例数据(模块 0 也是; 非 "abi.module" 后端只有模块 0, 每粒子参数由后端表决定)。
+    struct ModuleData {
+        std::string library;
+        std::string config;
+        int numParams = 0;
+        std::vector<std::string> perParticleNames;
+        // 平铺存放: 粒子 i 的参数在 [i*numParams, (i+1)*numParams)。
+        std::vector<double> values;
+        std::vector<std::string> tableNames;
+        std::vector<std::vector<int>> tableShapes;
+        std::vector<std::vector<double>> tableValues;
+        std::vector<std::string> neighborNames;
+        std::vector<std::vector<int>> neighborGroupA, neighborGroupB;
+        std::vector<double> neighborCutoffs;
+        std::vector<int> neighborCapacities;
+        // 第 i 个绑定到后端第 i 个全局槽("abi.module": 模块的 globals 缓冲第 i 个)。
+        std::vector<std::string> globalNames;
+        std::vector<double> globalDefaults;
+    };
+    const ModuleData& mod(int module) const;
+    ModuleData& modw(int module);
+    void checkIndex(int index, const ModuleData& m) const;
+    void checkSize(const std::vector<double>& parameters, const ModuleData& m) const;
+    void checkGlobalIndex(int index, const ModuleData& m) const;
+
+    std::string backend;
+    bool periodic;
+    bool asyncExecution = false;
+    bool asyncHighPriority = false;
+    std::string variant;
+    std::vector<std::string> executionOrder;
+    std::vector<ModuleData> modules;  // 至少一个(模块 0)
+};
+
+} // namespace OpenMM
+
+#endif /*OPENMM_MOLINK_MOLINKFORCE_H_*/

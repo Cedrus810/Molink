@@ -1,0 +1,45 @@
+E1204 08:29:01.458612 3752874 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmmml/models/macepotential.py:173: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  model = torch.load(self.modelPath, map_location=device)
+Traceback (most recent call last):
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/perf_mace.py", line 40, in <module>
+    ctx.setVelocitiesToTemperature(300 * u.kelvin, 2026)
+  File "/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 5963, in setVelocitiesToTemperature
+    return _openmm.Context_setVelocitiesToTemperature(self, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: The following operation failed in the TorchScript interpreter.
+Traceback of TorchScript, serialized code (most recent call last):
+  File "code/__torch__/torch/fx/graph_module/___torch_mangle_11.py", line 100, in forward
+    _w3j_1_2_1 = self._w3j_1_2_1
+    mul_15 = torch.mul(_w3j_1_2_1, 1.7320508075688772)
+    tensordot = _0(einsum_11, mul_15, ([3, 4], [0, 1]), None, )
+                ~~ <--- HERE
+    einsum_12 = torch.einsum("dbca,dbc->dba", [tensordot, reshape_21])
+    reshape_22 = torch.reshape(einsum_12, [getitem_4, 384])
+  File "code/__torch__/torch/functional/___torch_mangle_0.py", line 9, in tensordot
+  dims_a, dims_b, = dims1
+  if torch.__is__(out, None):
+    _1 = torch.tensordot(a, b, dims_a, dims_b)
+         ~~~~~~~~~~~~~~~ <--- HERE
+    _0 = _1
+  else:
+
+Traceback of TorchScript, original code (most recent call last):
+  File "<eval_with_key>.157", line 75, in forward
+    _w3j_1_2_1 = self._w3j_1_2_1
+    mul_15 = _w3j_1_2_1 * 1.7320508075688772;  _w3j_1_2_1 = None
+    tensordot = torch.functional.tensordot(einsum_11, mul_15, ([3, 4], [0, 1]), out = None);  mul_15 = None
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~ <--- HERE
+    einsum_12 = torch.functional.einsum('dbca,dbc->dba', tensordot, reshape_21);  tensordot = reshape_21 = None
+    reshape_22 = einsum_12.reshape(getitem_4, 384);  einsum_12 = None
+  File "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/torch/functional.py", line 1358, in tensordot
+
+    if out is None:
+        return _VF.tensordot(a, b, dims_a, dims_b)  # type: ignore[attr-defined]
+               ~~~~~~~~~~~~~ <--- HERE
+    else:
+        return _VF.tensordot(a, b, dims_a, dims_b, out=out)  # type: ignore[attr-defined]
+RuntimeError: Expected all tensors to be on the same device, but got mat2 is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA_mm)
+

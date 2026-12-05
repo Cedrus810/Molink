@@ -1,0 +1,12 @@
+E1204 08:02:38.543689 3744201 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+Traceback (most recent call last):
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/check_arm.py", line 25, in <module>
+    ctx = arms.context(ARM, mm.VerletIntegrator(0.0005), MDIR, LIB)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/arms.py", line 55, in context
+    return mm.Context(system(arm, model_dir, lib), integ, mm.Platform.getPlatformByName("CUDA"), {"Precision": "mixed"})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 6217, in __init__
+    _openmm.Context_swiginit(self, _openmm.new_Context(*args))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so: cannot read /home/ruigengji/molink/experiments/2026-12-04_mace_fulda/models/naive/model.pjrt

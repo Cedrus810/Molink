@@ -1,0 +1,12 @@
+openmm_dev file /home/ruigengji/miniforge3/envs/openmm_dev/targets/x86_64-linux/lib/libnvrtc.so.12.9.86
+openmm_dev file /home/ruigengji/miniforge3/envs/openmm_dev/targets/x86_64-linux/lib/libcublasLt.so.12.9.2.10
+openmm_dev file /home/ruigengji/miniforge3/envs/openmm_dev/targets/x86_64-linux/lib/libcublas.so.12.9.2.10
+openmm_dev nvrtcVersion 12.9
+openmm_dev cublasLtGetVersion 120902
+openmm_dev cublasGetProperty 12.9.2
+pip file /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib/libnvrtc.so.12
+pip file /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cublas/lib/libcublasLt.so.12
+pip file /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cublas/lib/libcublas.so.12
+pip nvrtcVersion 12.9
+pip cublasLtGetVersion 120903
+pip cublasGetProperty 12.9.3

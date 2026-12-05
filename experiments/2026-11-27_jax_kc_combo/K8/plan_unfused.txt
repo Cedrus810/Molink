@@ -1,0 +1,118 @@
+KCREGION 1
+n_atoms 306 pbc 1
+roles 19 18 60 0
+slots 61
+box 24 -1 0 none 0
+scratch 128 -1 0 none 0
+view 8 1 0 none 0
+view 8 1 8 none 0
+view 8 1 16 none 0
+view 8 1 24 none 0
+view 8 1 32 none 0
+view 8 1 40 none 0
+view 8 1 48 none 0
+view 8 1 56 none 0
+view 8 1 64 none 0
+view 8 1 72 none 0
+view 8 1 80 none 0
+view 8 1 88 none 0
+view 8 1 96 none 0
+view 8 1 104 none 0
+view 8 1 112 none 0
+view 8 1 120 none 0
+forces 7344 -1 0 none 0
+positions 7344 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 3 6 9
+static 12 -1 0 i32 3 15 18 21
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 24 27 30
+static 12 -1 0 i32 3 36 39 42
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 45 48 51
+static 12 -1 0 i32 3 57 60 63
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 66 69 72
+static 12 -1 0 i32 3 78 81 84
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 87 90 93
+static 12 -1 0 i32 3 99 102 105
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 108 111 114
+static 12 -1 0 i32 3 120 123 126
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 129 132 135
+static 12 -1 0 i32 3 141 144 147
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+static 12 -1 0 i32 3 150 153 156
+static 12 -1 0 i32 3 162 165 168
+scratch 72 -1 0 none 0
+scratch 8 -1 0 none 0
+energy 8 -1 0 none 0
+launches 18
+1 18 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 306 0 0 0 0 0 0 0
+4 19 0 18 2 20 -1 -1 -1 -1 -1 -1 -1 306 0 6 0 50 0.89729924894844992 0 0
+4 19 0 18 3 21 -1 -1 -1 -1 -1 -1 -1 306 15 21 0 51 0.75548955045373156 0 0
+4 19 0 18 4 22 -1 -1 -1 -1 -1 -1 -1 306 30 36 0 52 1.1344130730461173 0 0
+4 19 0 18 5 23 -1 -1 -1 -1 -1 -1 -1 306 45 51 0 53 0.61045137277155581 0 0
+4 19 0 18 6 24 -1 -1 -1 -1 -1 -1 -1 306 60 66 0 54 0.58502169490349865 0 0
+4 19 0 18 7 25 -1 -1 -1 -1 -1 -1 -1 306 75 81 0 55 0.59064049635276683 0 0
+4 19 0 18 8 26 -1 -1 -1 -1 -1 -1 -1 306 90 96 0 56 1.0134685176997 0 0
+4 19 0 18 9 27 -1 -1 -1 -1 -1 -1 -1 306 105 111 0 57 0.8113663717097086 0 0
+5 19 0 28 29 18 30 31 10 -1 -1 -1 -1 3 3 306 6 0.5 2 1.7078505261547225 0
+5 19 0 32 33 18 34 35 11 -1 -1 -1 -1 3 3 306 6 0.5 3 2.1243155120891188 0
+5 19 0 36 37 18 38 39 12 -1 -1 -1 -1 3 3 306 6 0.5 4 0.96737912940687631 0
+5 19 0 40 41 18 42 43 13 -1 -1 -1 -1 3 3 306 6 0.5 5 0.7140494607958926 0
+5 19 0 44 45 18 46 47 14 -1 -1 -1 -1 3 3 306 6 0.5 6 2.9838515282093612 0
+5 19 0 48 49 18 50 51 15 -1 -1 -1 -1 3 3 306 6 0.5 7 3.547846963643364 0
+5 19 0 52 53 18 54 55 16 -1 -1 -1 -1 3 3 306 6 0.5 8 2.8164069990098097 0
+5 19 0 56 57 18 58 59 17 -1 -1 -1 -1 3 3 306 6 0.5 9 2.2972165341827915 0
+10 60 1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 16 0 0 0 0 0 0 0
+globals 16
+kd0
+kd1
+kd2
+kd3
+kd4
+kd5
+kd6
+kd7
+kc0
+kc1
+kc2
+kc3
+kc4
+kc5
+kc6
+kc7
+params 16
+launch 1 0 0
+launch 2 0 1
+launch 3 0 2
+launch 4 0 3
+launch 5 0 4
+launch 6 0 5
+launch 7 0 6
+launch 8 0 7
+launch 9 1 8
+launch 10 1 9
+launch 11 1 10
+launch 12 1 11
+launch 13 1 12
+launch 14 1 13
+launch 15 1 14
+launch 16 1 15

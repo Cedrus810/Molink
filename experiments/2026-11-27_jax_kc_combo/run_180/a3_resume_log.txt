@@ -1,0 +1,2 @@
+resuming from /home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/run_180/a3_split_r1/state.json at step 200 (a run always continues from the last checkpoint)
+resuming from /home/ruigengji/molink/experiments/2026-11-27_jax_kc_combo/run_180/a3_split_r2/state.json at step 200 (a run always continues from the last checkpoint)

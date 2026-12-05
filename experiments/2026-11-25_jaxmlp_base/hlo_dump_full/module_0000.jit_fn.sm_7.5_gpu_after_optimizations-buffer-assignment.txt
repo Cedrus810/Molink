@@ -1,0 +1,1961 @@
+BufferAssignment:
+allocation 0: size 663552, page 0, constant:
+ value: <6514 constant_1735_0 @0> (size=663552,offset=0): f32[9,32,576]{2,1,0}
+allocation 1: size 663552, page 0, constant:
+ value: <6683 constant_1751_0 @0> (size=663552,offset=0): f32[9,32,576]{2,1,0}
+allocation 2: size 663552, page 0, constant:
+ value: <6726 constant_1753_0 @0> (size=663552,offset=0): f32[9,32,576]{2,1,0}
+allocation 3: size 373320, page 0, parameter 1, shape |s32[46665,2]| at ShapeIndex {}:
+ value: <6208 Arg_1.681 @0> (size=373320,offset=0): s32[46665,2]{1,0}
+allocation 4: size 331776, page 0, constant:
+ value: <6552 constant_1736_0 @0> (size=331776,offset=0): f32[9,288,32]{2,1,0}
+allocation 5: size 331776, page 0, constant:
+ value: <6721 constant_1752_0 @0> (size=331776,offset=0): f32[9,288,32]{2,1,0}
+allocation 6: size 331776, page 0, constant:
+ value: <6756 constant_1754_0 @0> (size=331776,offset=0): f32[9,288,32]{2,1,0}
+allocation 7: size 294912, page 0, constant:
+ value: <6738 constant_1809_0 @0> (size=294912,offset=0): f32[192,384]{1,0}
+allocation 8: size 147456, page 0, constant:
+ value: <6789 constant_1620_0 @0> (size=147456,offset=0): f32[192,192]{1,0}
+allocation 9: size 147456, page 0, constant:
+ value: <6791 constant_1621_0 @0> (size=147456,offset=0): f32[192,192]{1,0}
+allocation 10: size 110592, page 0, constant:
+ value: <6477 constant_1722_0 @0> (size=110592,offset=0): f32[9,32,96]{2,1,0}
+allocation 11: size 110592, page 0, constant:
+ value: <6490 constant_1723_0 @0> (size=110592,offset=0): f32[9,96,32]{2,1,0}
+allocation 12: size 110592, page 0, constant:
+ value: <6647 constant_1738_0 @0> (size=110592,offset=0): f32[9,32,96]{2,1,0}
+allocation 13: size 110592, page 0, constant:
+ value: <6660 constant_1739_0 @0> (size=110592,offset=0): f32[9,96,32]{2,1,0}
+allocation 14: size 73728, page 0, constant:
+ value: <6519 constant_671_0 @0> (size=73728,offset=0): f32[192,96]{1,0}
+allocation 15: size 73728, page 0, constant:
+ value: <6706 constant_646_0 @0> (size=73728,offset=0): f32[192,96]{1,0}
+allocation 16: size 73728, page 0, constant:
+ value: <6731 constant_643_0 @0> (size=73728,offset=0): f32[192,96]{1,0}
+allocation 17: size 73728, page 0, constant:
+ value: <6751 constant_836_0 @0> (size=73728,offset=0): f32[192,96]{1,0}
+allocation 18: size 73728, page 0, constant:
+ value: <6776 constant_1619_0 @0> (size=73728,offset=0): f32[96,192]{1,0}
+allocation 19: size 65536, page 0, constant:
+ value: <6420 constant_713_0 @0> (size=65536,offset=0): f32[128,128]{1,0}
+allocation 20: size 65536, page 0, constant:
+ value: <6437 constant_708_0 @0> (size=65536,offset=0): f32[128,128]{1,0}
+allocation 21: size 65536, page 0, constant:
+ value: <6454 constant_705_0 @0> (size=65536,offset=0): f32[128,128]{1,0}
+allocation 22: size 65536, page 0, constant:
+ value: <6569 constant_666_0 @0> (size=65536,offset=0): f32[128,128]{1,0}
+allocation 23: size 65536, page 0, constant:
+ value: <6586 constant_663_0 @0> (size=65536,offset=0): f32[128,128]{1,0}
+allocation 24: size 65536, page 0, constant:
+ value: <6625 constant_660_0 @0> (size=65536,offset=0): f32[128,128]{1,0}
+allocation 25: size 39168, page 0, constant:
+ value: <6273 constant_1794_0 @0> (size=39168,offset=0): f32[306,32]{1,0}
+allocation 26: size 39168, page 0, constant:
+ value: <7154 constant_1803_0 @0> (size=39168,offset=0): f32[306,1,1,32]{3,2,1,0}
+allocation 27: size 36864, page 0, constant:
+ value: <6374 constant_1721_0 @0> (size=36864,offset=0): f32[9,32,32]{2,1,0}
+allocation 28: size 36864, page 0, constant:
+ value: <6425 constant_714_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 29: size 36864, page 0, constant:
+ value: <6442 constant_709_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 30: size 36864, page 0, constant:
+ value: <6459 constant_706_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 31: size 36864, page 0, constant:
+ value: <6496 constant_1724_0 @0> (size=36864,offset=0): f32[9,32,32]{2,1,0}
+allocation 32: size 36864, page 0, constant:
+ value: <6530 constant_820_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 33: size 36864, page 0, constant:
+ value: <6534 constant_821_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 34: size 36864, page 0, constant:
+ value: <6547 constant_823_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 35: size 36864, page 0, constant:
+ value: <6557 constant_1737_0 @0> (size=36864,offset=0): f32[9,32,32]{2,1,0}
+allocation 36: size 36864, page 0, constant:
+ value: <6574 constant_667_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 37: size 36864, page 0, constant:
+ value: <6591 constant_664_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 38: size 36864, page 0, constant:
+ value: <6630 constant_661_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 39: size 36864, page 0, constant:
+ value: <6665 constant_1740_0 @0> (size=36864,offset=0): f32[9,32,32]{2,1,0}
+allocation 40: size 36864, page 0, constant:
+ value: <6690 constant_830_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 41: size 36864, page 0, constant:
+ value: <6694 constant_831_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 42: size 36864, page 0, constant:
+ value: <6716 constant_833_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 43: size 36864, page 0, constant:
+ value: <6812 constant_1622_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 44: size 36864, page 0, constant:
+ value: <6825 constant_1623_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 45: size 36864, page 0, constant:
+ value: <6830 constant_1626_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 46: size 36864, page 0, constant:
+ value: <6968 constant_1641_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 47: size 36864, page 0, constant:
+ value: <6981 constant_1642_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 48: size 36864, page 0, constant:
+ value: <6986 constant_1645_0 @0> (size=36864,offset=0): f32[96,96]{1,0}
+allocation 49: size 32768, page 0, constant:
+ value: <6365 constant_807_0 @0> (size=32768,offset=0): f32[128,64]{1,0}
+allocation 50: size 25600, page 0, constant:
+ value: <6296 constant_745_0 @0> (size=25600,offset=0): f32[256,25]{1,0}
+allocation 51: size 24576, page 0, constant:
+ value: <6761 constant_837_0 @0> (size=24576,offset=0): f32[32,192]{1,0}
+allocation 52: size 24576, page 0, constant:
+ value: <6767 constant_1618_0 @0> (size=24576,offset=0): f32[192,32]{1,0}
+allocation 53: size 12288, page 0, constant:
+ value: <6269 constant_801_0 @0> (size=12288,offset=0): f32[32,96]{1,0}
+allocation 54: size 12288, page 0, constant:
+ value: <7177 constant_805_0 @0> (size=12288,offset=0): f32[48,64]{1,0}
+allocation 55: size 11232, page 0, constant:
+ value: <6474 constant_684_0 @0> (size=11232,offset=0): f32[27,104]{1,0}
+allocation 56: size 11232, page 0, constant:
+ value: <6475 constant_685_0 @0> (size=11232,offset=0): f32[104,27]{1,0}
+allocation 57: size 9984, page 0, constant:
+ value: <6282 constant_1806_0 @0> (size=9984,offset=0): f32[96,26]{1,0}
+allocation 58: size 8192, page 0, constant:
+ value: <6337 constant_1134_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 59: size 8192, page 0, constant:
+ value: <6353 constant_806_0 @0> (size=8192,offset=0): f32[64,32]{1,0}
+allocation 60: size 8192, page 0, constant:
+ value: <6393 constant_1807_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 61: size 8192, page 0, constant:
+ value: <6430 constant_711_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 62: size 8192, page 0, constant:
+ value: <6447 constant_707_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 63: size 8192, page 0, constant:
+ value: <6469 constant_682_0 @0> (size=8192,offset=0): f32[64,32]{1,0}
+allocation 64: size 8192, page 0, constant:
+ value: <6579 constant_665_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 65: size 8192, page 0, constant:
+ value: <6605 constant_1808_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 66: size 8192, page 0, constant:
+ value: <6618 constant_662_0 @0> (size=8192,offset=0): f32[32,64]{1,0}
+allocation 67: size 8192, page 0, constant:
+ value: <6640 constant_652_0 @0> (size=8192,offset=0): f32[64,32]{1,0}
+allocation 68: size 4992, page 0, constant:
+ value: <7202 constant_824_0 @0> (size=4992,offset=0): f32[96,13]{1,0}
+allocation 69: size 4992, page 0, constant:
+ value: <7211 constant_812_0 @0> (size=4992,offset=0): f32[96,13]{1,0}
+allocation 70: size 4096, page 0, constant:
+ value: <6262 constant_1805_0 @0> (size=4096,offset=0): f32[16,64]{1,0}
+allocation 71: size 4096, page 0, constant:
+ value: <6333 constant_804_0 @0> (size=4096,offset=0): f32[32,32]{1,0}
+allocation 72: size 4096, page 0, constant:
+ value: <6943 constant_657_0 @0> (size=4096,offset=0): f32[32,32]{1,0}
+allocation 73: size 4096, page 0, constant:
+ value: <6945 constant_658_0 @0> (size=4096,offset=0): f32[32,32]{1,0}
+allocation 74: size 4096, page 0, constant:
+ value: <7098 constant_697_0 @0> (size=4096,offset=0): f32[32,32]{1,0}
+allocation 75: size 4096, page 0, constant:
+ value: <7100 constant_698_0 @0> (size=4096,offset=0): f32[32,32]{1,0}
+allocation 76: size 3808, page 0, constant:
+ value: <6338 constant_802_0 @0> (size=3808,offset=0): f32[119,8]{1,0}
+allocation 77: size 3672, page 0, parameter 4, shape |f32[306,3]| at ShapeIndex {}, maybe-live-out:
+ value: <6201 Arg_4.1 @0> (size=3672,offset=0): f32[306,3]{1,0}
+ value: <6204 loop_broadcast_fusion{0} @0> (size=3672,offset=0): f32[306,3]{1,0}
+ value: <7245 input_scatter_fusion.4 @0> (size=3672,offset=0): f32[306,3]{1,0}
+ value: <7247 loop_negate_fusion @0> (size=3672,offset=0): f32[306,3]{1,0}
+allocation 78: size 3672, page 0, parameter 0, shape |f32[306,3]| at ShapeIndex {}:
+ value: <6207 Arg_0.687 @0> (size=3672,offset=0): f32[306,3]{1,0}
+allocation 79: size 2448, page 0, constant:
+ value: <6275 constant_792_0 @0> (size=2448,offset=0): s64[306]{0}
+allocation 80: size 2448, page 0, constant:
+ value: <7250 constant_1804_0 @0> (size=2448,offset=0): f64[306]{0}
+allocation 81: size 2048, page 0, constant:
+ value: <6340 constant_1135_0 @0> (size=2048,offset=0): f32[8,64]{1,0}
+allocation 82: size 2048, page 0, constant:
+ value: <6348 constant_1136_0 @0> (size=2048,offset=0): f32[8,64]{1,0}
+allocation 83: size 2048, page 0, constant:
+ value: <7186 constant_803_0 @0> (size=2048,offset=0): f32[16,32]{1,0}
+allocation 84: size 2048, page 0, constant:
+ value: <7225 constant_800_0 @0> (size=2048,offset=0): f32[16,32]{1,0}
+allocation 85: size 1024, page 0, constant:
+ value: <6322 constant_1729_0 @0> (size=1024,offset=0): f32[8,32]{1,0}
+allocation 86: size 1024, page 0, constant:
+ value: <6507 constant_1734_0 @0> (size=1024,offset=0): f32[8,32]{1,0}
+allocation 87: size 1024, page 0, constant:
+ value: <6669 constant_1745_0 @0> (size=1024,offset=0): f32[8,32]{1,0}
+allocation 88: size 1024, page 0, constant:
+ value: <6676 constant_1750_0 @0> (size=1024,offset=0): f32[8,32]{1,0}
+allocation 89: size 768, page 0, constant:
+ value: <6524 constant_1400_0 @0> (size=768,offset=0): f32[192]{0}
+allocation 90: size 768, page 0, constant:
+ value: <6702 constant_1537_0 @0> (size=768,offset=0): f32[192]{0}
+allocation 91: size 768, page 0, constant:
+ value: <6762 constant_1569_0 @0> (size=768,offset=0): f32[192]{0}
+allocation 92: size 648, page 0, constant:
+ value: <6247 constant_1198_0 @0> (size=648,offset=0): s64[81,1]{1,0}
+allocation 93: size 384, page 0, constant:
+ value: <6736 constant_1802_0 @0> (size=384,offset=0): f32[96]{0}
+allocation 94: size 384, page 0, constant:
+ value: <7251 constant_1617_0 @0> (size=384,offset=0): f32[96]{0}
+allocation 95: size 324, page 0, constant:
+ value: <6313 constant_1199_0 @0> (size=324,offset=0): s32[81,1]{1,0}
+allocation 96: size 136, page 0, constant:
+ value: <7197 constant_1140_0 @0> (size=136,offset=0): s64[17,1]{1,0}
+allocation 97: size 128, page 0, constant:
+ value: <6257 constant_1155_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 98: size 128, page 0, constant:
+ value: <6287 constant_1422_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 99: size 128, page 0, constant:
+ value: <6329 constant_1227_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 100: size 128, page 0, constant:
+ value: <6372 constant_1228_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 101: size 128, page 0, constant:
+ value: <6384 constant_1444_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 102: size 128, page 0, constant:
+ value: <6385 constant_1307_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 103: size 128, page 0, constant:
+ value: <6386 constant_1306_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 104: size 128, page 0, constant:
+ value: <6388 constant_1319_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 105: size 128, page 0, constant:
+ value: <6389 constant_1318_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 106: size 128, page 0, constant:
+ value: <6417 constant_1285_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 107: size 128, page 0, constant:
+ value: <6494 constant_1351_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 108: size 128, page 0, constant:
+ value: <6500 constant_1727_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 109: size 128, page 0, constant:
+ value: <6501 constant_1375_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 110: size 128, page 0, constant:
+ value: <6508 constant_1732_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 111: size 128, page 0, constant:
+ value: <6509 constant_1389_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 112: size 128, page 0, constant:
+ value: <6598 constant_1443_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 113: size 128, page 0, constant:
+ value: <6600 constant_1456_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 114: size 128, page 0, constant:
+ value: <6601 constant_1455_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 115: size 128, page 0, constant:
+ value: <6645 constant_1488_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 116: size 128, page 0, constant:
+ value: <6670 constant_1743_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 117: size 128, page 0, constant:
+ value: <6671 constant_1512_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 118: size 128, page 0, constant:
+ value: <6677 constant_1748_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 119: size 128, page 0, constant:
+ value: <6678 constant_1526_0 @0> (size=128,offset=0): f32[32]{0}
+allocation 120: size 72, page 0, parameter 3, shape |f64[3,3]| at ShapeIndex {}:
+ value: <6212 Arg_3.3 @0> (size=72,offset=0): f64[3,3]{1,0}
+allocation 121: size 4, page 0, thread-local:
+ value: <302 add.463.0 @0> (size=4,offset=0): f32[]
+allocation 122: size 72, page 0, constant:
+ value: <6408 constant_1304_0 @0> (size=72,offset=0): f64[9]{0}
+allocation 123: size 68, page 0, constant:
+ value: <6253 constant_716_0 @0> (size=68,offset=0): s32[17,1]{1,0}
+allocation 124: size 68, page 0, constant:
+ value: <6254 constant_1141_0 @0> (size=68,offset=0): s32[17,1]{1,0}
+allocation 125: size 64, page 0, constant:
+ value: <6258 constant_1129_0 @0> (size=64,offset=0): f32[16]{0}
+allocation 126: size 64, page 0, constant:
+ value: <7091 constant_1232_0 @0> (size=64,offset=0): s64[8,1]{1,0}
+allocation 127: size 64, page 0, constant:
+ value: <7188 constant_1241_0 @0> (size=64,offset=0): s64[8,1]{1,0}
+allocation 128: size 64, page 0, constant:
+ value: <7233 constant_1668_0 @0> (size=64,offset=0): f32[16]{0}
+allocation 129: size 56, page 0, constant:
+ value: <6249 constant_1189_0 @0> (size=56,offset=0): s64[7,1]{1,0}
+allocation 130: size 56, page 0, constant:
+ value: <7193 constant_1149_0 @0> (size=56,offset=0): s64[7,1]{1,0}
+allocation 131: size 48, page 0, constant:
+ value: <6293 constant_1289_0 @0> (size=48,offset=0): s64[6,1]{1,0}
+allocation 132: size 4, page 0, thread-local:
+ value: <301 Arg_1.493 @0> (size=4,offset=0): f32[]
+allocation 133: size 36, page 0, constant:
+ value: <6245 constant_1226_0 @0> (size=36,offset=0): f32[3,3]{1,0}
+allocation 134: size 4, page 0, thread-local:
+ value: <300 Arg_0.493 @0> (size=4,offset=0): f32[]
+allocation 135: size 4, page 0, thread-local:
+ value: <158 add.390.0 @0> (size=4,offset=0): f32[]
+allocation 136: size 32, page 0, constant:
+ value: <6324 constant_1233_0 @0> (size=32,offset=0): s32[8,1]{1,0}
+allocation 137: size 32, page 0, constant:
+ value: <6327 constant_1242_0 @0> (size=32,offset=0): s32[8,1]{1,0}
+allocation 138: size 32, page 0, constant:
+ value: <6503 constant_1363_0 @0> (size=32,offset=0): f32[8]{0}
+allocation 139: size 4, page 0, thread-local:
+ value: <157 Arg_1.397 @0> (size=4,offset=0): f32[]
+allocation 140: size 4, page 0, thread-local:
+ value: <156 Arg_0.397 @0> (size=4,offset=0): f32[]
+allocation 141: size 4, page 0, thread-local:
+ value: <140 add.380.0 @0> (size=4,offset=0): f32[]
+allocation 142: size 28, page 0, constant:
+ value: <6255 constant_1150_0 @0> (size=28,offset=0): s32[7,1]{1,0}
+allocation 143: size 28, page 0, constant:
+ value: <6294 constant_1190_0 @0> (size=28,offset=0): s32[7,1]{1,0}
+allocation 144: size 24, page 0, output shape is |(f32[306,3], f64[1], s32[1])|, maybe-live-out:
+ value: <7257 tuple.164{} @0> (size=24,offset=0): (f32[306,3]{1,0}, f64[1]{0}, s32[1]{0})
+allocation 145: size 24, page 0, constant:
+ value: <6206 constant_790_0 @0> (size=24,offset=0): f64[3]{0}
+allocation 146: size 24, page 0, constant:
+ value: <6243 constant_1207_0 @0> (size=24,offset=0): s64[3,1]{1,0}
+allocation 147: size 4, page 0, thread-local:
+ value: <139 Arg_1.385 @0> (size=4,offset=0): f32[]
+allocation 148: size 4, page 0, thread-local:
+ value: <138 Arg_0.385 @0> (size=4,offset=0): f32[]
+allocation 149: size 24, page 0, constant:
+ value: <6418 constant_1290_0 @0> (size=24,offset=0): s32[6,1]{1,0}
+allocation 150: size 4, page 0, thread-local:
+ value: <131 add.375.0 @0> (size=4,offset=0): f32[]
+allocation 151: size 4, page 0, thread-local:
+ value: <130 Arg_1.379 @0> (size=4,offset=0): f32[]
+allocation 152: size 4, page 0, thread-local:
+ value: <129 Arg_0.378 @0> (size=4,offset=0): f32[]
+allocation 153: size 4, page 0, thread-local:
+ value: <128 add.374.0 @0> (size=4,offset=0): f32[]
+allocation 154: size 4, page 0, thread-local:
+ value: <127 Arg_1.377 @0> (size=4,offset=0): f32[]
+allocation 155: size 4, page 0, thread-local:
+ value: <126 Arg_0.377 @0> (size=4,offset=0): f32[]
+allocation 156: size 4, page 0, thread-local:
+ value: <278 add.451.0 @0> (size=4,offset=0): f32[]
+allocation 157: size 4, page 0, thread-local:
+ value: <277 Arg_1.477 @0> (size=4,offset=0): f32[]
+allocation 158: size 4, page 0, thread-local:
+ value: <276 Arg_0.477 @0> (size=4,offset=0): f32[]
+allocation 159: size 4, page 0, thread-local:
+ value: <119 add.370.0 @0> (size=4,offset=0): f32[]
+allocation 160: size 4, page 0, thread-local:
+ value: <118 Arg_1.371 @0> (size=4,offset=0): f32[]
+allocation 161: size 4, page 0, thread-local:
+ value: <117 Arg_0.371 @0> (size=4,offset=0): f32[]
+allocation 162: size 4, page 0, thread-local:
+ value: <101 add.362.0 @0> (size=4,offset=0): f32[]
+allocation 163: size 4, page 0, thread-local:
+ value: <100 Arg_1.359 @0> (size=4,offset=0): f32[]
+allocation 164: size 4, page 0, thread-local:
+ value: <99 Arg_0.359 @0> (size=4,offset=0): f32[]
+allocation 165: size 4, page 0, thread-local:
+ value: <92 add.357.0 @0> (size=4,offset=0): f32[]
+allocation 166: size 4, page 0, thread-local:
+ value: <91 Arg_1.353 @0> (size=4,offset=0): f32[]
+allocation 167: size 4, page 0, thread-local:
+ value: <90 Arg_0.353 @0> (size=4,offset=0): f32[]
+allocation 168: size 4, page 0, thread-local:
+ value: <89 add.356.0 @0> (size=4,offset=0): f32[]
+allocation 169: size 4, page 0, thread-local:
+ value: <88 Arg_1.351 @0> (size=4,offset=0): f32[]
+allocation 170: size 4, page 0, thread-local:
+ value: <87 Arg_0.351 @0> (size=4,offset=0): f32[]
+allocation 171: size 4, page 0, thread-local:
+ value: <80 add.352.0 @0> (size=4,offset=0): f32[]
+allocation 172: size 4, page 0, thread-local:
+ value: <79 Arg_1.345 @0> (size=4,offset=0): f32[]
+allocation 173: size 4, page 0, thread-local:
+ value: <78 Arg_0.345 @0> (size=4,offset=0): f32[]
+allocation 174: size 4, page 0, thread-local:
+ value: <71 add.347.0 @0> (size=4,offset=0): f32[]
+allocation 175: size 4, page 0, thread-local:
+ value: <70 Arg_1.339 @0> (size=4,offset=0): f32[]
+allocation 176: size 4, page 0, thread-local:
+ value: <69 Arg_0.339 @0> (size=4,offset=0): f32[]
+allocation 177: size 4, page 0, thread-local:
+ value: <371 add.497.0 @0> (size=4,offset=0): f32[]
+allocation 178: size 4, page 0, thread-local:
+ value: <370 Arg_1.539 @0> (size=4,offset=0): f32[]
+allocation 179: size 4, page 0, thread-local:
+ value: <369 Arg_0.539 @0> (size=4,offset=0): f32[]
+allocation 180: size 4, page 0, thread-local:
+ value: <362 add.493.0 @0> (size=4,offset=0): f32[]
+allocation 181: size 4, page 0, thread-local:
+ value: <361 Arg_1.533 @0> (size=4,offset=0): f32[]
+allocation 182: size 4, page 0, thread-local:
+ value: <360 Arg_0.533 @0> (size=4,offset=0): f32[]
+allocation 183: size 4, page 0, thread-local:
+ value: <359 add.491.0 @0> (size=4,offset=0): f32[]
+allocation 184: size 4, page 0, thread-local:
+ value: <358 Arg_1.531 @0> (size=4,offset=0): f32[]
+allocation 185: size 4, page 0, thread-local:
+ value: <357 Arg_0.530 @0> (size=4,offset=0): f32[]
+allocation 186: size 4, page 0, thread-local:
+ value: <59 add.342.0 @0> (size=4,offset=0): f32[]
+allocation 187: size 4, page 0, thread-local:
+ value: <58 Arg_1.331 @0> (size=4,offset=0): f32[]
+allocation 188: size 4, page 0, thread-local:
+ value: <57 Arg_0.331 @0> (size=4,offset=0): f32[]
+allocation 189: size 4, page 0, thread-local:
+ value: <50 add.338.0 @0> (size=4,offset=0): f32[]
+allocation 190: size 4, page 0, thread-local:
+ value: <49 Arg_1.325 @0> (size=4,offset=0): f32[]
+allocation 191: size 4, page 0, thread-local:
+ value: <48 Arg_0.325 @0> (size=4,offset=0): f32[]
+allocation 192: size 4, page 0, thread-local:
+ value: <230 add.426.0 @0> (size=4,offset=0): f32[]
+allocation 193: size 4, page 0, thread-local:
+ value: <229 Arg_1.445 @0> (size=4,offset=0): f32[]
+allocation 194: size 4, page 0, thread-local:
+ value: <228 Arg_0.445 @0> (size=4,offset=0): f32[]
+allocation 195: size 4, page 0, thread-local:
+ value: <227 add.425.0 @0> (size=4,offset=0): f32[]
+allocation 196: size 4, page 0, thread-local:
+ value: <226 Arg_1.443 @0> (size=4,offset=0): f32[]
+allocation 197: size 4, page 0, thread-local:
+ value: <225 Arg_0.443 @0> (size=4,offset=0): f32[]
+allocation 198: size 4, page 0, thread-local:
+ value: <185 add.403.0 @0> (size=4,offset=0): f32[]
+allocation 199: size 4, page 0, thread-local:
+ value: <184 Arg_1.415 @0> (size=4,offset=0): f32[]
+allocation 200: size 4, page 0, thread-local:
+ value: <183 Arg_0.415 @0> (size=4,offset=0): f32[]
+allocation 201: size 4, page 0, thread-local:
+ value: <356 add.489.0 @0> (size=4,offset=0): f32[]
+allocation 202: size 4, page 0, thread-local:
+ value: <355 Arg_1.529 @0> (size=4,offset=0): f32[]
+allocation 203: size 4, page 0, thread-local:
+ value: <354 Arg_0.529 @0> (size=4,offset=0): f32[]
+allocation 204: size 4, page 0, thread-local:
+ value: <161 add.392.0 @0> (size=4,offset=0): f32[]
+allocation 205: size 4, page 0, thread-local:
+ value: <160 Arg_1.399 @0> (size=4,offset=0): f32[]
+allocation 206: size 4, page 0, thread-local:
+ value: <159 Arg_0.399 @0> (size=4,offset=0): f32[]
+allocation 207: size 4, page 0, thread-local:
+ value: <155 add.388.0 @0> (size=4,offset=0): f32[]
+allocation 208: size 4, page 0, thread-local:
+ value: <154 Arg_1.395 @0> (size=4,offset=0): f32[]
+allocation 209: size 4, page 0, thread-local:
+ value: <153 Arg_0.394 @0> (size=4,offset=0): f32[]
+allocation 210: size 4, page 0, thread-local:
+ value: <149 add.384.0 @0> (size=4,offset=0): f32[]
+allocation 211: size 4, page 0, thread-local:
+ value: <148 Arg_1.391 @0> (size=4,offset=0): f32[]
+allocation 212: size 4, page 0, thread-local:
+ value: <147 Arg_0.391 @0> (size=4,offset=0): f32[]
+allocation 213: size 4, page 0, thread-local:
+ value: <146 add.382.0 @0> (size=4,offset=0): f32[]
+allocation 214: size 4, page 0, thread-local:
+ value: <145 Arg_1.388 @0> (size=4,offset=0): f32[]
+allocation 215: size 4, page 0, thread-local:
+ value: <144 Arg_0.389 @0> (size=4,offset=0): f32[]
+allocation 216: size 4, page 0, thread-local:
+ value: <143 add.381.0 @0> (size=4,offset=0): f32[]
+allocation 217: size 4, page 0, thread-local:
+ value: <142 Arg_1.387 @0> (size=4,offset=0): f32[]
+allocation 218: size 4, page 0, thread-local:
+ value: <141 Arg_0.387 @0> (size=4,offset=0): f32[]
+allocation 219: size 4, page 0, thread-local:
+ value: <137 add.378.0 @0> (size=4,offset=0): f32[]
+allocation 220: size 4, page 0, thread-local:
+ value: <136 Arg_1.383 @0> (size=4,offset=0): f32[]
+allocation 221: size 4, page 0, thread-local:
+ value: <135 Arg_0.383 @0> (size=4,offset=0): f32[]
+allocation 222: size 4, page 0, thread-local:
+ value: <134 add.376.0 @0> (size=4,offset=0): f32[]
+allocation 223: size 4, page 0, thread-local:
+ value: <133 Arg_1.381 @0> (size=4,offset=0): f32[]
+allocation 224: size 4, page 0, thread-local:
+ value: <132 Arg_0.381 @0> (size=4,offset=0): f32[]
+allocation 225: size 4, page 0, thread-local:
+ value: <125 add.373.0 @0> (size=4,offset=0): f32[]
+allocation 226: size 4, page 0, thread-local:
+ value: <124 Arg_1.375 @0> (size=4,offset=0): f32[]
+allocation 227: size 4, page 0, thread-local:
+ value: <123 Arg_0.375 @0> (size=4,offset=0): f32[]
+allocation 228: size 4, page 0, thread-local:
+ value: <122 add.372.0 @0> (size=4,offset=0): f32[]
+allocation 229: size 4, page 0, thread-local:
+ value: <121 Arg_1.372 @0> (size=4,offset=0): f32[]
+allocation 230: size 4, page 0, thread-local:
+ value: <120 Arg_0.373 @0> (size=4,offset=0): f32[]
+allocation 231: size 4, page 0, thread-local:
+ value: <116 add.369.0 @0> (size=4,offset=0): f32[]
+allocation 232: size 4, page 0, thread-local:
+ value: <115 Arg_1.369 @0> (size=4,offset=0): f32[]
+allocation 233: size 4, page 0, thread-local:
+ value: <114 Arg_0.369 @0> (size=4,offset=0): f32[]
+allocation 234: size 4, page 0, thread-local:
+ value: <110 add.365.0 @0> (size=4,offset=0): f32[]
+allocation 235: size 4, page 0, thread-local:
+ value: <109 Arg_1.365 @0> (size=4,offset=0): f32[]
+allocation 236: size 4, page 0, thread-local:
+ value: <108 Arg_0.365 @0> (size=4,offset=0): f32[]
+allocation 237: size 4, page 0, thread-local:
+ value: <107 add.364.0 @0> (size=4,offset=0): f32[]
+allocation 238: size 4, page 0, thread-local:
+ value: <106 Arg_1.363 @0> (size=4,offset=0): f32[]
+allocation 239: size 4, page 0, thread-local:
+ value: <105 Arg_0.363 @0> (size=4,offset=0): f32[]
+allocation 240: size 4, page 0, thread-local:
+ value: <104 add.363.0 @0> (size=4,offset=0): f32[]
+allocation 241: size 4, page 0, thread-local:
+ value: <103 Arg_1.361 @0> (size=4,offset=0): f32[]
+allocation 242: size 4, page 0, thread-local:
+ value: <102 Arg_0.361 @0> (size=4,offset=0): f32[]
+allocation 243: size 4, page 0, thread-local:
+ value: <98 add.360.0 @0> (size=4,offset=0): f32[]
+allocation 244: size 4, page 0, thread-local:
+ value: <97 Arg_1.357 @0> (size=4,offset=0): f32[]
+allocation 245: size 4, page 0, thread-local:
+ value: <96 Arg_0.357 @0> (size=4,offset=0): f32[]
+allocation 246: size 4, page 0, thread-local:
+ value: <95 add.358.0 @0> (size=4,offset=0): f32[]
+allocation 247: size 4, page 0, thread-local:
+ value: <94 Arg_1.355 @0> (size=4,offset=0): f32[]
+allocation 248: size 4, page 0, thread-local:
+ value: <93 Arg_0.355 @0> (size=4,offset=0): f32[]
+allocation 249: size 4, page 0, thread-local:
+ value: <86 add.355.0 @0> (size=4,offset=0): f32[]
+allocation 250: size 4, page 0, thread-local:
+ value: <85 Arg_1.349 @0> (size=4,offset=0): f32[]
+allocation 251: size 4, page 0, thread-local:
+ value: <84 Arg_0.349 @0> (size=4,offset=0): f32[]
+allocation 252: size 4, page 0, thread-local:
+ value: <83 add.354.0 @0> (size=4,offset=0): f32[]
+allocation 253: size 4, page 0, thread-local:
+ value: <82 Arg_1.347 @0> (size=4,offset=0): f32[]
+allocation 254: size 4, page 0, thread-local:
+ value: <81 Arg_0.347 @0> (size=4,offset=0): f32[]
+allocation 255: size 4, page 0, thread-local:
+ value: <353 add.488.0 @0> (size=4,offset=0): f32[]
+allocation 256: size 4, page 0, thread-local:
+ value: <352 Arg_1.527 @0> (size=4,offset=0): f32[]
+allocation 257: size 4, page 0, thread-local:
+ value: <351 Arg_0.527 @0> (size=4,offset=0): f32[]
+allocation 258: size 4, page 0, thread-local:
+ value: <77 add.351.0 @0> (size=4,offset=0): f32[]
+allocation 259: size 4, page 0, thread-local:
+ value: <76 Arg_1.343 @0> (size=4,offset=0): f32[]
+allocation 260: size 4, page 0, thread-local:
+ value: <75 Arg_0.343 @0> (size=4,offset=0): f32[]
+allocation 261: size 4, page 0, thread-local:
+ value: <74 add.349.0 @0> (size=4,offset=0): f32[]
+allocation 262: size 4, page 0, thread-local:
+ value: <73 Arg_1.341 @0> (size=4,offset=0): f32[]
+allocation 263: size 4, page 0, thread-local:
+ value: <72 Arg_0.341 @0> (size=4,offset=0): f32[]
+allocation 264: size 4, page 0, thread-local:
+ value: <68 add.345.0 @0> (size=4,offset=0): f32[]
+allocation 265: size 4, page 0, thread-local:
+ value: <67 Arg_1.337 @0> (size=4,offset=0): f32[]
+allocation 266: size 4, page 0, thread-local:
+ value: <66 Arg_0.337 @0> (size=4,offset=0): f32[]
+allocation 267: size 4, page 0, thread-local:
+ value: <65 add.344.0 @0> (size=4,offset=0): f32[]
+allocation 268: size 4, page 0, thread-local:
+ value: <64 Arg_1.335 @0> (size=4,offset=0): f32[]
+allocation 269: size 4, page 0, thread-local:
+ value: <63 Arg_0.335 @0> (size=4,offset=0): f32[]
+allocation 270: size 4, page 0, thread-local:
+ value: <368 add.495.0 @0> (size=4,offset=0): f32[]
+allocation 271: size 4, page 0, thread-local:
+ value: <367 Arg_1.537 @0> (size=4,offset=0): f32[]
+allocation 272: size 4, page 0, thread-local:
+ value: <366 Arg_0.537 @0> (size=4,offset=0): f32[]
+allocation 273: size 4, page 0, thread-local:
+ value: <62 add.343.0 @0> (size=4,offset=0): f32[]
+allocation 274: size 4, page 0, thread-local:
+ value: <61 Arg_1.333 @0> (size=4,offset=0): f32[]
+allocation 275: size 4, page 0, thread-local:
+ value: <60 Arg_0.333 @0> (size=4,offset=0): f32[]
+allocation 276: size 4, page 0, thread-local:
+ value: <350 add.486.0 @0> (size=4,offset=0): f32[]
+allocation 277: size 4, page 0, thread-local:
+ value: <349 Arg_1.524 @0> (size=4,offset=0): f32[]
+allocation 278: size 4, page 0, thread-local:
+ value: <348 Arg_0.525 @0> (size=4,offset=0): f32[]
+allocation 279: size 4, page 0, thread-local:
+ value: <56 add.341.0 @0> (size=4,offset=0): f32[]
+allocation 280: size 4, page 0, thread-local:
+ value: <55 Arg_1.329 @0> (size=4,offset=0): f32[]
+allocation 281: size 4, page 0, thread-local:
+ value: <54 Arg_0.329 @0> (size=4,offset=0): f32[]
+allocation 282: size 4, page 0, thread-local:
+ value: <53 add.340.0 @0> (size=4,offset=0): f32[]
+allocation 283: size 4, page 0, thread-local:
+ value: <52 Arg_1.327 @0> (size=4,offset=0): f32[]
+allocation 284: size 4, page 0, thread-local:
+ value: <51 Arg_0.327 @0> (size=4,offset=0): f32[]
+allocation 285: size 4, page 0, thread-local:
+ value: <47 add.337.0 @0> (size=4,offset=0): f32[]
+allocation 286: size 4, page 0, thread-local:
+ value: <46 Arg_1.323 @0> (size=4,offset=0): f32[]
+allocation 287: size 4, page 0, thread-local:
+ value: <45 Arg_0.323 @0> (size=4,offset=0): f32[]
+allocation 288: size 4, page 0, thread-local:
+ value: <44 add.335.0 @0> (size=4,offset=0): f32[]
+allocation 289: size 4, page 0, thread-local:
+ value: <43 Arg_1.321 @0> (size=4,offset=0): f32[]
+allocation 290: size 4, page 0, thread-local:
+ value: <42 Arg_0.321 @0> (size=4,offset=0): f32[]
+allocation 291: size 4, page 0, thread-local:
+ value: <41 add.333.0 @0> (size=4,offset=0): f32[]
+allocation 292: size 4, page 0, thread-local:
+ value: <40 Arg_1.319 @0> (size=4,offset=0): f32[]
+allocation 293: size 4, page 0, thread-local:
+ value: <39 Arg_0.319 @0> (size=4,offset=0): f32[]
+allocation 294: size 4, page 0, thread-local:
+ value: <179 add.401.0 @0> (size=4,offset=0): f32[]
+allocation 295: size 4, page 0, thread-local:
+ value: <178 Arg_1.411 @0> (size=4,offset=0): f32[]
+allocation 296: size 4, page 0, thread-local:
+ value: <177 Arg_0.410 @0> (size=4,offset=0): f32[]
+allocation 297: size 4, page 0, thread-local:
+ value: <113 add.367.0 @0> (size=4,offset=0): f32[]
+allocation 298: size 4, page 0, thread-local:
+ value: <112 Arg_1.367 @0> (size=4,offset=0): f32[]
+allocation 299: size 4, page 0, thread-local:
+ value: <111 Arg_0.367 @0> (size=4,offset=0): f32[]
+allocation 300: size 4, page 0, thread-local:
+ value: <335 add.478.0 @0> (size=4,offset=0): f32[]
+allocation 301: size 4, page 0, thread-local:
+ value: <334 Arg_1.515 @0> (size=4,offset=0): f32[]
+allocation 302: size 4, page 0, thread-local:
+ value: <333 Arg_0.515 @0> (size=4,offset=0): f32[]
+allocation 303: size 4, page 0, thread-local:
+ value: <332 add.476.0 @0> (size=4,offset=0): f32[]
+allocation 304: size 4, page 0, thread-local:
+ value: <331 Arg_1.513 @0> (size=4,offset=0): f32[]
+allocation 305: size 4, page 0, thread-local:
+ value: <330 Arg_0.513 @0> (size=4,offset=0): f32[]
+allocation 306: size 4, page 0, thread-local:
+ value: <323 add.472.0 @0> (size=4,offset=0): f32[]
+allocation 307: size 4, page 0, thread-local:
+ value: <322 Arg_1.507 @0> (size=4,offset=0): f32[]
+allocation 308: size 4, page 0, thread-local:
+ value: <321 Arg_0.507 @0> (size=4,offset=0): f32[]
+allocation 309: size 4, page 0, thread-local:
+ value: <317 add.469.0 @0> (size=4,offset=0): f32[]
+allocation 310: size 4, page 0, thread-local:
+ value: <316 Arg_1.503 @0> (size=4,offset=0): f32[]
+allocation 311: size 4, page 0, thread-local:
+ value: <315 Arg_0.503 @0> (size=4,offset=0): f32[]
+allocation 312: size 4, page 0, thread-local:
+ value: <314 add.468.0 @0> (size=4,offset=0): f32[]
+allocation 313: size 4, page 0, thread-local:
+ value: <313 Arg_1.501 @0> (size=4,offset=0): f32[]
+allocation 314: size 4, page 0, thread-local:
+ value: <312 Arg_0.501 @0> (size=4,offset=0): f32[]
+allocation 315: size 4, page 0, thread-local:
+ value: <287 add.456.0 @0> (size=4,offset=0): f32[]
+allocation 316: size 4, page 0, thread-local:
+ value: <286 Arg_1.483 @0> (size=4,offset=0): f32[]
+allocation 317: size 4, page 0, thread-local:
+ value: <285 Arg_0.483 @0> (size=4,offset=0): f32[]
+allocation 318: size 4, page 0, thread-local:
+ value: <284 add.454.0 @0> (size=4,offset=0): f32[]
+allocation 319: size 4, page 0, thread-local:
+ value: <283 Arg_1.481 @0> (size=4,offset=0): f32[]
+allocation 320: size 4, page 0, thread-local:
+ value: <282 Arg_0.481 @0> (size=4,offset=0): f32[]
+allocation 321: size 4, page 0, thread-local:
+ value: <281 add.452.0 @0> (size=4,offset=0): f32[]
+allocation 322: size 4, page 0, thread-local:
+ value: <280 Arg_1.479 @0> (size=4,offset=0): f32[]
+allocation 323: size 4, page 0, thread-local:
+ value: <279 Arg_0.479 @0> (size=4,offset=0): f32[]
+allocation 324: size 4, page 0, thread-local:
+ value: <152 add.386.0 @0> (size=4,offset=0): f32[]
+allocation 325: size 4, page 0, thread-local:
+ value: <151 Arg_1.393 @0> (size=4,offset=0): f32[]
+allocation 326: size 4, page 0, thread-local:
+ value: <150 Arg_0.393 @0> (size=4,offset=0): f32[]
+allocation 327: size 4, page 0, thread-local:
+ value: <263 add.444.0 @0> (size=4,offset=0): f32[]
+allocation 328: size 4, page 0, thread-local:
+ value: <262 Arg_1.467 @0> (size=4,offset=0): f32[]
+allocation 329: size 4, page 0, thread-local:
+ value: <261 Arg_0.467 @0> (size=4,offset=0): f32[]
+allocation 330: size 4, page 0, thread-local:
+ value: <260 add.443.0 @0> (size=4,offset=0): f32[]
+allocation 331: size 4, page 0, thread-local:
+ value: <259 Arg_1.465 @0> (size=4,offset=0): f32[]
+allocation 332: size 4, page 0, thread-local:
+ value: <258 Arg_0.465 @0> (size=4,offset=0): f32[]
+allocation 333: size 4, page 0, thread-local:
+ value: <257 add.441.0 @0> (size=4,offset=0): f32[]
+allocation 334: size 4, page 0, thread-local:
+ value: <256 Arg_1.463 @0> (size=4,offset=0): f32[]
+allocation 335: size 4, page 0, thread-local:
+ value: <255 Arg_0.463 @0> (size=4,offset=0): f32[]
+allocation 336: size 4, page 0, thread-local:
+ value: <254 add.440.0 @0> (size=4,offset=0): f32[]
+allocation 337: size 4, page 0, thread-local:
+ value: <253 Arg_1.461 @0> (size=4,offset=0): f32[]
+allocation 338: size 12, page 0, parameter 2, shape |s32[3]| at ShapeIndex {}:
+ value: <6222 Arg_2.67 @0> (size=12,offset=0): s32[3]{0}
+allocation 339: size 12, page 0, constant:
+ value: <6300 constant_1208_0 @0> (size=12,offset=0): s32[3,1]{1,0}
+allocation 340: size 8, page 0, parameter 5, shape |f64[1]| at ShapeIndex {}, maybe-live-out:
+ value: <6202 Arg_5.1 @0> (size=8,offset=0): f64[1]{0}
+ value: <7249 copy.233 @0> (size=8,offset=0): f64[1,1]{1,0}
+ value: <7253 input_scatter_fusion.2 @0> (size=8,offset=0): f64[1,1]{1,0}
+ value: <7254 loop_multiply_fusion.28 @0> (size=8,offset=0): f64[1,1]{1,0}
+allocation 341: size 8, page 0, constant:
+ value: <7248 constant_634_0 @0> (size=8,offset=0): f64[1,1]{1,0}
+allocation 342: size 4, page 0, parameter 6, shape |s32[1]| at ShapeIndex {}, maybe-live-out:
+ value: <7255 Arg_6.1 @0> (size=4,offset=0): s32[1]{0}
+ value: <7256 loop_maximum_fusion @0> (size=4,offset=0): s32[1]{0}
+allocation 343: size 4, page 0, thread-local:
+ value: <252 Arg_0.461 @0> (size=4,offset=0): f32[]
+allocation 344: size 8, page 0, thread-local:
+ value: <12 Arg_0.301 @0> (size=8,offset=0): f64[]
+allocation 345: size 8, page 0, thread-local:
+ value: <13 Arg_1.301 @0> (size=8,offset=0): f64[]
+allocation 346: size 8, page 0, thread-local:
+ value: <14 add.320.0 @0> (size=8,offset=0): f64[]
+allocation 347: size 8, page 0, thread-local:
+ value: <0 Arg_0.8 @0> (size=8,offset=0): f64[]
+allocation 348: size 8, page 0, thread-local:
+ value: <1 Arg_1.6 @0> (size=8,offset=0): f64[]
+allocation 349: size 8, page 0, thread-local:
+ value: <2 add.3.0 @0> (size=8,offset=0): f64[]
+allocation 350: size 8, page 0, thread-local:
+ value: <9 Arg_0.299 @0> (size=8,offset=0): f64[]
+allocation 351: size 8, page 0, thread-local:
+ value: <10 Arg_1.299 @0> (size=8,offset=0): f64[]
+allocation 352: size 8, page 0, thread-local:
+ value: <11 add.318.0 @0> (size=8,offset=0): f64[]
+allocation 353: size 4, page 0, thread-local:
+ value: <345 Arg_0.523 @0> (size=4,offset=0): f32[]
+allocation 354: size 4, page 0, thread-local:
+ value: <346 Arg_1.523 @0> (size=4,offset=0): f32[]
+allocation 355: size 4, page 0, thread-local:
+ value: <347 add.484.0 @0> (size=4,offset=0): f32[]
+allocation 356: size 4, page 0, thread-local:
+ value: <309 Arg_0.499 @0> (size=4,offset=0): f32[]
+allocation 357: size 4, page 0, thread-local:
+ value: <310 Arg_1.499 @0> (size=4,offset=0): f32[]
+allocation 358: size 4, page 0, thread-local:
+ value: <311 add.467.0 @0> (size=4,offset=0): f32[]
+allocation 359: size 4, page 0, thread-local:
+ value: <342 Arg_0.521 @0> (size=4,offset=0): f32[]
+allocation 360: size 4, page 0, thread-local:
+ value: <343 Arg_1.521 @0> (size=4,offset=0): f32[]
+allocation 361: size 4, page 0, thread-local:
+ value: <344 add.483.0 @0> (size=4,offset=0): f32[]
+allocation 362: size 4, page 0, thread-local:
+ value: <306 Arg_0.497 @0> (size=4,offset=0): f32[]
+allocation 363: size 4, page 0, thread-local:
+ value: <307 Arg_1.497 @0> (size=4,offset=0): f32[]
+allocation 364: size 4, page 0, thread-local:
+ value: <308 add.465.0 @0> (size=4,offset=0): f32[]
+allocation 365: size 4, page 0, thread-local:
+ value: <165 Arg_0.403 @0> (size=4,offset=0): f32[]
+allocation 366: size 4, page 0, thread-local:
+ value: <166 Arg_1.403 @0> (size=4,offset=0): f32[]
+allocation 367: size 4, page 0, thread-local:
+ value: <167 add.394.0 @0> (size=4,offset=0): f32[]
+allocation 368: size 4, page 0, thread-local:
+ value: <162 Arg_0.401 @0> (size=4,offset=0): f32[]
+allocation 369: size 4, page 0, thread-local:
+ value: <163 Arg_1.401 @0> (size=4,offset=0): f32[]
+allocation 370: size 4, page 0, thread-local:
+ value: <164 add.393.0 @0> (size=4,offset=0): f32[]
+allocation 371: size 4, page 0, thread-local:
+ value: <363 Arg_0.535 @0> (size=4,offset=0): f32[]
+allocation 372: size 4, page 0, thread-local:
+ value: <364 Arg_1.535 @0> (size=4,offset=0): f32[]
+allocation 373: size 4, page 0, thread-local:
+ value: <365 add.494.0 @0> (size=4,offset=0): f32[]
+allocation 374: size 4, page 0, thread-local:
+ value: <372 Arg_0.541 @0> (size=4,offset=0): f32[]
+allocation 375: size 4, page 0, thread-local:
+ value: <373 Arg_1.541 @0> (size=4,offset=0): f32[]
+allocation 376: size 4, page 0, thread-local:
+ value: <374 add.499.0 @0> (size=4,offset=0): f32[]
+allocation 377: size 4, page 0, thread-local:
+ value: <15 Arg_0.303 @0> (size=4,offset=0): f32[]
+allocation 378: size 4, page 0, thread-local:
+ value: <16 Arg_1.303 @0> (size=4,offset=0): f32[]
+allocation 379: size 4, page 0, thread-local:
+ value: <17 add.321.0 @0> (size=4,offset=0): f32[]
+allocation 380: size 4, page 0, thread-local:
+ value: <18 Arg_0.305 @0> (size=4,offset=0): f32[]
+allocation 381: size 4, page 0, thread-local:
+ value: <19 Arg_1.305 @0> (size=4,offset=0): f32[]
+allocation 382: size 4, page 0, thread-local:
+ value: <20 add.322.0 @0> (size=4,offset=0): f32[]
+allocation 383: size 4, page 0, thread-local:
+ value: <231 Arg_0.447 @0> (size=4,offset=0): f32[]
+allocation 384: size 4, page 0, thread-local:
+ value: <232 Arg_1.447 @0> (size=4,offset=0): f32[]
+allocation 385: size 4, page 0, thread-local:
+ value: <233 add.427.0 @0> (size=4,offset=0): f32[]
+allocation 386: size 4, page 0, thread-local:
+ value: <195 Arg_0.423 @0> (size=4,offset=0): f32[]
+allocation 387: size 4, page 0, thread-local:
+ value: <196 Arg_1.423 @0> (size=4,offset=0): f32[]
+allocation 388: size 4, page 0, thread-local:
+ value: <197 add.409.0 @0> (size=4,offset=0): f32[]
+allocation 389: size 4, page 0, thread-local:
+ value: <186 Arg_0.417 @0> (size=4,offset=0): f32[]
+allocation 390: size 4, page 0, thread-local:
+ value: <187 Arg_1.417 @0> (size=4,offset=0): f32[]
+allocation 391: size 4, page 0, thread-local:
+ value: <188 add.405.0 @0> (size=4,offset=0): f32[]
+allocation 392: size 4, page 0, thread-local:
+ value: <192 Arg_0.421 @0> (size=4,offset=0): f32[]
+allocation 393: size 4, page 0, thread-local:
+ value: <193 Arg_1.420 @0> (size=4,offset=0): f32[]
+allocation 394: size 4, page 0, thread-local:
+ value: <194 add.408.0 @0> (size=4,offset=0): f32[]
+allocation 395: size 4, page 0, thread-local:
+ value: <171 Arg_0.407 @0> (size=4,offset=0): f32[]
+allocation 396: size 4, page 0, thread-local:
+ value: <172 Arg_1.407 @0> (size=4,offset=0): f32[]
+allocation 397: size 4, page 0, thread-local:
+ value: <173 add.398.0 @0> (size=4,offset=0): f32[]
+allocation 398: size 4, page 0, thread-local:
+ value: <174 Arg_0.409 @0> (size=4,offset=0): f32[]
+allocation 399: size 4, page 0, thread-local:
+ value: <175 Arg_1.409 @0> (size=4,offset=0): f32[]
+allocation 400: size 4, page 0, thread-local:
+ value: <176 add.400.0 @0> (size=4,offset=0): f32[]
+allocation 401: size 4, page 0, thread-local:
+ value: <222 Arg_0.441 @0> (size=4,offset=0): f32[]
+allocation 402: size 4, page 0, thread-local:
+ value: <223 Arg_1.441 @0> (size=4,offset=0): f32[]
+allocation 403: size 4, page 0, thread-local:
+ value: <224 add.424.0 @0> (size=4,offset=0): f32[]
+allocation 404: size 4, page 0, thread-local:
+ value: <210 Arg_0.433 @0> (size=4,offset=0): f32[]
+allocation 405: size 4, page 0, thread-local:
+ value: <211 Arg_1.433 @0> (size=4,offset=0): f32[]
+allocation 406: size 4, page 0, thread-local:
+ value: <212 add.418.0 @0> (size=4,offset=0): f32[]
+allocation 407: size 4, page 0, thread-local:
+ value: <27 Arg_0.311 @0> (size=4,offset=0): f32[]
+allocation 408: size 4, page 0, thread-local:
+ value: <28 Arg_1.311 @0> (size=4,offset=0): f32[]
+allocation 409: size 4, page 0, thread-local:
+ value: <29 add.328.0 @0> (size=4,offset=0): f32[]
+allocation 410: size 4, page 0, thread-local:
+ value: <207 Arg_0.430 @0> (size=4,offset=0): f32[]
+allocation 411: size 4, page 0, thread-local:
+ value: <208 Arg_1.431 @0> (size=4,offset=0): f32[]
+allocation 412: size 4, page 0, thread-local:
+ value: <209 add.416.0 @0> (size=4,offset=0): f32[]
+allocation 413: size 4, page 0, thread-local:
+ value: <204 Arg_0.429 @0> (size=4,offset=0): f32[]
+allocation 414: size 4, page 0, thread-local:
+ value: <205 Arg_1.428 @0> (size=4,offset=0): f32[]
+allocation 415: size 4, page 0, thread-local:
+ value: <206 add.414.0 @0> (size=4,offset=0): f32[]
+allocation 416: size 4, page 0, thread-local:
+ value: <201 Arg_0.426 @0> (size=4,offset=0): f32[]
+allocation 417: size 4, page 0, thread-local:
+ value: <202 Arg_1.427 @0> (size=4,offset=0): f32[]
+allocation 418: size 4, page 0, thread-local:
+ value: <203 add.412.0 @0> (size=4,offset=0): f32[]
+allocation 419: size 4, page 0, thread-local:
+ value: <198 Arg_0.425 @0> (size=4,offset=0): f32[]
+allocation 420: size 4, page 0, thread-local:
+ value: <199 Arg_1.424 @0> (size=4,offset=0): f32[]
+allocation 421: size 4, page 0, thread-local:
+ value: <200 add.410.0 @0> (size=4,offset=0): f32[]
+allocation 422: size 4, page 0, thread-local:
+ value: <21 Arg_0.307 @0> (size=4,offset=0): f32[]
+allocation 423: size 4, page 0, thread-local:
+ value: <22 Arg_1.307 @0> (size=4,offset=0): f32[]
+allocation 424: size 4, page 0, thread-local:
+ value: <23 add.324.0 @0> (size=4,offset=0): f32[]
+allocation 425: size 4, page 0, thread-local:
+ value: <24 Arg_0.309 @0> (size=4,offset=0): f32[]
+allocation 426: size 4, page 0, thread-local:
+ value: <25 Arg_1.309 @0> (size=4,offset=0): f32[]
+allocation 427: size 4, page 0, thread-local:
+ value: <26 add.326.0 @0> (size=4,offset=0): f32[]
+allocation 428: size 4, page 0, thread-local:
+ value: <30 Arg_0.313 @0> (size=4,offset=0): f32[]
+allocation 429: size 4, page 0, thread-local:
+ value: <31 Arg_1.313 @0> (size=4,offset=0): f32[]
+allocation 430: size 4, page 0, thread-local:
+ value: <32 add.329.0 @0> (size=4,offset=0): f32[]
+allocation 431: size 4, page 0, thread-local:
+ value: <33 Arg_0.315 @0> (size=4,offset=0): f32[]
+allocation 432: size 4, page 0, thread-local:
+ value: <34 Arg_1.315 @0> (size=4,offset=0): f32[]
+allocation 433: size 4, page 0, thread-local:
+ value: <35 add.330.0 @0> (size=4,offset=0): f32[]
+allocation 434: size 4, page 0, thread-local:
+ value: <3 Arg_0.28 @0> (size=4,offset=0): f32[]
+allocation 435: size 4, page 0, thread-local:
+ value: <4 Arg_1.26 @0> (size=4,offset=0): f32[]
+allocation 436: size 4, page 0, thread-local:
+ value: <5 add.15.0 @0> (size=4,offset=0): f32[]
+allocation 437: size 4, page 0, thread-local:
+ value: <219 Arg_0.439 @0> (size=4,offset=0): f32[]
+allocation 438: size 4, page 0, thread-local:
+ value: <220 Arg_1.439 @0> (size=4,offset=0): f32[]
+allocation 439: size 4, page 0, thread-local:
+ value: <221 add.422.0 @0> (size=4,offset=0): f32[]
+allocation 440: size 4, page 0, thread-local:
+ value: <180 Arg_0.413 @0> (size=4,offset=0): f32[]
+allocation 441: size 4, page 0, thread-local:
+ value: <181 Arg_1.413 @0> (size=4,offset=0): f32[]
+allocation 442: size 4, page 0, thread-local:
+ value: <182 add.402.0 @0> (size=4,offset=0): f32[]
+allocation 443: size 4, page 0, thread-local:
+ value: <189 Arg_0.419 @0> (size=4,offset=0): f32[]
+allocation 444: size 4, page 0, thread-local:
+ value: <190 Arg_1.419 @0> (size=4,offset=0): f32[]
+allocation 445: size 4, page 0, thread-local:
+ value: <191 add.407.0 @0> (size=4,offset=0): f32[]
+allocation 446: size 4, page 0, thread-local:
+ value: <339 Arg_0.519 @0> (size=4,offset=0): f32[]
+allocation 447: size 4, page 0, thread-local:
+ value: <340 Arg_1.519 @0> (size=4,offset=0): f32[]
+allocation 448: size 4, page 0, thread-local:
+ value: <341 add.481.0 @0> (size=4,offset=0): f32[]
+allocation 449: size 4, page 0, thread-local:
+ value: <336 Arg_0.517 @0> (size=4,offset=0): f32[]
+allocation 450: size 4, page 0, thread-local:
+ value: <337 Arg_1.517 @0> (size=4,offset=0): f32[]
+allocation 451: size 4, page 0, thread-local:
+ value: <338 add.479.0 @0> (size=4,offset=0): f32[]
+allocation 452: size 4, page 0, thread-local:
+ value: <36 Arg_0.317 @0> (size=4,offset=0): f32[]
+allocation 453: size 4, page 0, thread-local:
+ value: <37 Arg_1.317 @0> (size=4,offset=0): f32[]
+allocation 454: size 4, page 0, thread-local:
+ value: <38 add.331.0 @0> (size=4,offset=0): f32[]
+allocation 455: size 4, page 0, thread-local:
+ value: <216 Arg_0.437 @0> (size=4,offset=0): f32[]
+allocation 456: size 4, page 0, thread-local:
+ value: <217 Arg_1.437 @0> (size=4,offset=0): f32[]
+allocation 457: size 4, page 0, thread-local:
+ value: <218 add.420.0 @0> (size=4,offset=0): f32[]
+allocation 458: size 4, page 0, thread-local:
+ value: <303 Arg_0.495 @0> (size=4,offset=0): f32[]
+allocation 459: size 4, page 0, thread-local:
+ value: <304 Arg_1.495 @0> (size=4,offset=0): f32[]
+allocation 460: size 4, page 0, thread-local:
+ value: <305 add.464.0 @0> (size=4,offset=0): f32[]
+allocation 461: size 4, page 0, thread-local:
+ value: <168 Arg_0.405 @0> (size=4,offset=0): f32[]
+allocation 462: size 4, page 0, thread-local:
+ value: <169 Arg_1.404 @0> (size=4,offset=0): f32[]
+allocation 463: size 4, page 0, thread-local:
+ value: <170 add.396.0 @0> (size=4,offset=0): f32[]
+allocation 464: size 4, page 0, thread-local:
+ value: <213 Arg_0.434 @0> (size=4,offset=0): f32[]
+allocation 465: size 4, page 0, thread-local:
+ value: <214 Arg_1.435 @0> (size=4,offset=0): f32[]
+allocation 466: size 4, page 0, thread-local:
+ value: <215 add.419.0 @0> (size=4,offset=0): f32[]
+allocation 467: size 4, page 0, thread-local:
+ value: <297 Arg_0.491 @0> (size=4,offset=0): f32[]
+allocation 468: size 4, page 0, thread-local:
+ value: <298 Arg_1.491 @0> (size=4,offset=0): f32[]
+allocation 469: size 4, page 0, thread-local:
+ value: <299 add.461.0 @0> (size=4,offset=0): f32[]
+allocation 470: size 4, page 0, thread-local:
+ value: <294 Arg_0.489 @0> (size=4,offset=0): f32[]
+allocation 471: size 4, page 0, thread-local:
+ value: <295 Arg_1.489 @0> (size=4,offset=0): f32[]
+allocation 472: size 4, page 0, thread-local:
+ value: <296 add.459.0 @0> (size=4,offset=0): f32[]
+allocation 473: size 4, page 0, thread-local:
+ value: <273 Arg_0.475 @0> (size=4,offset=0): f32[]
+allocation 474: size 4, page 0, thread-local:
+ value: <274 Arg_1.475 @0> (size=4,offset=0): f32[]
+allocation 475: size 4, page 0, thread-local:
+ value: <275 add.450.0 @0> (size=4,offset=0): f32[]
+allocation 476: size 4, page 0, thread-local:
+ value: <270 Arg_0.473 @0> (size=4,offset=0): f32[]
+allocation 477: size 4, page 0, thread-local:
+ value: <271 Arg_1.473 @0> (size=4,offset=0): f32[]
+allocation 478: size 4, page 0, thread-local:
+ value: <272 add.448.0 @0> (size=4,offset=0): f32[]
+allocation 479: size 4, page 0, thread-local:
+ value: <324 Arg_0.509 @0> (size=4,offset=0): f32[]
+allocation 480: size 4, page 0, thread-local:
+ value: <325 Arg_1.509 @0> (size=4,offset=0): f32[]
+allocation 481: size 4, page 0, thread-local:
+ value: <326 add.474.0 @0> (size=4,offset=0): f32[]
+allocation 482: size 4, page 0, thread-local:
+ value: <318 Arg_0.505 @0> (size=4,offset=0): f32[]
+allocation 483: size 4, page 0, thread-local:
+ value: <319 Arg_1.505 @0> (size=4,offset=0): f32[]
+allocation 484: size 4, page 0, thread-local:
+ value: <320 add.470.0 @0> (size=4,offset=0): f32[]
+allocation 485: size 4, page 0, thread-local:
+ value: <327 Arg_0.511 @0> (size=4,offset=0): f32[]
+allocation 486: size 4, page 0, thread-local:
+ value: <328 Arg_1.511 @0> (size=4,offset=0): f32[]
+allocation 487: size 4, page 0, thread-local:
+ value: <329 add.475.0 @0> (size=4,offset=0): f32[]
+allocation 488: size 4, page 0, thread-local:
+ value: <234 Arg_0.449 @0> (size=4,offset=0): f32[]
+allocation 489: size 4, page 0, thread-local:
+ value: <235 Arg_1.449 @0> (size=4,offset=0): f32[]
+allocation 490: size 4, page 0, thread-local:
+ value: <236 add.429.0 @0> (size=4,offset=0): f32[]
+allocation 491: size 4, page 0, thread-local:
+ value: <237 Arg_0.451 @0> (size=4,offset=0): f32[]
+allocation 492: size 4, page 0, thread-local:
+ value: <238 Arg_1.451 @0> (size=4,offset=0): f32[]
+allocation 493: size 4, page 0, thread-local:
+ value: <239 add.431.0 @0> (size=4,offset=0): f32[]
+allocation 494: size 4, page 0, thread-local:
+ value: <240 Arg_0.453 @0> (size=4,offset=0): f32[]
+allocation 495: size 4, page 0, thread-local:
+ value: <241 Arg_1.453 @0> (size=4,offset=0): f32[]
+allocation 496: size 4, page 0, thread-local:
+ value: <242 add.433.0 @0> (size=4,offset=0): f32[]
+allocation 497: size 4, page 0, thread-local:
+ value: <264 Arg_0.469 @0> (size=4,offset=0): f32[]
+allocation 498: size 4, page 0, thread-local:
+ value: <265 Arg_1.469 @0> (size=4,offset=0): f32[]
+allocation 499: size 4, page 0, thread-local:
+ value: <266 add.445.0 @0> (size=4,offset=0): f32[]
+allocation 500: size 4, page 0, thread-local:
+ value: <288 Arg_0.485 @0> (size=4,offset=0): f32[]
+allocation 501: size 4, page 0, thread-local:
+ value: <289 Arg_1.485 @0> (size=4,offset=0): f32[]
+allocation 502: size 4, page 0, thread-local:
+ value: <290 add.457.0 @0> (size=4,offset=0): f32[]
+allocation 503: size 4, page 0, thread-local:
+ value: <267 Arg_0.471 @0> (size=4,offset=0): f32[]
+allocation 504: size 4, page 0, thread-local:
+ value: <268 Arg_1.471 @0> (size=4,offset=0): f32[]
+allocation 505: size 4, page 0, thread-local:
+ value: <269 add.446.0 @0> (size=4,offset=0): f32[]
+allocation 506: size 4, page 0, thread-local:
+ value: <291 Arg_0.487 @0> (size=4,offset=0): f32[]
+allocation 507: size 4, page 0, thread-local:
+ value: <292 Arg_1.487 @0> (size=4,offset=0): f32[]
+allocation 508: size 4, page 0, thread-local:
+ value: <293 add.458.0 @0> (size=4,offset=0): f32[]
+allocation 509: size 4, page 0, thread-local:
+ value: <6 Arg_0.162 @0> (size=4,offset=0): f32[]
+allocation 510: size 4, page 0, thread-local:
+ value: <7 Arg_1.160 @0> (size=4,offset=0): f32[]
+allocation 511: size 4, page 0, thread-local:
+ value: <8 maximum.9.0 @0> (size=4,offset=0): f32[]
+allocation 512: size 4, page 0, thread-local:
+ value: <243 Arg_0.455 @0> (size=4,offset=0): f32[]
+allocation 513: size 4, page 0, thread-local:
+ value: <244 Arg_1.455 @0> (size=4,offset=0): f32[]
+allocation 514: size 4, page 0, thread-local:
+ value: <245 add.435.0 @0> (size=4,offset=0): f32[]
+allocation 515: size 4, page 0, thread-local:
+ value: <246 Arg_0.457 @0> (size=4,offset=0): f32[]
+allocation 516: size 4, page 0, thread-local:
+ value: <247 Arg_1.457 @0> (size=4,offset=0): f32[]
+allocation 517: size 4, page 0, thread-local:
+ value: <248 add.437.0 @0> (size=4,offset=0): f32[]
+allocation 518: size 4, page 0, thread-local:
+ value: <375 Arg_0.543 @0> (size=4,offset=0): f32[]
+allocation 519: size 4, page 0, thread-local:
+ value: <376 Arg_1.543 @0> (size=4,offset=0): f32[]
+allocation 520: size 4, page 0, thread-local:
+ value: <377 maximum.21.0 @0> (size=4,offset=0): f32[]
+allocation 521: size 4, page 0, thread-local:
+ value: <249 Arg_0.459 @0> (size=4,offset=0): f32[]
+allocation 522: size 4, page 0, thread-local:
+ value: <250 Arg_1.459 @0> (size=4,offset=0): f32[]
+allocation 523: size 4, page 0, thread-local:
+ value: <251 add.438.0 @0> (size=4,offset=0): f32[]
+allocation 524: size 1939748680, page 0, preallocated-temp:
+ value: <6203 loop_broadcast_fusion{} @0> (size=16,offset=1939746304): (f32[306,3]{1,0}, f32[306,3]{1,0})
+ value: <6205 loop_broadcast_fusion{1} @0> (size=3672,offset=1939663616): f32[306,3]{1,0}
+ value: <6209 loop_clamp_fusion @0> (size=186660,offset=1938253056): s32[46665,1]{1,0}
+ value: <6210 loop_clamp_fusion.1 @0> (size=186660,offset=1938066176): s32[46665,1]{1,0}
+ value: <6211 loop_convert_fusion @0> (size=1119960,offset=4194304): f64[46665,3]{1,0}
+ value: <6213 input_concatenate_fusion.25 @0> (size=72,offset=1939698176): f64[3,3]{1,0}
+ value: <6214 loop_divide_fusion.13 @0> (size=72,offset=1939698176): f64[3,3]{1,0}
+ value: <6215 custom-call.161{} @0> (size=16,offset=1939746048): (f64[46665,3]{1,0}, s8[4194304]{0})
+ value: <6216 custom-call.161{0} @0> (size=1119960,offset=5314304): f64[46665,3]{1,0}
+ value: <6217 custom-call.161{1} @0> (size=4194304,offset=0): s8[4194304]{0}
+ value: <6218 loop_subtract_fusion @0> (size=1119960,offset=6434304): f64[46665,3]{1,0}
+ value: <6219 custom-call.162{} @0> (size=16,offset=1939745792): (f64[46665,3]{1,0}, s8[4194304]{0})
+ value: <6220 custom-call.162{0} @0> (size=1119960,offset=4194304): f64[46665,3]{1,0}
+ value: <6221 custom-call.162{1} @0> (size=4194304,offset=0): s8[4194304]{0}
+ value: <6223 loop_and_fusion @0> (size=46665,offset=1939557888): pred[46665]{0}
+ value: <6224 input_concatenate_fusion.31 @0> (size=1119960,offset=1924760576): f32[93330,3]{1,0}
+ value: <6225 loop_multiply_select_sqrt_fusion{} @0> (size=40,offset=1939748352): (f32[93330]{0}, f32[93330,1]{1,0}, f32[93330,1]{1,0}, f32[93330,1]{1,0}, f32[93330]{0})
+ value: <6226 loop_multiply_select_sqrt_fusion{0} @0> (size=373320,offset=1931315200): f32[93330]{0}
+ value: <6227 loop_multiply_select_sqrt_fusion{1} @0> (size=373320,offset=1931688704): f32[93330,1]{1,0}
+ value: <6228 loop_multiply_select_sqrt_fusion{2} @0> (size=373320,offset=1928700672): f32[93330,1]{1,0}
+ value: <6229 loop_multiply_select_sqrt_fusion{3} @0> (size=373320,offset=1929447680): f32[93330,1]{1,0}
+ value: <6230 loop_multiply_select_sqrt_fusion{4} @0> (size=373320,offset=1929074176): f32[93330]{0}
+ value: <6231 input_concatenate_fusion.29 @0> (size=1493280,offset=1917293056): f32[93330,4]{1,0}
+ value: <6232 input_reduce_fusion.42 @0> (size=373320,offset=1932062208): f32[93330]{0}
+ value: <6233 input_concatenate_fusion.28 @0> (size=1493280,offset=1918786560): f32[93330,4]{1,0}
+ value: <6234 input_reduce_fusion.43 @0> (size=373320,offset=1932435712): f32[93330]{0}
+ value: <6235 input_reduce_fusion.45 @0> (size=373320,offset=1929821184): f32[93330]{0}
+ value: <6236 loop_compare_fusion @0> (size=93330,offset=1938964224): pred[93330]{0}
+ value: <6237 input_add_reduce_fusion.1{} @0> (size=16,offset=1939745536): (f32[93330]{0}, f32[93330,4]{1,0})
+ value: <6238 input_add_reduce_fusion.1{0} @0> (size=373320,offset=1932809216): f32[93330]{0}
+ value: <6239 input_add_reduce_fusion.1{1} @0> (size=1493280,offset=1920280064): f32[93330,4]{1,0}
+ value: <6240 input_reduce_fusion.41 @0> (size=373320,offset=1933182720): f32[93330]{0}
+ value: <6241 loop_divide_fusion.5 @0> (size=1493280,offset=1921773568): f32[93330,4]{1,0}
+ value: <6242 loop_broadcast_fusion.14 @0> (size=3359880,offset=1904413696): f32[93330,3,3]{2,1,0}
+ value: <6244 loop_broadcast_fusion.8 @0> (size=3359880,offset=1907773696): f32[3,93330,3]{2,1,0}
+ value: <6246 loop_broadcast_fusion.7 @0> (size=13439520,offset=1858562304): f32[93330,36]{1,0}
+ value: <6248 loop_broadcast_fusion.12 @0> (size=30238920,offset=1457441280): f32[93330,9,9]{2,1,0}
+ value: <6250 loop_broadcast_fusion.6{} @0> (size=16,offset=1939745280): (f32[93330,49,1]{2,1,0}, f32[93330,49,1]{2,1,0})
+ value: <6251 loop_broadcast_fusion.6{0} @0> (size=18292680,offset=1840269568): f32[93330,49,1]{2,1,0}
+ value: <6252 loop_broadcast_fusion.6{1} @0> (size=18292680,offset=1821976832): f32[93330,49,1]{2,1,0}
+ value: <6256 input_concatenate_fusion.24 @0> (size=373320,offset=1929821184): f32[93330,1]{1,0}
+ value: <6259 loop_multiply_sine_fusion{} @0> (size=16,offset=1939745024): (f32[93330,16]{1,0}, f32[93330,16]{1,0})
+ value: <6260 loop_multiply_sine_fusion{0} @0> (size=5973120,offset=1487680256): f32[93330,16]{1,0}
+ value: <6261 loop_multiply_sine_fusion{1} @0> (size=5973120,offset=1898440448): f32[93330,16]{1,0}
+ value: <6263 custom-call.163{} @0> (size=16,offset=1939744768): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6264 custom-call.163{0} @0> (size=23892480,offset=1512121088): f32[93330,64]{1,0}
+ value: <6265 custom-call.163{1} @0> (size=4194304,offset=1493653504): s8[4194304]{0}
+ value: <6266 input_reduce_fusion.39 @0> (size=373320,offset=1930941696): f32[93330]{0}
+ value: <6267 loop_divide_fusion.4 @0> (size=373320,offset=1930568192): f32[93330]{0}
+ value: <6268 loop_multiply_fusion.22 @0> (size=11946240,offset=1487680256): f32[93330,32]{1,0}
+ value: <6270 custom-call.171{} @0> (size=16,offset=1939744512): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6271 custom-call.171{0} @0> (size=35838720,offset=1314086400): f32[93330,96]{1,0}
+ value: <6272 custom-call.171{1} @0> (size=4194304,offset=1499626496): s8[4194304]{0}
+ value: <6274 input_concatenate_fusion.32 @0> (size=373320,offset=1930194688): s32[93330]{0}
+ value: <6276 loop_and_convert_fusion{} @0> (size=24,offset=1939746816): (pred[93330,1]{1,0}, s32[93330]{0}, pred[93330,1]{1,0})
+ value: <6277 loop_and_convert_fusion{0} @0> (size=93330,offset=1938439936): pred[93330,1]{1,0}
+ value: <6278 loop_and_convert_fusion{1} @0> (size=373320,offset=1510453248): s32[93330]{0}
+ value: <6279 loop_and_convert_fusion{2} @0> (size=93330,offset=1938870784): pred[93330,1]{1,0}
+ value: <6280 input_concatenate_fusion.37 @0> (size=93330,offset=1938753280): pred[93330,1]{1,0}
+ value: <6281 loop_transpose_fusion.12 @0> (size=35838720,offset=0): f32[93330,3,32]{2,1,0}
+ value: <6283 custom-call.172{} @0> (size=16,offset=1939744256): (f32[93330,26]{1,0}, s8[4194304]{0})
+ value: <6284 custom-call.172{0} @0> (size=9706320,offset=1631583488): f32[93330,26]{1,0}
+ value: <6285 custom-call.172{1} @0> (size=4194304,offset=1487680256): s8[4194304]{0}
+ value: <6286 input_scatter_fusion.36 @0> (size=18292680,offset=1840269568): f32[93330,49,1]{2,1,0}
+ value: <6288 loop_broadcast_fusion.3{} @0> (size=32,offset=1939748096): (f32[1,93330,2,32]{3,2,1,0}, f32[1,93330,2,32]{3,2,1,0}, f32[1,93330,2,32]{3,2,1,0}, f32[1,93330,2,32]{3,2,1,0})
+ value: <6289 loop_broadcast_fusion.3{0} @0> (size=23892480,offset=1583798528): f32[1,93330,2,32]{3,2,1,0}
+ value: <6290 loop_broadcast_fusion.3{1} @0> (size=23892480,offset=1421602560): f32[1,93330,2,32]{3,2,1,0}
+ value: <6291 loop_broadcast_fusion.3{2} @0> (size=23892480,offset=1679368448): f32[1,93330,2,32]{3,2,1,0}
+ value: <6292 loop_broadcast_fusion.3{3} @0> (size=23892480,offset=1607691008): f32[1,93330,2,32]{3,2,1,0}
+ value: <6295 loop_multiply_fusion.17 @0> (size=95569920,offset=0): f32[93330,4,4,4,4]{4,3,2,1,0}
+ value: <6297 custom-call.170{} @0> (size=16,offset=1939744000): (f32[93330,25]{1,0}, s8[4194304]{0})
+ value: <6298 custom-call.170{0} @0> (size=9333000,offset=1501120000): f32[93330,25]{1,0}
+ value: <6299 custom-call.170{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6301 loop_add_multiply_subtract_fusion{} @0> (size=72,offset=1939748608): (f32[93330]{0}, f32[93330]{0}, f32[93330]{0}, f32[93330]{0}, f32[93330]{0}, /*index=5*/f32[93330]{0}, f32[93330]{0}, f32[93330]{0}, f32[93330]{0})
+ value: <6302 loop_add_multiply_subtract_fusion{0} @0> (size=373320,offset=1510826752): f32[93330]{0}
+ value: <6303 loop_add_multiply_subtract_fusion{1} @0> (size=373320,offset=1511200256): f32[93330]{0}
+ value: <6304 loop_add_multiply_subtract_fusion{2} @0> (size=373320,offset=1511573760): f32[93330]{0}
+ value: <6305 loop_add_multiply_subtract_fusion{3} @0> (size=373320,offset=1923267072): f32[93330]{0}
+ value: <6306 loop_add_multiply_subtract_fusion{4} @0> (size=373320,offset=1923640576): f32[93330]{0}
+ value: <6307 loop_add_multiply_subtract_fusion{5} @0> (size=373320,offset=1924014080): f32[93330]{0}
+ value: <6308 loop_add_multiply_subtract_fusion{6} @0> (size=373320,offset=1925880576): f32[93330]{0}
+ value: <6309 loop_add_multiply_subtract_fusion{7} @0> (size=373320,offset=1926254080): f32[93330]{0}
+ value: <6310 loop_add_multiply_subtract_fusion{8} @0> (size=373320,offset=1926627584): f32[93330]{0}
+ value: <6311 loop_transpose_fusion.14 @0> (size=3359880,offset=1445495040): f32[93330,3,3]{2,1,0}
+ value: <6312 input_concatenate_fusion.23 @0> (size=13439520,offset=1487680256): f32[93330,36]{1,0}
+ value: <6314 loop_gather_fusion{} @0> (size=16,offset=1939743744): (f32[7,93330,1,9]{3,2,1,0}, f32[7,93330,9,1]{3,2,1,0})
+ value: <6315 loop_gather_fusion{0} @0> (size=23519160,offset=1774938368): f32[7,93330,1,9]{3,2,1,0}
+ value: <6316 loop_gather_fusion{1} @0> (size=23519160,offset=1798457600): f32[7,93330,9,1]{3,2,1,0}
+ value: <6317 loop_and_concatenate_convert_fusion{} @0> (size=32,offset=1939747840): (pred[93330,1]{1,0}, s32[93330]{0}, pred[93330,1]{1,0}, pred[93330,1]{1,0})
+ value: <6318 loop_and_concatenate_convert_fusion{0} @0> (size=93330,offset=1914120448): pred[93330,1]{1,0}
+ value: <6319 loop_and_concatenate_convert_fusion{1} @0> (size=373320,offset=1510826752): s32[93330]{0}
+ value: <6320 loop_and_concatenate_convert_fusion{2} @0> (size=93330,offset=1939057664): pred[93330,1]{1,0}
+ value: <6321 loop_and_concatenate_convert_fusion{3} @0> (size=93330,offset=1939151104): pred[93330,1]{1,0}
+ value: <6323 loop_broadcast_fusion.9 @0> (size=313344,offset=1937517824): f32[306,8,32]{2,1,0}
+ value: <6325 input_transpose_fusion.13 @0> (size=2986560,offset=1914306304): f32[93330,8]{1,0}
+ value: <6326 loop_slice_fusion.28 @0> (size=23892480,offset=1559906048): f32[93330,2,32]{2,1,0}
+ value: <6328 input_scatter_fusion.24 @0> (size=313344,offset=1937517824): f32[306,8,32]{2,1,0}
+ value: <6330 loop_broadcast_fusion.10 @0> (size=156672,offset=1938596608): f32[306,128]{1,0}
+ value: <6331 input_concatenate_fusion.30 @0> (size=1493280,offset=1923267072): f32[93330,4]{1,0}
+ value: <6332 loop_multiply_fusion.21 @0> (size=11946240,offset=1536013568): f32[93330,32]{1,0}
+ value: <6334 custom-call.164{} @0> (size=16,offset=1939743488): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <6335 custom-call.164{0} @0> (size=11946240,offset=1445495040): f32[93330,32]{1,0}
+ value: <6336 custom-call.164{1} @0> (size=4194304,offset=1547959808): s8[4194304]{0}
+ value: <6339 loop_select_fusion.6 @0> (size=2986560,offset=1911133696): f32[93330,1,8]{2,1,0}
+ value: <6341 custom-call.165{} @0> (size=16,offset=1939743232): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6342 custom-call.165{0} @0> (size=23892480,offset=1751045888): f32[93330,64]{1,0}
+ value: <6343 custom-call.165{1} @0> (size=4194304,offset=1536013568): s8[4194304]{0}
+ value: <6344 cublas-lt-matmul.27{} @0> (size=16,offset=1939742976): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6345 cublas-lt-matmul.27{0} @0> (size=23892480,offset=1751045888): f32[93330,64]{1,0}
+ value: <6346 cublas-lt-matmul.27{1} @0> (size=4194304,offset=1536013568): s8[4194304]{0}
+ value: <6347 loop_select_fusion.7 @0> (size=2986560,offset=1911133696): f32[93330,1,8]{2,1,0}
+ value: <6349 custom-call.166{} @0> (size=16,offset=1939742720): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6350 custom-call.166{0} @0> (size=23892480,offset=1536013568): f32[93330,64]{1,0}
+ value: <6351 custom-call.166{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6352 loop_multiply_fusion.20 @0> (size=23892480,offset=1487680256): f32[93330,64]{1,0}
+ value: <6354 custom-call.167{} @0> (size=16,offset=1939742464): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <6355 custom-call.167{0} @0> (size=11946240,offset=1872002048): f32[93330,32]{1,0}
+ value: <6356 custom-call.167{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6357 input_scatter_fusion.26 @0> (size=156672,offset=1938596608): f32[306,128]{1,0}
+ value: <6358 loop_broadcast_fusion.18 @0> (size=1224,offset=1939696896): f32[306]{0}
+ value: <6359 input_scatter_fusion.25 @0> (size=1224,offset=1939696896): f32[306]{0}
+ value: <6360 loop_multiply_fusion.16 @0> (size=156672,offset=1938439936): f32[306,4,32]{2,1,0}
+ value: <6361 wrapped_slice @0> (size=19584,offset=1939643904): f32[306,4,4]{2,1,0}
+ value: <6362 custom-call.168{} @0> (size=16,offset=1939742208): (f32[306,32,4]{2,1,0}, s8[4194304]{0})
+ value: <6363 custom-call.168{0} @0> (size=156672,offset=1937831168): f32[306,32,4]{2,1,0}
+ value: <6364 custom-call.168{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6366 custom-call.169{} @0> (size=16,offset=1939741952): (f32[306,64]{1,0}, s8[4194304]{0})
+ value: <6367 custom-call.169{0} @0> (size=78336,offset=1939244544): f32[306,64]{1,0}
+ value: <6368 custom-call.169{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6369 input_reduce_fusion.47{} @0> (size=16,offset=1939741696): (f32[306]{0}, f32[306]{0})
+ value: <6370 input_reduce_fusion.47{0} @0> (size=1224,offset=1939667456): f32[306]{0}
+ value: <6371 input_reduce_fusion.47{1} @0> (size=1224,offset=1939668736): f32[306]{0}
+ value: <6373 loop_add_fusion.8 @0> (size=352512,offset=1933556224): f32[306,9,1,32]{3,2,1,0}
+ value: <6375 custom-call.173{} @0> (size=16,offset=1939741440): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6376 custom-call.173{0} @0> (size=352512,offset=1935050240): f32[9,306,32]{2,1,0}
+ value: <6377 custom-call.173{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6378 loop_broadcast_fusion.15{} @0> (size=16,offset=1939741184): (f32[306,9,1,1,32]{4,3,2,1,0}, f32[306,9,1,1,32]{4,3,2,1,0})
+ value: <6379 loop_broadcast_fusion.15{0} @0> (size=352512,offset=1936460288): f32[306,9,1,1,32]{4,3,2,1,0}
+ value: <6380 loop_broadcast_fusion.15{1} @0> (size=352512,offset=1937165312): f32[306,9,1,1,32]{4,3,2,1,0}
+ value: <6381 loop_broadcast_fusion.16{} @0> (size=16,offset=1939740928): (f32[306,1]{1,0}, f32[306,1]{1,0})
+ value: <6382 loop_broadcast_fusion.16{0} @0> (size=1224,offset=1939672576): f32[306,1]{1,0}
+ value: <6383 loop_broadcast_fusion.16{1} @0> (size=1224,offset=1939691776): f32[306,1]{1,0}
+ value: <6387 input_reduce_fusion.36 @0> (size=1224,offset=1939670016): f32[306]{0}
+ value: <6390 input_multiply_reduce_fusion.5{} @0> (size=16,offset=1939740672): (f32[306,1,32]{2,1,0}, f32[306]{0})
+ value: <6391 input_multiply_reduce_fusion.5{0} @0> (size=39168,offset=1939401216): f32[306,1,32]{2,1,0}
+ value: <6392 input_multiply_reduce_fusion.5{1} @0> (size=1224,offset=1939671296): f32[306]{0}
+ value: <6394 custom-call.185{} @0> (size=16,offset=1939740416): (f32[306,64]{1,0}, s8[4194304]{0})
+ value: <6395 custom-call.185{0} @0> (size=78336,offset=1939322880): f32[306,64]{1,0}
+ value: <6396 custom-call.185{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6397 input_reduce_fusion.8{} @0> (size=24,offset=1939746560): (f32[93330]{0}, f32[93330]{0}, f32[93330]{0})
+ value: <6398 input_reduce_fusion.8{0} @0> (size=373320,offset=1926938112): f32[93330]{0}
+ value: <6399 input_reduce_fusion.8{1} @0> (size=373320,offset=1925880576): f32[93330]{0}
+ value: <6400 input_reduce_fusion.8{2} @0> (size=373320,offset=1926254080): f32[93330]{0}
+ value: <6401 loop_select_fusion @0> (size=373320,offset=1933556224): f32[93330,1]{1,0}
+ value: <6402 input_scatter_fusion.19 @0> (size=1224,offset=1939691776): f32[306,1]{1,0}
+ value: <6403 loop_exponential_fusion.1{} @0> (size=16,offset=1939740160): (f32[306,1]{1,0}, f32[306,1]{1,0})
+ value: <6404 loop_exponential_fusion.1{0} @0> (size=1224,offset=1939673856): f32[306,1]{1,0}
+ value: <6405 loop_exponential_fusion.1{1} @0> (size=1224,offset=1939694336): f32[306,1]{1,0}
+ value: <6406 input_scatter_fusion.18 @0> (size=1224,offset=1939694336): f32[306,1]{1,0}
+ value: <6407 loop_divide_fusion.9 @0> (size=373320,offset=1933929728): f32[93330,1]{1,0}
+ value: <6409 input_scatter_fusion.35 @0> (size=18292680,offset=1821976832): f32[93330,49,1]{2,1,0}
+ value: <6410 loop_select_fusion.4 @0> (size=107516160,offset=0): f32[93330,1,9,32]{3,2,1,0}
+ value: <6411 custom-call.174{} @0> (size=16,offset=1939739904): (f32[93330,7,32]{2,1,0}, s8[4194304]{0})
+ value: <6412 custom-call.174{0} @0> (size=83623680,offset=537580800): f32[93330,7,32]{2,1,0}
+ value: <6413 custom-call.174{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6414 custom-call.175{} @0> (size=16,offset=1939739648): (f32[93330,7,32]{2,1,0}, s8[4194304]{0})
+ value: <6415 custom-call.175{0} @0> (size=83623680,offset=107516160): f32[93330,7,32]{2,1,0}
+ value: <6416 custom-call.175{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6419 loop_slice_fusion.27 @0> (size=47784960,offset=191139840): f32[1,93330,128]{2,1,0}
+ value: <6421 custom-call.177{} @0> (size=16,offset=1939739392): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6422 custom-call.177{0} @0> (size=47784960,offset=1122946560): f32[93330,128]{1,0}
+ value: <6423 custom-call.177{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6424 loop_slice_fusion.26 @0> (size=35838720,offset=1170731520): f32[1,93330,96]{2,1,0}
+ value: <6426 custom-call.176{} @0> (size=16,offset=1939739136): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6427 custom-call.176{0} @0> (size=35838720,offset=1349925120): f32[93330,96]{1,0}
+ value: <6428 custom-call.176{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6429 loop_slice_fusion.25 @0> (size=11946240,offset=1445495040): f32[1,93330,1,32]{3,2,1,0}
+ value: <6431 custom-call.178{} @0> (size=16,offset=1939738880): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6432 custom-call.178{0} @0> (size=23892480,offset=1655475968): f32[93330,64]{1,0}
+ value: <6433 custom-call.178{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <6434 loop_divide_fusion @0> (size=23892480,offset=1631583488): f32[93330,64]{1,0}
+ value: <6435 input_concatenate_fusion.22 @0> (size=83623680,offset=1039322880): f32[1,93330,7,32]{3,2,1,0}
+ value: <6436 loop_slice_fusion.24 @0> (size=47784960,offset=621204480): f32[1,93330,128]{2,1,0}
+ value: <6438 custom-call.180{} @0> (size=16,offset=1939738624): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6439 custom-call.180{0} @0> (size=47784960,offset=955699200): f32[93330,128]{1,0}
+ value: <6440 custom-call.180{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6441 loop_slice_fusion.23 @0> (size=35838720,offset=1170731520): f32[1,93330,96]{2,1,0}
+ value: <6443 custom-call.179{} @0> (size=16,offset=1939738368): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6444 custom-call.179{0} @0> (size=35838720,offset=1003484160): f32[93330,96]{1,0}
+ value: <6445 custom-call.179{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6446 loop_slice_fusion.22 @0> (size=11946240,offset=1445495040): f32[1,93330,1,32]{3,2,1,0}
+ value: <6448 custom-call.181{} @0> (size=16,offset=1939738112): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6449 custom-call.181{0} @0> (size=23892480,offset=1487680256): f32[93330,64]{1,0}
+ value: <6450 custom-call.181{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <6451 loop_divide_fusion.1 @0> (size=23892480,offset=1655475968): f32[93330,64]{1,0}
+ value: <6452 input_concatenate_fusion.27 @0> (size=83623680,offset=1039322880): f32[1,93330,7,32]{3,2,1,0}
+ value: <6453 loop_slice_fusion.21 @0> (size=47784960,offset=668989440): f32[1,93330,128]{2,1,0}
+ value: <6455 custom-call.183{} @0> (size=16,offset=1939737856): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6456 custom-call.183{0} @0> (size=47784960,offset=621204480): f32[93330,128]{1,0}
+ value: <6457 custom-call.183{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6458 loop_slice_fusion.20 @0> (size=35838720,offset=1206570240): f32[1,93330,96]{2,1,0}
+ value: <6460 custom-call.182{} @0> (size=16,offset=1939737600): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6461 custom-call.182{0} @0> (size=35838720,offset=1170731520): f32[93330,96]{1,0}
+ value: <6462 custom-call.182{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6463 input_concatenate_fusion.21 @0> (size=83623680,offset=1039322880): f32[1,93330,7,32]{3,2,1,0}
+ value: <6464 custom-call.184{} @0> (size=16,offset=1939737344): (f32[93330,9,32]{2,1,0}, s8[4194304]{0})
+ value: <6465 custom-call.184{0} @0> (size=107516160,offset=107516160): f32[93330,9,32]{2,1,0}
+ value: <6466 custom-call.184{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6467 input_scatter_fusion.17 @0> (size=352512,offset=1937165312): f32[306,9,1,1,32]{4,3,2,1,0}
+ value: <6468 input_concatenate_fusion.9 @0> (size=78336,offset=1938753280): f32[306,1,64]{2,1,0}
+ value: <6470 custom-call.189{} @0> (size=16,offset=1939737088): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <6471 custom-call.189{0} @0> (size=39168,offset=1938831616): f32[306,32]{1,0}
+ value: <6472 custom-call.189{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6473 loop_divide_fusion.11 @0> (size=39168,offset=1939604736): f32[306,32]{1,0}
+ value: <6476 input_concatenate_fusion.10 @0> (size=705024,offset=1913248768): f32[9,612,32]{2,1,0}
+ value: <6478 custom-call.186{} @0> (size=16,offset=1939736832): (f32[9,612,96]{2,1,0}, s8[4194304]{0})
+ value: <6479 custom-call.186{0} @0> (size=2115072,offset=1911133696): f32[9,612,96]{2,1,0}
+ value: <6480 custom-call.186{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6481 input_concatenate_fusion.20 @0> (size=2115072,offset=1896289536): f32[27,19584]{1,0}
+ value: <6482 custom-call.187{} @0> (size=16,offset=1939736576): (f32[104,19584]{1,0}, s8[4194304]{0})
+ value: <6483 custom-call.187{0} @0> (size=8146944,offset=1883948288): f32[104,19584]{1,0}
+ value: <6484 custom-call.187{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <6485 loop_multiply_fusion.15 @0> (size=4073472,offset=1445495040): f32[104,306,32]{2,1,0}
+ value: <6486 custom-call.188{} @0> (size=16,offset=1939736320): (f32[27,9792]{1,0}, s8[4194304]{0})
+ value: <6487 custom-call.188{0} @0> (size=1057536,offset=1925880576): f32[27,9792]{1,0}
+ value: <6488 custom-call.188{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <6489 loop_transpose_fusion.11 @0> (size=1057536,offset=1896289536): f32[9,306,1,96]{3,2,1,0}
+ value: <6491 custom-call.190{} @0> (size=16,offset=1939736064): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6492 custom-call.190{0} @0> (size=352512,offset=1936812800): f32[9,306,32]{2,1,0}
+ value: <6493 custom-call.190{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <6495 loop_add_fusion.4 @0> (size=352512,offset=1935755264): f32[9,306,32]{2,1,0}
+ value: <6497 custom-call.191{} @0> (size=16,offset=1939735808): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6498 custom-call.191{0} @0> (size=352512,offset=1935402752): f32[9,306,32]{2,1,0}
+ value: <6499 custom-call.191{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <6502 input_reduce_fusion.35 @0> (size=1224,offset=1939675136): f32[306]{0}
+ value: <6504 input_reduce_fusion.10 @0> (size=1224,offset=1939676416): f32[306]{0}
+ value: <6505 input_reduce_fusion.34 @0> (size=1224,offset=1939677696): f32[306]{0}
+ value: <6506 input_concatenate_fusion.34 @0> (size=352512,offset=1935755264): f32[306,9,1,32]{3,2,1,0}
+ value: <6510 input_reduce_fusion.33 @0> (size=1224,offset=1939678976): f32[306]{0}
+ value: <6511 input_reduce_fusion.9 @0> (size=1224,offset=1939680256): f32[306]{0}
+ value: <6512 input_reduce_fusion.32 @0> (size=1224,offset=1939681536): f32[306]{0}
+ value: <6513 input_concatenate_fusion.35 @0> (size=352512,offset=1936107776): f32[306,9,1,32]{3,2,1,0}
+ value: <6515 custom-call.192{} @0> (size=16,offset=1939735552): (f32[9,306,576]{2,1,0}, s8[4194304]{0})
+ value: <6516 custom-call.192{0} @0> (size=6345216,offset=1892095232): f32[9,306,576]{2,1,0}
+ value: <6517 custom-call.192{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6518 input_concatenate_fusion.2 @0> (size=235008,offset=1936107776): f32[306,1,192]{2,1,0}
+ value: <6520 custom-call.198{} @0> (size=16,offset=1939735296): (f32[306,96]{1,0}, s8[4194304]{0})
+ value: <6521 custom-call.198{0} @0> (size=117504,offset=1936342784): f32[306,96]{1,0}
+ value: <6522 custom-call.198{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6523 loop_divide_fusion.6 @0> (size=117504,offset=1938753280): f32[306,96]{1,0}
+ value: <6525 input_reduce_fusion.31 @0> (size=1224,offset=1939682816): f32[306]{0}
+ value: <6526 loop_exponential_fusion.2 @0> (size=1224,offset=1939684096): f32[306]{0}
+ value: <6527 loop_transpose_fusion.15{} @0> (size=16,offset=1939735040): (f32[1,306,9,288]{3,2,1,0}, f32[1,306,9,288]{3,2,1,0})
+ value: <6528 loop_transpose_fusion.15{0} @0> (size=3172608,offset=1487680256): f32[1,306,9,288]{3,2,1,0}
+ value: <6529 loop_transpose_fusion.15{1} @0> (size=3172608,offset=1490852864): f32[1,306,9,288]{3,2,1,0}
+ value: <6531 custom-call.193{} @0> (size=16,offset=1939734784): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6532 custom-call.193{0} @0> (size=3172608,offset=1451840256): f32[8262,96]{1,0}
+ value: <6533 custom-call.193{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6535 custom-call.194{} @0> (size=16,offset=1939734528): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6536 custom-call.194{0} @0> (size=3172608,offset=1490852864): f32[8262,96]{1,0}
+ value: <6537 custom-call.194{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6538 input_concatenate_fusion.19 @0> (size=6345216,offset=1445495040): f32[27,58752]{1,0}
+ value: <6539 custom-call.195{} @0> (size=16,offset=1939734272): (f32[104,58752]{1,0}, s8[4194304]{0})
+ value: <6540 custom-call.195{0} @0> (size=24440832,offset=1487680256): f32[104,58752]{1,0}
+ value: <6541 custom-call.195{1} @0> (size=4194304,offset=1451840256): s8[4194304]{0}
+ value: <6542 loop_multiply_fusion.8 @0> (size=12220416,offset=1385763840): f32[104,306,1,1,96]{4,3,2,1,0}
+ value: <6543 custom-call.196{} @0> (size=16,offset=1939734016): (f32[27,29376]{1,0}, s8[4194304]{0})
+ value: <6544 custom-call.196{0} @0> (size=3172608,offset=1449689344): f32[27,29376]{1,0}
+ value: <6545 custom-call.196{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6546 loop_transpose_fusion.10 @0> (size=3172608,offset=1452861952): f32[306,27,96]{2,1,0}
+ value: <6548 custom-call.197{} @0> (size=16,offset=1939733760): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6549 custom-call.197{0} @0> (size=3172608,offset=1911133696): f32[8262,96]{1,0}
+ value: <6550 custom-call.197{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6551 loop_transpose_fusion.19 @0> (size=3172608,offset=1449689344): f32[9,306,1,3,96]{4,3,2,1,0}
+ value: <6553 custom-call.199{} @0> (size=16,offset=1939733504): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6554 custom-call.199{0} @0> (size=352512,offset=1421015040): f32[9,306,32]{2,1,0}
+ value: <6555 custom-call.199{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6556 loop_add_fusion.3 @0> (size=352512,offset=1936812800): f32[306,9,1,32]{3,2,1,0}
+ value: <6558 custom-call.200{} @0> (size=16,offset=1939733248): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6559 custom-call.200{0} @0> (size=352512,offset=1936107776): f32[9,306,32]{2,1,0}
+ value: <6560 custom-call.200{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6561 loop_select_fusion.5 @0> (size=107516160,offset=215032320): f32[93330,1,9,32]{3,2,1,0}
+ value: <6562 custom-call.201{} @0> (size=16,offset=1939732992): (f32[93330,7,32]{2,1,0}, s8[4194304]{0})
+ value: <6563 custom-call.201{0} @0> (size=83623680,offset=621204480): f32[93330,7,32]{2,1,0}
+ value: <6564 custom-call.201{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6565 custom-call.202{} @0> (size=16,offset=1939732736): (f32[93330,7,32]{2,1,0}, s8[4194304]{0})
+ value: <6566 custom-call.202{0} @0> (size=83623680,offset=704828160): f32[93330,7,32]{2,1,0}
+ value: <6567 custom-call.202{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6568 loop_slice_fusion.19 @0> (size=47784960,offset=788451840): f32[1,93330,128]{2,1,0}
+ value: <6570 custom-call.204{} @0> (size=16,offset=1939732480): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6571 custom-call.204{0} @0> (size=47784960,offset=1170731520): f32[93330,128]{1,0}
+ value: <6572 custom-call.204{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6573 loop_slice_fusion.18 @0> (size=35838720,offset=1218516480): f32[1,93330,96]{2,1,0}
+ value: <6575 custom-call.203{} @0> (size=16,offset=1939732224): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6576 custom-call.203{0} @0> (size=35838720,offset=1266301440): f32[93330,96]{1,0}
+ value: <6577 custom-call.203{1} @0> (size=4194304,offset=1254355200): s8[4194304]{0}
+ value: <6578 loop_slice_fusion.17 @0> (size=11946240,offset=1302140160): f32[1,93330,1,32]{3,2,1,0}
+ value: <6580 custom-call.205{} @0> (size=16,offset=1939731968): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6581 custom-call.205{0} @0> (size=23892480,offset=1727153408): f32[93330,64]{1,0}
+ value: <6582 custom-call.205{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6583 loop_divide_fusion.2 @0> (size=23892480,offset=1703260928): f32[93330,64]{1,0}
+ value: <6584 input_concatenate_fusion.18 @0> (size=83623680,offset=788451840): f32[1,93330,7,32]{3,2,1,0}
+ value: <6585 loop_slice_fusion.16 @0> (size=47784960,offset=704828160): f32[1,93330,128]{2,1,0}
+ value: <6587 custom-call.207{} @0> (size=16,offset=1939731712): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6588 custom-call.207{0} @0> (size=47784960,offset=872075520): f32[93330,128]{1,0}
+ value: <6589 custom-call.207{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6590 loop_slice_fusion.15 @0> (size=35838720,offset=1218516480): f32[1,93330,96]{2,1,0}
+ value: <6592 custom-call.206{} @0> (size=16,offset=1939731456): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6593 custom-call.206{0} @0> (size=35838720,offset=919860480): f32[93330,96]{1,0}
+ value: <6594 custom-call.206{1} @0> (size=4194304,offset=1254355200): s8[4194304]{0}
+ value: <6595 loop_broadcast_fusion.17{} @0> (size=16,offset=1939731200): (f32[306,1]{1,0}, f32[306,1]{1,0})
+ value: <6596 loop_broadcast_fusion.17{0} @0> (size=1224,offset=1939687936): f32[306,1]{1,0}
+ value: <6597 loop_broadcast_fusion.17{1} @0> (size=1224,offset=1939693056): f32[306,1]{1,0}
+ value: <6599 input_reduce_fusion.30 @0> (size=1224,offset=1939685376): f32[306]{0}
+ value: <6602 input_multiply_reduce_fusion.4{} @0> (size=16,offset=1939730944): (f32[306,1,32]{2,1,0}, f32[306]{0})
+ value: <6603 input_multiply_reduce_fusion.4{0} @0> (size=39168,offset=1939479552): f32[306,1,32]{2,1,0}
+ value: <6604 input_multiply_reduce_fusion.4{1} @0> (size=1224,offset=1939686656): f32[306]{0}
+ value: <6606 custom-call.212{} @0> (size=16,offset=1939730688): (f32[306,64]{1,0}, s8[4194304]{0})
+ value: <6607 custom-call.212{0} @0> (size=78336,offset=1939401216): f32[306,64]{1,0}
+ value: <6608 custom-call.212{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6609 input_reduce_fusion.29 @0> (size=373320,offset=1934676736): f32[93330]{0}
+ value: <6610 loop_select_fusion.2 @0> (size=373320,offset=1934676736): f32[93330,1]{1,0}
+ value: <6611 input_scatter_fusion.16 @0> (size=1224,offset=1939693056): f32[306,1]{1,0}
+ value: <6612 loop_exponential_fusion{} @0> (size=16,offset=1939730432): (f32[306,1]{1,0}, f32[306,1]{1,0})
+ value: <6613 loop_exponential_fusion{0} @0> (size=1224,offset=1939689216): f32[306,1]{1,0}
+ value: <6614 loop_exponential_fusion{1} @0> (size=1224,offset=1939695616): f32[306,1]{1,0}
+ value: <6615 input_scatter_fusion.15 @0> (size=1224,offset=1939695616): f32[306,1]{1,0}
+ value: <6616 loop_divide_fusion.10 @0> (size=373320,offset=1265717248): f32[93330,1]{1,0}
+ value: <6617 loop_slice_fusion.14 @0> (size=11946240,offset=1302140160): f32[1,93330,1,32]{3,2,1,0}
+ value: <6619 custom-call.208{} @0> (size=16,offset=1939730176): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <6620 custom-call.208{0} @0> (size=23892480,offset=1385763840): f32[93330,64]{1,0}
+ value: <6621 custom-call.208{1} @0> (size=4194304,offset=1409656320): s8[4194304]{0}
+ value: <6622 loop_divide_fusion.3 @0> (size=23892480,offset=1727153408): f32[93330,64]{1,0}
+ value: <6623 input_concatenate_fusion.26 @0> (size=83623680,offset=788451840): f32[1,93330,7,32]{3,2,1,0}
+ value: <6624 loop_slice_fusion.13 @0> (size=47784960,offset=322548480): f32[1,93330,128]{2,1,0}
+ value: <6626 custom-call.210{} @0> (size=16,offset=1939729920): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6627 custom-call.210{0} @0> (size=47784960,offset=704828160): f32[93330,128]{1,0}
+ value: <6628 custom-call.210{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6629 loop_slice_fusion.12 @0> (size=35838720,offset=1218516480): f32[1,93330,96]{2,1,0}
+ value: <6631 custom-call.209{} @0> (size=16,offset=1939729664): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6632 custom-call.209{0} @0> (size=35838720,offset=752613120): f32[93330,96]{1,0}
+ value: <6633 custom-call.209{1} @0> (size=4194304,offset=1254355200): s8[4194304]{0}
+ value: <6634 input_concatenate_fusion.17 @0> (size=83623680,offset=788451840): f32[1,93330,7,32]{3,2,1,0}
+ value: <6635 custom-call.211{} @0> (size=16,offset=1939729408): (f32[93330,9,32]{2,1,0}, s8[4194304]{0})
+ value: <6636 custom-call.211{0} @0> (size=107516160,offset=430064640): f32[93330,9,32]{2,1,0}
+ value: <6637 custom-call.211{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6638 input_scatter_fusion.14 @0> (size=352512,offset=1936460288): f32[306,9,1,1,32]{4,3,2,1,0}
+ value: <6639 input_concatenate_fusion.8 @0> (size=78336,offset=1266090752): f32[306,1,64]{2,1,0}
+ value: <6641 custom-call.216{} @0> (size=16,offset=1939729152): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <6642 custom-call.216{0} @0> (size=39168,offset=1939479552): f32[306,32]{1,0}
+ value: <6643 custom-call.216{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6644 loop_divide_fusion.12 @0> (size=39168,offset=788412672): f32[306,32]{1,0}
+ value: <6646 input_concatenate_fusion.16 @0> (size=705024,offset=1308449536): f32[612,9,32]{2,1,0}
+ value: <6648 custom-call.213{} @0> (size=16,offset=1939728896): (f32[9,612,96]{2,1,0}, s8[4194304]{0})
+ value: <6649 custom-call.213{0} @0> (size=2115072,offset=1306334464): f32[9,612,96]{2,1,0}
+ value: <6650 custom-call.213{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6651 input_concatenate_fusion.15 @0> (size=2115072,offset=786297600): f32[27,19584]{1,0}
+ value: <6652 custom-call.214{} @0> (size=16,offset=1939728640): (f32[104,19584]{1,0}, s8[4194304]{0})
+ value: <6653 custom-call.214{0} @0> (size=8146944,offset=778150656): f32[104,19584]{1,0}
+ value: <6654 custom-call.214{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6655 loop_multiply_fusion.14 @0> (size=4073472,offset=1306334464): f32[104,306,32]{2,1,0}
+ value: <6656 custom-call.215{} @0> (size=16,offset=1939728384): (f32[27,9792]{1,0}, s8[4194304]{0})
+ value: <6657 custom-call.215{0} @0> (size=1057536,offset=1312679680): f32[27,9792]{1,0}
+ value: <6658 custom-call.215{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6659 loop_transpose_fusion.9 @0> (size=1057536,offset=786297600): f32[9,306,1,96]{3,2,1,0}
+ value: <6661 custom-call.217{} @0> (size=16,offset=1939728128): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6662 custom-call.217{0} @0> (size=352512,offset=1936812800): f32[9,306,32]{2,1,0}
+ value: <6663 custom-call.217{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6664 loop_add_fusion.7 @0> (size=352512,offset=1926938112): f32[306,9,32]{2,1,0}
+ value: <6666 custom-call.218{} @0> (size=16,offset=1939727872): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6667 custom-call.218{0} @0> (size=352512,offset=1934303232): f32[9,306,32]{2,1,0}
+ value: <6668 custom-call.218{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6672 input_reduce_fusion.28 @0> (size=1224,offset=1934655744): f32[306]{0}
+ value: <6673 input_reduce_fusion.7 @0> (size=1224,offset=1934657024): f32[306]{0}
+ value: <6674 input_reduce_fusion.27 @0> (size=1224,offset=1934658304): f32[306]{0}
+ value: <6675 input_concatenate_fusion.33 @0> (size=352512,offset=1420662528): f32[306,9,1,32]{3,2,1,0}
+ value: <6679 input_reduce_fusion.26 @0> (size=1224,offset=1934659584): f32[306]{0}
+ value: <6680 input_reduce_fusion.6 @0> (size=1224,offset=1934660864): f32[306]{0}
+ value: <6681 input_reduce_fusion.25 @0> (size=1224,offset=1934662144): f32[306]{0}
+ value: <6682 input_concatenate_fusion.36 @0> (size=352512,offset=1936812800): f32[306,9,1,32]{3,2,1,0}
+ value: <6684 custom-call.219{} @0> (size=16,offset=1939727616): (f32[9,306,576]{2,1,0}, s8[4194304]{0})
+ value: <6685 custom-call.219{0} @0> (size=6345216,offset=1411144704): f32[9,306,576]{2,1,0}
+ value: <6686 custom-call.219{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6687 loop_transpose_fusion.16{} @0> (size=16,offset=1939727360): (f32[1,306,9,288]{3,2,1,0}, f32[1,306,9,288]{3,2,1,0})
+ value: <6688 loop_transpose_fusion.16{0} @0> (size=3172608,offset=1306334464): f32[1,306,9,288]{3,2,1,0}
+ value: <6689 loop_transpose_fusion.16{1} @0> (size=3172608,offset=1309507072): f32[1,306,9,288]{3,2,1,0}
+ value: <6691 custom-call.220{} @0> (size=16,offset=1939727104): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6692 custom-call.220{0} @0> (size=3172608,offset=1417489920): f32[8262,96]{1,0}
+ value: <6693 custom-call.220{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6695 custom-call.221{} @0> (size=16,offset=1939726848): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6696 custom-call.221{0} @0> (size=3172608,offset=1309507072): f32[8262,96]{1,0}
+ value: <6697 custom-call.221{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6698 input_concatenate_fusion.14 @0> (size=6345216,offset=1302140160): f32[27,58752]{1,0}
+ value: <6699 custom-call.222{} @0> (size=16,offset=1939726592): (f32[104,58752]{1,0}, s8[4194304]{0})
+ value: <6700 custom-call.222{0} @0> (size=24440832,offset=753709824): f32[104,58752]{1,0}
+ value: <6701 custom-call.222{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6703 input_reduce_fusion.24 @0> (size=1224,offset=1934663424): f32[306]{0}
+ value: <6704 loop_exponential_fusion.3 @0> (size=1224,offset=1934664704): f32[306]{0}
+ value: <6705 input_concatenate_fusion.1 @0> (size=235008,offset=1313737216): f32[306,1,192]{2,1,0}
+ value: <6707 custom-call.225{} @0> (size=16,offset=1939726336): (f32[306,96]{1,0}, s8[4194304]{0})
+ value: <6708 custom-call.225{0} @0> (size=117504,offset=1937831168): f32[306,96]{1,0}
+ value: <6709 custom-call.225{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6710 loop_divide_fusion.7 @0> (size=117504,offset=1266090752): f32[306,96]{1,0}
+ value: <6711 loop_multiply_fusion.7 @0> (size=12220416,offset=1385763840): f32[104,306,1,1,96]{4,3,2,1,0}
+ value: <6712 custom-call.223{} @0> (size=16,offset=1939726080): (f32[27,29376]{1,0}, s8[4194304]{0})
+ value: <6713 custom-call.223{0} @0> (size=3172608,offset=1417489920): f32[27,29376]{1,0}
+ value: <6714 custom-call.223{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6715 loop_transpose_fusion.8 @0> (size=3172608,offset=1306334464): f32[306,27,96]{2,1,0}
+ value: <6717 custom-call.224{} @0> (size=16,offset=1939725824): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6718 custom-call.224{0} @0> (size=3172608,offset=1417489920): f32[8262,96]{1,0}
+ value: <6719 custom-call.224{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6720 loop_transpose_fusion.18 @0> (size=3172608,offset=1306334464): f32[9,306,1,3,96]{4,3,2,1,0}
+ value: <6722 custom-call.226{} @0> (size=16,offset=1939725568): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6723 custom-call.226{0} @0> (size=352512,offset=1936812800): f32[9,306,32]{2,1,0}
+ value: <6724 custom-call.226{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6725 loop_add_fusion.2 @0> (size=352512,offset=1421015040): f32[306,9,1,32]{3,2,1,0}
+ value: <6727 custom-call.227{} @0> (size=16,offset=1939725312): (f32[9,306,576]{2,1,0}, s8[4194304]{0})
+ value: <6728 custom-call.227{0} @0> (size=6345216,offset=1302140160): f32[9,306,576]{2,1,0}
+ value: <6729 custom-call.227{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6730 input_concatenate_fusion @0> (size=235008,offset=1313737216): f32[306,1,192]{2,1,0}
+ value: <6732 custom-call.232{} @0> (size=16,offset=1939725056): (f32[306,96]{1,0}, s8[4194304]{0})
+ value: <6733 custom-call.232{0} @0> (size=117504,offset=1421485056): f32[306,96]{1,0}
+ value: <6734 custom-call.232{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6735 loop_divide_fusion.8 @0> (size=117504,offset=1421367552): f32[306,96]{1,0}
+ value: <6737 loop_transpose_fusion.13 @0> (size=6345216,offset=1445495040): f32[1,306,9,3,192]{4,3,2,1,0}
+ value: <6739 custom-call.228{} @0> (size=16,offset=1939724800): (f32[8262,384]{1,0}, s8[4194304]{0})
+ value: <6740 custom-call.228{0} @0> (size=12690432,offset=1385763840): f32[8262,384]{1,0}
+ value: <6741 custom-call.228{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6742 input_concatenate_fusion.13 @0> (size=12690432,offset=1398454272): f32[27,117504]{1,0}
+ value: <6743 custom-call.229{} @0> (size=16,offset=1939724544): (f32[104,117504]{1,0}, s8[4194304]{0})
+ value: <6744 custom-call.229{0} @0> (size=48881664,offset=704828160): f32[104,117504]{1,0}
+ value: <6745 custom-call.229{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6746 loop_multiply_fusion.13 @0> (size=24440832,offset=1218516480): f32[104,306,192]{2,1,0}
+ value: <6747 custom-call.230{} @0> (size=16,offset=1939724288): (f32[27,58752]{1,0}, s8[4194304]{0})
+ value: <6748 custom-call.230{0} @0> (size=6345216,offset=1445495040): f32[27,58752]{1,0}
+ value: <6749 custom-call.230{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6750 loop_transpose_fusion.7 @0> (size=6345216,offset=1385763840): f32[306,27,192]{2,1,0}
+ value: <6752 custom-call.231{} @0> (size=16,offset=1939724032): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6753 custom-call.231{0} @0> (size=3172608,offset=1451840256): f32[8262,96]{1,0}
+ value: <6754 custom-call.231{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6755 loop_transpose_fusion.17 @0> (size=3172608,offset=1445495040): f32[9,306,1,3,96]{4,3,2,1,0}
+ value: <6757 custom-call.233{} @0> (size=16,offset=1939723776): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6758 custom-call.233{0} @0> (size=352512,offset=1421015040): f32[9,306,32]{2,1,0}
+ value: <6759 custom-call.233{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6760 loop_slice_fusion.29 @0> (size=39168,offset=1939479552): f32[306,1,1,32]{3,2,1,0}
+ value: <6763 cublas-lt-matmul.28{} @0> (size=16,offset=1939723520): (f32[306,192]{1,0}, s8[4194304]{0})
+ value: <6764 cublas-lt-matmul.28{0} @0> (size=235008,offset=1937831168): f32[306,192]{1,0}
+ value: <6765 cublas-lt-matmul.28{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6766 loop_add_fusion.22 @0> (size=235008,offset=1313737216): f32[306,1,192]{2,1,0}
+ value: <6768 custom-call.234{} @0> (size=16,offset=1939723264): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <6769 custom-call.234{0} @0> (size=39168,offset=1939479552): f32[306,32]{1,0}
+ value: <6770 custom-call.234{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6771 loop_pad_fusion @0> (size=352512,offset=1936812800): f32[306,9,1,32]{3,2,1,0}
+ value: <6772 custom-call.235{} @0> (size=16,offset=1939723008): (f32[9,306,288]{2,1,0}, s8[4194304]{0})
+ value: <6773 custom-call.235{0} @0> (size=3172608,offset=1404799488): f32[9,306,288]{2,1,0}
+ value: <6774 custom-call.235{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6775 loop_multiply_fusion.23 @0> (size=3172608,offset=1407972096): f32[306,9,1,3,96]{4,3,2,1,0}
+ value: <6777 custom-call.236{} @0> (size=16,offset=1939722752): (f32[8262,192]{1,0}, s8[4194304]{0})
+ value: <6778 custom-call.236{0} @0> (size=6345216,offset=1445495040): f32[8262,192]{1,0}
+ value: <6779 custom-call.236{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6780 input_transpose_fusion.12 @0> (size=6345216,offset=1242957312): f32[306,192,27]{2,1,0}
+ value: <6781 custom-call.237{} @0> (size=16,offset=1939722496): (f32[58752,104]{0,1}, s8[4194304]{0})
+ value: <6782 custom-call.237{0} @0> (size=24440832,offset=1218516480): f32[58752,104]{0,1}
+ value: <6783 custom-call.237{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6784 input_concatenate_fusion.7 @0> (size=48881664,offset=322548480): f32[104,117504]{1,0}
+ value: <6785 custom-call.238{} @0> (size=16,offset=1939722240): (f32[117504,27]{1,0}, s8[4194304]{0})
+ value: <6786 custom-call.238{0} @0> (size=12690432,offset=1385763840): f32[117504,27]{1,0}
+ value: <6787 custom-call.238{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6788 input_transpose_fusion.11 @0> (size=6345216,offset=1445495040): f32[306,27,192]{2,1,0}
+ value: <6790 input_transpose_fusion.10 @0> (size=6345216,offset=1398454272): f32[306,27,192]{2,1,0}
+ value: <6792 custom-call.239{} @0> (size=16,offset=1939721984): (f32[8262,192]{1,0}, s8[4194304]{0})
+ value: <6793 custom-call.239{0} @0> (size=6345216,offset=1385763840): f32[8262,192]{1,0}
+ value: <6794 custom-call.239{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6795 cublas-lt-matmul.29{} @0> (size=16,offset=1939721728): (f32[8262,192]{1,0}, s8[4194304]{0})
+ value: <6796 cublas-lt-matmul.29{0} @0> (size=6345216,offset=1385763840): f32[8262,192]{1,0}
+ value: <6797 cublas-lt-matmul.29{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6798 loop_multiply_fusion.4 @0> (size=117504,offset=1421367552): f32[306,1,96]{2,1,0}
+ value: <6799 loop_pad_fusion.1 @0> (size=235008,offset=1313737216): f32[306,1,192]{2,1,0}
+ value: <6800 cublas-lt-matmul.30{} @0> (size=16,offset=1939721472): (f32[306,192]{1,0}, s8[4194304]{0})
+ value: <6801 cublas-lt-matmul.30{0} @0> (size=235008,offset=1313737216): f32[306,192]{1,0}
+ value: <6802 cublas-lt-matmul.30{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6803 loop_add_fusion.12 @0> (size=6345216,offset=1445495040): f32[9,306,1,576]{3,2,1,0}
+ value: <6804 custom-call.240{} @0> (size=16,offset=1939721216): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6805 custom-call.240{0} @0> (size=352512,offset=1421015040): f32[9,306,32]{2,1,0}
+ value: <6806 custom-call.240{1} @0> (size=4194304,offset=1451840256): s8[4194304]{0}
+ value: <6807 loop_add_fusion.1 @0> (size=352512,offset=1936812800): f32[306,9,1,32]{3,2,1,0}
+ value: <6808 custom-call.241{} @0> (size=16,offset=1939720960): (f32[9,306,288]{2,1,0}, s8[4194304]{0})
+ value: <6809 custom-call.241{0} @0> (size=3172608,offset=1308485376): f32[9,306,288]{2,1,0}
+ value: <6810 custom-call.241{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6811 loop_multiply_fusion.24 @0> (size=3172608,offset=1448667648): f32[306,9,1,3,96]{4,3,2,1,0}
+ value: <6813 custom-call.242{} @0> (size=16,offset=1939720704): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6814 custom-call.242{0} @0> (size=3172608,offset=1445495040): f32[8262,96]{1,0}
+ value: <6815 custom-call.242{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6816 input_transpose_fusion.9 @0> (size=3172608,offset=1302140160): f32[306,96,27]{2,1,0}
+ value: <6817 custom-call.243{} @0> (size=16,offset=1939720448): (f32[29376,104]{0,1}, s8[4194304]{0})
+ value: <6818 custom-call.243{0} @0> (size=12220416,offset=1242957312): f32[29376,104]{0,1}
+ value: <6819 custom-call.243{1} @0> (size=4194304,offset=1255177728): s8[4194304]{0}
+ value: <6820 input_concatenate_fusion.6 @0> (size=24440832,offset=1218516480): f32[104,58752]{1,0}
+ value: <6821 custom-call.244{} @0> (size=16,offset=1939720192): (f32[58752,27]{1,0}, s8[4194304]{0})
+ value: <6822 custom-call.244{0} @0> (size=6345216,offset=1255177728): f32[58752,27]{1,0}
+ value: <6823 custom-call.244{1} @0> (size=4194304,offset=1261522944): s8[4194304]{0}
+ value: <6824 input_transpose_fusion.8 @0> (size=3172608,offset=1302140160): f32[306,27,96]{2,1,0}
+ value: <6826 custom-call.245{} @0> (size=16,offset=1939719936): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6827 custom-call.245{0} @0> (size=3172608,offset=1445495040): f32[8262,96]{1,0}
+ value: <6828 custom-call.245{1} @0> (size=4194304,offset=1261522944): s8[4194304]{0}
+ value: <6829 input_transpose_fusion.7 @0> (size=3172608,offset=1262544640): f32[306,27,96]{2,1,0}
+ value: <6831 custom-call.246{} @0> (size=16,offset=1939719680): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6832 custom-call.246{0} @0> (size=3172608,offset=1259372032): f32[8262,96]{1,0}
+ value: <6833 custom-call.246{1} @0> (size=4194304,offset=1255177728): s8[4194304]{0}
+ value: <6834 loop_multiply_fusion.3 @0> (size=117504,offset=1266090752): f32[306,1,96]{2,1,0}
+ value: <6835 loop_pad_fusion.2 @0> (size=235008,offset=1421367552): f32[306,1,192]{2,1,0}
+ value: <6836 cublas-lt-matmul.31{} @0> (size=16,offset=1939719424): (f32[306,192]{1,0}, s8[4194304]{0})
+ value: <6837 cublas-lt-matmul.31{0} @0> (size=235008,offset=1421367552): f32[306,192]{1,0}
+ value: <6838 cublas-lt-matmul.31{1} @0> (size=4194304,offset=1255177728): s8[4194304]{0}
+ value: <6839 input_reduce_fusion.5 @0> (size=127296,offset=1266090752): f32[104,306]{1,0}
+ value: <6840 input_reduce_fusion.49 @0> (size=1224,offset=1939690496): f32[306]{0}
+ value: <6841 loop_add_fusion.14 @0> (size=6345216,offset=1302140160): f32[9,306,1,576]{3,2,1,0}
+ value: <6842 custom-call.247{} @0> (size=16,offset=1939719168): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6843 custom-call.247{0} @0> (size=352512,offset=1926938112): f32[9,306,32]{2,1,0}
+ value: <6844 custom-call.247{1} @0> (size=4194304,offset=1308485376): s8[4194304]{0}
+ value: <6845 input_reduce_fusion.23 @0> (size=1224,offset=1939690496): f32[306]{0}
+ value: <6846 input_reduce_fusion.4 @0> (size=1224,offset=1934663424): f32[306]{0}
+ value: <6847 input_reduce_fusion.22 @0> (size=1224,offset=1934664704): f32[306,1,1]{2,1,0}
+ value: <6848 loop_add_fusion.19 @0> (size=352512,offset=1936812800): f32[306,9,1,32]{3,2,1,0}
+ value: <6849 input_reduce_fusion.21 @0> (size=1224,offset=1939690496): f32[306]{0}
+ value: <6850 input_reduce_fusion.3 @0> (size=1224,offset=1934659584): f32[306]{0}
+ value: <6851 input_reduce_fusion.20 @0> (size=1224,offset=1934660864): f32[306,1,1]{2,1,0}
+ value: <6852 loop_add_fusion.21 @0> (size=352512,offset=1926938112): f32[306,9,1,32]{3,2,1,0}
+ value: <6853 custom-call.248{} @0> (size=16,offset=1939718912): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6854 custom-call.248{0} @0> (size=352512,offset=1934303232): f32[9,306,32]{2,1,0}
+ value: <6855 custom-call.248{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6856 loop_multiply_fusion.6 @0> (size=352512,offset=1927995648): f32[306,9,1,32]{3,2,1,0}
+ value: <6857 custom-call.249{} @0> (size=16,offset=1939718656): (f32[9,306,96]{2,1,0}, s8[4194304]{0})
+ value: <6858 custom-call.249{0} @0> (size=1057536,offset=1926938112): f32[9,306,96]{2,1,0}
+ value: <6859 custom-call.249{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6860 input_transpose_fusion.6 @0> (size=1057536,offset=786297600): f32[306,32,27]{2,1,0}
+ value: <6861 custom-call.250{} @0> (size=16,offset=1939718400): (f32[9792,104]{0,1}, s8[4194304]{0})
+ value: <6862 custom-call.250{0} @0> (size=4073472,offset=1445495040): f32[9792,104]{0,1}
+ value: <6863 custom-call.250{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6864 input_concatenate_fusion.5 @0> (size=8146944,offset=1302140160): f32[104,19584]{1,0}
+ value: <6865 custom-call.251{} @0> (size=16,offset=1939718144): (f32[19584,27]{1,0}, s8[4194304]{0})
+ value: <6866 custom-call.251{0} @0> (size=2115072,offset=1310287104): f32[19584,27]{1,0}
+ value: <6867 custom-call.251{1} @0> (size=4194304,offset=1445495040): s8[4194304]{0}
+ value: <6868 loop_transpose_fusion.5 @0> (size=1057536,offset=1308449536): f32[9,306,3,32]{3,2,1,0}
+ value: <6869 loop_transpose_fusion.6 @0> (size=1057536,offset=1302140160): f32[9,306,3,32]{3,2,1,0}
+ value: <6870 input_concatenate_fusion.12 @0> (size=2115072,offset=1306334464): f32[9,612,96]{2,1,0}
+ value: <6871 custom-call.252{} @0> (size=16,offset=1939717888): (f32[9,612,32]{2,1,0}, s8[4194304]{0})
+ value: <6872 custom-call.252{0} @0> (size=705024,offset=1927995648): f32[9,612,32]{2,1,0}
+ value: <6873 custom-call.252{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6874 loop_multiply_fusion.2 @0> (size=39168,offset=788412672): f32[306,1,32]{2,1,0}
+ value: <6875 loop_pad_fusion.4 @0> (size=78336,offset=1939479552): f32[306,1,64]{2,1,0}
+ value: <6876 cublas-lt-matmul.32{} @0> (size=16,offset=1939717632): (f32[306,64]{1,0}, s8[4194304]{0})
+ value: <6877 cublas-lt-matmul.32{0} @0> (size=78336,offset=1939479552): f32[306,64]{1,0}
+ value: <6878 cublas-lt-matmul.32{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6879 input_multiply_reduce_fusion.1{} @0> (size=16,offset=1939717376): (f32[306,9,1,1,32]{4,3,2,1,0}, f32[306]{0})
+ value: <6880 input_multiply_reduce_fusion.1{0} @0> (size=352512,offset=1302140160): f32[306,9,1,1,32]{4,3,2,1,0}
+ value: <6881 input_multiply_reduce_fusion.1{1} @0> (size=1224,offset=1939690496): f32[306]{0}
+ value: <6882 input_convert_reduce_fusion.1{} @0> (size=16,offset=1939717120): (f32[93330]{0}, f32[93330,9,1,1,32]{4,3,2,1,0})
+ value: <6883 input_convert_reduce_fusion.1{0} @0> (size=373320,offset=1934303232): f32[93330]{0}
+ value: <6884 input_convert_reduce_fusion.1{1} @0> (size=107516160,offset=322548480): f32[93330,9,1,1,32]{4,3,2,1,0}
+ value: <6885 custom-call.254{} @0> (size=16,offset=1939716864): (f32[93330,7,32]{2,1,0}, s8[4194304]{0})
+ value: <6886 custom-call.254{0} @0> (size=83623680,offset=704828160): f32[93330,7,32]{2,1,0}
+ value: <6887 custom-call.254{1} @0> (size=4194304,offset=1302140160): s8[4194304]{0}
+ value: <6888 loop_slice_fusion.11 @0> (size=35838720,offset=1218516480): f32[1,93330,96]{2,1,0}
+ value: <6889 custom-call.256{} @0> (size=16,offset=1939716608): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6890 custom-call.256{0} @0> (size=35838720,offset=1385763840): f32[93330,96]{1,0}
+ value: <6891 custom-call.256{1} @0> (size=4194304,offset=1254355200): s8[4194304]{0}
+ value: <6892 loop_slice_fusion.10 @0> (size=47784960,offset=477849600): f32[1,93330,128]{2,1,0}
+ value: <6893 custom-call.255{} @0> (size=16,offset=1939716352): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6894 custom-call.255{0} @0> (size=47784960,offset=430064640): f32[93330,128]{1,0}
+ value: <6895 custom-call.255{1} @0> (size=4194304,offset=525634560): s8[4194304]{0}
+ value: <6896 input_scatter_fusion.30 @0> (size=23892480,offset=1421602560): f32[1,93330,2,32]{3,2,1,0}
+ value: <6897 loop_multiply_fusion.12 @0> (size=23892480,offset=1218516480): f32[1,93330,64]{2,1,0}
+ value: <6898 custom-call.257{} @0> (size=16,offset=1939716096): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <6899 custom-call.257{0} @0> (size=11946240,offset=1302140160): f32[93330,32]{1,0}
+ value: <6900 custom-call.257{1} @0> (size=4194304,offset=1242408960): s8[4194304]{0}
+ value: <6901 loop_slice_fusion.9 @0> (size=35838720,offset=1218516480): f32[1,93330,96]{2,1,0}
+ value: <6902 custom-call.259{} @0> (size=16,offset=1939715840): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6903 custom-call.259{0} @0> (size=35838720,offset=1421602560): f32[93330,96]{1,0}
+ value: <6904 custom-call.259{1} @0> (size=4194304,offset=1254355200): s8[4194304]{0}
+ value: <6905 loop_slice_fusion.8 @0> (size=47784960,offset=1218516480): f32[1,93330,128]{2,1,0}
+ value: <6906 custom-call.258{} @0> (size=16,offset=1939715584): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6907 custom-call.258{0} @0> (size=47784960,offset=477849600): f32[93330,128]{1,0}
+ value: <6908 custom-call.258{1} @0> (size=4194304,offset=525634560): s8[4194304]{0}
+ value: <6909 loop_add_fusion.6 @0> (size=83623680,offset=872075520): f32[1,93330,7,32]{3,2,1,0}
+ value: <6910 input_scatter_fusion.31 @0> (size=23892480,offset=1679368448): f32[1,93330,2,32]{3,2,1,0}
+ value: <6911 loop_multiply_fusion.11 @0> (size=23892480,offset=1727153408): f32[1,93330,64]{2,1,0}
+ value: <6912 custom-call.260{} @0> (size=16,offset=1939715328): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <6913 custom-call.260{0} @0> (size=11946240,offset=1302140160): f32[93330,32]{1,0}
+ value: <6914 custom-call.260{1} @0> (size=4194304,offset=1679368448): s8[4194304]{0}
+ value: <6915 loop_slice_fusion.7 @0> (size=35838720,offset=704828160): f32[1,93330,96]{2,1,0}
+ value: <6916 custom-call.262{} @0> (size=16,offset=1939715072): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <6917 custom-call.262{0} @0> (size=35838720,offset=752613120): f32[93330,96]{1,0}
+ value: <6918 custom-call.262{1} @0> (size=4194304,offset=740666880): s8[4194304]{0}
+ value: <6919 loop_slice_fusion.6 @0> (size=47784960,offset=704828160): f32[1,93330,128]{2,1,0}
+ value: <6920 custom-call.261{} @0> (size=16,offset=1939714816): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <6921 custom-call.261{0} @0> (size=47784960,offset=430064640): f32[93330,128]{1,0}
+ value: <6922 custom-call.261{1} @0> (size=4194304,offset=477849600): s8[4194304]{0}
+ value: <6923 loop_multiply_fusion.19 @0> (size=83623680,offset=872075520): f32[1,93330,7,32]{3,2,1,0}
+ value: <6924 custom-call.263{} @0> (size=16,offset=1939714560): (f32[93330,7,32]{1,2,0}, s8[4194304]{0})
+ value: <6925 custom-call.263{0} @0> (size=83623680,offset=704828160): f32[93330,7,32]{1,2,0}
+ value: <6926 custom-call.263{1} @0> (size=4194304,offset=1385763840): s8[4194304]{0}
+ value: <6927 loop_broadcast_fusion.11{} @0> (size=32,offset=1939747584): (f32[306,1,32]{2,1,0}, f32[306,1,32]{2,1,0}, f32[306,1,32]{2,1,0}, f32[306,1,32]{2,1,0})
+ value: <6928 loop_broadcast_fusion.11{0} @0> (size=39168,offset=1857958656): f32[306,1,32]{2,1,0}
+ value: <6929 loop_broadcast_fusion.11{1} @0> (size=39168,offset=1857919488): f32[306,1,32]{2,1,0}
+ value: <6930 loop_broadcast_fusion.11{2} @0> (size=39168,offset=1857880320): f32[306,1,32]{2,1,0}
+ value: <6931 loop_broadcast_fusion.11{3} @0> (size=39168,offset=1857841152): f32[306,1,32]{2,1,0}
+ value: <6932 loop_broadcast_fusion.2{} @0> (size=32,offset=1939747328): (f32[306,1]{1,0}, f32[306,1]{1,0}, f32[306,1]{1,0}, f32[306,1]{1,0})
+ value: <6933 loop_broadcast_fusion.2{0} @0> (size=1224,offset=1858001664): f32[306,1]{1,0}
+ value: <6934 loop_broadcast_fusion.2{1} @0> (size=1224,offset=1857999104): f32[306,1]{1,0}
+ value: <6935 loop_broadcast_fusion.2{2} @0> (size=1224,offset=1858000384): f32[306,1]{1,0}
+ value: <6936 loop_broadcast_fusion.2{3} @0> (size=1224,offset=1857997824): f32[306,1]{1,0}
+ value: <6937 input_scatter_fusion.13 @0> (size=1224,offset=1858001664): f32[306,1]{1,0}
+ value: <6938 loop_negate_fusion.2 @0> (size=1224,offset=1858002944): f32[306,1]{1,0}
+ value: <6939 input_scatter_fusion.12 @0> (size=1224,offset=1858002944): f32[306,1]{1,0}
+ value: <6940 input_scatter_fusion.11 @0> (size=1224,offset=1858000384): f32[306,1]{1,0}
+ value: <6941 loop_select_fusion.3 @0> (size=373320,offset=1934676736): f32[93330,1]{1,0}
+ value: <6942 input_scatter_fusion.23 @0> (size=39168,offset=1857958656): f32[306,1,32]{2,1,0}
+ value: <6944 input_scatter_fusion.21 @0> (size=39168,offset=1857919488): f32[306,1,32]{2,1,0}
+ value: <6946 custom-call.253{} @0> (size=16,offset=1939714304): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <6947 custom-call.253{0} @0> (size=39168,offset=1939401216): f32[306,32]{1,0}
+ value: <6948 custom-call.253{1} @0> (size=4194304,offset=1840269568): s8[4194304]{0}
+ value: <6949 cublas-lt-matmul.33{} @0> (size=16,offset=1939714048): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <6950 cublas-lt-matmul.33{0} @0> (size=39168,offset=1939401216): f32[306,32]{1,0}
+ value: <6951 cublas-lt-matmul.33{1} @0> (size=4194304,offset=1840269568): s8[4194304]{0}
+ value: <6952 input_reduce_fusion.19{} @0> (size=16,offset=1939713792): (f32[306]{0}, f32[306]{0})
+ value: <6953 input_reduce_fusion.19{0} @0> (size=1224,offset=1939687936): f32[306]{0}
+ value: <6954 input_reduce_fusion.19{1} @0> (size=1224,offset=1939689216): f32[306]{0}
+ value: <6955 loop_transpose_fusion.20 @0> (size=352512,offset=1844463872): f32[9,306,32]{2,1,0}
+ value: <6956 custom-call.264{} @0> (size=16,offset=1939713536): (f32[93330,9,32]{2,1,0}, s8[4194304]{0})
+ value: <6957 custom-call.264{0} @0> (size=107516160,offset=430064640): f32[93330,9,32]{2,1,0}
+ value: <6958 custom-call.264{1} @0> (size=4194304,offset=1840269568): s8[4194304]{0}
+ value: <6959 input_scatter_fusion.1 @0> (size=352512,offset=1844463872): f32[9,306,32]{2,1,0}
+ value: <6960 custom-call.265{} @0> (size=16,offset=1939713280): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6961 custom-call.265{0} @0> (size=352512,offset=1934303232): f32[9,306,32]{2,1,0}
+ value: <6962 custom-call.265{1} @0> (size=4194304,offset=1840269568): s8[4194304]{0}
+ value: <6963 loop_add_fusion @0> (size=352512,offset=1936107776): f32[306,9,1,32]{3,2,1,0}
+ value: <6964 custom-call.266{} @0> (size=16,offset=1939713024): (f32[9,306,288]{2,1,0}, s8[4194304]{0})
+ value: <6965 custom-call.266{0} @0> (size=3172608,offset=1416549888): f32[9,306,288]{2,1,0}
+ value: <6966 custom-call.266{1} @0> (size=4194304,offset=1840269568): s8[4194304]{0}
+ value: <6967 loop_multiply_fusion.25 @0> (size=3172608,offset=1847636480): f32[306,9,1,3,96]{4,3,2,1,0}
+ value: <6969 custom-call.267{} @0> (size=16,offset=1939712768): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6970 custom-call.267{0} @0> (size=3172608,offset=1844463872): f32[8262,96]{1,0}
+ value: <6971 custom-call.267{1} @0> (size=4194304,offset=1840269568): s8[4194304]{0}
+ value: <6972 input_transpose_fusion.5 @0> (size=3172608,offset=1385763840): f32[306,96,27]{2,1,0}
+ value: <6973 custom-call.268{} @0> (size=16,offset=1939712512): (f32[29376,104]{0,1}, s8[4194304]{0})
+ value: <6974 custom-call.268{0} @0> (size=12220416,offset=1840269568): f32[29376,104]{0,1}
+ value: <6975 custom-call.268{1} @0> (size=4194304,offset=1852489984): s8[4194304]{0}
+ value: <6976 input_concatenate_fusion.4 @0> (size=24440832,offset=1385763840): f32[104,58752]{1,0}
+ value: <6977 custom-call.269{} @0> (size=16,offset=1939712256): (f32[58752,27]{1,0}, s8[4194304]{0})
+ value: <6978 custom-call.269{0} @0> (size=6345216,offset=1410204672): f32[58752,27]{1,0}
+ value: <6979 custom-call.269{1} @0> (size=4194304,offset=1852489984): s8[4194304]{0}
+ value: <6980 input_transpose_fusion.4 @0> (size=3172608,offset=1388936448): f32[306,27,96]{2,1,0}
+ value: <6982 custom-call.270{} @0> (size=16,offset=1939712000): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6983 custom-call.270{0} @0> (size=3172608,offset=1385763840): f32[8262,96]{1,0}
+ value: <6984 custom-call.270{1} @0> (size=4194304,offset=1852489984): s8[4194304]{0}
+ value: <6985 input_transpose_fusion.3 @0> (size=3172608,offset=1392109056): f32[306,27,96]{2,1,0}
+ value: <6987 custom-call.271{} @0> (size=16,offset=1939711744): (f32[8262,96]{1,0}, s8[4194304]{0})
+ value: <6988 custom-call.271{0} @0> (size=3172608,offset=1388936448): f32[8262,96]{1,0}
+ value: <6989 custom-call.271{1} @0> (size=4194304,offset=1852489984): s8[4194304]{0}
+ value: <6990 loop_multiply_fusion.1 @0> (size=117504,offset=1938753280): f32[306,1,96]{2,1,0}
+ value: <6991 loop_pad_fusion.3 @0> (size=235008,offset=1936107776): f32[306,1,192]{2,1,0}
+ value: <6992 cublas-lt-matmul.34{} @0> (size=16,offset=1939711488): (f32[306,192]{1,0}, s8[4194304]{0})
+ value: <6993 cublas-lt-matmul.34{0} @0> (size=235008,offset=1936107776): f32[306,192]{1,0}
+ value: <6994 cublas-lt-matmul.34{1} @0> (size=4194304,offset=1852489984): s8[4194304]{0}
+ value: <6995 input_reduce_fusion.2 @0> (size=127296,offset=1936342784): f32[104,306]{1,0}
+ value: <6996 input_reduce_fusion.50 @0> (size=1224,offset=1939684096): f32[306]{0}
+ value: <6997 loop_add_fusion.13 @0> (size=6345216,offset=1840269568): f32[9,306,1,576]{3,2,1,0}
+ value: <6998 custom-call.272{} @0> (size=16,offset=1939711232): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <6999 custom-call.272{0} @0> (size=352512,offset=1936107776): f32[9,306,32]{2,1,0}
+ value: <7000 custom-call.272{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <7001 input_reduce_fusion.18 @0> (size=1224,offset=1939682816): f32[306]{0}
+ value: <7002 input_reduce_fusion.1 @0> (size=1224,offset=1939684096): f32[306]{0}
+ value: <7003 input_reduce_fusion.17 @0> (size=1224,offset=1939685376): f32[306,1,1]{2,1,0}
+ value: <7004 loop_add_fusion.18 @0> (size=352512,offset=1936812800): f32[306,9,1,32]{3,2,1,0}
+ value: <7005 input_reduce_fusion.16 @0> (size=1224,offset=1939678976): f32[306]{0}
+ value: <7006 input_reduce_fusion @0> (size=1224,offset=1939680256): f32[306]{0}
+ value: <7007 input_reduce_fusion.15 @0> (size=1224,offset=1939681536): f32[306,1,1]{2,1,0}
+ value: <7008 loop_add_fusion.20 @0> (size=352512,offset=1935755264): f32[306,9,1,32]{3,2,1,0}
+ value: <7009 custom-call.273{} @0> (size=16,offset=1939710976): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <7010 custom-call.273{0} @0> (size=352512,offset=1934303232): f32[9,306,32]{2,1,0}
+ value: <7011 custom-call.273{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <7012 loop_multiply_fusion.5 @0> (size=352512,offset=1935402752): f32[306,9,1,32]{3,2,1,0}
+ value: <7013 custom-call.274{} @0> (size=16,offset=1939710720): (f32[9,306,96]{2,1,0}, s8[4194304]{0})
+ value: <7014 custom-call.274{0} @0> (size=1057536,offset=1913248768): f32[9,306,96]{2,1,0}
+ value: <7015 custom-call.274{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <7016 input_transpose_fusion.2 @0> (size=1057536,offset=1911133696): f32[306,32,27]{2,1,0}
+ value: <7017 custom-call.275{} @0> (size=16,offset=1939710464): (f32[9792,104]{0,1}, s8[4194304]{0})
+ value: <7018 custom-call.275{0} @0> (size=4073472,offset=1848416512): f32[9792,104]{0,1}
+ value: <7019 custom-call.275{1} @0> (size=4194304,offset=1892095232): s8[4194304]{0}
+ value: <7020 input_concatenate_fusion.3 @0> (size=8146944,offset=1840269568): f32[104,19584]{1,0}
+ value: <7021 custom-call.276{} @0> (size=16,offset=1939710208): (f32[19584,27]{1,0}, s8[4194304]{0})
+ value: <7022 custom-call.276{0} @0> (size=2115072,offset=1911133696): f32[19584,27]{1,0}
+ value: <7023 custom-call.276{1} @0> (size=4194304,offset=1848416512): s8[4194304]{0}
+ value: <7024 loop_transpose_fusion.3 @0> (size=1057536,offset=1883948288): f32[9,306,3,32]{3,2,1,0}
+ value: <7025 loop_transpose_fusion.4 @0> (size=1057536,offset=1885005824): f32[9,306,3,32]{3,2,1,0}
+ value: <7026 input_concatenate_fusion.11 @0> (size=2115072,offset=1911133696): f32[9,612,96]{2,1,0}
+ value: <7027 custom-call.277{} @0> (size=16,offset=1939709952): (f32[9,612,32]{2,1,0}, s8[4194304]{0})
+ value: <7028 custom-call.277{0} @0> (size=705024,offset=1856410112): f32[9,612,32]{2,1,0}
+ value: <7029 custom-call.277{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7030 loop_multiply_fusion @0> (size=39168,offset=1939604736): f32[306,1,32]{2,1,0}
+ value: <7031 loop_pad_fusion.5 @0> (size=78336,offset=1938753280): f32[306,1,64]{2,1,0}
+ value: <7032 cublas-lt-matmul.35{} @0> (size=16,offset=1939709696): (f32[306,64]{1,0}, s8[4194304]{0})
+ value: <7033 cublas-lt-matmul.35{0} @0> (size=78336,offset=1938753280): f32[306,64]{1,0}
+ value: <7034 cublas-lt-matmul.35{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7035 input_multiply_reduce_fusion.2{} @0> (size=16,offset=1939709440): (f32[306,9,1,1,32]{4,3,2,1,0}, f32[306]{0})
+ value: <7036 input_multiply_reduce_fusion.2{0} @0> (size=352512,offset=1857488640): f32[306,9,1,1,32]{4,3,2,1,0}
+ value: <7037 input_multiply_reduce_fusion.2{1} @0> (size=1224,offset=1934655744): f32[306]{0}
+ value: <7038 input_convert_reduce_fusion{} @0> (size=16,offset=1939709184): (f32[93330]{0}, f32[93330,9,1,1,32]{4,3,2,1,0})
+ value: <7039 input_convert_reduce_fusion{0} @0> (size=373320,offset=1857115136): f32[93330]{0}
+ value: <7040 input_convert_reduce_fusion{1} @0> (size=107516160,offset=430064640): f32[93330,9,1,1,32]{4,3,2,1,0}
+ value: <7041 custom-call.279{} @0> (size=16,offset=1939708928): (f32[93330,7,32]{2,1,0}, s8[4194304]{0})
+ value: <7042 custom-call.279{0} @0> (size=83623680,offset=107516160): f32[93330,7,32]{2,1,0}
+ value: <7043 custom-call.279{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7044 loop_slice_fusion.5 @0> (size=35838720,offset=1170731520): f32[1,93330,96]{2,1,0}
+ value: <7045 custom-call.281{} @0> (size=16,offset=1939708672): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <7046 custom-call.281{0} @0> (size=35838720,offset=1385763840): f32[93330,96]{1,0}
+ value: <7047 custom-call.281{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7048 loop_slice_fusion.4 @0> (size=47784960,offset=1218516480): f32[1,93330,128]{2,1,0}
+ value: <7049 custom-call.280{} @0> (size=16,offset=1939708416): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <7050 custom-call.280{0} @0> (size=47784960,offset=1170731520): f32[93330,128]{1,0}
+ value: <7051 custom-call.280{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7052 input_scatter_fusion.32 @0> (size=23892480,offset=1607691008): f32[1,93330,2,32]{3,2,1,0}
+ value: <7053 loop_multiply_fusion.10 @0> (size=23892480,offset=191139840): f32[1,93330,64]{2,1,0}
+ value: <7054 custom-call.282{} @0> (size=16,offset=1939708160): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <7055 custom-call.282{0} @0> (size=11946240,offset=1254355200): f32[93330,32]{1,0}
+ value: <7056 custom-call.282{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7057 loop_slice_fusion.3 @0> (size=35838720,offset=1218516480): f32[1,93330,96]{2,1,0}
+ value: <7058 custom-call.284{} @0> (size=16,offset=1939707904): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <7059 custom-call.284{0} @0> (size=35838720,offset=1421602560): f32[93330,96]{1,0}
+ value: <7060 custom-call.284{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7061 loop_slice_fusion.2 @0> (size=47784960,offset=1266301440): f32[1,93330,128]{2,1,0}
+ value: <7062 custom-call.283{} @0> (size=16,offset=1939707648): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <7063 custom-call.283{0} @0> (size=47784960,offset=1218516480): f32[93330,128]{1,0}
+ value: <7064 custom-call.283{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7065 loop_add_fusion.5 @0> (size=83623680,offset=955699200): f32[1,93330,7,32]{3,2,1,0}
+ value: <7066 input_scatter_fusion.33 @0> (size=23892480,offset=1583798528): f32[1,93330,2,32]{3,2,1,0}
+ value: <7067 loop_multiply_fusion.9 @0> (size=23892480,offset=1607691008): f32[1,93330,64]{2,1,0}
+ value: <7068 custom-call.285{} @0> (size=16,offset=1939707392): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <7069 custom-call.285{0} @0> (size=11946240,offset=1840269568): f32[93330,32]{1,0}
+ value: <7070 custom-call.285{1} @0> (size=4194304,offset=1852215808): s8[4194304]{0}
+ value: <7071 loop_slice_fusion.1 @0> (size=35838720,offset=107516160): f32[1,93330,96]{2,1,0}
+ value: <7072 custom-call.287{} @0> (size=16,offset=1939707136): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <7073 custom-call.287{0} @0> (size=35838720,offset=1170731520): f32[93330,96]{1,0}
+ value: <7074 custom-call.287{1} @0> (size=4194304,offset=1852215808): s8[4194304]{0}
+ value: <7075 loop_slice_fusion @0> (size=47784960,offset=107516160): f32[1,93330,128]{2,1,0}
+ value: <7076 custom-call.286{} @0> (size=16,offset=1939706880): (f32[93330,128]{1,0}, s8[4194304]{0})
+ value: <7077 custom-call.286{0} @0> (size=47784960,offset=155301120): f32[93330,128]{1,0}
+ value: <7078 custom-call.286{1} @0> (size=4194304,offset=203086080): s8[4194304]{0}
+ value: <7079 loop_multiply_fusion.18 @0> (size=83623680,offset=955699200): f32[1,93330,7,32]{3,2,1,0}
+ value: <7080 custom-call.288{} @0> (size=16,offset=1939706624): (f32[93330,7,32]{1,2,0}, s8[4194304]{0})
+ value: <7081 custom-call.288{0} @0> (size=83623680,offset=107516160): f32[93330,7,32]{1,2,0}
+ value: <7082 custom-call.288{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7083 custom-call.293{} @0> (size=16,offset=1939706368): (f32[93330,7,9]{2,1,0}, s8[4194304]{0})
+ value: <7084 custom-call.293{0} @0> (size=23519160,offset=191139840): f32[93330,7,9]{2,1,0}
+ value: <7085 custom-call.293{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7086 cublas-lt-matmul.38{} @0> (size=16,offset=1939706112): (f32[93330,7,9]{2,1,0}, s8[4194304]{0})
+ value: <7087 cublas-lt-matmul.38{0} @0> (size=23519160,offset=191139840): f32[93330,7,9]{2,1,0}
+ value: <7088 cublas-lt-matmul.38{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7089 input_scatter_fusion.34 @0> (size=30238920,offset=1457441280): f32[93330,9,9]{2,1,0}
+ value: <7090 loop_broadcast_fusion.13 @0> (size=30238920,offset=704828160): f32[93330,81]{1,0}
+ value: <7092 input_scatter_fusion.10 @0> (size=1224,offset=1857999104): f32[306,1]{1,0}
+ value: <7093 loop_negate_fusion.1 @0> (size=1224,offset=1939693056): f32[306,1]{1,0}
+ value: <7094 input_scatter_fusion.9 @0> (size=1224,offset=1939693056): f32[306,1]{1,0}
+ value: <7095 input_scatter_fusion.8 @0> (size=1224,offset=1857997824): f32[306,1]{1,0}
+ value: <7096 loop_select_fusion.1 @0> (size=373320,offset=1933556224): f32[93330,1]{1,0}
+ value: <7097 input_scatter_fusion.22 @0> (size=39168,offset=1857880320): f32[306,1,32]{2,1,0}
+ value: <7099 input_scatter_fusion.20 @0> (size=39168,offset=1857841152): f32[306,1,32]{2,1,0}
+ value: <7101 custom-call.278{} @0> (size=16,offset=1939705856): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <7102 custom-call.278{0} @0> (size=39168,offset=1938831616): f32[306,32]{1,0}
+ value: <7103 custom-call.278{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7104 cublas-lt-matmul.36{} @0> (size=16,offset=1939705600): (f32[306,32]{1,0}, s8[4194304]{0})
+ value: <7105 cublas-lt-matmul.36{0} @0> (size=39168,offset=1938831616): f32[306,32]{1,0}
+ value: <7106 cublas-lt-matmul.36{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7107 input_reduce_fusion.14{} @0> (size=16,offset=1939705344): (f32[306]{0}, f32[306]{0})
+ value: <7108 input_reduce_fusion.14{0} @0> (size=1224,offset=1934657024): f32[306]{0}
+ value: <7109 input_reduce_fusion.14{1} @0> (size=1224,offset=1934658304): f32[306]{0}
+ value: <7110 loop_transpose_fusion.21 @0> (size=352512,offset=1933929728): f32[9,306,32]{2,1,0}
+ value: <7111 custom-call.289{} @0> (size=16,offset=1939705088): (f32[93330,9,32]{2,1,0}, s8[4194304]{0})
+ value: <7112 custom-call.289{0} @0> (size=107516160,offset=0): f32[93330,9,32]{2,1,0}
+ value: <7113 custom-call.289{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7114 input_scatter_fusion @0> (size=352512,offset=1933929728): f32[9,306,32]{2,1,0}
+ value: <7115 custom-call.290{} @0> (size=16,offset=1939704832): (f32[9,306,32]{2,1,0}, s8[4194304]{0})
+ value: <7116 custom-call.290{0} @0> (size=352512,offset=1934303232): f32[9,306,32]{2,1,0}
+ value: <7117 custom-call.290{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7118 loop_slice_fusion.30 @0> (size=313344,offset=1933929728): f32[306,8,32]{2,1,0}
+ value: <7119 input_transpose_fusion.1 @0> (size=2986560,offset=1911133696): f32[8,93330,1]{2,1,0}
+ value: <7120 wrapped_scatter @0> (size=30238920,offset=704828160): f32[93330,81]{1,0}
+ value: <7121 loop_transpose_fusion.2 @0> (size=30238920,offset=735067136): f32[93330,9,9]{2,1,0}
+ value: <7122 custom-call.294{} @0> (size=16,offset=1939704576): (f32[93330,9,7]{2,1,0}, s8[4194304]{0})
+ value: <7123 custom-call.294{0} @0> (size=23519160,offset=1487680256): f32[93330,9,7]{2,1,0}
+ value: <7124 custom-call.294{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7125 cublas-lt-matmul.39{} @0> (size=16,offset=1939704320): (f32[93330,9,7]{2,1,0}, s8[4194304]{0})
+ value: <7126 cublas-lt-matmul.39{0} @0> (size=23519160,offset=1487680256): f32[93330,9,7]{2,1,0}
+ value: <7127 cublas-lt-matmul.39{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7128 loop_transpose_fusion @0> (size=23519160,offset=704828160): f32[7,93330,1,9]{3,2,1,0}
+ value: <7129 wrapped_scatter.1 @0> (size=30238920,offset=735067136): f32[93330,9,9]{2,1,0}
+ value: <7130 input_transpose_fusion @0> (size=30238920,offset=704828160): f32[81,93330,1]{2,1,0}
+ value: <7131 wrapped_scatter.2 @0> (size=13439520,offset=1858562304): f32[93330,36]{1,0}
+ value: <7132 loop_transpose_fusion.1 @0> (size=3359880,offset=1883948288): f32[3,3,93330,1]{3,2,1,0}
+ value: <7133 wrapped_scatter.3 @0> (size=3359880,offset=1907773696): f32[3,93330,3]{2,1,0}
+ value: <7134 input_scatter_fusion.7 @0> (size=3359880,offset=1904413696): f32[93330,3,3]{2,1,0}
+ value: <7135 wrapped_slice.1 @0> (size=9333000,offset=1774938368): f32[93330,25]{1,0}
+ value: <7136 custom-call.295{} @0> (size=16,offset=1939704064): (f32[93330,256]{1,0}, s8[4194304]{0})
+ value: <7137 custom-call.295{0} @0> (size=95569920,offset=0): f32[93330,256]{1,0}
+ value: <7138 custom-call.295{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7139 input_reduce_fusion.12 @0> (size=5973120,offset=1883948288): f32[93330,4,4]{2,1,0}
+ value: <7140 input_add_reduce_fusion{} @0> (size=16,offset=1939703808): (f32[93330,4]{1,0}, f32[93330,4,4]{2,1,0})
+ value: <7141 input_add_reduce_fusion{0} @0> (size=1493280,offset=1909267200): f32[93330,4]{1,0}
+ value: <7142 input_add_reduce_fusion{1} @0> (size=5973120,offset=1883948288): f32[93330,4,4]{2,1,0}
+ value: <7143 input_add_reduce_fusion.2{} @0> (size=16,offset=1939703552): (f32[93330]{0}, f32[93330,4]{1,0})
+ value: <7144 input_add_reduce_fusion.2{0} @0> (size=373320,offset=1925880576): f32[93330]{0}
+ value: <7145 input_add_reduce_fusion.2{1} @0> (size=1493280,offset=1907773696): f32[93330,4]{1,0}
+ value: <7146 input_reduce_fusion.46 @0> (size=373320,offset=1926254080): f32[93330]{0}
+ value: <7147 loop_add_fusion.15 @0> (size=1493280,offset=1921773568): f32[93330,4]{1,0}
+ value: <7148 input_reduce_fusion.44{} @0> (size=32,offset=1939747072): (f32[93330]{0}, f32[93330]{0}, f32[93330]{0}, f32[93330]{0})
+ value: <7149 input_reduce_fusion.44{0} @0> (size=373320,offset=1921400064): f32[93330]{0}
+ value: <7150 input_reduce_fusion.44{1} @0> (size=373320,offset=1932809216): f32[93330]{0}
+ value: <7151 input_reduce_fusion.44{2} @0> (size=373320,offset=1933182720): f32[93330]{0}
+ value: <7152 input_reduce_fusion.44{3} @0> (size=373320,offset=1925880576): f32[93330]{0}
+ value: <7153 loop_add_fusion.16 @0> (size=1119960,offset=1920280064): f32[93330,3]{1,0}
+ value: <7155 input_reduce_fusion.48{} @0> (size=16,offset=1939703296): (f32[306]{0}, f32[306]{0})
+ value: <7156 input_reduce_fusion.48{0} @0> (size=1224,offset=1934655744): f32[306]{0}
+ value: <7157 input_reduce_fusion.48{1} @0> (size=1224,offset=1934657024): f32[306]{0}
+ value: <7158 loop_add_fusion.23 @0> (size=78336,offset=1938753280): f32[306,64]{1,0}
+ value: <7159 custom-call.291{} @0> (size=16,offset=1939703040): (f32[306,128]{1,0}, s8[4194304]{0})
+ value: <7160 custom-call.291{0} @0> (size=156672,offset=1937165312): f32[306,128]{1,0}
+ value: <7161 custom-call.291{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7162 custom-call.292{} @0> (size=16,offset=1939702784): (f32[306,4,4]{2,1,0}, s8[4194304]{0})
+ value: <7163 custom-call.292{0} @0> (size=19584,offset=1934655744): f32[306,4,4]{2,1,0}
+ value: <7164 custom-call.292{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7165 loop_pad_fusion.6 @0> (size=156672,offset=1938439936): f32[306,4,32]{2,1,0}
+ value: <7166 cublas-lt-matmul.37{} @0> (size=16,offset=1939702528): (f32[306,4,32]{2,1,0}, s8[4194304]{0})
+ value: <7167 cublas-lt-matmul.37{0} @0> (size=156672,offset=1938439936): f32[306,4,32]{2,1,0}
+ value: <7168 cublas-lt-matmul.37{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7169 input_multiply_reduce_fusion.3{} @0> (size=16,offset=1939702272): (f32[306,4,32]{2,1,0}, f32[306]{0})
+ value: <7170 input_multiply_reduce_fusion.3{0} @0> (size=156672,offset=1937165312): f32[306,4,32]{2,1,0}
+ value: <7171 input_multiply_reduce_fusion.3{1} @0> (size=1224,offset=1934655744): f32[306]{0}
+ value: <7172 loop_reduce_fusion @0> (size=11946240,offset=1774938368): f32[93330,32]{1,0}
+ value: <7173 custom-call.296{} @0> (size=16,offset=1939702016): (f32[93330,64]{1,0}, s8[4194304]{0})
+ value: <7174 custom-call.296{0} @0> (size=23892480,offset=1349925120): f32[93330,64]{1,0}
+ value: <7175 custom-call.296{1} @0> (size=4194304,offset=1883948288): s8[4194304]{0}
+ value: <7176 loop_add_fusion.9 @0> (size=23892480,offset=1373817600): f32[93330,64]{1,0}
+ value: <7178 custom-call.297{} @0> (size=16,offset=1939701760): (f32[93330,48]{1,0}, s8[4194304]{0})
+ value: <7179 custom-call.297{0} @0> (size=17919360,offset=1349925120): f32[93330,48]{1,0}
+ value: <7180 custom-call.297{1} @0> (size=4194304,offset=1367844608): s8[4194304]{0}
+ value: <7181 wrapped_slice.2 @0> (size=11946240,offset=1367844608): f32[93330,32]{1,0}
+ value: <7182 custom-call.298{} @0> (size=16,offset=1939701504): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <7183 custom-call.298{0} @0> (size=11946240,offset=1349925120): f32[93330,32]{1,0}
+ value: <7184 custom-call.298{1} @0> (size=4194304,offset=1361871360): s8[4194304]{0}
+ value: <7185 loop_add_fusion.11 @0> (size=11946240,offset=836236800): f32[93330,32]{1,0}
+ value: <7187 loop_broadcast_fusion.1 @0> (size=23892480,offset=812344320): f32[93330,2,32]{2,1,0}
+ value: <7189 input_scatter_fusion.27 @0> (size=23892480,offset=812344320): f32[93330,2,32]{2,1,0}
+ value: <7190 loop_broadcast_fusion.4{} @0> (size=16,offset=1939701248): (f32[93330,3,32]{2,1,0}, f32[93330,3,32]{2,1,0})
+ value: <7191 loop_broadcast_fusion.4{0} @0> (size=35838720,offset=740666880): f32[93330,3,32]{2,1,0}
+ value: <7192 loop_broadcast_fusion.4{1} @0> (size=35838720,offset=704828160): f32[93330,3,32]{2,1,0}
+ value: <7194 loop_broadcast_fusion.5{} @0> (size=16,offset=1939700992): (f32[93330,13,1]{2,1,0}, f32[93330,13,1]{2,1,0})
+ value: <7195 loop_broadcast_fusion.5{0} @0> (size=4853160,offset=1888801536): f32[93330,13,1]{2,1,0}
+ value: <7196 loop_broadcast_fusion.5{1} @0> (size=4853160,offset=1883948288): f32[93330,13,1]{2,1,0}
+ value: <7198 custom-call.299{} @0> (size=16,offset=1939700736): (f32[93330,7,7]{2,1,0}, s8[4194304]{0})
+ value: <7199 custom-call.299{0} @0> (size=18292680,offset=776505600): f32[93330,7,7]{2,1,0}
+ value: <7200 custom-call.299{1} @0> (size=4194304,offset=1893654784): s8[4194304]{0}
+ value: <7201 input_scatter_fusion.6 @0> (size=4853160,offset=1888801536): f32[93330,13,1]{2,1,0}
+ value: <7203 custom-call.300{} @0> (size=16,offset=1939700480): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <7204 custom-call.300{0} @0> (size=35838720,offset=621204480): f32[93330,96]{1,0}
+ value: <7205 custom-call.300{1} @0> (size=4194304,offset=1893654784): s8[4194304]{0}
+ value: <7206 input_scatter_fusion.28 @0> (size=35838720,offset=740666880): f32[93330,3,32]{2,1,0}
+ value: <7207 custom-call.301{} @0> (size=16,offset=1939700224): (f32[93330,7,7]{2,1,0}, s8[4194304]{0})
+ value: <7208 custom-call.301{0} @0> (size=18292680,offset=776505600): f32[93330,7,7]{2,1,0}
+ value: <7209 custom-call.301{1} @0> (size=4194304,offset=1888801536): s8[4194304]{0}
+ value: <7210 input_scatter_fusion.5 @0> (size=4853160,offset=1883948288): f32[93330,13,1]{2,1,0}
+ value: <7212 custom-call.302{} @0> (size=16,offset=1939699968): (f32[93330,96]{1,0}, s8[4194304]{0})
+ value: <7213 custom-call.302{0} @0> (size=35838720,offset=776505600): f32[93330,96]{1,0}
+ value: <7214 custom-call.302{1} @0> (size=4194304,offset=1888801536): s8[4194304]{0}
+ value: <7215 input_scatter_fusion.29 @0> (size=35838720,offset=704828160): f32[93330,3,32]{2,1,0}
+ value: <7216 input_multiply_reduce_fusion{} @0> (size=16,offset=1939699712): (f32[93330]{0}, f32[93330,3,32]{2,1,0})
+ value: <7217 input_multiply_reduce_fusion{0} @0> (size=373320,offset=1931315200): f32[93330]{0}
+ value: <7218 input_multiply_reduce_fusion{1} @0> (size=35838720,offset=776505600): f32[93330,3,32]{2,1,0}
+ value: <7219 custom-call.303{} @0> (size=16,offset=1939699456): (f32[93330,32]{1,0}, s8[4194304]{0})
+ value: <7220 custom-call.303{0} @0> (size=11946240,offset=812344320): f32[93330,32]{1,0}
+ value: <7221 custom-call.303{1} @0> (size=4194304,offset=824290560): s8[4194304]{0}
+ value: <7222 input_reduce_fusion.38 @0> (size=373320,offset=1933929728): f32[93330]{0}
+ value: <7223 loop_multiply_fusion.26 @0> (size=373320,offset=1933929728): f32[93330]{0}
+ value: <7224 loop_add_fusion.10 @0> (size=11946240,offset=824290560): f32[93330,32]{1,0}
+ value: <7226 custom-call.304{} @0> (size=16,offset=1939699200): (f32[93330,16]{1,0}, s8[4194304]{0})
+ value: <7227 custom-call.304{0} @0> (size=5973120,offset=1883948288): f32[93330,16]{1,0}
+ value: <7228 custom-call.304{1} @0> (size=4194304,offset=1889921536): s8[4194304]{0}
+ value: <7229 cublas-lt-matmul.40{} @0> (size=16,offset=1939698944): (f32[93330,16]{1,0}, s8[4194304]{0})
+ value: <7230 cublas-lt-matmul.40{0} @0> (size=5973120,offset=1883948288): f32[93330,16]{1,0}
+ value: <7231 cublas-lt-matmul.40{1} @0> (size=4194304,offset=1889921536): s8[4194304]{0}
+ value: <7232 input_reduce_fusion.40 @0> (size=373320,offset=1930568192): f32[93330]{0}
+ value: <7234 input_reduce_fusion.37 @0> (size=1493280,offset=1889921536): f32[93330,4]{1,0}
+ value: <7235 input_reduce_fusion.11 @0> (size=1224,offset=1934657024): f32[306]{0}
+ value: <7236 input_multiply_fusion @0> (size=373320,offset=1930568192): f32[93330,1]{1,0}
+ value: <7237 loop_multiply_fusion.27 @0> (size=373320,offset=1929447680): f32[93330,1]{1,0}
+ value: <7238 loop_add_fusion.17 @0> (size=1119960,offset=1921400064): f64[46665,3]{1,0}
+ value: <7239 custom-call.305{} @0> (size=16,offset=1939698688): (f64[46665,3]{1,0}, s8[4194304]{0})
+ value: <7240 custom-call.305{0} @0> (size=1119960,offset=5314304): f64[46665,3]{1,0}
+ value: <7241 custom-call.305{1} @0> (size=4194304,offset=0): s8[4194304]{0}
+ value: <7242 custom-call.306{} @0> (size=16,offset=1939698432): (f64[46665,3]{1,0}, s8[4194304]{0})
+ value: <7243 custom-call.306{0} @0> (size=1119960,offset=4194304): f64[46665,3]{1,0}
+ value: <7244 custom-call.306{1} @0> (size=4194304,offset=0): s8[4194304]{0}
+ value: <7246 input_scatter_fusion.3 @0> (size=3672,offset=1939663616): f32[306,3]{1,0}
+ value: <7252 input_reduce_fusion.13 @0> (size=1224,offset=0): f32[306]{0}

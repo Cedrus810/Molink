@@ -1,0 +1,3518 @@
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "command_buffer_1"
+  }
+  thunk_kind: "kCommandBuffer"
+}
+thunk_metadata {
+  thunk_info {
+  }
+  thunk_kind: "kSequential"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion"
+    thunk_id: 1
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.12"
+    thunk_id: 2
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.4"
+    thunk_id: 3
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.15"
+    thunk_id: 4
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.14"
+    thunk_id: 5
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.13"
+    thunk_id: 6
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.24"
+    thunk_id: 7
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.13"
+    thunk_id: 8
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_convert_fusion.1"
+    thunk_id: 9
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.163"
+    thunk_id: 10
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_subtract_fusion"
+    thunk_id: 11
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.164"
+    thunk_id: 12
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_and_fusion"
+    thunk_id: 13
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_reduce_window_fusion.1"
+    thunk_id: 14
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_reduce_window_fusion"
+    thunk_id: 15
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.16"
+    thunk_id: 16
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.28"
+    thunk_id: 17
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.27"
+    thunk_id: 18
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.11"
+    thunk_id: 19
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.52"
+    thunk_id: 20
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.37"
+    thunk_id: 21
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_convert_fusion"
+    thunk_id: 22
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.165"
+    thunk_id: 23
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_subtract_fusion.1"
+    thunk_id: 24
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.166"
+    thunk_id: 25
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.32"
+    thunk_id: 26
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_select_sqrt_fusion"
+    thunk_id: 27
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_sine_fusion"
+    thunk_id: 28
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.167"
+    thunk_id: 29
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.24"
+    thunk_id: 30
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.168"
+    thunk_id: 31
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.35"
+    thunk_id: 32
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.36"
+    thunk_id: 33
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_and_convert_fusion"
+    thunk_id: 34
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.6"
+    thunk_id: 35
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.169"
+    thunk_id: 36
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.27"
+    thunk_id: 37
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.7"
+    thunk_id: 38
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.170"
+    thunk_id: 39
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.20"
+    thunk_id: 40
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.171"
+    thunk_id: 41
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.29"
+    thunk_id: 42
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.2"
+    thunk_id: 43
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.26"
+    thunk_id: 44
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.19"
+    thunk_id: 45
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.25"
+    thunk_id: 46
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.16"
+    thunk_id: 47
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_slice"
+    thunk_id: 48
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.172"
+    thunk_id: 49
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.173"
+    thunk_id: 50
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.48"
+    thunk_id: 51
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.27"
+    thunk_id: 52
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.44"
+    thunk_id: 53
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.28"
+    thunk_id: 54
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.43"
+    thunk_id: 55
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.46"
+    thunk_id: 56
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_add_reduce_fusion.1"
+    thunk_id: 57
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.42"
+    thunk_id: 58
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.5"
+    thunk_id: 59
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_multiply_subtract_fusion"
+    thunk_id: 60
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.19"
+    thunk_id: 61
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.26"
+    thunk_id: 62
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.17"
+    thunk_id: 63
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.174"
+    thunk_id: 64
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.23"
+    thunk_id: 65
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.13"
+    thunk_id: 66
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.40"
+    thunk_id: 67
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.4"
+    thunk_id: 68
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.25"
+    thunk_id: 69
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.175"
+    thunk_id: 70
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.7"
+    thunk_id: 71
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.24"
+    thunk_id: 72
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.8"
+    thunk_id: 73
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.177"
+    thunk_id: 74
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.4"
+    thunk_id: 75
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_gather_fusion"
+    thunk_id: 76
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.178"
+    thunk_id: 77
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.12"
+    thunk_id: 78
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.176"
+    thunk_id: 79
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.37"
+    thunk_id: 80
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.179"
+    thunk_id: 81
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.27"
+    thunk_id: 82
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.181"
+    thunk_id: 83
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.26"
+    thunk_id: 84
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.180"
+    thunk_id: 85
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.25"
+    thunk_id: 86
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.182"
+    thunk_id: 87
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion"
+    thunk_id: 88
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.22"
+    thunk_id: 89
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.24"
+    thunk_id: 90
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.184"
+    thunk_id: 91
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.23"
+    thunk_id: 92
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.183"
+    thunk_id: 93
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.22"
+    thunk_id: 94
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.185"
+    thunk_id: 95
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.1"
+    thunk_id: 96
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.26"
+    thunk_id: 97
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.21"
+    thunk_id: 98
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.187"
+    thunk_id: 99
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.20"
+    thunk_id: 100
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.186"
+    thunk_id: 101
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.21"
+    thunk_id: 102
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.188"
+    thunk_id: 103
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.37"
+    thunk_id: 104
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_multiply_reduce_fusion.5"
+    thunk_id: 105
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.189"
+    thunk_id: 106
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.8"
+    thunk_id: 107
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion"
+    thunk_id: 108
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.17"
+    thunk_id: 109
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.19"
+    thunk_id: 110
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_exponential_fusion.1"
+    thunk_id: 111
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.18"
+    thunk_id: 112
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.11"
+    thunk_id: 113
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.9"
+    thunk_id: 114
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.17"
+    thunk_id: 115
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.10"
+    thunk_id: 116
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.190"
+    thunk_id: 117
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.20"
+    thunk_id: 118
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.191"
+    thunk_id: 119
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.15"
+    thunk_id: 120
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.192"
+    thunk_id: 121
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.9"
+    thunk_id: 122
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.193"
+    thunk_id: 123
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.9"
+    thunk_id: 124
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.11"
+    thunk_id: 125
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.194"
+    thunk_id: 126
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.4"
+    thunk_id: 127
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.195"
+    thunk_id: 128
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.36"
+    thunk_id: 129
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.35"
+    thunk_id: 130
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.10"
+    thunk_id: 131
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.31"
+    thunk_id: 132
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.34"
+    thunk_id: 133
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.33"
+    thunk_id: 134
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.9"
+    thunk_id: 135
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.33"
+    thunk_id: 136
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.196"
+    thunk_id: 137
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.14"
+    thunk_id: 138
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.197"
+    thunk_id: 139
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.198"
+    thunk_id: 140
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.19"
+    thunk_id: 141
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.199"
+    thunk_id: 142
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.32"
+    thunk_id: 143
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_exponential_fusion.2"
+    thunk_id: 144
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.8"
+    thunk_id: 145
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.200"
+    thunk_id: 146
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.10"
+    thunk_id: 147
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.201"
+    thunk_id: 148
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.2"
+    thunk_id: 149
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.202"
+    thunk_id: 150
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.6"
+    thunk_id: 151
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.18"
+    thunk_id: 152
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.203"
+    thunk_id: 153
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.3"
+    thunk_id: 154
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.204"
+    thunk_id: 155
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.5"
+    thunk_id: 156
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.205"
+    thunk_id: 157
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.38"
+    thunk_id: 158
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.206"
+    thunk_id: 159
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.19"
+    thunk_id: 160
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.208"
+    thunk_id: 161
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.18"
+    thunk_id: 162
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.207"
+    thunk_id: 163
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.17"
+    thunk_id: 164
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.209"
+    thunk_id: 165
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.2"
+    thunk_id: 166
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.18"
+    thunk_id: 167
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.16"
+    thunk_id: 168
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.211"
+    thunk_id: 169
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.15"
+    thunk_id: 170
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.210"
+    thunk_id: 171
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.14"
+    thunk_id: 172
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.212"
+    thunk_id: 173
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.3"
+    thunk_id: 174
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.25"
+    thunk_id: 175
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.13"
+    thunk_id: 176
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.214"
+    thunk_id: 177
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.12"
+    thunk_id: 178
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.213"
+    thunk_id: 179
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.17"
+    thunk_id: 180
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.215"
+    thunk_id: 181
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.31"
+    thunk_id: 182
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_multiply_reduce_fusion.4"
+    thunk_id: 183
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.216"
+    thunk_id: 184
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.30"
+    thunk_id: 185
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.2"
+    thunk_id: 186
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.18"
+    thunk_id: 187
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.16"
+    thunk_id: 188
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_exponential_fusion"
+    thunk_id: 189
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.15"
+    thunk_id: 190
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.12"
+    thunk_id: 191
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.14"
+    thunk_id: 192
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.16"
+    thunk_id: 193
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.217"
+    thunk_id: 194
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.15"
+    thunk_id: 195
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.218"
+    thunk_id: 196
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.14"
+    thunk_id: 197
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.219"
+    thunk_id: 198
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.8"
+    thunk_id: 199
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.220"
+    thunk_id: 200
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.10"
+    thunk_id: 201
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.9"
+    thunk_id: 202
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.221"
+    thunk_id: 203
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.7"
+    thunk_id: 204
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.222"
+    thunk_id: 205
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.29"
+    thunk_id: 206
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.28"
+    thunk_id: 207
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.7"
+    thunk_id: 208
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.30"
+    thunk_id: 209
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.27"
+    thunk_id: 210
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.26"
+    thunk_id: 211
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.6"
+    thunk_id: 212
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.34"
+    thunk_id: 213
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.223"
+    thunk_id: 214
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.15"
+    thunk_id: 215
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.224"
+    thunk_id: 216
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.225"
+    thunk_id: 217
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.14"
+    thunk_id: 218
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.226"
+    thunk_id: 219
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.25"
+    thunk_id: 220
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_exponential_fusion.3"
+    thunk_id: 221
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.7"
+    thunk_id: 222
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.227"
+    thunk_id: 223
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.8"
+    thunk_id: 224
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.228"
+    thunk_id: 225
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.1"
+    thunk_id: 226
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.229"
+    thunk_id: 227
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.7"
+    thunk_id: 228
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.17"
+    thunk_id: 229
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.230"
+    thunk_id: 230
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.2"
+    thunk_id: 231
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.231"
+    thunk_id: 232
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.13"
+    thunk_id: 233
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.232"
+    thunk_id: 234
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.13"
+    thunk_id: 235
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.233"
+    thunk_id: 236
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.13"
+    thunk_id: 237
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.234"
+    thunk_id: 238
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.7"
+    thunk_id: 239
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.235"
+    thunk_id: 240
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion"
+    thunk_id: 241
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.236"
+    thunk_id: 242
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_divide_fusion.8"
+    thunk_id: 243
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.16"
+    thunk_id: 244
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.237"
+    thunk_id: 245
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.28"
+    thunk_id: 246
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.28"
+    thunk_id: 247
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.22"
+    thunk_id: 248
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.238"
+    thunk_id: 249
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion"
+    thunk_id: 250
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.239"
+    thunk_id: 251
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion.1"
+    thunk_id: 252
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.4"
+    thunk_id: 253
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.30"
+    thunk_id: 254
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.21"
+    thunk_id: 255
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.240"
+    thunk_id: 256
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.12"
+    thunk_id: 257
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.241"
+    thunk_id: 258
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.7"
+    thunk_id: 259
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.242"
+    thunk_id: 260
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.10"
+    thunk_id: 261
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.243"
+    thunk_id: 262
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.11"
+    thunk_id: 263
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.29"
+    thunk_id: 264
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.10"
+    thunk_id: 265
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.244"
+    thunk_id: 266
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.1"
+    thunk_id: 267
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.245"
+    thunk_id: 268
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.22"
+    thunk_id: 269
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.246"
+    thunk_id: 270
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.9"
+    thunk_id: 271
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.247"
+    thunk_id: 272
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.5"
+    thunk_id: 273
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.50"
+    thunk_id: 274
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion.2"
+    thunk_id: 275
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.3"
+    thunk_id: 276
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.31"
+    thunk_id: 277
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.6"
+    thunk_id: 278
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.248"
+    thunk_id: 279
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.8"
+    thunk_id: 280
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.249"
+    thunk_id: 281
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.7"
+    thunk_id: 282
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.250"
+    thunk_id: 283
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.12"
+    thunk_id: 284
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.251"
+    thunk_id: 285
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.4"
+    thunk_id: 286
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.24"
+    thunk_id: 287
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.23"
+    thunk_id: 288
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.19"
+    thunk_id: 289
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.3"
+    thunk_id: 290
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.22"
+    thunk_id: 291
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.21"
+    thunk_id: 292
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.21"
+    thunk_id: 293
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.252"
+    thunk_id: 294
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.6"
+    thunk_id: 295
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.253"
+    thunk_id: 296
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion.4"
+    thunk_id: 297
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.2"
+    thunk_id: 298
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.32"
+    thunk_id: 299
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.6"
+    thunk_id: 300
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.254"
+    thunk_id: 301
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.5"
+    thunk_id: 302
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.255"
+    thunk_id: 303
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.5"
+    thunk_id: 304
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.6"
+    thunk_id: 305
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.12"
+    thunk_id: 306
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.256"
+    thunk_id: 307
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_multiply_reduce_fusion.1"
+    thunk_id: 308
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_convert_reduce_fusion.1"
+    thunk_id: 309
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.258"
+    thunk_id: 310
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.10"
+    thunk_id: 311
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.259"
+    thunk_id: 312
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.11"
+    thunk_id: 313
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.260"
+    thunk_id: 314
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.5"
+    thunk_id: 315
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.32"
+    thunk_id: 316
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.12"
+    thunk_id: 317
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.261"
+    thunk_id: 318
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.8"
+    thunk_id: 319
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.262"
+    thunk_id: 320
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.9"
+    thunk_id: 321
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.263"
+    thunk_id: 322
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.6"
+    thunk_id: 323
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.33"
+    thunk_id: 324
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.11"
+    thunk_id: 325
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.264"
+    thunk_id: 326
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.6"
+    thunk_id: 327
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.265"
+    thunk_id: 328
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.7"
+    thunk_id: 329
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.266"
+    thunk_id: 330
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.19"
+    thunk_id: 331
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.267"
+    thunk_id: 332
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.268"
+    thunk_id: 333
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.11"
+    thunk_id: 334
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.13"
+    thunk_id: 335
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_negate_fusion.2"
+    thunk_id: 336
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.12"
+    thunk_id: 337
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.3"
+    thunk_id: 338
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.21"
+    thunk_id: 339
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.257"
+    thunk_id: 340
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.23"
+    thunk_id: 341
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.33"
+    thunk_id: 342
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.20"
+    thunk_id: 343
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.20"
+    thunk_id: 344
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.1"
+    thunk_id: 345
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.269"
+    thunk_id: 346
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion"
+    thunk_id: 347
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.270"
+    thunk_id: 348
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.23"
+    thunk_id: 349
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.271"
+    thunk_id: 350
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.5"
+    thunk_id: 351
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.272"
+    thunk_id: 352
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.2"
+    thunk_id: 353
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.51"
+    thunk_id: 354
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion.3"
+    thunk_id: 355
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.1"
+    thunk_id: 356
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.34"
+    thunk_id: 357
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.4"
+    thunk_id: 358
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.273"
+    thunk_id: 359
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.4"
+    thunk_id: 360
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.274"
+    thunk_id: 361
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.3"
+    thunk_id: 362
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.275"
+    thunk_id: 363
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.11"
+    thunk_id: 364
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.276"
+    thunk_id: 365
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.1"
+    thunk_id: 366
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.19"
+    thunk_id: 367
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.18"
+    thunk_id: 368
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.18"
+    thunk_id: 369
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion"
+    thunk_id: 370
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.17"
+    thunk_id: 371
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.16"
+    thunk_id: 372
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.20"
+    thunk_id: 373
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.277"
+    thunk_id: 374
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.5"
+    thunk_id: 375
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.278"
+    thunk_id: 376
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion.5"
+    thunk_id: 377
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion"
+    thunk_id: 378
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.35"
+    thunk_id: 379
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.2"
+    thunk_id: 380
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.279"
+    thunk_id: 381
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.3"
+    thunk_id: 382
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.280"
+    thunk_id: 383
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.3"
+    thunk_id: 384
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.4"
+    thunk_id: 385
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_concatenate_fusion.11"
+    thunk_id: 386
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.281"
+    thunk_id: 387
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_multiply_reduce_fusion.2"
+    thunk_id: 388
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_convert_reduce_fusion"
+    thunk_id: 389
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.283"
+    thunk_id: 390
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.4"
+    thunk_id: 391
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.284"
+    thunk_id: 392
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.5"
+    thunk_id: 393
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.285"
+    thunk_id: 394
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.34"
+    thunk_id: 395
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.10"
+    thunk_id: 396
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.286"
+    thunk_id: 397
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.2"
+    thunk_id: 398
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.287"
+    thunk_id: 399
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.3"
+    thunk_id: 400
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.288"
+    thunk_id: 401
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.5"
+    thunk_id: 402
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.35"
+    thunk_id: 403
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.9"
+    thunk_id: 404
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.289"
+    thunk_id: 405
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion"
+    thunk_id: 406
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.290"
+    thunk_id: 407
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.1"
+    thunk_id: 408
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.291"
+    thunk_id: 409
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.18"
+    thunk_id: 410
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.292"
+    thunk_id: 411
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.293"
+    thunk_id: 412
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.10"
+    thunk_id: 413
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_negate_fusion.1"
+    thunk_id: 414
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.9"
+    thunk_id: 415
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.8"
+    thunk_id: 416
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_select_fusion.1"
+    thunk_id: 417
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.20"
+    thunk_id: 418
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.282"
+    thunk_id: 419
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.22"
+    thunk_id: 420
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.36"
+    thunk_id: 421
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.15"
+    thunk_id: 422
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.21"
+    thunk_id: 423
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion"
+    thunk_id: 424
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.294"
+    thunk_id: 425
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.12"
+    thunk_id: 426
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.49"
+    thunk_id: 427
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.23"
+    thunk_id: 428
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.295"
+    thunk_id: 429
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.296"
+    thunk_id: 430
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_pad_fusion.6"
+    thunk_id: 431
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.37"
+    thunk_id: 432
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_multiply_reduce_fusion.3"
+    thunk_id: 433
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.38"
+    thunk_id: 434
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.305"
+    thunk_id: 435
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.5"
+    thunk_id: 436
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.306"
+    thunk_id: 437
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.31"
+    thunk_id: 438
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.303"
+    thunk_id: 439
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.6"
+    thunk_id: 440
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.304"
+    thunk_id: 441
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.30"
+    thunk_id: 442
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_slice_fusion.29"
+    thunk_id: 443
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.1"
+    thunk_id: 444
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.29"
+    thunk_id: 445
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_multiply_reduce_fusion"
+    thunk_id: 446
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.307"
+    thunk_id: 447
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.39"
+    thunk_id: 448
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.27"
+    thunk_id: 449
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.13"
+    thunk_id: 450
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.308"
+    thunk_id: 451
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_reduce_fusion"
+    thunk_id: 452
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.300"
+    thunk_id: 453
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.9"
+    thunk_id: 454
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.301"
+    thunk_id: 455
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_slice.2"
+    thunk_id: 456
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.302"
+    thunk_id: 457
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.14"
+    thunk_id: 458
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.40"
+    thunk_id: 459
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.41"
+    thunk_id: 460
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.298"
+    thunk_id: 461
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.39"
+    thunk_id: 462
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion"
+    thunk_id: 463
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion.1"
+    thunk_id: 464
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.8"
+    thunk_id: 465
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_scatter"
+    thunk_id: 466
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.2"
+    thunk_id: 467
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_scatter.1"
+    thunk_id: 468
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.297"
+    thunk_id: 469
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "cublas-lt-matmul.38"
+    thunk_id: 470
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.6"
+    thunk_id: 471
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.36"
+    thunk_id: 472
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_transpose_fusion"
+    thunk_id: 473
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.11"
+    thunk_id: 474
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_scatter.2"
+    thunk_id: 475
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_slice.1"
+    thunk_id: 476
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.299"
+    thunk_id: 477
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.13"
+    thunk_id: 478
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_add_reduce_fusion"
+    thunk_id: 479
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_transpose_fusion.1"
+    thunk_id: 480
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.3"
+    thunk_id: 481
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "wrapped_scatter.3"
+    thunk_id: 482
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_broadcast_fusion.10"
+    thunk_id: 483
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.7"
+    thunk_id: 484
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_add_reduce_fusion.2"
+    thunk_id: 485
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.47"
+    thunk_id: 486
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.15"
+    thunk_id: 487
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.45"
+    thunk_id: 488
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.17"
+    thunk_id: 489
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.28"
+    thunk_id: 490
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_add_fusion.16"
+    thunk_id: 491
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.309"
+    thunk_id: 492
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "custom-call.310"
+    thunk_id: 493
+  }
+  thunk_kind: "kCublasLtMatmul"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.3"
+    thunk_id: 494
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.4"
+    thunk_id: 495
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_negate_fusion"
+    thunk_id: 496
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_reduce_fusion.14"
+    thunk_id: 497
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "copy.237"
+    thunk_id: 498
+  }
+  thunk_kind: "kCopy"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "input_scatter_fusion.2"
+    thunk_id: 499
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_multiply_fusion.29"
+    thunk_id: 500
+  }
+  thunk_kind: "kCustomKernel"
+}
+thunk_metadata {
+  thunk_info {
+    profile_annotation: "loop_maximum_fusion"
+    thunk_id: 501
+  }
+  thunk_kind: "kCustomKernel"
+}

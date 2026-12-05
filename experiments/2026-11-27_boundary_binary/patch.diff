@@ -1,0 +1,828 @@
+--- molink/runtime/transport/protocol.py	2026-11-18 05:38:19.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/transport/protocol.py	2026-11-27 14:08:21.000000000 +0900
+@@ -88,45 +88,116 @@
+ 
+ # Table frames (2026-11-05, docs/protocol.md §1 "Framing"): the 1-D float tables in RESULT.parameters and READY.target
+ # travel as raw little-endian float64 frames after the JSON frame; the JSON keeps {"$frame": k} (k >= 1) in their place.
+-# decode() turns them back into Python lists of floats, so every consumer sees exactly what plain JSON gave (float64
+-# round-trips bitwise in both). Messages without tables stay one JSON frame. JSON encode/decode of a 23k-point table
+-# cost ~25 + 5 ms per update in a strict run (experiments/2026-11-02_perf_sidecar/RESULTS.md).
++# JSON encode/decode of a 23k-point table cost ~25 + 5 ms per update in a strict run
++# (experiments/2026-11-02_perf_sidecar/RESULTS.md).
++# 2026-11-27 (openmm-ES docs/design_boundary_binary.md C1 / C2; molink experiments/2026-11-27_boundary_binary):
++#   * a table may be a 1-D float64 ndarray (or, as before, a list of floats); decode() hands back ndarrays
++#     (np.frombuffer, read-only), no .tolist(). float64 only changes container: the values are bitwise the same.
++#   * ndarrays anywhere in the dict tree of those fields travel as frames (per-walker targets nest one level;
++#     B2: {bias: {"kernels": n x (1+2d), "zed", "kdenorm"}}); non-1-D arrays carry "shape" next to "$frame";
++#     lists are framed only at the top level, as before, so the wire format of list tables is unchanged.
++#   * the Sidecar state (HELLO.resume_state, READY.state, CHECKPOINT_DONE.state): ndarrays anywhere in its dict tree
++#     travel as frames too (C2: last_target; C3: the method state, e.g. OPES kernels n x (1+2d); not inside lists).
++#   * same_value(): == for tables that may be ndarrays (np.array_equal semantics; NaN never enters a table).
+ TABLE_FIELDS = {RESULT: "parameters", READY: "target"}
++STATE_FIELDS = {HELLO: "resume_state", READY: "state", CHECKPOINT_DONE: "state"}
+ FRAME_KEY = "$frame"
++SHAPE_KEY = "shape"
+ _F64 = np.dtype("<f8")
+ 
+ 
++def _finite(a: np.ndarray) -> np.ndarray:
++    if not np.isfinite(a).all():
++        raise ValueError("Out of range float values are not JSON compliant")  # = json.dumps(allow_nan=False)
++    return a
++
++
++def _ndarray_frame(a: np.ndarray) -> np.ndarray:
++    if a.dtype != np.float64 or a.ndim < 1:
++        raise ValueError(f"table arrays must be float64 with ndim >= 1, got {a.dtype} with shape {a.shape}")
++    return np.ascontiguousarray(_finite(a), dtype=_F64)
++
++
++def _put_frame(a: np.ndarray, frames: list) -> dict:
++    """Append the frame of float64 array a; the placeholder is {"$frame": k}, plus "shape" when a is not 1-D
++    (2026-11-27 B2: OPES kernels n x (1 + 2d))."""
++    frames.append(a.tobytes())
++    return {FRAME_KEY: len(frames)} if a.ndim == 1 else {FRAME_KEY: len(frames), SHAPE_KEY: list(a.shape)}
++
++
+ def _table_array(v):
+-    """A 1-D list of numbers that decodes back to the same Python floats -> float64 array; else None (stays JSON)."""
++    """A table value to frame -> float64 array; else None (stays JSON). Lists: 1-D, >= 2 Python floats (as before)."""
++    if isinstance(v, np.ndarray):
++        return _ndarray_frame(v)
+     if not isinstance(v, list) or len(v) < 2 or not isinstance(v[0], float):
+         return None
+     a = np.asarray(v)
+     if a.dtype != np.float64 or a.ndim != 1:
+         return None
+-    if not np.isfinite(a).all():
+-        raise ValueError("Out of range float values are not JSON compliant")  # = json.dumps(allow_nan=False)
+-    return a.astype(_F64, copy=False)
++    return _finite(a).astype(_F64, copy=False)
++
++
++def _frame_arrays(d: dict, frames: list) -> dict:
++    """Copy of the dict tree d with every ndarray replaced by {"$frame": k} (k = its 1-based frame index)."""
++    out = {}
++    for k, v in d.items():
++        if isinstance(v, np.ndarray):
++            out[k] = _put_frame(_ndarray_frame(v), frames)
++        elif isinstance(v, dict):
++            out[k] = _frame_arrays(v, frames)
++        else:
++            out[k] = v
++    return out
+ 
+ 
+ def encode(m: dict) -> list[bytes]:
+     """Frames of one message: [JSON] or [JSON, table 1, table 2, ...]."""
++    frames = []
+     field = TABLE_FIELDS.get(m.get("message"))
+     tables = m.get(field) if field else None
+-    frames = []
+     if isinstance(tables, dict):
+         repl = {}
+         for k, v in tables.items():
+             a = _table_array(v)
+-            if a is None:
+-                repl[k] = v
++            if a is not None:
++                repl[k] = _put_frame(a, frames)
++            elif isinstance(v, dict):
++                repl[k] = _frame_arrays(v, frames)
+             else:
+-                frames.append(a.tobytes())
+-                repl[k] = {FRAME_KEY: len(frames)}
++                repl[k] = v
+         if frames:
+             m = dict(m, **{field: repl})
++    sfield = STATE_FIELDS.get(m.get("message"))
++    st = m.get(sfield) if sfield else None
++    if isinstance(st, dict):
++        n = len(frames)
++        framed = _frame_arrays(st, frames)  # a copy of the dict tree; the live state is not touched
++        if len(frames) > n:
++            m = dict(m, **{sfield: framed})
+     return [json.dumps(m, allow_nan=False).encode()] + frames
+ 
+ 
++def _unframe(d: dict, extra, kind, used: list) -> None:
++    """In place: {"$frame": k} -> read-only float64 ndarray over frame k (no copy for bytes frames)."""
++    for k, v in d.items():
++        if isinstance(v, dict) and FRAME_KEY in v and set(v) <= {FRAME_KEY, SHAPE_KEY}:
++            i = v[FRAME_KEY]
++            if not isinstance(i, int) or not 1 <= i <= len(extra) or len(extra[i - 1]) % 8:
++                raise ProtocolError(f"{kind}: bad table frame {i!r} for {k!r} ({len(extra)} frames)")
++            buf = extra[i - 1]
++            a = np.frombuffer(buf if isinstance(buf, bytes) else bytes(buf), dtype=_F64)
++            shape = v.get(SHAPE_KEY)
++            if shape is not None:
++                if not (isinstance(shape, list) and shape and all(isinstance(x, int) and x >= 0 for x in shape)
++                        and int(np.prod(shape)) == a.size):
++                    raise ProtocolError(f"{kind}: bad shape {shape!r} for frame {i} of {k!r} ({a.size} values)")
++                a = a.reshape(shape)
++            d[k] = a
++            used[0] += 1
++        elif isinstance(v, dict):
++            _unframe(v, extra, kind, used)
++
++
+ def decode(frames) -> dict:
+     """Inverse of encode(); also takes a single bytes frame (plain JSON, as before 2026-11-05)."""
+     if isinstance(frames, (bytes, bytearray, memoryview)):
+@@ -138,17 +209,28 @@
+     if not isinstance(m, dict):
+         raise ProtocolError(f"message is not an object: {type(m).__name__}")
+     extra = frames[1:]
+-    field = TABLE_FIELDS.get(m.get("message"))
++    kind = m.get("message")
++    used = [0]
++    field = TABLE_FIELDS.get(kind)
+     tables = m.get(field) if field else None
+-    used = 0
+     if isinstance(tables, dict):
+-        for k, v in tables.items():
+-            if isinstance(v, dict) and set(v) == {FRAME_KEY}:
+-                i = v[FRAME_KEY]
+-                if not isinstance(i, int) or not 1 <= i <= len(extra) or len(extra[i - 1]) % 8:
+-                    raise ProtocolError(f"{m.get('message')}: bad table frame {i!r} for {k!r} ({len(extra)} frames)")
+-                tables[k] = np.frombuffer(bytes(extra[i - 1]), dtype=_F64).tolist()
+-                used += 1
+-    if used != len(extra):
+-        raise ProtocolError(f"{m.get('message')}: {len(extra)} table frames, {used} referenced")
++        _unframe(tables, extra, kind, used)
++    sfield = STATE_FIELDS.get(kind)
++    st = m.get(sfield) if sfield else None
++    if isinstance(st, dict) and extra:
++        _unframe(st, extra, kind, used)
++    if used[0] != len(extra):
++        raise ProtocolError(f"{kind}: {len(extra)} table frames, {used[0]} referenced")
+     return validate(m)
++
++
++def same_value(a, b) -> bool:
++    """a == b for parameter sets whose tables may be ndarrays (dict values recursed; ndarray vs list or ndarray:
++    np.array_equal, i.e. Python float == elementwise; anything else: ==)."""
++    if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
++        if a is None or b is None or isinstance(a, dict) or isinstance(b, dict):
++            return False
++        return bool(np.array_equal(np.asarray(a), np.asarray(b)))
++    if isinstance(a, dict) and isinstance(b, dict):
++        return a.keys() == b.keys() and all(same_value(a[k], b[k]) for k in a)
++    return a == b
+--- molink/runtime/worker.py	2026-11-18 06:01:40.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/worker.py	2026-11-27 08:32:52.000000000 +0900
+@@ -41,6 +41,8 @@
+ import time
+ import traceback
+ 
++import numpy as np
++
+ import zmq
+ 
+ from . import state_store as S
+@@ -343,7 +345,7 @@
+         tm = self.timing.get(m["seq"]) if TIMING else None
+         if tm is not None:
+             tm["prepare_done"] = time.monotonic()
+-        if target is not None and target != self.last_target:
++        if target is not None and not P.same_value(target, self.last_target):  # tables may be ndarrays (C1)
+             self.update_id += 1
+             self.last_target = target
+         self.target_step = m["step"]
+@@ -353,7 +355,8 @@
+         if tm is not None:
+             tm["emitted"] = time.monotonic()
+         self.last_emitted["result"] = (ctx["session"], m["step"])
+-        self.logs["results"].append(dict(rec, summary=summary) if summary is not None else dict(rec, parameters=target))
++        self.logs["results"].append(dict(rec, summary=summary) if summary is not None
++                                     else dict(rec, parameters=_plain(target)))
+ 
+     def _method_commit(self, m, ctx, j):
+         self.method.on_commit(m)
+@@ -492,8 +495,41 @@
+ 
+ 
+ def _snapshot(x):
+-    """Deep, JSON-exact copy of a lane's state part at capture time."""
+-    return json.loads(json.dumps(x, allow_nan=False))
++    """Deep, JSON-exact copy of a lane's state part at capture time. ndarrays (tables, C1) found through dicts are
++    copied as arrays (finite, as allow_nan=False required) and put back; the rest goes through JSON as before."""
++    arrays = []
++
++    def strip(o):
++        if isinstance(o, np.ndarray):
++            if not np.isfinite(o).all():
++                raise ValueError("Out of range float values are not JSON compliant")
++            arrays.append(np.array(o, copy=True))
++            return {_SNAP_KEY: len(arrays) - 1}
++        if isinstance(o, dict):
++            return {k: strip(v) for k, v in o.items()}
++        return o
++
++    def put(o):
++        if isinstance(o, dict):
++            if len(o) == 1 and _SNAP_KEY in o:
++                return arrays[o[_SNAP_KEY]]
++            return {k: put(v) for k, v in o.items()}
++        return o
++
++    y = json.loads(json.dumps(strip(x), allow_nan=False))
++    return put(y) if arrays else y
++
++
++_SNAP_KEY = "$snapshot_array"
++
++
++def _plain(x):
++    """ndarrays -> lists of Python floats (the JSON text is the same as for the list tables before C1)."""
++    if isinstance(x, np.ndarray):
++        return x.tolist()
++    if isinstance(x, dict):
++        return {k: _plain(v) for k, v in x.items()}
++    return x
+ 
+ 
+ def _alive(pid: int) -> bool:
+--- molink/runtime/multi.py	2026-11-18 06:02:06.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/multi.py	2026-11-27 08:32:53.000000000 +0900
+@@ -318,7 +318,7 @@
+             members = [m]
+             self.method.on_round(members, rescale=False)
+         target = self.method.prepare(m["step"])
+-        if target is not None and target != self.last_target:
++        if target is not None and not P.same_value(target, self.last_target):  # tables may be ndarrays (C1)
+             self.update_id += 1
+             self.last_target = target
+         self.target_step = m["step"]
+--- molink/runtime/client.py	2026-11-18 05:39:59.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/client.py	2026-11-27 08:32:53.000000000 +0900
+@@ -143,7 +143,7 @@
+             # strict only: an async replay may legitimately produce another target (several walkers: hills deposited
+             # in arrival order, which differs after a relaunch)
+             if self.mode == "strict" and prev is not None and \
+-                    (prev["update_id"], prev["parameters"]) != (m["update_id"], m["parameters"]):
++                    (prev["update_id"] != m["update_id"] or not P.same_value(prev["parameters"], m["parameters"])):
+                 raise SidecarStateConflict(
+                     f"replayed RESULT for step {m['step']} differs: update_id {prev['update_id']} -> {m['update_id']}, "
+                     f"parameters {prev['parameters']} -> {m['parameters']}")
+--- molink/runtime/sidecar_runner.py	2026-11-18 06:00:23.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/sidecar_runner.py	2026-11-27 14:08:01.000000000 +0900
+@@ -42,13 +42,14 @@
+ import os
+ import time
+ 
++import numpy as np
+ import openmm as mm
+ 
+ from .client import SidecarClient, SidecarError, SidecarStateConflict
+ from .client import _alive as _pid_alive
+ from .interfaces import MethodSpec
+ from .process import SidecarProcess, dump_config
+-from .segment import SegmentRunner
++from .segment import SegmentRunner, tables_file
+ from .transport import protocol as P
+ from .transport.zmq import default_endpoint
+ 
+@@ -192,7 +193,7 @@
+             self.target.set_parameters(self.context, diff)
+             changed = True
+         for tname in tnames:
+-            if tname in params and params[tname] != self.target.tables.get(tname):
++            if tname in params and not P.same_value(params[tname], self.target.tables.get(tname)):  # ndarray (C1)
+                 self.target.set_table(self.context, tname, params[tname])
+                 changed = True
+         return changed
+@@ -242,6 +243,7 @@
+             raise ValueError(f"{self.p_state} was not written by a SidecarRunner (no 'sidecar' block)")
+         step = super()._resume(st)
+         sc = st["sidecar"]
++        _load_checkpoint_arrays(self.outdir, sc)  # 2026-11-27 C2: tables_<step>.npz back into the state (old: no-op)
+         for tname, values in (sc.get("tables") or {}).items():  # active tables are MD state: not in the OpenMM checkpoint
+             self.target.set_table(self.context, tname, values)
+         self._connect()
+@@ -387,6 +389,26 @@
+             sc["tables"] = dict(tables)
+         return {"sidecar": sc}
+ 
++    def _checkpoint_arrays(self, state: dict, step: int) -> dict:
++        """2026-11-27 C2 / C3 (openmm-ES docs/design_boundary_binary.md): the ndarrays of the MD tables (sidecar.tables)
++        and anywhere in the Sidecar state's dict tree (sidecar.state: last_target, the method state, ...; not inside
++        lists) leave the JSON: copied now (the writer may run in the background), stored in tables_<step>.npz as
++        a0, a1, ...; the JSON keeps {"$npz": "a<k>"} and sidecar.tables_file. Lists stay in the JSON as before."""
++        sc = state.get("sidecar")
++        if not isinstance(sc, dict):
++            return {}
++        arrays = {}
++        sc = dict(sc)
++        if isinstance(sc.get("tables"), dict):
++            sc["tables"] = _strip_arrays(sc["tables"], arrays)
++        if isinstance(sc.get("state"), dict):
++            sc["state"] = _strip_arrays(sc["state"], arrays)
++        if not arrays:
++            return {}
++        sc["tables_file"] = tables_file(step)
++        state["sidecar"] = sc
++        return arrays
++
+     def _run(self, total_steps: int) -> None:
+         super()._run(total_steps)
+         if self.client.pending and not self.ckpts_written and self.context.getStepCount() >= total_steps:
+@@ -411,3 +433,54 @@
+                 self.client.close(2000 if ok else 0)  # let the BYE leave before the socket closes
+                 self.log(f"sidecar summary: waited {self.wait_total:.2f} s in total, {self.client.resyncs} resyncs, "
+                          f"{self.client.relaunches} relaunches, gone={self.client.gone}")
++
++
++_NPZ_KEY = "$npz"
++
++
++def _strip_arrays(d: dict, arrays: dict) -> dict:
++    """Copy of the dict tree d with each ndarray moved into `arrays` (as a copy) and {"$npz": key} left in place."""
++    out = {}
++    for k, v in d.items():
++        if isinstance(v, np.ndarray):
++            key = f"a{len(arrays)}"
++            arrays[key] = np.array(v, dtype=np.float64, copy=True)
++            out[k] = {_NPZ_KEY: key}
++        elif isinstance(v, dict):
++            out[k] = _strip_arrays(v, arrays)
++        else:
++            out[k] = v
++    return out
++
++
++def _put_arrays(d: dict, npz) -> None:
++    for k, v in d.items():
++        if isinstance(v, dict):
++            if set(v) == {_NPZ_KEY}:
++                d[k] = npz[v[_NPZ_KEY]]
++            else:
++                _put_arrays(v, npz)
++
++
++def _load_checkpoint_arrays(outdir: str, sc: dict) -> None:
++    """In place: the placeholders in sidecar.tables and anywhere in sidecar.state -> the arrays of sc["tables_file"].
++    state.json written before 2026-11-27 has no tables_file (its tables are JSON lists): nothing to do."""
++    name = sc.get("tables_file")
++    if name is None:
++        return
++    with np.load(os.path.join(outdir, name), allow_pickle=False) as z:
++        npz = {k: z[k] for k in z.files}
++    if isinstance(sc.get("tables"), dict):
++        _put_arrays(sc["tables"], npz)
++    if isinstance(sc.get("state"), dict):
++        _put_arrays(sc["state"], npz)
++
++
++def read_checkpoint_state(path: str) -> dict:
++    """state.json (or state_<step>.json) of a Sidecar run with its arrays put back (tables_<step>.npz next to it,
++    2026-11-27 C2 / C3). For tools that read the Sidecar state from a run directory (e.g. openmm-ES
++    analysis/opes_dg.py): json.load alone gives {"$npz": "a<k>"} placeholders. Older files are returned as they are."""
++    st = json.load(open(path))
++    if isinstance(st.get("sidecar"), dict):
++        _load_checkpoint_arrays(os.path.dirname(os.path.abspath(path)), st["sidecar"])
++    return st
+--- molink/runtime/segment.py	2026-11-18 12:31:42.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/segment.py	2026-11-27 08:33:39.000000000 +0900
+@@ -24,6 +24,7 @@
+ import threading
+ import time
+ 
++import numpy as np
+ import openmm as mm
+ import openmm.unit as u
+ 
+@@ -56,6 +57,11 @@
+     return {"every_steps": every, "atoms": atoms, "file": name}
+ 
+ 
++def tables_file(step: int) -> str:
++    """The tables of checkpoint `step` (2026-11-27 C2): written with checkpoint_<step>.chk, named in state.json."""
++    return f"tables_{step}.npz"
++
++
+ def _now():
+     return time.strftime("%Y-%m-%d %H:%M:%S")
+ 
+@@ -236,14 +242,15 @@
+                  "parameters": self.target.parameters(self.context), "cv_names": self.readout.cv_names,
+                  "checkpoint": name,
+                  "written": _now(), **self._extra_state()}
++        arrays = self._checkpoint_arrays(state, step)  # tables out of the JSON (2026-11-27 C2): {key: float64 array}
+         text = json.dumps(state)   # compact (user 2026-11-06 C2); readers use json.load
+         if not self.async_checkpoint:
+-            self._write_checkpoint(step, name, data, text)
++            self._write_checkpoint(step, name, data, text, arrays)
+             return
+ 
+         def job():
+             try:
+-                self._write_checkpoint(step, name, data, text)
++                self._write_checkpoint(step, name, data, text, arrays)
+             except BaseException as e:  # noqa: BLE001 - kept and raised in the main thread (_join_writer)
+                 self._writer_error = (step, e)
+ 
+@@ -260,11 +267,18 @@
+             raise RuntimeError(f"writing checkpoint {err[0]} in the background failed: {err[1]!r}; the previous "
+                                f"checkpoint in {self.outdir} is intact (resume from it)") from err[1]
+ 
+-    def _write_checkpoint(self, step: int, name: str, data: bytes, text: str) -> None:
+-        """The disk half of _checkpoint (any thread): the order of the files is what resume relies on."""
++    def _write_checkpoint(self, step: int, name: str, data: bytes, text: str, arrays: dict | None = None) -> None:
++        """The disk half of _checkpoint (any thread): the order of the files is what resume relies on.
++        2026-11-27 C2: the tables of this checkpoint (if any) go to tables_<step>.npz, after the .chk and before
++        state.json (state.json, written last, is what makes the checkpoint; it names the .npz)."""
+         with open(os.path.join(self.outdir, name + ".tmp"), "wb") as fh:
+             fh.write(data)
+         os.replace(os.path.join(self.outdir, name + ".tmp"), os.path.join(self.outdir, name))
++        if arrays:
++            tname = tables_file(step)
++            with open(os.path.join(self.outdir, tname + ".tmp"), "wb") as fh:
++                np.savez(fh, **arrays)
++            os.replace(os.path.join(self.outdir, tname + ".tmp"), os.path.join(self.outdir, tname))
+         with open(self.p_state + ".tmp", "w") as fh:
+             fh.write(text)
+         os.replace(self.p_state + ".tmp", self.p_state)
+@@ -278,7 +292,7 @@
+         valid = [k for k in kept if k <= step]  # newer ones belong to a timeline abandoned by resume_from
+         for old in kept:  # checkpoints written by this runner, beyond the newest keep_checkpoints (always keep `step`)
+             if old != step and (old > step or valid.index(old) >= self.keep_checkpoints):
+-                for f in (f"checkpoint_{old}.chk", f"state_{old}.json"):
++                for f in (f"checkpoint_{old}.chk", f"state_{old}.json", tables_file(old)):
+                     # membership in the listing instead of os.path.exists: a stat right after the removal cost
+                     # ~0.65 s on the project NFS (2026-11-05)
+                     if f in listing:
+@@ -287,6 +301,11 @@
+     def _extra_state(self) -> dict:
+         return {}
+ 
++    def _checkpoint_arrays(self, state: dict, step: int) -> dict:
++        """Hook (2026-11-27 C2): take the arrays out of `state` (in place, placeholders instead) and return them;
++        _write_checkpoint stores them in tables_<step>.npz. Default: none (state.json as before)."""
++        return {}
++
+     # ---- run identity (user sections + run/platform; field-by-field, no hashes)
+     def _platform_identity(self) -> dict:
+         plat = self.context.getPlatform()
+@@ -402,7 +421,7 @@
+                 self.log(f"resuming from the older checkpoint {self.resume_from} (newest {newest}); the newer "
+                          "checkpoints belong to an abandoned timeline and are removed now")
+                 for f in os.listdir(self.outdir):  # review P1-4: never leave them for a later crash to resume from
+-                    for pre, suf in (("checkpoint_", ".chk"), ("state_", ".json")):
++                    for pre, suf in (("checkpoint_", ".chk"), ("state_", ".json"), ("tables_", ".npz")):
+                         if f.startswith(pre) and f.endswith(suf) and f[len(pre):-len(suf)].isdigit() \
+                                 and int(f[len(pre):-len(suf)]) > self.resume_from:
+                             os.remove(os.path.join(self.outdir, f))
+--- molink/runtime/reference_methods.py	2026-11-18 06:14:57.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/overlay/molink/runtime/reference_methods.py	2026-11-27 08:39:05.000000000 +0900
+@@ -181,7 +181,17 @@
+         return {"hills": out}
+ 
+ 
+-METHODS = {"schedule": ScheduleMethod, "probe": ProbeMethod, "round_probe": RoundProbeMethod}
++class RoundProbeArrayMethod(RoundProbeMethod):
++    """RoundProbeMethod whose table is a 1-D float64 ndarray (2026-11-27 C1: what the om_sampling methods return
++    after openmm-ES docs/design_boundary_binary.md); same values bitwise."""
++
++    def table_values(self):
++        import numpy as np
++        return np.asarray(super().table_values(), dtype=np.float64)
++
++
++METHODS = {"schedule": ScheduleMethod, "probe": ProbeMethod, "round_probe": RoundProbeMethod,
++           "round_probe_np": RoundProbeArrayMethod}
+ # probe / round_probe: protocol tests only
+ 
+ 
+--- tests/runtime/test_transport.py	2026-11-18 05:41:38.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/tests_runtime_copy/test_transport.py	2026-11-27 08:39:14.000000000 +0900
+@@ -39,11 +39,15 @@
+     f = P.encode(m)
+     assert len(f) == 3 and len(f[1]) == 8 * len(tab), [len(x) for x in f]
+     back = P.decode(f)
+-    assert back == m and all(type(x) is float for x in back["parameters"]["mtd"])
+-    assert [x.hex() for x in back["parameters"]["mtd"]] == [x.hex() for x in tab]  # bitwise, incl. -0.0 / denormal
++    # 2026-11-27 C1: tables come back as read-only float64 ndarrays (no .tolist()), bitwise the same values
++    mtd = back["parameters"]["mtd"]
++    assert isinstance(mtd, np.ndarray) and mtd.dtype == np.float64 and not mtd.flags.writeable
++    assert [x.hex() for x in mtd.tolist()] == [x.hex() for x in tab]  # bitwise, incl. -0.0 / denormal
++    assert P.same_value(back, m) and {k: v for k, v in back.items() if k != "parameters"} == \
++        {k: v for k, v in m.items() if k != "parameters"} and back["parameters"]["k_phi"] == 2.5
+     r = P.make(P.READY, "r", 0, 1, resume_step=None, last_seq=0, update_id=0, target={"mtd": tab}, target_step=0,
+                incarnation=1)
+-    assert len(P.encode(r)) == 2 and P.decode(P.encode(r)) == r
++    assert len(P.encode(r)) == 2 and P.same_value(P.decode(P.encode(r)), r)
+     r0 = dict(r, target=None)
+     assert len(P.encode(r0)) == 1 and P.decode(P.encode(r0)) == r0
+     s = P.make(P.CV_SAMPLE, "r", 0, 1, 1, 10, sim_time_ps=0.02, bias_version_used=0, cv=[1.0, 2.0], cv_units=["nm"] * 2,
+--- tests/runtime/test_runtime_multiwalker.py	2026-11-18 06:14:16.000000000 +0900
++++ experiments/2026-11-27_boundary_binary/tests_runtime_copy/test_runtime_multiwalker.py	2026-11-27 08:39:05.000000000 +0900
+@@ -35,7 +35,9 @@
+ from molink.runtime.transport import protocol as P
+ 
+ NW, N, STRIDE, TOTAL, CK = 3, 10, 2, 200, 40
+-BASE = os.path.join(tempfile.gettempdir(), "molink_rt_tests", "protocol_mw")
++# 2026-11-27 C1: MOLINK_TEST_ROUND_METHOD=round_probe_np runs the same checks with ndarray tables
++METHOD = os.environ.get("MOLINK_TEST_ROUND_METHOD", "round_probe")
++BASE = os.path.join(tempfile.gettempdir(), "molink_rt_tests", "protocol_mw_" + METHOD)
+ 
+ MTD = {"name": "mtd", "kind": "table", "cvs": ["phi", "psi"], "sigma": [0.35, 0.3], "height": 1.2,
+        "grid_bin": [60, 50]}
+@@ -43,7 +45,7 @@
+ 
+ def _cfg():
+     return duck_config(cvs=[{"name": "phi", "units": "rad"}, {"name": "psi", "units": "rad"}],
+-                       biases=[MTD], sidecar={"method": "round_probe", "update_stride": STRIDE, "walkers": NW})
++                       biases=[MTD], sidecar={"method": METHOD, "update_stride": STRIDE, "walkers": NW})
+ 
+ 
+ def _cv(w, step):
+@@ -59,7 +61,7 @@
+ 
+ def _client(ep, w, cfg, logs, mode="strict", shape=None):
+     return SidecarClient(ep, "mw", w, cv_names=["phi", "psi"], segment_steps=N, update_stride=STRIDE,
+-                         method="round_probe", biases=[b.to_dict() for b in cfg.biases], process=None,
++                         method=METHOD, biases=[b.to_dict() for b in cfg.biases], process=None,
+                          log=logs.append, poll_s=0.1, mode=mode, shape=shape)
+ 
+ 
+@@ -136,8 +138,8 @@
+     out, proc, clients, hills, tables, _ = _run("plain")
+     print(f"\n  {NW} walkers, {len(hills)} hills in {len(hills) // NW} rounds: identical to on_round in-process: "
+           f"{_key(hills) == hills_ref}; every walker's last table identical: "
+-          f"{all(t == table_ref for t in tables.values())}")
+-    assert _key(hills) == hills_ref and all(t == table_ref for t in tables.values())
++          f"{all(P.same_value(t, table_ref) for t in tables.values())}")
++    assert _key(hills) == hills_ref and all(P.same_value(t, table_ref) for t in tables.values())
+     assert [h["walker"] for h in hills] == list(range(NW)) * (len(hills) // NW)
+ 
+ 
+--- /dev/null	2026-11-26 14:01:07.107458546 +0900
++++ experiments/2026-11-27_boundary_binary/tests_runtime_copy/test_boundary_binary.py	2026-11-27 14:09:53.000000000 +0900
+@@ -0,0 +1,266 @@
++"""2026-11-27 段边界二进制（openmm-ES docs/design_boundary_binary.md C1 / C2；molink experiments/2026-11-27_boundary_binary）.
++
++C1: tables may be 1-D float64 ndarrays; protocol frames them anywhere in RESULT.parameters / READY.target (dict
++    trees) and in the Sidecar state's lanes.method.last_target (HELLO / READY / CHECKPOINT_DONE); decode hands back
++    read-only ndarrays; same_value compares them; worker._snapshot keeps them as arrays.
++C2: the MD checkpoint keeps tables out of state.json: tables_<step>.npz is written after the .chk and before
++    state.json, pruned with them, and put back on resume; state.json without tables_file (before 2026-11-27) reads
++    as before.
++No GPU, no Sidecar process (the end-to-end path is test_runtime_multiwalker with MOLINK_TEST_ROUND_METHOD=round_probe_np
++and the joint G2 acceptance)."""
++import json
++import os
++import types
++
++import numpy as np
++import pytest
++
++from molink.runtime import worker as W
++from molink.runtime.segment import SegmentRunner, tables_file
++from molink.runtime.sidecar_runner import SidecarRunner, _load_checkpoint_arrays, read_checkpoint_state
++from molink.runtime.transport import protocol as P
++
++
++def _tab(n=2001, seed=7):
++    rng = np.random.default_rng(seed)
++    a = rng.standard_normal(n) * 1e3
++    a[:3] = [5e-324, -0.0, 1.7976931348623157e308]
++    return a
++
++
++def _bits(a):
++    return np.asarray(a, dtype=np.float64).view(np.uint64)
++
++
++def _state(target):
++    return {"schema": 2, "step": 40, "lanes": {"method": {"method": {"hills": [{"c": 1.0}]}, "update_id": 3,
++                                                           "last_target": target, "target_step": 40},
++                                               "analysis": {"n": 1}}}
++
++
++def test_ndarray_tables_in_result_and_ready():
++    a, b = _tab(), _tab(seed=8)
++    m = P.make(P.RESULT, "r", 0, 1, step=500, sample_seq=2, update_id=3, incarnation=1, summary=None,
++               parameters={"mtd": a, "lst": b.tolist(), "k": 2.5, "walkers": {"0": {"t": a}, "1": {"t": b}}})
++    f = P.encode(m)
++    assert len(f) == 5  # a, list b, two nested arrays
++    back = P.decode(f)
++    p = back["parameters"]
++    for got, ref in ((p["mtd"], a), (p["lst"], b), (p["walkers"]["0"]["t"], a), (p["walkers"]["1"]["t"], b)):
++        assert isinstance(got, np.ndarray) and not got.flags.writeable and np.array_equal(_bits(got), _bits(ref))
++    assert p["k"] == 2.5 and P.same_value(back, m)
++    assert isinstance(m["parameters"]["mtd"], np.ndarray)  # the message given to encode is not modified
++    with pytest.raises(ValueError):
++        P.encode(dict(m, parameters={"mtd": np.array([1.0, np.nan])}))
++    with pytest.raises(ValueError):
++        P.encode(dict(m, parameters={"mtd": np.ones(())}))  # 0-D
++    with pytest.raises(ValueError):
++        P.encode(dict(m, parameters={"mtd": np.zeros(4, dtype=np.float32)}))
++
++
++@pytest.mark.parametrize("kind,field", [(P.CHECKPOINT_DONE, "state"), (P.READY, "state"), (P.HELLO, "resume_state")])
++def test_state_last_target_frames(kind, field):
++    a = _tab()
++    st = _state({"mtd": a, "k": 1.0})
++    kw = {P.CHECKPOINT_DONE: dict(step=40, ckpt_seq=5, incarnation=1),
++          P.READY: dict(resume_step=40, last_seq=5, update_id=3, target={"mtd": a}, target_step=40, incarnation=1),
++          P.HELLO: dict(resume_step=40, resume_seq=5, sent_seq=5, cv_names=["x"], segment_steps=10, update_stride=1,
++                        mode="strict", method="m", biases=[])}[kind]
++    if kind == P.HELLO:
++        m = P.make(kind, "r", 0, 1, resume_state=st, **kw)
++    else:
++        m = P.make(kind, "r", 0, 1, **{field: st}, **kw)
++    f = P.encode(m)
++    assert b"last_target" in f[0] and len(f) == (3 if kind == P.READY else 2)
++    assert json.loads(f[0])[field]["lanes"]["method"]["last_target"]["mtd"] == {P.FRAME_KEY: len(f) - 1}
++    assert st["lanes"]["method"]["last_target"]["mtd"] is a  # the live state is not touched
++    back = P.decode(f)
++    t = back[field]["lanes"]["method"]["last_target"]
++    assert np.array_equal(_bits(t["mtd"]), _bits(a)) and t["k"] == 1.0
++    assert back[field]["lanes"]["method"]["method"] == st["lanes"]["method"]["method"]
++    old = dict(m, **{field: _state({"mtd": a.tolist()})})  # list tables in a state stay JSON, as before
++    assert len(P.encode(old)) == (2 if kind == P.READY else 1)
++
++
++def test_same_value():
++    a = _tab(50)
++    assert P.same_value({"t": a, "k": 1.0}, {"t": a.tolist(), "k": 1.0})
++    assert P.same_value({"t": a.copy()}, {"t": a})
++    b = a.copy()
++    b[10] = np.nextafter(b[10], np.inf)
++    assert not P.same_value({"t": a}, {"t": b}) and not P.same_value({"t": a}, {"t": a[:-1]})
++    assert not P.same_value({"t": a}, None) and not P.same_value(None, {"t": a}) and P.same_value(None, None)
++    assert not P.same_value({"t": a}, {"t": a, "k": 1.0}) and not P.same_value({"t": a}, {"t": {"x": a}})
++    assert P.same_value({"k": [1.0, 2.0]}, {"k": [1.0, 2.0]}) and not P.same_value({"k": [1.0]}, {"k": [2.0]})
++
++
++def test_snapshot_keeps_arrays():
++    a = _tab(100)
++    part = {"method": {"hills": [{"c": 1.0}], 3: "x"}, "update_id": 2, "last_target": {"mtd": a, "k": 1.5}}
++    snap = W._snapshot(part)
++    exp = json.loads(json.dumps({**part, "last_target": {"k": 1.5}}))  # the non-array part: JSON round trip as before
++    assert {**snap, "last_target": {"k": snap["last_target"]["k"]}} == exp and "3" in snap["method"]
++    got = snap["last_target"]["mtd"]
++    assert isinstance(got, np.ndarray) and got is not a and np.array_equal(_bits(got), _bits(a))
++    a[0] = 123.0
++    assert got[0] != 123.0  # a copy taken at capture time
++    with pytest.raises(ValueError):
++        W._snapshot({"t": np.array([np.inf, 1.0])})
++    assert W._snapshot({"x": [1.0, 2]}) == {"x": [1.0, 2]}
++
++
++def _runner(outdir, keep=1):
++    return types.SimpleNamespace(outdir=outdir, p_state=os.path.join(outdir, "state.json"), keep_checkpoints=keep)
++
++
++def _md_state(step, md_tab, sc_tab):
++    return {"run_id": "r", "step": step, "checkpoint": f"checkpoint_{step}.chk",
++            "sidecar": {"mode": "strict", "ckpt_step": step, "ckpt_seq": 4, "state": _state({"mtd": sc_tab}),
++                        "pending": [], "tables": {"mtd": md_tab}}}
++
++
++def test_checkpoint_tables_file(tmp_path):
++    d = str(tmp_path)
++    r = _runner(d)
++    files = []
++    for step in (100, 200):
++        md, sc = _tab(seed=step), _tab(seed=step + 1)
++        st = _md_state(step, md, sc)
++        arrays = SidecarRunner._checkpoint_arrays(r, st, step)
++        assert set(arrays) == {"a0", "a1"} and st["sidecar"]["tables_file"] == tables_file(step)
++        md[0] = 9.0  # later changes of the live tables do not reach the checkpoint (copied now)
++        text = json.dumps(st)
++        assert "e+" not in text and len(text) < 2000  # the tables are not in the JSON
++        SegmentRunner._write_checkpoint(r, step, f"checkpoint_{step}.chk", b"chk", text, arrays)
++        files.append(sorted(os.listdir(d)))
++    assert files[-1] == ["checkpoint_200.chk", "state.json", "tables_200.npz"]  # 100 pruned with its .npz
++    st = json.load(open(os.path.join(d, "state.json")))
++    _load_checkpoint_arrays(d, st["sidecar"])
++    ref_md, ref_sc = _tab(seed=200), _tab(seed=201)
++    assert np.array_equal(_bits(st["sidecar"]["tables"]["mtd"]), _bits(ref_md))
++    assert np.array_equal(_bits(st["sidecar"]["state"]["lanes"]["method"]["last_target"]["mtd"]), _bits(ref_sc))
++
++
++def test_checkpoint_keep_and_old_format(tmp_path):
++    d = str(tmp_path)
++    r = _runner(d, keep=2)
++    for step in (100, 200, 300):
++        st = _md_state(step, _tab(seed=step), _tab(seed=step + 1))
++        arrays = SidecarRunner._checkpoint_arrays(r, st, step)
++        SegmentRunner._write_checkpoint(r, step, f"checkpoint_{step}.chk", b"chk", json.dumps(st), arrays)
++    assert sorted(os.listdir(d)) == ["checkpoint_200.chk", "checkpoint_300.chk", "state.json", "state_200.json",
++                                     "state_300.json", "tables_200.npz", "tables_300.npz"]
++    old = json.load(open(os.path.join(d, "state_200.json")))
++    _load_checkpoint_arrays(d, old["sidecar"])
++    assert np.array_equal(_bits(old["sidecar"]["tables"]["mtd"]), _bits(_tab(seed=200)))
++    # list tables (state.json before 2026-11-27, or callers before C1): stay in the JSON, no .npz
++    st = _md_state(400, _tab(seed=400).tolist(), _tab(seed=401).tolist())
++    assert SidecarRunner._checkpoint_arrays(r, st, 400) == {} and "tables_file" not in st["sidecar"]
++    before = json.dumps(st)
++    _load_checkpoint_arrays(d, st["sidecar"])
++    assert json.dumps(st) == before
++
++
++def _opes_kernels(n, seed=3):
++    """B2 (openmm-ES docs/design_opes_gpu_table.md): {bias: {"kernels": n x (1 + 2d), "zed", "kdenorm"}}, d = 2."""
++    k = np.random.default_rng(seed).standard_normal((n, 5))
++    if n:
++        k[0, 0] = -0.0
++    return {"kernels": k, "zed": 1.2345678901234567, "kdenorm": 2.5e-3}
++
++
++@pytest.mark.parametrize("n", [11609, 1, 0])
++def test_opes_kernel_dict_frames_and_npz(n, tmp_path):
++    kd = _opes_kernels(n)
++    m = P.make(P.RESULT, "r", 0, 1, step=500, sample_seq=2, update_id=3, incarnation=1, summary={"kernels": n},
++               parameters={"os": kd, "op": _tab(100)})
++    f = P.encode(m)
++    hdr = json.loads(f[0])["parameters"]["os"]["kernels"]
++    assert hdr == {P.FRAME_KEY: 1, P.SHAPE_KEY: [n, 5]} and len(f[1]) == 8 * n * 5
++    back = P.decode(f)["parameters"]
++    assert back["os"]["kernels"].shape == (n, 5) and np.array_equal(_bits(back["os"]["kernels"]), _bits(kd["kernels"]))
++    assert back["os"]["zed"] == kd["zed"] and back["os"]["kdenorm"] == kd["kdenorm"] and P.same_value(back, m["parameters"])
++    bad = [f[0].replace(b'"shape": [' + str(n).encode(), b'"shape": [' + str(n + 1).encode())] + f[1:]
++    with pytest.raises(P.ProtocolError):
++        P.decode(bad)
++    # in the Sidecar state (CHECKPOINT_DONE) and in the MD checkpoint (npz keeps the shape)
++    st = _state({"os": kd})
++    done = P.decode(P.encode(P.make(P.CHECKPOINT_DONE, "r", 0, 1, step=40, ckpt_seq=5, incarnation=1, state=st)))
++    got = done["state"]["lanes"]["method"]["last_target"]["os"]["kernels"]
++    assert got.shape == (n, 5) and np.array_equal(_bits(got), _bits(kd["kernels"]))
++    snap = W._snapshot({"last_target": {"os": kd}})
++    assert np.array_equal(_bits(snap["last_target"]["os"]["kernels"]), _bits(kd["kernels"]))
++    d = str(tmp_path)
++    r = _runner(d)
++    mds = _md_state(100, _tab(), _tab())
++    mds["sidecar"]["tables"] = {"os": kd}
++    mds["sidecar"]["state"] = _state({"os": kd})
++    arrays = SidecarRunner._checkpoint_arrays(r, mds, 100)
++    SegmentRunner._write_checkpoint(r, 100, "checkpoint_100.chk", b"chk", json.dumps(mds), arrays)
++    back = json.load(open(os.path.join(d, "state.json")))
++    assert back["sidecar"]["tables"]["os"]["zed"] == kd["zed"]  # scalars stay JSON
++    _load_checkpoint_arrays(d, back["sidecar"])
++    for t in (back["sidecar"]["tables"]["os"], back["sidecar"]["state"]["lanes"]["method"]["last_target"]["os"]):
++        assert t["kernels"].shape == (n, 5) and np.array_equal(_bits(t["kernels"]), _bits(kd["kernels"]))
++
++
++def _c3_state():
++    """C3: the method state itself carries ndarrays, nested (composite: one state per component), next to lists."""
++    st = _state({"os": _opes_kernels(7)})
++    st["lanes"]["method"]["method"] = {
++        "components": {"op": {"kernels": _opes_kernels(11609, seed=5)["kernels"], "counter": 12, "zed": 0.25,
++                              "sum_weights": 3.5},
++                       "os": {"kernels": _opes_kernels(0)["kernels"], "counter": 0, "zed": 1.0}},
++        "hills": [{"c": 1.0}], "log": [1, 2, 3]}
++    return st
++
++
++def _same_tree(a, b):
++    if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
++        return isinstance(a, np.ndarray) and isinstance(b, np.ndarray) and a.shape == b.shape and \
++            np.array_equal(_bits(a), _bits(b))
++    if isinstance(a, dict) and isinstance(b, dict):
++        return a.keys() == b.keys() and all(_same_tree(a[k], b[k]) for k in a)
++    return a == b
++
++
++@pytest.mark.parametrize("kind,field", [(P.CHECKPOINT_DONE, "state"), (P.READY, "state"), (P.HELLO, "resume_state")])
++def test_c3_arrays_anywhere_in_state(kind, field):
++    st = _c3_state()
++    kw = {P.CHECKPOINT_DONE: dict(step=40, ckpt_seq=5, incarnation=1),
++          P.READY: dict(resume_step=40, last_seq=5, update_id=3, target=None, target_step=40, incarnation=1),
++          P.HELLO: dict(resume_step=40, resume_seq=5, sent_seq=5, cv_names=["x"], segment_steps=10, update_stride=1,
++                        mode="strict", method="m", biases=[])}[kind]
++    m = P.make(kind, "r", 0, 1, **{field: st}, **kw)
++    f = P.encode(m)
++    assert len(f) == 4 and len(f[0]) < 4000  # JSON + the 3 arrays of the state as frames (none left in the JSON)
++    back = P.decode(f)
++    assert _same_tree(back[field], st)
++    assert isinstance(st["lanes"]["method"]["method"]["components"]["op"]["kernels"], np.ndarray)  # live state kept
++    snap = W._snapshot(st)
++    assert _same_tree(snap, st) and snap["lanes"]["method"]["method"]["components"]["op"]["kernels"] is not \
++        st["lanes"]["method"]["method"]["components"]["op"]["kernels"]
++
++
++def test_c3_checkpoint_whole_state_and_reader(tmp_path):
++    d = str(tmp_path)
++    r = _runner(d, keep=2)
++    st = _c3_state()
++    mds = _md_state(100, _tab(), _tab())
++    mds["sidecar"]["state"] = st
++    arrays = SidecarRunner._checkpoint_arrays(r, mds, 100)
++    assert len(arrays) == 4  # sidecar.tables + 3 in the state (last_target os, components op / os)
++    text = json.dumps(mds)
++    assert len(text) < 5000
++    SegmentRunner._write_checkpoint(r, 100, "checkpoint_100.chk", b"chk", text, arrays)
++    for name in ("state.json", "state_100.json"):
++        back = read_checkpoint_state(os.path.join(d, name))
++        assert _same_tree(back["sidecar"]["state"], st)
++        assert np.array_equal(_bits(back["sidecar"]["tables"]["mtd"]), _bits(_tab()))
++    plain = json.load(open(os.path.join(d, "state.json")))
++    ph = plain["sidecar"]["state"]["lanes"]["method"]["method"]["components"]["op"]["kernels"]
++    assert set(ph) == {"$npz"} and plain["sidecar"]["tables_file"] == "tables_100.npz"  # plain json.load: placeholders
++    old = os.path.join(d, "old_state.json")  # before 2026-11-27: everything in the JSON, returned as it is
++    json.dump({"step": 1, "sidecar": {"state": {"lanes": {"method": {"method": {"kernels": [[1.0, 2.0]]}}}}}},
++              open(old, "w"))
++    assert read_checkpoint_state(old)["sidecar"]["state"]["lanes"]["method"]["method"]["kernels"] == [[1.0, 2.0]]

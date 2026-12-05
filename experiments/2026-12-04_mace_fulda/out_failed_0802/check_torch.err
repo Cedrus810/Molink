@@ -1,0 +1,48 @@
+/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmmml/models/macepotential.py:173: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  model = torch.load(self.modelPath, map_location=device)
+Traceback (most recent call last):
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/check_arm.py", line 29, in <module>
+    e, f, x = arms.state(ctx)
+              ^^^^^^^^^^^^^^^
+  File "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/arms.py", line 59, in state
+    st = ctx.getState(getEnergy=True, getForces=forces, getPositions=forces)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 6157, in getState
+    state = _openmm.Context_getState(self, types, enforcePeriodicBox, groups_mask)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: The following operation failed in the TorchScript interpreter.
+Traceback of TorchScript, serialized code (most recent call last):
+  File "code/__torch__/torch/fx/graph_module.py", line 27, in forward
+    reshape_3 = torch.reshape(reshape_1, [10, 128])
+    mul = torch.mul(reshape_2, 0.31622776601683794)
+    tensordot = _0(mul, reshape_3, ([1], [0]), None, )
+                ~~ <--- HERE
+    permute = torch.permute(tensordot, [0, 2, 1])
+    reshape_4 = torch.reshape(permute, [getitem_1, 128])
+  File "code/__torch__/torch/functional/___torch_mangle_0.py", line 9, in tensordot
+  dims_a, dims_b, = dims1
+  if torch.__is__(out, None):
+    _1 = torch.tensordot(a, b, dims_a, dims_b)
+         ~~~~~~~~~~~~~~~ <--- HERE
+    _0 = _1
+  else:
+
+Traceback of TorchScript, original code (most recent call last):
+  File "<eval_with_key>.6", line 15, in forward
+    reshape_3 = reshape_1.reshape((10, 128));  reshape_1 = None
+    mul = reshape_2 * 0.31622776601683794;  reshape_2 = None
+    tensordot = torch.functional.tensordot(mul, reshape_3, ([1], [0]), out = None);  mul = reshape_3 = None
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~ <--- HERE
+    permute = tensordot.permute([0, 2, 1]);  tensordot = None
+    reshape_4 = permute.reshape(getitem_1, 128);  permute = getitem_1 = None
+  File "/opt/conda/envs/mace-train/lib/python3.11/site-packages/torch/functional.py", line 1214, in tensordot
+
+    if out is None:
+        return _VF.tensordot(a, b, dims_a, dims_b)  # type: ignore[attr-defined]
+               ~~~~~~~~~~~~~ <--- HERE
+    else:
+        return _VF.tensordot(a, b, dims_a, dims_b, out=out)  # type: ignore[attr-defined]
+RuntimeError: both inputs should have same dtype
+

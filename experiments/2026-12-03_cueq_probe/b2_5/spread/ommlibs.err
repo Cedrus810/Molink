@@ -1,0 +1,33 @@
+E1203 20:46:33.264260 1065317 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1203 20:46:33.327678 1065149 service.cc:154] XLA service 0x55c5c9812c20 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1203 20:46:33.327712 1065149 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1203 20:46:33.329909 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:33.329972 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:33.329999 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.218051 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.218146 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.218185 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.328950 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.329024 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.329060 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.427737 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.427793 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.427819 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.543275 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.543337 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.543368 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.637054 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.637110 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.637148 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.736539 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.736590 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.736615 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.840894 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.840954 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.840987 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:36.936984 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:36.937046 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:36.937079 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1203 20:46:37.042986 1065149 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1203 20:46:37.043038 1065149 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1203 20:46:37.043064 1065149 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.

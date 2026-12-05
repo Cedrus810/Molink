@@ -1,0 +1,16 @@
+single cubic context 0: E -20481463.182192 kJ/mol, max|F| 1.348e+04, Context() 1.90 s
+single cubic context 1: E -20481463.182192 kJ/mol, max|F| 1.348e+04, Context() 1.11 s
+single cubic context 2: E -20481463.182192 kJ/mol, max|F| 1.348e+04, Context() 1.07 s
+spread cubic: 2 distinct values over 100, range 1.178e-02 kJ/mol
+single md context 0: E -20483206.784741 kJ/mol, max|F| 4936, Context() 1.08 s
+single md context 1: E -20483206.784741 kJ/mol, max|F| 4936, Context() 1.08 s
+single md context 2: E -20483206.784741 kJ/mol, max|F| 4936, Context() 1.14 s
+spread md: 1 distinct values over 100, range 0.000e+00 kJ/mol
+loop step 100: E -20483464.086812, max|F| 8934
+loop step 200: E -20483435.607621, max|F| 3912
+loop step 300: E -20483430.566639, max|F| 5269
+loop step 400: E -20483385.256694, max|F| 3902
+loop step 500: E -20483538.983080, max|F| 7900
+timing Verlet 0.5 fs: 38.418, 38.450, 38.457 ms/step (median 38.450)
+jax imported in MD process: False
+saved /home/ruigengji/molink/experiments/2026-12-03_mace_jax/run_naive/gpu.npz

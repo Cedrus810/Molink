@@ -1,0 +1,10 @@
+E1125 13:27:02.870717 2632250 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+E1125 13:27:08.484076 2632324 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+DeePMD-kit: Successfully load libcudart.so.12
+DeePMD-kit WARNING: Environmental variable DP_INTRA_OP_PARALLELISM_THREADS is not set. Tune DP_INTRA_OP_PARALLELISM_THREADS for the best performance. See https://deepmd.rtfd.io/parallelism/ for more information.
+DeePMD-kit WARNING: Environmental variable DP_INTER_OP_PARALLELISM_THREADS is not set. Tune DP_INTER_OP_PARALLELISM_THREADS for the best performance. See https://deepmd.rtfd.io/parallelism/ for more information.
+E1125 13:27:24.538110 2632427 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+E1125 13:27:30.010100 2632500 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+DeePMD-kit: Successfully load libcudart.so.12
+DeePMD-kit WARNING: Environmental variable DP_INTRA_OP_PARALLELISM_THREADS is not set. Tune DP_INTRA_OP_PARALLELISM_THREADS for the best performance. See https://deepmd.rtfd.io/parallelism/ for more information.
+DeePMD-kit WARNING: Environmental variable DP_INTER_OP_PARALLELISM_THREADS is not set. Tune DP_INTER_OP_PARALLELISM_THREADS for the best performance. See https://deepmd.rtfd.io/parallelism/ for more information.

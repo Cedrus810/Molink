@@ -1,0 +1,84 @@
+{
+ "protocol": {
+  "rounds": 1,
+  "steps": 20,
+  "warmup": 10,
+  "integrator": "Verlet 0.5 fs NVE",
+  "precision": "mixed"
+ },
+ "setup_s": {
+  "cueq": 226.58210774883628,
+  "naive": 1.5462429523468018,
+  "torch": 51.727794733829796
+ },
+ "arms": {
+  "cueq": {
+   "ms_per_step": [
+    1.9246915820986032
+   ],
+   "median": 1.9246915820986032,
+   "mean": 1.9246915820986032
+  },
+  "naive": {
+   "ms_per_step": [
+    6.539548095315695
+   ],
+   "median": 6.539548095315695,
+   "mean": 6.539548095315695
+  },
+  "torch": {
+   "ms_per_step": [
+    26.81015687994659
+   ],
+   "median": 26.81015687994659,
+   "mean": 26.81015687994659
+  }
+ },
+ "paired_vs_cueq": {
+  "naive": {
+   "ratio_mean": 3.397712213291464,
+   "ratio_ci95": [
+    3.397712213291464,
+    3.397712213291464
+   ],
+   "diff_ms_mean": 4.614856513217092,
+   "diff_ms_ci95": [
+    4.614856513217092,
+    4.614856513217092
+   ]
+  },
+  "torch": {
+   "ratio_mean": 13.929585981102445,
+   "ratio_ci95": [
+    13.929585981102445,
+    13.929585981102445
+   ],
+   "diff_ms_mean": 24.885465297847986,
+   "diff_ms_ci95": [
+    24.885465297847986,
+    24.885465297847986
+   ]
+  }
+ },
+ "rounds": [
+  {
+   "round": 0,
+   "arm": "naive",
+   "ms_per_step": 6.539548095315695,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 0,
+   "arm": "cueq",
+   "ms_per_step": 1.9246915820986032,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 0,
+   "arm": "torch",
+   "ms_per_step": 26.81015687994659,
+   "other_gpu_processes": []
+  }
+ ],
+ "jax_imported": false
+}
