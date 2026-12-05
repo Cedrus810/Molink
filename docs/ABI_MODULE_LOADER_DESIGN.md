@@ -156,6 +156,10 @@ void f.updateParametersInContext(context); // 已有: 连同每粒子参数一�
 - 建 Context 之后只能改值，不能改形状、加表：总长度变了，`updateParametersInContext` 报错。
 - **插值、出界处理、周期轴都是模块的事**：runtime 只搬数，不知道它是样条网格。要和 OpenMM `Continuous*DFunction` 的样条一致，由模块自己实现或由宿主算好系数放进表。
 - 同 OpenMM 的表：checkpoint 不含表的值，续跑时由使用者重新 `setTableValues`（openmm-ES 已把表存在 `state.json`）。
+- **只改一段、只传改过的段（2026-11-27，openmm-ES `docs/design_opes_gpu_table.md` B6；`experiments/2026-11-27_boundary_binary/RESULTS.md` §5）**：
+  - 新增 `f.setTableValuesRange(index, offset, values, module = 0)`：把 values 写进表的 `[offset, offset + len)`，其余不变；越界报错。
+  - `updateParametersInContext` 不再整表上传：kernel 在主机上保留设备端表的完整镜像。第一次整体上传；之后每张表只把与镜像逐位不同的那段（从第一个不同的元素到最后一个不同的元素）拷进镜像并上传。每个 Context 各有一份镜像，所以多个 Context 共用同一个 Force 也对。
+  - 构建 `build/b6-20261127T102558`；还没合进 openmm-ES 在用的构建。
 
 **验收**：`abi_probe` 加可选的表 `w` 与每粒子参数 `g`：U = s·Σ 0.5 k_i w[g_i] |D_i|²。对照用 `CustomCVForce`（路径 B 现在就是这么用表的）：按 g 分组，每组一个 `CustomExternalForce` 作 CV E_g，表达式 `s*(w(0)*E0 + w(1)*E1 + …)`，w 为 `Discrete1DFunction`；改表用 `setFunctionParameters` + `CustomCVForce::updateParametersInContext`。（`CustomExternalForce` 自己不支持表，它的 `updateParametersInContext` 也只更新每粒子参数，已查 OpenMM 头文件。）检查默认值、改表后、动力学中途改表（对照"晚一步改"）。
 

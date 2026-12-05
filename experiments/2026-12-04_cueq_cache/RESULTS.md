@@ -4,6 +4,14 @@
 
 `libcue_ops.so`（cuequivariance-ops-cu12 0.10.0）的字符串里有四个**未公开**的环境变量：`CUEQUIVARIANCE_OPS_NVRTC_CACHE_DIR`、`CUEQUIVARIANCE_OPS_PARALLEL_COMPILE`、`CUEQUIVARIANCE_OPS_PARALLEL_THREADS`、`CUEQUIVARIANCE_OPS_U1D_ALGOS`。用法是从字符串推断的，下面的结论都以实测为准。
 
+## 结论（最终，2026-12-04 16:55）
+
+- **fulda 上用运行库本地副本加 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4` 后，首个 cueq Context 稳定在 10–17 s**（原来 79–556 s），稳态速度（1.886 ms/步）与正确性不变。kasuga01 上 18 s 降到约 4 s。
+- `U1D_ALGOS=4` 写进运行脚本，不写进代码，并在文档醒目提示（用户 2026-12-04："写脚本但是务必文档提示之后所有人"）。这是未公开的变量，升级 cue、换模型或换架构后要重新验证。
+- fulda 的运行库副本在 `/home/cyanus/molink_rt/`（用户同意复制），环境设置照 `fulda_local.sh`。
+- NVRTC 缓存不能用（用缓存执行时出错或卡死）；并行编译在 OpenMM 进程里没有收益。
+- 逐节过程如下；第 4 节末尾的"阶段结论"是当时的判断，已由第 5 节补充。
+
 ## 1. NVRTC 缓存：不能用
 
 - C 回放程序（只编译 plan，不执行）：写缓存 100 s（342 个文件，6.5 MB）；命中后 2.0 s，再次命中 0.5 s；handle 全部一致。（`out_k01/`）
@@ -64,7 +72,7 @@
 
 **`U1D_ALGOS=4` 的正确性**（`out_fulda/check_cueq_algos4.*`、`ref_cueq_algos4.*`，判据同前）：7 帧全部通过，能量误差 ≤ 4.52e-3 kJ/mol，力误差 ≤ 3.91e-2 kJ/mol/nm。进程里没有 import jax，也没有 import torch。
 
-## 结论
+## 阶段结论（第 4 节时；已由第 5 节补充）
 
 1. **NVRTC 缓存**：不能用（执行时出错或卡死）。
 2. **并行编译**：在 OpenMM 进程里没有收益。
@@ -82,7 +90,7 @@
   - 首次能量在第 2、3 次比第 1 次低 0.0118 kJ/mol，这是 1 个 FP32 ulp 的运行间抖动，与此前实测的噪声一致。
   - 正确性（`ref_cueq_local.*`）：7 帧全部通过，能量误差 ≤ 5.73e-3 kJ/mol，力误差 ≤ 3.41e-2 kJ/mol/nm；进程里没有 import jax，也没有 import torch。
 
-## 结论（更新）
+## 第 5 节小结
 
 在 fulda 上，用本地副本加 `U1D_ALGOS=4` 后，首个 cueq Context 稳定在 10–17 s。此前同一台机器上在 79–556 s 之间波动，取决于 NFS 缓存冷热。稳态速度与正确性不变。剩下的 10–17 s 里还包括经 NFS 读 PJRT 插件（490 MB）和 openmm_dev（180 副本）的时间。
 

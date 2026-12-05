@@ -63,8 +63,9 @@ nsys 的另一处更正：之前按默认 trace 得出的"GPU 大部分时间空
 - cueq 臂剩下的大头是 linear / skip_tp 这些走 naive 路径的 XLA sgemm，下一步可以考虑换成 cue 的 `indexed_linear` 等。
 - 修正前（`*_x64bug`）cueq 为 43.2 ms/步，主要耗在 FP64 dgemm 上。
 
-## 停在哪 / 下一步
+## 后续（2026-12-05 整理）
 
-- 正式计时：fulda 上做两臂（按 A4 协议），另加 mace-torch（openmm-ml / TorchForce）作对照，需要先交计划表、先问 openmm-ES 窗口。
-- 性能：linear / skip_tp 占 cueq 臂每步的 52%，可试 cue 的 `indexed_linear`（按元素索引权重的 skip_tp）等。
+- fulda 正式计时已做（加了 openmm-ml + mace-torch 臂）：`../2026-12-04_mace_fulda/RESULTS.md`。
+- 首次启动加速：`../2026-12-04_cueq_cache/RESULTS.md`。运行时必设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`。
+- 每步时间构成与可砍项（径向 MLP 算了两遍、约 20% 边槽位是空槽、skip_tp 多算了 9 种元素）：见 fulda 文档的同名一节。2080 Ti 上 gemm 占比更高（52%），推断是同一批来源（2080 Ti 上没有按 grid 细拆）。
 - 适配器目前在实验目录（`mace_cueq.py`、`extract_mace.py`）；转进 `molink/jaxmlp/models/` 之前先问用户。

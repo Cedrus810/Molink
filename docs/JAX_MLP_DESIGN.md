@@ -183,6 +183,9 @@ JAX 模型 + 参数
 - 任务 3（2026-11-25）：DPA4 边压实（C2 15837 对 46665 个边槽）结果在噪声内、溢出时报错停下；2080 Ti 306 原子 70.6 → 25.5 ms/步（RESULTS §4）。DeepmdForce 同类卡 14.3 ms/步（另一次测量）。
 - 任务 4（2026-11-25）：编译后有融合——一次力评估约 335 个 fusion kernel + 160 次 cuBLASLt 矩阵乘，共约 500 次发射；时间分布因 180 无 nsys 没拆（RESULTS §5）。
 - 任务 5（2026-11-25）：`molink.jaxmlp.force.JaxForce`（一行加进 System，同 TorchForce）与 `molink run` 的 builder / manifest `jax_mlp`；180 上经 `molink run` 跑 pair_mlp（续跑正常）与 DPA4（NVE 轨迹与 11-19 DeepmdForce 吻合到约 1e-3 kJ/mol）（RESULTS §6）。
+- 任务 6（2026-11-25，fulda 5090，`experiments/2026-11-25_jaxmlp_fulda/RESULTS.md`）：同一协议下 JAX 不压实 14.34、压实 5.12、DeepmdForce 5.05 ms/步。
+  nsys 拆分：JAX 每次评估是 1 个 CUDA graph、485 个 kernel，GPU 几乎不空闲，时间主要在 gemm fusion 和 scatter fusion；
+  DeepmdForce 的 kernel 时间更少（4.62 对 5.07 ms），但主机要逐个发射约 750 次，GPU 约 13 % 在空等；建边表占 1.19 ms。
 - 任务 7（2026-11-25）：插件对 OpenMM 8.6.1 编一份（源码不改），180 上 pair_mlp 结果正确、与 8.5.2 一致；shim 原只拦 `cuCtxCreate_v2`、8.6 用 `_v4`，已加 `_v4` 拦截，8.6 下每步 8.73 → 1.22 ms（RESULTS §7、§8）。
 
 ## 5. 不做
