@@ -1,5 +1,6 @@
 # MOLINK 文档索引（2026-12-05 更新）
 
+> **项目状态一页总览：[STATE.md](STATE.md)**（2026-12-05）。
 > **最新交接：[12 月 4 日](HANDOFF_2026-12-04.md)**（cuEquivariance 路线 B 正式接入；MACE-OFF24 整模移植、fulda 5090 A4 计时与首次启动加速；下一步是按每步耗时拆解做削减）。当前施工顺序见 [12 月 3 日后续施工清单](PLAN_2026-12-03_MOLINK_REMAINING_WORK.md)。早期合入和生产构建见 [11 月 30 日交接](HANDOFF_2026-11-30.md)。
 > **运行 cuEquivariance 模型必设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**（写在运行脚本里；用户 2026-12-04："写脚本但是务必文档提示之后所有人"；证据与适用范围见 [`experiments/2026-12-04_cueq_cache/RESULTS.md`](../experiments/2026-12-04_cueq_cache/RESULTS.md)）。
 > **`docs/archive/` 已封存:不读、不当现状**(用户 2026-11-16:"你直接锁上 再也不读  好多历史玩意儿";"完全清理")。
