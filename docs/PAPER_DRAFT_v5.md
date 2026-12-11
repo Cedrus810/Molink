@@ -11,7 +11,7 @@
 
 > **2026-11-26 主线调整**：本文以 MOLINK 的模块契约与宿主运行时、KERNELCRAFT 的宿主内编译、可复用的 JAX 力模块为主要贡献。HamiltonianIR 用 JAXPBSA 展示观察模块的准入与退出。PTP1B 是 openmm-ES 的应用案例，本文引用 C2 算子对拍和完整作业的异步结果来说明底座的使用方式。DPA4 和 pair_mlp 的 JAX 结果进入摘要、贡献列表和主评估。
 
-> **v3 → v4 补入(2026-11-26,对应 11-23…11-25 代码更新;证据:`experiments/2026-11-23_md2_torsion`、`2026-11-24_molink_async`、`2026-11-25_jaxmlp_base`、`2026-11-25_jaxmlp_fulda`;`docs/HANDOFF_2026-11-25.md`)**:
+> **v3 → v4 补入(2026-11-26,对应 11-23…11-25 代码更新;证据:`experiments/2026-11-23_md2_torsion`、`2026-11-24_molink_async`、`2026-11-25_jaxmlp_base`、`2026-11-25_jaxmlp_fulda`;`docs/archive/handoffs/HANDOFF_2026-11-25.md`)**:
 > ① **第一批真实 CV 算子进编译区**:二面角 + cos/sin(`cv_torsion_bias`,ABI 12,测试 342→352),接 openmm-ES PTP1B 的 20 个 C2 CV(48,652 原子)。5090:KERNELCRAFT 融合 +8.2…+9.3 µs/步,对 ost_geom_bias 0.8.15 +19.1、0.8.16 候选 +12.1、不融合 +102.4、OpenMM 原生 +439.0;融合计划与 ost_geom_bias 直接比能量差 8.9e-16、力完全相同(§3.4、§5.9)。
 > ② **"按 spill 拒绝"第一次在真算子上发生**:双精度 cos/sin 的 kernel 带 40 字节栈帧,cost model 把这个 lowering 判为不可行(此前只在合成常数的单元测试里走过);用三角恒等式改写后 STACK 0(§3.2、§3.4)。
 > ③ **MOLINKForce 异步执行**(`setAsyncExecution`,默认关):gather 留主流,模块 + scatter 走侧流,post-computation 汇合;开 / 关力与轨迹逐位相同(双卡,mixed + double)。5090 DHFR mixed 每步省 31.4 µs;openmm-ES 完整 PTP1B 作业循环吞吐 +8.3%、复合作业 +12.6%(对方报告)(§2.2、§2.4、§5.9)。
@@ -73,7 +73,7 @@ The loop has now been exercised end-to-end on a real external module, and the ex
 
 ### 2.2 The module contract, substrate, and runtime (MOLINK)
 
-The contract is declarative. A module ships a manifest stating what it computes and what it requires, along four axes: kind (force / observer), timing (same-step / lagged / segment-boundary), placement (in-process / sidecar), and framework (C ABI / JAX worker). Three classes of information stay separate: capabilities are fixed in the manifest at release time, instance configuration at creation, and per-binding state at each evaluation [docs/CONTRACT_v0.2 §3; docs/PROJECT_POSITIONING §4.2]. A single validator dispatches on version × kind: the v0.1 force path is preserved verbatim, while v0.2 adds the three-kind combination table, including timing and lifecycle validation for segment-boundary periodic updates; the observer combination delegates to its own validator, currently locked to lagged + sidecar [molink/manifest.py; docs/HANDOFF_2026-11-18].
+The contract is declarative. A module ships a manifest stating what it computes and what it requires, along four axes: kind (force / observer), timing (same-step / lagged / segment-boundary), placement (in-process / sidecar), and framework (C ABI / JAX worker). Three classes of information stay separate: capabilities are fixed in the manifest at release time, instance configuration at creation, and per-binding state at each evaluation [docs/CONTRACT_v0.2 §3; docs/PROJECT_POSITIONING §4.2]. A single validator dispatches on version × kind: the v0.1 force path is preserved verbatim, while v0.2 adds the three-kind combination table, including timing and lifecycle validation for segment-boundary periodic updates; the observer combination delegates to its own validator, currently locked to lagged + sidecar [molink/manifest.py; docs/archive/handoffs/HANDOFF_2026-11-18].
 
 Beneath the contract sits a job runtime that methods previously rebuilt for themselves. It was extracted, file by file with sha256 provenance, from the collaborating project's production code: transport and state storage, the segment loop with strict and asynchronous modes, sidecar workers with backpressure, multi-walker coordination, trajectory and statistics handling [molink/runtime/EXTRACTION.md]. Its regression suite is the interesting part: kill-and-restart and rollback protocol tests, bitwise strict-equals-local equivalence, checkpoint-restart reproducing colvar and bias-version streams verbatim, crash replay delivering each sample exactly once, and a backpressure test bounding peak queued rounds at eight with a negative control [tests/runtime]. The unified entry point `molink run` dispatches by declared kind — segment loops for periodic updates (in-process or sidecar), the observer reporter for lagged analyses, and force providers through the adapter of §2.4. The runtime's first production consumer is its own origin: the collaborating project's runners are now subclasses of these modules (reported by the collaborating project). The full molink suite passes 191 tests. The observer channel remains socketpair-based by deliberate deferral; the replacement seam is preserved.
 
@@ -416,8 +416,8 @@ The JAX force results cover three models, a matched DPA4 performance comparison 
 | OpenMM 8.6.1 插件;shim 加 `cuCtxCreate_v4` 后 8.73 → 1.22 ms/步 | 同上 §7、§8 | M |
 | JAX 路 GPU 不逐位可复现;噪声判据 3 样本偏小致一次误判 | 同上 §1 | M |
 | **更正 v3 §6**:大 MLP "不宜重编译" 的原因写错(是边容量浪费,不是融合) | jaxmlp_fulda §2、§3 | 已在 v4 §6 更正 |
-| 二面角挪不进 P2(cvpath 输入;M-B 不许模块互读 CV);CVPATH 计划收益上限 1–2%(推断) | docs/PLAN_2026-11-25_KC_CVPATH.md;HANDOFF_2026-11-25 §3.0(对方读代码所得,未核实) | D |
-| 2080 Ti 上压实版仍慢约 1.8 倍,未拆 | HANDOFF_2026-11-25 未确认 | 未解释 |
+| 二面角挪不进 P2(cvpath 输入;M-B 不许模块互读 CV);CVPATH 计划收益上限 1–2%(推断) | docs/PLAN_2026-11-25_KC_CVPATH.md;docs/archive/handoffs/HANDOFF_2026-11-25 §3.0(对方读代码所得,未核实) | D |
+| 2080 Ti 上压实版仍慢约 1.8 倍,未拆 | docs/archive/handoffs/HANDOFF_2026-11-25 未确认 | 未解释 |
 | 宿主内融合:32 CV +18.5 µs vs 原生 +391.0 / 不融合 +254.1(5090);发射恒 4/6 | experiments/2026-11-20_md_force_region/RESULTS.md §3 | M |
 | K=2 负例:原生 +5.3 < 融合 +10.1 µs;固定开销解剖 | 同上 §3 | M |
 | 宿主判据:一阶舍入上界 10/10 双卡;判据两次失败的方法学记录 | 同上 §2、§2.1 | M |
@@ -427,9 +427,9 @@ The JAX force results cover three models, a matched DPA4 performance comparison 
 | 准入闭环:admitted 14.9–19 s、平移 3.8e-15、A/B 21 列逐位、retire 后退出 2(HI-PLG-008) | experiments/2026-11-18_h1_jaxpbsa_admission_probe/RESULTS.md | M |
 | 平移担忧被实测否定(recenter_com;能量逐位 0、margin ≤1.4e-14) | 同上 H1-1 | M(更正 v2) |
 | DeterministicForces 默认关导致 A/B 首次不一致(判别性检查) | 同上 H1-6 | M |
-| HamiltonianIR 282 passed(ADR-006/-007);molink 191 passed | HANDOFF_2026-11-18;INDEX §4 | M |
+| HamiltonianIR 282 passed(ADR-006/-007);molink 191 passed | docs/archive/handoffs/HANDOFF_2026-11-18;INDEX §4 | M |
 | runtime R1/R2 提取 + 回归(崩溃重放恰好一次、背压 peak≤8、续跑逐字) | molink/runtime/EXTRACTION.md;tests/runtime | M |
-| openmm-ES R5 生产采用 molink.runtime(子类) | 对方报告(HANDOFF_2026-11-20) | 对方报告 |
+| openmm-ES R5 生产采用 molink.runtime(子类) | 对方报告(docs/archive/handoffs/HANDOFF_2026-11-20) | 对方报告 |
 | DPA4:jax_dpa4 72.2/14.2 vs DeepmdForce 14.3/5.0 ms/步;适配器端到端 + molink run 400 步续跑 | experiments/2026-11-19_dpa4_*、jax_probe_* | M |
 | M-B:+18 µs/Force、+16 µs/表;真实双模块 mixed+double 5 情形逐位 | experiments/2026-11-20_mb_step0_kforce、mb_impl、2026-11-22_mb_real_multimodule | M |
 | M-A 第 0 步:发射不在关键路径,≤2 µs(<1.5%),判不值得做 | experiments/2026-11-20_ma_launch_share | M |

@@ -24,6 +24,20 @@ backends, tests and bench scripts; third-party sources, builds and benchmark art
 local). Neighbor-list design in `docs/NEIGHBOR_LIST_DESIGN.md`; neighbor pairs/perf RESULTS
 under `experiments/`.
 
+Update (2026-12-06): the fastest-moving line is the JAX-MLP export path
+(`molink/jaxmlp/`, `docs/JAX_MLP_DESIGN.md`). **Route B: exported models may embed
+vendor kernels** — the exporter accepts `--custom-call-lib cueq` and cuEquivariance's
+`uniform_1d` runs in-process inside OpenMM (the MD process imports neither jax nor
+torch). MACE-OFF24 medium (306 water molecules, RTX 5090): **cueq 1.914 ms/step** vs
+pure-JAX 6.575 and openmm-ml+mace-torch 26.80; first-launch 79–556 s cut to 10–17 s
+(`experiments/2026-12-04_cueq_cache/RESULTS.md`). Combined example: an existing JAX
+potential + KERNELCRAFT bias in one Context (32-CV overhead ≈ +217 µs/step unfused).
+Paper draft: `docs/PAPER_DRAFT_v5.md`; one-page status: `docs/STATE.md`; latest handoff:
+`docs/HANDOFF_2026-12-04.md`.
+
+> **Running cuEquivariance models requires `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**
+> (set it in run scripts, not in code; see `experiments/2026-12-04_cueq_cache/RESULTS.md`).
+
 - Architecture design: `MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - Construction plan: `MOLINK_CONSTRUCTION_PLAN_v0.1.md`
 - KERNELCRAFT design suite (intra-step GPU execution-graph compiler;
@@ -76,7 +90,7 @@ python bench/analyze.py report.nsys-rep --out runs/analysis.json
 - Bench variant A (openmm-torch 1.5 TorchForce): 21.2 steps/s Reference (~4.5% plugin tax).
 - Bench variant A2 (MM+MLP hybrid, openmmml MACE on a 30-atom ML region): 2.1 steps/s Reference — MACE-dominated with no overlap, an empirical confirmation of the Tier 0 shape; surfaced two real bugs (Context.setState segfault on hybrid systems, returnEnergyType='energy').
 - Anchor-2 descriptor MLP gold standard: hand-written numpy VJP == torch autograd (3.7e-16) == finite differences (1.3e-10).
-- AOTInductor dependency audit: a pure C++ loader runs anchor2.pt2 with no Python process (4e-15 vs the numpy gold standard); artifacts have no libpython dependency but hard-link libtorch — see `docs/AOT_DEPENDENCY_AUDIT.md`.
+- AOTInductor dependency audit: a pure C++ loader runs anchor2.pt2 with no Python process (4e-15 vs the numpy gold standard); artifacts have no libpython dependency but hard-link libtorch — see `docs/archive/docs/AOT_DEPENDENCY_AUDIT.md`.
 - Variants B (CUDA Graphs) and C/D/E: pending GPU nodes / later phases. OpenMM plugin adapters remain skeletons.
 
 GPU-node task package (T7) lives in `docs/archive/handoffs/HANDOFF_EXECUTION_PLAN.md` §3-T7 (sealed 2026-11-16; current status: `docs/INDEX.md`).

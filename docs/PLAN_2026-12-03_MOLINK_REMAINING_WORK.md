@@ -4,6 +4,8 @@
 
 ## 1. 续跑正确性
 
+> **2026-12-07 已修**（两项都按下文做法；旧代码上复现、新代码回归通过；未提交）：见 [`experiments/2026-12-07_resume_fixes/RESULTS.md`](../experiments/2026-12-07_resume_fixes/RESULTS.md)。
+
 ### 共享 runtime 的 `resume_from`
 
 回退到较旧恢复点时，`SegmentRunner._start()` 先删较新快照并覆盖 `state.json`。若旧恢复点引用的 Sidecar 表缺失，加载报错，原来的恢复点也已丢失。12 月 3 日复核时，源码仍是这个顺序。 [故障记录](HANDOFF_2026-11-30.md) · [段循环](../molink/runtime/segment.py) · [Sidecar 恢复](../molink/runtime/sidecar_runner.py)
@@ -26,13 +28,15 @@ CLI 每段覆盖同一个 `checkpoint.chk`，随后才发布 `state.json`。两�
 
 宿主 `abi.module` 接线、融合发射、后端三方选择，以及二面角和 sin/cos 算子已有实现和实测。当前 CSE 结果只写进 `explain`。示例有 20 次二面角请求、8 个唯一项，执行计划仍计算 20 次。 [宿主与算子记录](KERNELCRAFT_OPENMM_SEAM_DESIGN.md) · [计划生成](../compiler/kernelcraft/runtime/force_region.py)
 
-1. **实现 torsion CSE lowering。** 让共享几何计算在计划里只求值一次，供各 sin/cos 和偏置消费者使用，保留各自的参数、求导和力累加。验收时检查实际计划中的求值次数，对拍逐项能量、总力和改参后的结果。
+1. **实现 torsion CSE lowering。**（**2026-12-08 已做，默认关闭**：共享模板 ABI 13，结果对；2080 Ti 上小规模（C2）比 batch 慢、成员上百后快 2.4 倍以上，自动选择要接 cost model；见 [`experiments/2026-12-08_kc_torsion_cse/RESULTS.md`](../experiments/2026-12-08_kc_torsion_cse/RESULTS.md)。） 让共享几何计算在计划里只求值一次，供各 sin/cos 和偏置消费者使用，保留各自的参数、求导和力累加。验收时检查实际计划中的求值次数，对拍逐项能量、总力和改参后的结果。
 2. **选一个实际作业接入可更新表偏置。** 明确插值、周期和越界语义，复用宿主表更新接口，验收新表何时生效、续跑能否恢复相同表和偏置状态。首个作业采用融合、不融合、OpenMM 原生三臂都能等价表达的配置。P2 `cvpath` 的评估估计收益约占整步 1–2%，尚无实测。RMSD、path、复杂接触和水合按实际作业瓶颈逐项接入。 [cvpath 评估](PLAN_2026-11-25_KC_CVPATH.md)
-3. **补宿主边界。** 当前模块只支持正交盒，设备端错误状态也还需要传回。三斜盒支持需对拍周期最小镜像和能量、力。设备错误回传需覆盖算子失败输入，并测量正常路径的额外开销。 [宿主源码](../compiler/kernelcraft/molink_module/kc_molink_module.cu) · [已记录的实现边界](PAPER_DRAFT_v4.md)
+3. **补宿主边界。**（**2026-12-09 已做**：ABI 14，模块支持 OpenMM 约化三斜盒，真 OpenMM 对拍 PASS；设备守卫标志放映射内存，下一次评估报错 + 提交前检查 `molink_kc_check_device_error`；正常路径 +1.1 µs/步（64 原子最坏情形，180）；见 [`experiments/2026-12-09_kc_host_boundary/RESULTS.md`](../experiments/2026-12-09_kc_host_boundary/RESULTS.md)。） 当前模块只支持正交盒，设备端错误状态也还需要传回。三斜盒支持需对拍周期最小镜像和能量、力。设备错误回传需覆盖算子失败输入，并测量正常路径的额外开销。 [宿主源码](../compiler/kernelcraft/molink_module/kc_molink_module.cu) · [已记录的实现边界](PAPER_DRAFT_v5.md)
 
 ## 3. HamiltonianIR 力模块准入
 
-JAXPBSA observer 已走通登记、运行、退出和退出后拒跑。力模块入口目前通过 manifest 校验后直接 `attach`，仍缺力模块的声明和运行前核对。 [Observer 准入](../molink/observer/admission.py) · [力模块接入](../molink/forces/__init__.py) · [论文 H2](PAPER_DRAFT_v4.md)
+> **2026-12-07 首例已做**（ADR-008，用户答"可以做起来"）：pair_mlp、DPA4 两例走通准入、登记、运行前核对、改实例拒跑；容差策略 v3 按两例两卡（2080 Ti、5090）校准。见 [`experiments/2026-12-07_h2_force_admission/RESULTS.md`](../experiments/2026-12-07_h2_force_admission/RESULTS.md)。
+
+JAXPBSA observer 已走通登记、运行、退出和退出后拒跑。力模块入口目前通过 manifest 校验后直接 `attach`，仍缺力模块的声明和运行前核对。 [Observer 准入](../molink/observer/admission.py) · [力模块接入](../molink/forces/__init__.py) · [论文 H2](PAPER_DRAFT_v5.md)
 
 - 先选一个现有力模块定义最小合同，覆盖能量和力的单位与容差、坐标及周期边界、能量零点，以及该模块作为附加项或替换项时与其余力项的关系。
 - 复用现有登记和退出机制，将登记对象绑定到实际加载的 builder、模型及配置。在 CLI 和 Python 入口验证登记后可运行、身份变化时拒跑、退出后拒跑，以及既有力模块按原合同继续运行。
@@ -41,7 +45,7 @@ JAXPBSA observer 已走通登记、运行、退出和退出后拒跑。力模块
 ## 4. 共享 runtime 和 JAX 底座收尾
 
 - **R5。** openmm-ES 已调用共享 runtime。剩余工作是清理转发层，给 Sidecar 和多 walker 显式传 worker 配置，明确 method 的 `aux`、`metric` 读数需求，然后做 TorchForce 和 MOLINK 双后端崩溃恢复回归，核对完整作业输出、strict/async 和已有 checkpoint。 [R5 接口记录](RUNTIME_DESIGN.md) · [openmm-ES V1.1](../../openmm-ES/docs/ROADMAP_v2_2026-11-29.md)
-- **JAX 边容量溢出。** DPA4 边压实和延迟报错已有实现。异步回读允许报错前一两步使用截断的边。长跑前应防止受影响的输出和 checkpoint 被提交为有效结果。用小容量负对照覆盖报告边界和作业最后一步，并量化正常容量路径的开销。2080 Ti 上的性能差距先用同卡、同协议对照和 profiling 定位，再决定是否改 kernel。 [容量检查](../sdk/modules/jax_mlp/jax_mlp_module.cpp) · [边压实负对照](../experiments/2026-11-25_jaxmlp_base/RESULTS.md) · [5090 计时](../experiments/2026-11-25_jaxmlp_fulda/RESULTS.md)
+- **JAX 边容量溢出。**（**2026-12-08 已修**：提交前检查，负对照与计时见 [`experiments/2026-12-08_jax_overflow/RESULTS.md`](../experiments/2026-12-08_jax_overflow/RESULTS.md)；2080 Ti 性能差距那半句未做。） DPA4 边压实和延迟报错已有实现。异步回读允许报错前一两步使用截断的边。长跑前应防止受影响的输出和 checkpoint 被提交为有效结果。用小容量负对照覆盖报告边界和作业最后一步，并量化正常容量路径的开销。2080 Ti 上的性能差距先用同卡、同协议对照和 profiling 定位，再决定是否改 kernel。 [容量检查](../sdk/modules/jax_mlp/jax_mlp_module.cpp) · [边压实负对照](../experiments/2026-11-25_jaxmlp_base/RESULTS.md) · [5090 计时](../experiments/2026-11-25_jaxmlp_fulda/RESULTS.md)
 
 ## 5. 联合验收和论文证据
 

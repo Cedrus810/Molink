@@ -16,6 +16,17 @@ M2 抽公共层后仍未编译、未运行。验证入口见 `experiments/2026-1
 CUDA 后端、kernel 注册、reference 后端、测试与基准脚本;第三方源码、构建产物与基准体系留本地）。
 邻居表设计见 `docs/NEIGHBOR_LIST_DESIGN.md`;neighbor pairs/perf 的 RESULTS 在 `experiments/`。
 
+更新（2026-12-06）:当前推进最快的是 JAX-MLP 导出路径（`molink/jaxmlp/`、`docs/JAX_MLP_DESIGN.md`）。
+**路线 B:导出的模型里可以带厂商 kernel**——导出器接受 `--custom-call-lib cueq`,cuEquivariance 的
+`uniform_1d` 在 OpenMM 进程内运行,MD 进程不 import jax、不 import torch。MACE-OFF24 medium
+（306 个水分子,RTX 5090）:**cueq 1.914 ms/步**,纯 JAX 6.575,openmm-ml+mace-torch 26.80;首次启动
+79–556 s 降到 10–17 s（`experiments/2026-12-04_cueq_cache/RESULTS.md`）。组合示例:已有 JAX 势 +
+KERNELCRAFT bias 同在一个 Context（32 个 CV 不融合约 +217 µs/步）。论文草稿:`docs/PAPER_DRAFT_v5.md`;
+一页状态:`docs/STATE.md`;最新交接:`docs/HANDOFF_2026-12-04.md`。
+
+> **运行 cuEquivariance 模型必须设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**（写进运行脚本,不写进代码;
+> 见 `experiments/2026-12-04_cueq_cache/RESULTS.md`）。
+
 - 架构设计:`MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - 施工计划:`MOLINK_CONSTRUCTION_PLAN_v0.1.md`
 - KERNELCRAFT 设计套件(step 内 GPU 执行图编译器;仅设计阶段,零代码):
@@ -67,7 +78,7 @@ python bench/analyze.py report.nsys-rep --out runs/analysis.json
 - bench 变体 A(openmm-torch 1.5 TorchForce):Reference 21.2 steps/s(插件税 ~4.5%)。
 - bench 变体 A2(MM+MLP 混合,openmmml MACE 跑 30 原子 ML 区):Reference 2.1 steps/s——MACE 主导、无重叠,Tier 0 形态的实测印证;修出两个真 bug(混合系统上 `Context.setState` 段错误、`returnEnergyType='energy'`)。
 - 锚点 2 descriptor MLP 金标准:numpy 手写 VJP == torch autograd(3.7e-16)== 有限差分(1.3e-10)三方咬合。
-- AOTInductor 依赖实证:纯 C++ 加载器跑通 anchor2.pt2(无 Python 进程,对 numpy 金标准偏差 4e-15);产物无 libpython 依赖但硬链 libtorch——见 `docs/AOT_DEPENDENCY_AUDIT.md`。
+- AOTInductor 依赖实证:纯 C++ 加载器跑通 anchor2.pt2(无 Python 进程,对 numpy 金标准偏差 4e-15);产物无 libpython 依赖但硬链 libtorch——见 `docs/archive/docs/AOT_DEPENDENCY_AUDIT.md`。
 - 变体 B(CUDA Graphs)与 C/D/E:待 GPU 节点 / 后续阶段。OpenMM 插件 adapters 仍是骨架。
 
 GPU 节点任务包(T7)见 `docs/archive/handoffs/HANDOFF_EXECUTION_PLAN.md` §3-T7(2026-11-16 已封存;现状见 `docs/INDEX.md`)。

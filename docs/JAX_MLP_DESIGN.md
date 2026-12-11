@@ -1,5 +1,7 @@
 # JAX MLP 同一步出力（`force_provider` + `same_step`）接入 MOLINK（设计草稿）
 
+> **2026-12-07 状态（整理文档时补）**：下面的"待用户审 / 第 2 步未开工"已过时。第 1–3 步与 JAX 底座计划 7 项均已完成（`docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md`，`experiments/2026-11-25_jaxmlp_base/`、`2026-11-25_jaxmlp_fulda/`），后续路线 B 见 `docs/DESIGN_2026-12-03_CUEQ_ROUTE_B.md`。
+
 > **状态：Claude 起草（2026-11-11），待用户审。** 2026-11-19 用户对"先在 181 上做 PJRT 可行性实验吗？"答"可以"，**第 1 步已做完**，结果见 §4.1 与 `experiments/2026-11-19_jax_pjrt_feasibility/RESULTS.md`；第 2 步未开工。
 > 方向依据：ARCH §7（"Build 重，Run 轻"）、`docs/MERGE_KOKKOS_PLAN.md` §4 第 4 条（JAX MLP 不走 PythonForce，改为编译后在进程内执行）。
 > §6 列了几件只有用户能给的信息（JAX MLP 在哪、谁在写 JAX 接口），定下来之前第 1 步之后的实施不动。

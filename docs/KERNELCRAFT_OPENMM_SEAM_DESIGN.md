@@ -1,6 +1,8 @@
 # KERNELCRAFT 计划接进 MOLINKForce（MOL-1 / M-D 第一段）设计稿
 
-> **状态（2026-11-20）**：用户对 §7 答"可以"（接口选 A、先做第一段）。第一段第 1–3 步已做，见 `experiments/2026-11-20_md_force_region/RESULTS.md`（第 2 步 10 行全 PASS；第 3 步 5090 计时：32 个 CV 时融合 +18.5 µs/步，对比 OpenMM 原生 +391 µs；2 个 CV 时 OpenMM 原生更便宜）。第二段（对齐 openmm-ES CV 语义 + CSE）没开始。**与 §3.1 不同**：没有新增 `force_region` spec 形态，直接复用 lower() 的 boot 力块。 来由：`docs/INDEX.md` §6.2 M-D、`CODE_GAPS_2026-11-20.md` MOL-1。
+> **2026-12-07 状态（整理文档时补）**：下面"第二段没开始"已过时。第二段代码基础 D1–D6 已做（`experiments/2026-11-22_md2_foundation/`），二面角 + cos/sin 算子（ABI 12）已做（`experiments/2026-11-23_md2_torsion/`）；CSE 只到报告，lowering 未做（`docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md` §2）。
+
+> **状态（2026-11-20）**：用户对 §7 答"可以"（接口选 A、先做第一段）。第一段第 1–3 步已做，见 `experiments/2026-11-20_md_force_region/RESULTS.md`（第 2 步 10 行全 PASS；第 3 步 5090 计时：32 个 CV 时融合 +18.5 µs/步，对比 OpenMM 原生 +391 µs；2 个 CV 时 OpenMM 原生更便宜）。第二段（对齐 openmm-ES CV 语义 + CSE）没开始。**与 §3.1 不同**：没有新增 `force_region` spec 形态，直接复用 lower() 的 boot 力块。 来由：`docs/INDEX.md` §6.2 M-D、`docs/archive/docs/CODE_GAPS_2026-11-20.md` MOL-1。
 > 对应 RFC §11 的"路径 B：OpenMM 插件实验"。RFC 原话："普通 Force plugin 并不自动拥有 OpenMM 整个 timestep 的全局调度权。
 > 因此插件内加速不等于已经实现了全步编译器……不应混淆这两种成果。"本稿只做路径 B。
 
@@ -29,7 +31,7 @@
 | 没有 stream 参数；只有 C++ 内部的 `kc_set_stream` / `kc_stream()`，默认 stream 0 | `kernels/common.cuh:16-17`、`kc_runtime.cu:14-15` |
 | 用户 spec 能写的算子只有 `harmonic_bond`、`lj_cutoff`、`cv_distance_bias`、`cv_contact_bias`、`rmsd_observer`（RMSD 只观测，不加偏置） | `api/operators_registry.py:87-139` |
 | 融合：batch 只对 `cv_distance_bias`、`cv_contact_bias`；`rmsd_observer`、`energy_reduce`、`cv_contact_bias` 不进 chain | `analysis/fusion.py:32-35`（子 agent 报，未逐行复查） |
-| PBC 只有正交盒、最小镜像；box 是 device `double[3]` | `kc_api.h:12`、`common.cuh:43-49`（子 agent 报） |
+| PBC 只有正交盒、最小镜像；box 是 device `double[3]`（**2026-12-09 起 ABI 14**：box 是 `double[6]` 约化三斜盒，见 `experiments/2026-12-09_kc_host_boundary/RESULTS.md`） | `kc_api.h:12`、`common.cuh:43-49`（子 agent 报） |
 | 没有任何把 KERNELCRAFT 计划放进 OpenMM Context 跑的代码；OpenMM 8.6.1 只用作逐算子的外部 oracle | 子 agent 查 `compiler/kernelcraft` 与 `projects/openmm-kokkos/src`（未复查） |
 | openmm-ES 的 CV（coordination、hydration、Steinhardt、PATHMSD、嵌套 combine…）KERNELCRAFT 一个都没有 | 对照上面的算子清单 |
 
@@ -59,7 +61,7 @@
 
 | 时机 | 做什么 |
 |---|---|
-| create | 解析计划 JSON；核对 `n_atoms`、`periodic`、`globals` 的个数和名字；分配 slot（double 坐标、double 力、box[3]、能量分量、scratch）；三斜盒报错（KERNELCRAFT 只支持正交盒） |
+| create | 解析计划 JSON；核对 `n_atoms`、`periodic`、`globals` 的个数和名字；分配 slot（double 坐标、double 力、box[3]、能量分量、scratch）；三斜盒报错（KERNELCRAFT 只支持正交盒）。**2026-12-09 起**：box 写 6 个数，支持三斜盒；设备守卫标志放映射 pinned 内存，enqueue 开头检查，另导出 `molink_kc_check_device_error` 供提交前检查（`experiments/2026-12-09_kc_host_boundary/RESULTS.md`） |
 | bind | 记下 positions（float[3N]）、forces（float[3N]）、energy、globals（host）、box（host[9]） |
 | enqueue | `kc_set_stream(stream)`；float→double 坐标（一个 kernel）；box 三个对角元异步拷到 device（非对角元非零就报错）；清 double 力；按 launch 记录发射（融合模板或单算子）；`energy_reduce`；double→float 力写满 3N、能量写进 `energy`。**全程不同步 host** |
 

@@ -1,5 +1,7 @@
 # KERNELCRAFT 设计文档套件(索引)
 
+> **2026-12-07 状态（整理文档时补）**：V1（V1-0…V1-7）也已全部完成，证据 `experiments/2026-11-1{4,5}_kernelcraft_v1_*/`；下面"V0 之外（V1–V4）仍是设计"中 V1 部分已过时。
+
 > **状态:V0 已实现(批次 0–6,2026-11-12/13)**,代码 `compiler/kernelcraft/`,验收
 > `docs/archive/docs/ACCEPTANCE_2026-11-13_KERNELCRAFT_V0.md`。V0 之外(V1–V4)仍是设计与计划;
 > 性能数字只有 `experiments/2026-11-13_kernelcraft_v0_batch6/` 的 V0 基线实测,不是加速声明。

@@ -236,7 +236,7 @@ B 开工前另读 `molink/jaxmlp/export.py`、`sdk/examples/jax_probe/pjrt_util.
 
 ## 论文落点
 
-[论文 v4](PAPER_DRAFT_v4.md) 的主结果继续用三项：DHFR 宿主内编译、DPA4 / `pair_mlp` 复用部署、JAXPBSA 准入闭环。
+[论文 v4](archive/docs/PAPER_DRAFT_v4.md) 的主结果继续用三项：DHFR 宿主内编译、DPA4 / `pair_mlp` 复用部署、JAXPBSA 准入闭环。
 
 - PTP1B 的 C2 对拍和完整作业异步结果，归到 openmm-ES 应用案例。
 - A 的同 Context 组合可作为示例。A3 的续跑判据与 A4 的净开销见当前进度，整作业三方对照单列为 TODO[2c]。

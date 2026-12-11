@@ -1,5 +1,7 @@
 # 横向扩大：JAX 作为 MLP 底座 施工计划（2026-11-23，kasuga 窗口 molink-ea）
 
+> **2026-12-07 状态（整理文档时补）**：✅ 已按 `docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md` 全部施工完成；下面"挂起 / 没有写任何代码"已过时。
+
 > **2026-11-24 挂起**：用户"然后 你那面计划  往后挂着 先解决 openmm-es的问题"（先做 MOLINKForce 与 OpenMM 力计算并行）。
 > **状态：Claude 起草（2026-11-23）。用户对方向答"可以  你先写计划 。。。"；逐步施工计划见 `docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md`（待用户审）。没有写任何代码。**
 > 第一版（同日）按"JAX 写的 CV / 偏置"写；用户随后说 JAX 主要给 MLP 做底座、不用管 openmm-ES 那边，本版按此重写。
@@ -32,8 +34,8 @@ DPA4 是第一个用户。所以本计划和"恢复 DPA4 线"有重叠：DPA4 �
 | 缺口（底座要补的） | 出处 |
 |---|---|
 | 导出和运行期模块都是逐个模型手写的：`export_dpa4.py`、`jax_dpa4_module.cpp` 的输入输出布局写死 | 两个目录 |
-| 边槽浪费：OpenMM 给的对表是含 padding 的超集，导出容量只能取全部原子对（93330 个槽里约 2.5 万有效） | `docs/HANDOFF_2026-11-19.md` §4、`docs/JAX_MLP_DESIGN.md` §4.5 |
-| `--pair-capacity`（只给截断内原子对留位置）写了，没验证 | `docs/HANDOFF_2026-11-19.md` §3 |
+| 边槽浪费：OpenMM 给的对表是含 padding 的超集，导出容量只能取全部原子对（93330 个槽里约 2.5 万有效） | `docs/archive/handoffs/HANDOFF_2026-11-19.md` §4、`docs/JAX_MLP_DESIGN.md` §4.5 |
+| `--pair-capacity`（只给截断内原子对留位置）写了，没验证 | `docs/archive/handoffs/HANDOFF_2026-11-19.md` §3 |
 | 慢在哪没拆：HLO 融合个数没数出来（11-20 开了头），没有 nsys 拆分 | `experiments/2026-11-20_dpa4_hlo_fusion/RESULTS.md` |
 | `.pjrt` 与 GPU 架构绑定：5090 上是本机重编的；四个架构能否在一台机器上编齐没试过 | `docs/JAX_MLP_DESIGN.md` §4.3 |
 

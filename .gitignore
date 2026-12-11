@@ -45,3 +45,7 @@ nsys-reports/
 
 # local agent working dir (2026-11-25)
 .zcode/
+.claude/
+.commit_drafts/
+CLAUDE.md
+*.bak_*
