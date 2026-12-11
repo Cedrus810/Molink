@@ -1,0 +1,94 @@
+{
+ "protocol": {
+  "rounds": 10,
+  "steps": 2000,
+  "warmup": 500,
+  "integrator": "Verlet 0.5 fs NVE",
+  "precision": "mixed"
+ },
+ "setup_s": {
+  "cueq": 2.5183855229988694
+ },
+ "arms": {
+  "cueq": {
+   "ms_per_step": [
+    1.7805825164541602,
+    1.7771469890139997,
+    1.7843047776259482,
+    1.782714198809117,
+    1.7740113334730268,
+    1.7848101630806923,
+    1.7891436074860394,
+    1.7769933734089136,
+    1.777733452618122,
+    1.7867050440981984
+   ],
+   "median": 1.7816483576316386,
+   "mean": 1.7814145456068218
+  }
+ },
+ "paired_vs_cueq": {},
+ "rounds": [
+  {
+   "round": 0,
+   "arm": "cueq",
+   "ms_per_step": 1.7805825164541602,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 1,
+   "arm": "cueq",
+   "ms_per_step": 1.7771469890139997,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 2,
+   "arm": "cueq",
+   "ms_per_step": 1.7843047776259482,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 3,
+   "arm": "cueq",
+   "ms_per_step": 1.782714198809117,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 4,
+   "arm": "cueq",
+   "ms_per_step": 1.7740113334730268,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 5,
+   "arm": "cueq",
+   "ms_per_step": 1.7848101630806923,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 6,
+   "arm": "cueq",
+   "ms_per_step": 1.7891436074860394,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 7,
+   "arm": "cueq",
+   "ms_per_step": 1.7769933734089136,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 8,
+   "arm": "cueq",
+   "ms_per_step": 1.777733452618122,
+   "other_gpu_processes": []
+  },
+  {
+   "round": 9,
+   "arm": "cueq",
+   "ms_per_step": 1.7867050440981984,
+   "other_gpu_processes": []
+  }
+ ],
+ "jax_imported": false
+}

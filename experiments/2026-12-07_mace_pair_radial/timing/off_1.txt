@@ -1,0 +1,10 @@
+round 0 off: 6.597 ms/step; other GPU processes: none
+round 1 off: 6.617 ms/step; other GPU processes: none
+round 2 off: 6.631 ms/step; other GPU processes: none
+round 3 off: 6.651 ms/step; other GPU processes: none
+round 4 off: 6.632 ms/step; other GPU processes: none
+round 5 off: 6.610 ms/step; other GPU processes: none
+round 6 off: 6.866 ms/step; other GPU processes: none
+round 7 off: 6.668 ms/step; other GPU processes: none
+round 8 off: 6.651 ms/step; other GPU processes: none
+median off 6.632 | ratio over off {'off': 1.0}

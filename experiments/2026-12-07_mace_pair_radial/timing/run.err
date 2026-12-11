@@ -1,0 +1,23 @@
+E1207 08:21:37.962179   12120 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1207 08:21:37.995933   12027 service.cc:154] XLA service 0x55df91aed670 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1207 08:21:37.995969   12027 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1207 08:21:37.998382   12027 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1207 08:21:37.998458   12027 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1207 08:21:37.998487   12027 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1207 08:21:41.841584   12027 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1207 08:21:41.841656   12027 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1207 08:21:41.841685   12027 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1207 08:21:42.685216   12027 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1207 08:21:42.685299   12027 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1207 08:21:42.685336   12027 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+Traceback (most recent call last):
+  File "/home/ruigengji/molink/experiments/2026-12-07_mace_pair_radial/timing_n.py", line 49, in <module>
+    arms = {name: context(d) for name, d in DIRS.items()}
+                  ^^^^^^^^^^
+  File "/home/ruigengji/molink/experiments/2026-12-07_mace_pair_radial/timing_n.py", line 35, in context
+    ctx = mm.Context(s, integ, cuda, {"Precision": "mixed"})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 6217, in __init__
+    _openmm.Context_swiginit(self, _openmm.new_Context(*args))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so: cueq handle mismatch for plan 0 (mace_int0_conv_tp): exported 0, replayed 8 (/home/ruigengji/molink/experiments/2026-12-07_mace_pair_radial/export_index/cueq_plans.txt). uniform_1d handles are per-process indices in first-compile order: either this process compiled other uniform_1d plans first (e.g. another cueq model; load one cueq model per process), or the plans file does not belong to this export (re-export).

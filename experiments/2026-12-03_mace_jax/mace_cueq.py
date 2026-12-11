@@ -10,6 +10,11 @@ config:
   dtype      "float32" | "float64"(模型计算精度;E0 求和总是 float64)
   conv       "uniform_1d" | "naive"   conv_tp(通道式张量积 + 散射求和)
   sc         "uniform_1d" | "naive"   symmetric contraction
+  pair_radial  false(默认,行为同 2026-12-04 版)| "concat" | "index"(2026-12-07 加)
+             径向基、包络与径向 MLP 只依赖距离,i→j 与 j→i 相同。打开后只在前一半边上算,两个方向共用:
+             "concat" 把径向 MLP 输出拼成两份;"index" 不拼,conv_tp 按下标 e mod P 取。
+             依赖 molink.jaxmlp.export.make_fn 的边表排列:前 P 条 = 各对的一个方向,后 P 条 = 同顺序的反方向
+             (vec 取负、mask 相同)。只在 edge_energy 里生效;直接调 forward 时要显式给 n_pairs。
 reference_adapter():同 dir、同 dtype,conv / sc 都用 naive(不含 custom_call)。
 """
 from __future__ import annotations
@@ -63,6 +68,8 @@ class MaceCueq:
         self.dtype = {"float32": jnp.float32, "float64": jnp.float64}[self.config.get("dtype", "float32")]
         self.conv_method = self.config.get("conv", "uniform_1d")
         self.sc_method = self.config.get("sc", "uniform_1d")
+        self.pair_radial = self.config.get("pair_radial", False)
+        assert self.pair_radial in (False, "concat", "index"), self.pair_radial
         with np.load(os.path.join(d, "weights.npz")) as w:
             self.w = {k: jnp.asarray(w[k], self.dtype) for k in w.files}
         self.name = "mace_cueq:" + os.path.basename(os.path.normpath(d))
@@ -115,8 +122,9 @@ class MaceCueq:
         return x
 
     # --- 前向 ---
-    def forward(self, sender, receiver, vec_A, mask):
-        """vec_A = pos[receiver] − pos[sender](Å,mace 的约定);返回 (相互作用能 eV, 中间量 dict)。"""
+    def forward(self, sender, receiver, vec_A, mask, n_pairs=None):
+        """vec_A = pos[receiver] − pos[sender](Å,mace 的约定);返回 (相互作用能 eV, 中间量 dict)。
+        n_pairs = P 时(须同时 pair_radial 打开):边 e 与 e + P 是同一对的两个方向,径向部分只算前 P 条。"""
         import jax
         import jax.numpy as jnp
         dt, n = self.dtype, self._onehot.shape[0]
@@ -124,6 +132,10 @@ class MaceCueq:
         vec = jnp.where(mask[:, None], vec_A.astype(dt), jnp.array([2.0 * rmax, 0.0, 0.0], dt))
         r = jnp.sqrt(jnp.sum(vec * vec, axis=-1))
         sh = e3nn_sh_l3(vec / r[:, None], jnp)
+        n_edges = vec.shape[0]
+        if n_pairs is not None:
+            assert self.pair_radial and n_edges == 2 * n_pairs, (self.pair_radial, n_edges, n_pairs)
+            r, mask = r[:n_pairs], mask[:n_pairs]  # 后一半的 r 与前一半逐位相同(vec 只差符号)
         rc = self.cfg["radial"]
         bw = jnp.asarray(rc["bessel_weights"], dt)
         radial = rc["prefactor"] * jnp.sin(bw[None, :] * r[:, None]) / r[:, None]
@@ -131,7 +143,10 @@ class MaceCueq:
         env = (1.0 - (p + 1.0) * (p + 2.0) / 2.0 * u ** p + p * (p + 2.0) * u ** (p + 1)
                - p * (p + 1.0) / 2.0 * u ** (p + 2)) * (r < rmax)
         edge_feats = radial * (env * mask)[:, None]
-        mid = {"sh": sh, "radial": edge_feats}
+        mid = {"sh": sh, "radial": edge_feats if n_pairs is None else jnp.concatenate([edge_feats, edge_feats])}
+        tpw_idx = None
+        if n_pairs is not None and self.pair_radial == "index":
+            tpw_idx = jnp.arange(n_edges, dtype=sender.dtype) % n_pairs
 
         attrs = self._onehot
         h = self._linear("node_embedding", attrs)
@@ -143,7 +158,9 @@ class MaceCueq:
             sc = self._sp(f"{k}.skip_tp", [self.w[f"{k}.skip_tp"], h, attrs], n) if residual else None
             hu = self._linear(f"{k}.linear_up", h)
             tpw = self._fc(i, edge_feats)
-            msg = self._sp(f"{k}.conv_tp", [tpw, hu, sh], n, indices=[None, sender, None, receiver],
+            if n_pairs is not None and self.pair_radial == "concat":
+                tpw = jnp.concatenate([tpw, tpw])
+            msg = self._sp(f"{k}.conv_tp", [tpw, hu, sh], n, indices=[tpw_idx, sender, None, receiver],
                            method=self.conv_method)
             msg = self._linear(f"{k}.linear", msg) / icfg["avg_num_neighbors"]
             if not residual:
@@ -173,7 +190,8 @@ class MaceCueq:
         """molink 约定:src = 邻居、dst = 中心、vec_nm = x[src] − x[dst]。mace:sender = src、receiver = dst、
         vec = x[receiver] − x[sender] = −vec_nm。返回 kJ/mol(float64)。"""
         import jax.numpy as jnp
-        e_inter, _ = self.forward(src, dst, -10.0 * vec_nm, mask)
+        n_pairs = vec_nm.shape[0] // 2 if self.pair_radial else None
+        e_inter, _ = self.forward(src, dst, -10.0 * vec_nm, mask, n_pairs)
         return self._e0_kj + e_inter.astype(jnp.float64) * EV_TO_KJMOL
 
 

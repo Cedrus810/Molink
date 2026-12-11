@@ -1,0 +1,6 @@
+E1207 08:22:39.835694   14259 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1207 08:22:39.868604   14167 service.cc:154] XLA service 0x55e21c84bf70 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1207 08:22:39.868635   14167 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1207 08:22:39.871344   14167 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1207 08:22:39.871407   14167 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1207 08:22:39.871441   14167 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.

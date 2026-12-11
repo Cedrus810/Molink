@@ -1,0 +1,26 @@
+{
+ "dtype": "float64",
+ "conv": "naive",
+ "sc": "naive",
+ "backend": "cpu",
+ "configs": {
+  "cubic": {
+   "n_pairs": 12486,
+   "energy_kJ_false": -20481463.179746628,
+   "max_abs_F_false": 13478.20922824671,
+   "dE_concat": 0.0,
+   "max_dF_concat": 7.275957614183426e-12,
+   "dE_index": 0.0,
+   "max_dF_index": 7.275957614183426e-12
+  },
+  "md": {
+   "n_pairs": 12669,
+   "energy_kJ_false": -20483206.780871928,
+   "max_abs_F_false": 4935.540300389133,
+   "dE_concat": 0.0,
+   "max_dF_concat": 4.547473508864641e-12,
+   "dE_index": 0.0,
+   "max_dF_index": 4.547473508864641e-12
+  }
+ }
+}

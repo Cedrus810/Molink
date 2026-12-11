@@ -1,0 +1,26 @@
+{
+ "dtype": "float32",
+ "conv": "uniform_1d",
+ "sc": "uniform_1d",
+ "backend": "gpu",
+ "configs": {
+  "cubic": {
+   "n_pairs": 12486,
+   "energy_kJ_false": -20481463.170413863,
+   "max_abs_F_false": 13478.211828477215,
+   "dE_concat": 0.0,
+   "max_dF_concat": 0.003379862047950155,
+   "dE_index": 0.0,
+   "max_dF_index": 0.0029309477763490577
+  },
+  "md": {
+   "n_pairs": 12669,
+   "energy_kJ_false": -20483206.784740955,
+   "max_abs_F_false": 4935.540128497487,
+   "dE_concat": 0.0,
+   "max_dF_concat": 0.002386340450073021,
+   "dE_index": 0.0,
+   "max_dF_index": 0.002026976972047123
+  }
+ }
+}

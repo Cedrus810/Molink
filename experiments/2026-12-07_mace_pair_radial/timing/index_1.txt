@@ -1,0 +1,10 @@
+round 0 index: 5.673 ms/step; other GPU processes: none
+round 1 index: 5.684 ms/step; other GPU processes: none
+round 2 index: 5.700 ms/step; other GPU processes: none
+round 3 index: 5.726 ms/step; other GPU processes: none
+round 4 index: 5.707 ms/step; other GPU processes: none
+round 5 index: 5.682 ms/step; other GPU processes: none
+round 6 index: 5.686 ms/step; other GPU processes: none
+round 7 index: 5.739 ms/step; other GPU processes: none
+round 8 index: 5.723 ms/step; other GPU processes: none
+median index 5.700 | ratio over index {'index': 1.0}

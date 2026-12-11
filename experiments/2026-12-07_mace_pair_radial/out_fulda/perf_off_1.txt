@@ -1,0 +1,12 @@
+cueq: Context + 500 warm-up steps 2.6 s
+round 0 cueq: 1.8941 ms/step; others: none
+round 1 cueq: 1.8921 ms/step; others: none
+round 2 cueq: 1.8957 ms/step; others: none
+round 3 cueq: 1.8933 ms/step; others: none
+round 4 cueq: 1.8963 ms/step; others: none
+round 5 cueq: 1.8986 ms/step; others: none
+round 6 cueq: 1.8969 ms/step; others: none
+round 7 cueq: 1.8931 ms/step; others: none
+round 8 cueq: 1.8945 ms/step; others: none
+round 9 cueq: 1.8906 ms/step; others: none
+medians: {'cueq': 1.8943}

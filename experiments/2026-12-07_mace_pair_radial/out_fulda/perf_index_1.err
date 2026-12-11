@@ -1,0 +1,1 @@
+E1207 10:50:24.908140  219590 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).

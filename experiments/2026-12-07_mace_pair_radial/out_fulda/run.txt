@@ -1,0 +1,21 @@
+2026-12-07T10:49:01+09:00
+fulda
+ 10:49:01 up 60 days, 19:18,  1 user,  load average: 0.00, 0.50, 0.85
+NVIDIA GeForce RTX 5090, 12.0, 0 %, 2 MiB
+[2026-12-07T10:49:01+09:00] jaxc index
+[2026-12-07T10:49:33+09:00] jaxc index rc=0
+[2026-12-07T10:49:33+09:00] check index
+[2026-12-07T10:49:42+09:00] check index rc=0
+[2026-12-07T10:49:42+09:00] perf off 1
+[2026-12-07T10:50:24+09:00] perf off 1 rc=0 medians: {'cueq': 1.8943}
+[2026-12-07T10:50:24+09:00] perf index 1
+[2026-12-07T10:51:03+09:00] perf index 1 rc=0 medians: {'cueq': 1.7816}
+[2026-12-07T10:51:03+09:00] perf off 2
+[2026-12-07T10:51:45+09:00] perf off 2 rc=0 medians: {'cueq': 1.9046}
+[2026-12-07T10:51:45+09:00] perf index 2
+[2026-12-07T10:52:25+09:00] perf index 2 rc=0 medians: {'cueq': 1.7849}
+[2026-12-07T10:52:25+09:00] perf off 3
+[2026-12-07T10:53:07+09:00] perf off 3 rc=0 medians: {'cueq': 1.9046}
+[2026-12-07T10:53:07+09:00] perf index 3
+[2026-12-07T10:53:46+09:00] perf index 3 rc=0 medians: {'cueq': 1.7869}
+[2026-12-07T10:53:46+09:00] done
