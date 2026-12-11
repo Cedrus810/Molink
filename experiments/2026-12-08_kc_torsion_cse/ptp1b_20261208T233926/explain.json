@@ -1,0 +1,1465 @@
+{
+ "kcf": {
+  "operators": [
+   {
+    "id": "op-0000",
+    "name": "p180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0001",
+    "name": "d181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0002",
+    "name": "d181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0003",
+    "name": "f182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0004",
+    "name": "f182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0005",
+    "name": "g183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0006",
+    "name": "cp180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0007",
+    "name": "sp180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0008",
+    "name": "cd181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0009",
+    "name": "sd181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0010",
+    "name": "cd181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0011",
+    "name": "sd181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0012",
+    "name": "cf182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0013",
+    "name": "sf182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0014",
+    "name": "cf182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0015",
+    "name": "sf182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0016",
+    "name": "cg183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0017",
+    "name": "sg183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0018",
+    "name": "q266chi1",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0019",
+    "name": "q266chi2",
+    "type": "cv_torsion_bias"
+   }
+  ],
+  "skipped_observers": [],
+  "fusion": {
+   "accepted": [
+    {
+     "id": "fg-000.0",
+     "kind": "batch",
+     "members": [
+      "op-0000",
+      "op-0001",
+      "op-0002",
+      "op-0003",
+      "op-0004",
+      "op-0005",
+      "op-0006",
+      "op-0007",
+      "op-0008",
+      "op-0009",
+      "op-0010",
+      "op-0011",
+      "op-0012",
+      "op-0013",
+      "op-0014",
+      "op-0015",
+      "op-0016",
+      "op-0017",
+      "op-0018",
+      "op-0019"
+     ],
+     "lowering": "kc_tpl_torsion_batch"
+    }
+   ],
+   "rejected": [],
+   "not_lowerable": []
+  },
+  "launches": 3,
+  "kernels_per_region": 3,
+  "cse": {
+   "kinds": {
+    "point": {
+     "requested": 80,
+     "unique": 18
+    },
+    "torsion": {
+     "requested": 20,
+     "unique": 8
+    }
+   },
+   "duplicated": true,
+   "shared": {
+    "point": {
+     "keys": 16,
+     "examples": [
+      {
+       "key": [
+        [
+         2960
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2961
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2963
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cp180psi",
+        "d181phi",
+        "p180psi",
+        "sd181phi",
+        "sp180psi"
+       ],
+       "requests": 6
+      },
+      {
+       "key": [
+        [
+         2974
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "cp180psi",
+        "d181phi",
+        "d181psi",
+        "p180psi",
+        "sd181phi",
+        "sd181psi",
+        "sp180psi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2976
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "d181phi",
+        "d181psi",
+        "sd181phi",
+        "sd181psi"
+       ],
+       "requests": 6
+      },
+      {
+       "key": [
+        [
+         2978
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "cf182phi",
+        "d181phi",
+        "d181psi",
+        "f182phi",
+        "sd181phi",
+        "sd181psi",
+        "sf182phi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2986
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181psi",
+        "cf182phi",
+        "cf182psi",
+        "d181psi",
+        "f182phi",
+        "f182psi",
+        "sd181psi",
+        "sf182phi",
+        "sf182psi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2988
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cf182phi",
+        "cf182psi",
+        "f182phi",
+        "f182psi",
+        "sf182phi",
+        "sf182psi"
+       ],
+       "requests": 6
+      }
+     ]
+    },
+    "torsion": {
+     "keys": 6,
+     "examples": [
+      {
+       "key": [
+        [
+         2960,
+         2961,
+         2963,
+         2974
+        ],
+        true
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2963,
+         2974,
+         2976,
+         2978
+        ],
+        true
+       ],
+       "users": [
+        "cd181phi",
+        "d181phi",
+        "sd181phi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2974,
+         2976,
+         2978,
+         2986
+        ],
+        true
+       ],
+       "users": [
+        "cd181psi",
+        "d181psi",
+        "sd181psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2978,
+         2986,
+         2988,
+         2990
+        ],
+        true
+       ],
+       "users": [
+        "cf182phi",
+        "f182phi",
+        "sf182phi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2986,
+         2988,
+         2990,
+         3006
+        ],
+        true
+       ],
+       "users": [
+        "cf182psi",
+        "f182psi",
+        "sf182psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         3006,
+         3008,
+         3011,
+         3013
+        ],
+        true
+       ],
+       "users": [
+        "cg183psi",
+        "g183psi",
+        "sg183psi"
+       ],
+       "requests": 3
+      }
+     ]
+    }
+   },
+   "deps": {
+    "cd181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cd181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cf182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cf182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cg183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cp180psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "d181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "d181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "f182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "f182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "g183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "p180psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "q266chi1": {
+     "point": 4,
+     "torsion": 1
+    },
+    "q266chi2": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sd181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sd181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sf182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sf182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sg183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sp180psi": {
+     "point": 4,
+     "torsion": 1
+    }
+   },
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 20,
+     "unique": 8
+    }
+   }
+  }
+ },
+ "kcb": {
+  "operators": [
+   {
+    "id": "op-0000",
+    "name": "p180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0001",
+    "name": "d181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0002",
+    "name": "d181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0003",
+    "name": "f182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0004",
+    "name": "f182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0005",
+    "name": "g183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0006",
+    "name": "cp180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0007",
+    "name": "sp180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0008",
+    "name": "cd181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0009",
+    "name": "sd181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0010",
+    "name": "cd181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0011",
+    "name": "sd181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0012",
+    "name": "cf182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0013",
+    "name": "sf182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0014",
+    "name": "cf182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0015",
+    "name": "sf182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0016",
+    "name": "cg183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0017",
+    "name": "sg183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0018",
+    "name": "q266chi1",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0019",
+    "name": "q266chi2",
+    "type": "cv_torsion_bias"
+   }
+  ],
+  "skipped_observers": [],
+  "fusion": {
+   "accepted": [
+    {
+     "id": "fg-000.0",
+     "kind": "batch",
+     "members": [
+      "op-0000",
+      "op-0001",
+      "op-0002",
+      "op-0003",
+      "op-0004",
+      "op-0005",
+      "op-0006",
+      "op-0007",
+      "op-0008",
+      "op-0009",
+      "op-0010",
+      "op-0011",
+      "op-0012",
+      "op-0013",
+      "op-0014",
+      "op-0015",
+      "op-0016",
+      "op-0017",
+      "op-0018",
+      "op-0019"
+     ],
+     "lowering": "kc_tpl_torsion_batch"
+    }
+   ],
+   "rejected": [],
+   "not_lowerable": []
+  },
+  "launches": 3,
+  "kernels_per_region": 3,
+  "cse": {
+   "kinds": {
+    "point": {
+     "requested": 80,
+     "unique": 18
+    },
+    "torsion": {
+     "requested": 20,
+     "unique": 8
+    }
+   },
+   "duplicated": true,
+   "shared": {
+    "point": {
+     "keys": 16,
+     "examples": [
+      {
+       "key": [
+        [
+         2960
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2961
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2963
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cp180psi",
+        "d181phi",
+        "p180psi",
+        "sd181phi",
+        "sp180psi"
+       ],
+       "requests": 6
+      },
+      {
+       "key": [
+        [
+         2974
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "cp180psi",
+        "d181phi",
+        "d181psi",
+        "p180psi",
+        "sd181phi",
+        "sd181psi",
+        "sp180psi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2976
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "d181phi",
+        "d181psi",
+        "sd181phi",
+        "sd181psi"
+       ],
+       "requests": 6
+      },
+      {
+       "key": [
+        [
+         2978
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "cf182phi",
+        "d181phi",
+        "d181psi",
+        "f182phi",
+        "sd181phi",
+        "sd181psi",
+        "sf182phi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2986
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181psi",
+        "cf182phi",
+        "cf182psi",
+        "d181psi",
+        "f182phi",
+        "f182psi",
+        "sd181psi",
+        "sf182phi",
+        "sf182psi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2988
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cf182phi",
+        "cf182psi",
+        "f182phi",
+        "f182psi",
+        "sf182phi",
+        "sf182psi"
+       ],
+       "requests": 6
+      }
+     ]
+    },
+    "torsion": {
+     "keys": 6,
+     "examples": [
+      {
+       "key": [
+        [
+         2960,
+         2961,
+         2963,
+         2974
+        ],
+        true
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2963,
+         2974,
+         2976,
+         2978
+        ],
+        true
+       ],
+       "users": [
+        "cd181phi",
+        "d181phi",
+        "sd181phi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2974,
+         2976,
+         2978,
+         2986
+        ],
+        true
+       ],
+       "users": [
+        "cd181psi",
+        "d181psi",
+        "sd181psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2978,
+         2986,
+         2988,
+         2990
+        ],
+        true
+       ],
+       "users": [
+        "cf182phi",
+        "f182phi",
+        "sf182phi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2986,
+         2988,
+         2990,
+         3006
+        ],
+        true
+       ],
+       "users": [
+        "cf182psi",
+        "f182psi",
+        "sf182psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         3006,
+         3008,
+         3011,
+         3013
+        ],
+        true
+       ],
+       "users": [
+        "cg183psi",
+        "g183psi",
+        "sg183psi"
+       ],
+       "requests": 3
+      }
+     ]
+    }
+   },
+   "deps": {
+    "cd181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cd181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cf182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cf182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cg183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cp180psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "d181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "d181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "f182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "f182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "g183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "p180psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "q266chi1": {
+     "point": 4,
+     "torsion": 1
+    },
+    "q266chi2": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sd181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sd181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sf182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sf182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sg183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sp180psi": {
+     "point": 4,
+     "torsion": 1
+    }
+   }
+  }
+ },
+ "kcu": {
+  "operators": [
+   {
+    "id": "op-0000",
+    "name": "p180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0001",
+    "name": "d181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0002",
+    "name": "d181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0003",
+    "name": "f182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0004",
+    "name": "f182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0005",
+    "name": "g183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0006",
+    "name": "cp180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0007",
+    "name": "sp180psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0008",
+    "name": "cd181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0009",
+    "name": "sd181phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0010",
+    "name": "cd181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0011",
+    "name": "sd181psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0012",
+    "name": "cf182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0013",
+    "name": "sf182phi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0014",
+    "name": "cf182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0015",
+    "name": "sf182psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0016",
+    "name": "cg183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0017",
+    "name": "sg183psi",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0018",
+    "name": "q266chi1",
+    "type": "cv_torsion_bias"
+   },
+   {
+    "id": "op-0019",
+    "name": "q266chi2",
+    "type": "cv_torsion_bias"
+   }
+  ],
+  "skipped_observers": [],
+  "fusion": null,
+  "launches": 22,
+  "kernels_per_region": 22,
+  "cse": {
+   "kinds": {
+    "point": {
+     "requested": 80,
+     "unique": 18
+    },
+    "torsion": {
+     "requested": 20,
+     "unique": 8
+    }
+   },
+   "duplicated": true,
+   "shared": {
+    "point": {
+     "keys": 16,
+     "examples": [
+      {
+       "key": [
+        [
+         2960
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2961
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2963
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cp180psi",
+        "d181phi",
+        "p180psi",
+        "sd181phi",
+        "sp180psi"
+       ],
+       "requests": 6
+      },
+      {
+       "key": [
+        [
+         2974
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "cp180psi",
+        "d181phi",
+        "d181psi",
+        "p180psi",
+        "sd181phi",
+        "sd181psi",
+        "sp180psi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2976
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "d181phi",
+        "d181psi",
+        "sd181phi",
+        "sd181psi"
+       ],
+       "requests": 6
+      },
+      {
+       "key": [
+        [
+         2978
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181phi",
+        "cd181psi",
+        "cf182phi",
+        "d181phi",
+        "d181psi",
+        "f182phi",
+        "sd181phi",
+        "sd181psi",
+        "sf182phi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2986
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cd181psi",
+        "cf182phi",
+        "cf182psi",
+        "d181psi",
+        "f182phi",
+        "f182psi",
+        "sd181psi",
+        "sf182phi",
+        "sf182psi"
+       ],
+       "requests": 9
+      },
+      {
+       "key": [
+        [
+         2988
+        ],
+        "atom",
+        false
+       ],
+       "users": [
+        "cf182phi",
+        "cf182psi",
+        "f182phi",
+        "f182psi",
+        "sf182phi",
+        "sf182psi"
+       ],
+       "requests": 6
+      }
+     ]
+    },
+    "torsion": {
+     "keys": 6,
+     "examples": [
+      {
+       "key": [
+        [
+         2960,
+         2961,
+         2963,
+         2974
+        ],
+        true
+       ],
+       "users": [
+        "cp180psi",
+        "p180psi",
+        "sp180psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2963,
+         2974,
+         2976,
+         2978
+        ],
+        true
+       ],
+       "users": [
+        "cd181phi",
+        "d181phi",
+        "sd181phi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2974,
+         2976,
+         2978,
+         2986
+        ],
+        true
+       ],
+       "users": [
+        "cd181psi",
+        "d181psi",
+        "sd181psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2978,
+         2986,
+         2988,
+         2990
+        ],
+        true
+       ],
+       "users": [
+        "cf182phi",
+        "f182phi",
+        "sf182phi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         2986,
+         2988,
+         2990,
+         3006
+        ],
+        true
+       ],
+       "users": [
+        "cf182psi",
+        "f182psi",
+        "sf182psi"
+       ],
+       "requests": 3
+      },
+      {
+       "key": [
+        [
+         3006,
+         3008,
+         3011,
+         3013
+        ],
+        true
+       ],
+       "users": [
+        "cg183psi",
+        "g183psi",
+        "sg183psi"
+       ],
+       "requests": 3
+      }
+     ]
+    }
+   },
+   "deps": {
+    "cd181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cd181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cf182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cf182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cg183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "cp180psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "d181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "d181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "f182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "f182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "g183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "p180psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "q266chi1": {
+     "point": 4,
+     "torsion": 1
+    },
+    "q266chi2": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sd181phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sd181psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sf182phi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sf182psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sg183psi": {
+     "point": 4,
+     "torsion": 1
+    },
+    "sp180psi": {
+     "point": 4,
+     "torsion": 1
+    }
+   }
+  }
+ }
+}

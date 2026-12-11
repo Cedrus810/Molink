@@ -9,12 +9,17 @@
  *   forces     写  device float[3N]   写满全部 3N
  *   energy     写  device double[1]
  *   globals    读  host   double[G]   有全局参数绑定时必需
- *   box        读  host   double[9]   周期体系必需;只支持正交盒(非对角元非 0 报错)
+ *   box        读  host   double[9]   周期体系必需;OpenMM 约化三斜盒(2026-12-09 起;a_y、a_z、b_z 必须为 0)
  * enqueue(全程不同步 host):
  *   1. 全局参数变了:单算子的参数直接改宿主侧发射记录;融合组静态表里的参数用一个按值写入的小 kernel 改
- *   2. 坐标 float -> double,同一个 kernel 顺带把盒长(按值)写进设备 box[3]
+ *   2. 坐标 float -> double,同一个 kernel 顺带把盒子(按值)写进设备 box[6] = {ax,by,cz,bx,cx,cy}(KERNELCRAFT ABI 14)
  *   3. kc_exec_forces(ABI 11):力块(自己清零 double 力)+ energy_reduce
  *   4. double 力 -> float(写满 3N);能量 D2D 拷进 energy
+ *   5. 记一个 event(2026-12-09)。KERNELCRAFT 守卫标志(kernel 遇到越界索引等失败输入时置位)放在映射的 pinned
+ *      主机内存里,kernel 直接写、host 直接读,正常路径没有拷贝。之后的 enqueue 开头看到非 0 就报 MOLINK_ERR_DEVICE,
+ *      此后每次都报(标志不清零;不同步 host,所以出错那一步与之后一两步可能已被积分);
+ *      runtime 在提交输出 / checkpoint 前调用导出函数 molink_kc_check_device_error(同步 event 再看),
+ *      防止这些步被提交为有效结果(docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §2 第 3 条)。
  * 精度:输入 float 坐标,KERNELCRAFT 内部 fp64,输出 float 力。
  * create 失败的原因经可选符号 molink_module_create_error() 给出(§2.5)。
  */
@@ -28,12 +33,15 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <mutex>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
 
 void kc_set_stream(cudaStream_t s);  // kernels/common.cuh(C++ 链接,不在 extern "C" ABI 里)
 cudaStream_t kc_stream();
+int* kc_err_host_mapped();  // KERNELCRAFT 守卫标志放映射的 pinned 主机内存(kernels/kc_runtime.cu;kernel 源码直接编进本模块)
 
 namespace {
 
@@ -78,6 +86,10 @@ struct molink_module {
     std::string lastError;
     std::vector<std::string> explain;  // 计划末尾可选的 explain 段(D5:后端选择与自跑 benchmark 的说明),create 时打印
     View pos, forces, energy, globals, box;
+    void* boxBuf = nullptr;       // 计划里的 box 槽不足 48 字节(ABI 13 及以前写的计划)时另配的 double[6]
+    int* hErr = nullptr;          // 守卫标志(映射的 pinned 主机内存,进程里一份,kernel 直接写)
+    cudaEvent_t evErr = nullptr;  // 每次 enqueue 记在力块之后
+    long enqueues = 0;
 };
 
 namespace {
@@ -229,15 +241,14 @@ bool readPlan(const std::string& path, molink_module& m, std::string& err) {
 }
 
 // ---- 本模块自己的小 kernel
-__global__ void toDouble(const float* __restrict__ xf, double* __restrict__ xd, int n3, double* box, double bx,
-                         double by, double bz) {
+struct Box6 {
+    double v[6];  // {ax, by, cz, bx, cx, cy}
+};
+
+__global__ void toDouble(const float* __restrict__ xf, double* __restrict__ xd, int n3, double* box, Box6 b) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < n3) xd[i] = (double) xf[i];
-    if (box != nullptr && i == 0) {
-        box[0] = bx;
-        box[1] = by;
-        box[2] = bz;
-    }
+    if (box != nullptr && i < 6) box[i] = b.v[i];
 }
 
 __global__ void toFloat(const double* __restrict__ fd, float* __restrict__ ff, int n3) {
@@ -253,6 +264,17 @@ bool cudaOk(cudaError_t e, molink_module* m, const char* where) {
     if (e == cudaSuccess) return true;
     m->lastError = std::string(where) + ": " + cudaGetErrorString(e);
     return false;
+}
+
+// 本进程里活着的模块实例(molink_kc_check_device_error 用;2026-12-09)
+std::mutex g_live_mu;
+std::set<molink_module*> g_live;
+
+std::string deviceErrorText(int code, long enqueues) {
+    return "KERNELCRAFT device guard flag set (code " + std::to_string(code) +
+           (code == KC_ERR_INDEX ? ", an operator read an atom/group index outside the System" : "") +
+           ") within the last " + std::to_string(enqueues) +
+           " force evaluations; forces and energies since then are wrong";
 }
 
 }  // namespace
@@ -343,14 +365,49 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
             m->ptr[k] = static_cast<char*>(m->ptr[d.parent]) + d.offset;
         }
     }
+    // 设备 box 是 double[6](KERNELCRAFT ABI 14)。ABI 13 及以前写的计划里 box 槽只有 24 字节(或是视图):
+    // 另配一块 48 字节并让 box 槽指向它(box 槽只由本模块每步写、由 kernel 读),旧计划照常可用。
+    if (m->pbc) {
+        if (m->rBox < 0 || m->rBox >= (int) m->slots.size()) {
+            for (void* q : m->owned) cudaFree(q);
+            delete m;
+            return fail(MOLINK_ERR_INVALID_ARG, "plan_file: periodic plan without a box slot");
+        }
+        const SlotDesc& d = m->slots[m->rBox];
+        if (d.role == "view" || d.nbytes < 6 * sizeof(double)) {
+            if (cudaMalloc(&m->boxBuf, 6 * sizeof(double)) != cudaSuccess ||
+                cudaMemset(m->boxBuf, 0, 6 * sizeof(double)) != cudaSuccess) {
+                for (void* q : m->owned) cudaFree(q);
+                delete m;
+                return fail(MOLINK_ERR_OOM, "cudaMalloc failed for the box buffer");
+            }
+            m->owned.push_back(m->boxBuf);
+            m->ptr[m->rBox] = m->boxBuf;
+        }
+    }
     // 参数的"上次写入值" = 计划里的默认值(launch dbls 或静态表里的值)
     for (const Param& p : m->params)
         m->lastValue.push_back(p.launch ? m->launches[p.where].dbls[p.index] : m->slots[p.where].f64[p.index]);
-    // 先跑一次清零,让 KERNELCRAFT 的设备错误标志在 create 时分配(之后 enqueue 不再有 cudaMalloc)
+    // 守卫标志放映射的 pinned 主机内存(2026-12-09):必须在任何 KERNELCRAFT 发射之前(第一次发射会按设备内存懒分配)
+    m->hErr = kc_err_host_mapped();
+    if (m->hErr == nullptr || cudaEventCreateWithFlags(&m->evErr, cudaEventDisableTiming) != cudaSuccess) {
+        for (void* q : m->owned) cudaFree(q);
+        delete m;
+        return fail(MOLINK_ERR_DEVICE, "cannot allocate the KERNELCRAFT guard flag (mapped pinned int) or its event");
+    }
+    // 先跑一次清零(之后 enqueue 不再有分配)
     if (kc_force_zero(static_cast<double*>(m->ptr[m->rForces]), m->n) != 0 || cudaDeviceSynchronize() != cudaSuccess) {
+        cudaEventDestroy(m->evErr);
         for (void* q : m->owned) cudaFree(q);
         delete m;
         return fail(MOLINK_ERR_DEVICE, std::string("first KERNELCRAFT launch failed: ") + kc_last_error());
+    }
+    {
+        // 守卫标志是进程级的(本 .so 一份):没有别的活实例时清零,免得已销毁的、出过错的实例留下的标志让新实例报错。
+        // 有别的活实例时不清(可能是它们还没报出的错);这时任何一个实例出错,所有实例都会报错(标志分不出是谁)。
+        std::lock_guard<std::mutex> lk(g_live_mu);
+        if (g_live.empty()) *static_cast<volatile int*>(m->hErr) = 0;
+        g_live.insert(m);
     }
     for (const std::string& line : m->explain) std::fprintf(stderr, "[kernelcraft module] %s\n", line.c_str());
     if (!m->explain.empty()) std::fflush(stderr);
@@ -360,7 +417,12 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
 
 molink_status molink_module_destroy(molink_module* m) {
     if (m == nullptr) return MOLINK_ERR_INVALID_ARG;
-    for (void* p : m->owned) cudaFree(p);
+    {
+        std::lock_guard<std::mutex> lk(g_live_mu);
+        g_live.erase(m);
+    }
+    if (m->evErr) cudaEventSynchronize(m->evErr), cudaEventDestroy(m->evErr);
+    for (void* p : m->owned) cudaFree(p);  // 守卫标志是进程级的,不释放
     delete m;
     return MOLINK_OK;
 }
@@ -411,6 +473,12 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
                                     molink_event* signal) {
     if (m == nullptr) return MOLINK_ERR_INVALID_ARG;
     cudaStream_t st = static_cast<cudaStream_t>(stream);
+    // 0. 上一次(或更早)异步拷回的设备守卫标志;不同步 host。标志一直保持(不清零):出过错之后每次评估都报错,
+    //    提交前检查也一直不通过(否则报错后的下一次评估会悄悄返回错的结果)。
+    if (const int code = *static_cast<volatile int*>(m->hErr)) {
+        m->lastError = deviceErrorText(code, m->enqueues);
+        return MOLINK_ERR_DEVICE;
+    }
     // 1. 全局参数
     const double* g = static_cast<const double*>(m->globals.ptr);
     for (size_t k = 0; k < m->params.size(); ++k) {
@@ -426,21 +494,19 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
         m->lastValue[k] = v;
     }
     // 2. 坐标与盒子
-    double bx = 0, by = 0, bz = 0;
+    Box6 bv{};
     if (m->pbc) {
-        const double* b = static_cast<const double*>(m->box.ptr);
-        if (b[1] != 0 || b[2] != 0 || b[3] != 0 || b[5] != 0 || b[6] != 0 || b[7] != 0) {
-            m->lastError = "KERNELCRAFT supports rectangular boxes only (box has off-diagonal terms)";
+        const double* b = static_cast<const double*>(m->box.ptr);  // a = b[0..2]、b = b[3..5]、c = b[6..8]
+        if (b[1] != 0 || b[2] != 0 || b[5] != 0) {
+            m->lastError = "box vectors are not in OpenMM reduced form (a_y, a_z, b_z must be 0)";
             return MOLINK_ERR_UNSUPPORTED;
         }
-        bx = b[0];
-        by = b[4];
-        bz = b[8];
+        bv = Box6{{b[0], b[4], b[8], b[3], b[6], b[7]}};
     }
     const int n3 = 3 * m->n;
     const int blocks = (n3 + 255) / 256;
     toDouble<<<blocks, 256, 0, st>>>(static_cast<const float*>(m->pos.ptr), static_cast<double*>(m->ptr[m->rPos]), n3,
-                                     m->pbc ? static_cast<double*>(m->ptr[m->rBox]) : nullptr, bx, by, bz);
+                                     m->pbc ? static_cast<double*>(m->ptr[m->rBox]) : nullptr, bv);
     if (!cudaOk(cudaGetLastError(), m, "toDouble")) return MOLINK_ERR_DEVICE;
     // 3. 力块 + energy_reduce
     if (kc_exec_forces(m->ptr.data(), (int) m->ptr.size(), m->launches.data(), (int) m->launches.size(), st) != 0) {
@@ -454,6 +520,9 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
     if (!cudaOk(cudaMemcpyAsync(m->energy.ptr, m->ptr[m->rEnergy], sizeof(double), cudaMemcpyDeviceToDevice, st), m,
                 "energy copy"))
         return MOLINK_ERR_DEVICE;
+    // 5. 记 event(提交前检查同步它再看守卫标志;标志本身由 kernel 直接写进主机内存,没有拷贝)
+    if (!cudaOk(cudaEventRecord(m->evErr, st), m, "guard event")) return MOLINK_ERR_DEVICE;
+    m->enqueues++;
     return MOLINK_OK;
 }
 
@@ -467,6 +536,28 @@ molink_status molink_report_free(molink_report*) {
 
 const char* molink_module_last_error(const molink_module* m) {
     return m ? m->lastError.c_str() : "null module";
+}
+
+// 提交前检查(2026-12-09;同 jax_mlp 的 molink_jax_mlp_check_overflow):同步每个实例最近一次守卫标志拷贝的 event,
+// 返回标志置位的实例数(出错返回 -1),说明写进 msg。不清零标志(调用方据此停止,不提交)。
+// 不与 enqueue 并发调用(runtime 在两段之间、同一线程里调)。
+int molink_kc_check_device_error(char* msg, size_t n) {
+    std::lock_guard<std::mutex> lk(g_live_mu);
+    int bad = 0;
+    std::string text;
+    for (molink_module* m : g_live) {
+        if (m->enqueues == 0) continue;
+        if (cudaEventSynchronize(m->evErr) != cudaSuccess) {
+            if (msg && n) std::snprintf(msg, n, "cudaEventSynchronize failed on the guard-flag event");
+            return -1;
+        }
+        if (const int code = *static_cast<volatile int*>(m->hErr)) {
+            bad++;
+            if (text.empty()) text = deviceErrorText(code, m->enqueues);
+        }
+    }
+    if (msg && n) std::snprintf(msg, n, "%s", text.c_str());
+    return bad;
 }
 
 }  // extern "C"

@@ -21,7 +21,7 @@ extern "C" {
 
 const char* kc_tpl_instantiations(void) {
     return "batch:cv_distance_bias,batch:cv_contact_bias,chain:vv_v_half,chain:vv_x,"
-           "chain:vv_v_half+vv_x,block:cv_contact_bias,batch:cv_torsion_bias";
+           "chain:vv_v_half+vv_x,block:cv_contact_bias,batch:cv_torsion_bias,shared:cv_torsion_bias";
 }
 
 int kc_tpl_distance_batch(const double* x, const double* box, int n, const int* ints,
@@ -49,6 +49,22 @@ int kc_tpl_torsion_batch(const double* x, const double* box, int n, const int* i
     k_batch<TorsionBias, TORS_NI, TORS_ND><<<dim3(1, nop), 1, 0, kc_stream()>>>(x, box, n, ints, dbls,
                                                                    forces, parts, cvs, err);
     return kc_launch_check("tpl_torsion_batch");
+}
+
+// ABI 13:torsion 共享(CSE lowering;布局见 templates.cuh TSH_GI)
+int kc_tpl_torsion_shared(const double* x, const double* box, int n, const int* ints,
+                          const double* dbls, int nop, int ng, double* forces, double* parts,
+                          double* cvs) {
+    if (!x || !ints || !dbls || !forces || !parts || !cvs || n <= 0 || nop <= 0 || ng <= 0 ||
+        ng > nop || ng > 65535)
+        return kc_set_error(KC_ERR_ARG, "tpl_torsion_shared: 参数非法");
+    const size_t xs = sizeof(double) * 3 * n;
+    KC_NO_ALIAS(x, xs, forces, xs, "tpl_torsion_shared(x, forces)");
+    int* err = kc_err_ptr();
+    if (!err) return kc_set_error(KC_ERR_CUDA, "守卫标志分配失败");
+    k_torsion_shared<<<ng, 32, 0, kc_stream()>>>(x, box, n, ints, dbls, nop, ng, forces, parts,
+                                                 cvs, err);  // 一个唯一二面角一个 warp
+    return kc_launch_check("tpl_torsion_shared");
 }
 
 int kc_tpl_contact_batch(const double* x, const double* box, int n, const int* gidx,
@@ -139,7 +155,7 @@ int kc_tpl_contact_block(const double* x, const double* box, int n, const int* g
 // 静态 shared 字节/block、block = 256 时每 SM 最多驻留 block 数;out_sm[0] = SM 数。
 // id:0 contact_s_batch 1 contact_reduce_batch 2 contact_f_batch 3 contact_block_batch
 //     4 distance batch 5 chain kick∘drift 6 chain kick 7 chain drift 8 空 kernel(microbench)
-//     9 torsion batch(ABI 12)
+//     9 torsion batch(ABI 12)  10 torsion shared(ABI 13)
 __global__ void k_empty() {}
 
 static const void* kernel_ptr(int id) {
@@ -154,6 +170,7 @@ static const void* kernel_ptr(int id) {
         case 7: return (const void*)k_chain<Drift>;
         case 8: return (const void*)k_empty;
         case 9: return (const void*)k_batch<TorsionBias, TORS_NI, TORS_ND>;
+        case 10: return (const void*)k_torsion_shared;
     }
     return nullptr;
 }

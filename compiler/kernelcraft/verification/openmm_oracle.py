@@ -32,9 +32,10 @@ def _system(op_type, params, n, box, bonds):
     sys_ = mm.System()
     for _ in range(n):
         sys_.addParticle(1.0)
-    if box is not None:
-        sys_.setDefaultPeriodicBoxVectors(mm.Vec3(box[0], 0, 0), mm.Vec3(0, box[1], 0),
-                                          mm.Vec3(0, 0, box[2]))
+    if box is not None:  # 3 个边长或约化三斜盒(3×3 / 6 个数,2026-12-09)
+        from ..backends.cuda.binding_table import pack_box
+        ax, by, cz, bx, cx, cy = pack_box(box)
+        sys_.setDefaultPeriodicBoxVectors(mm.Vec3(ax, 0, 0), mm.Vec3(bx, by, 0), mm.Vec3(cx, cy, cz))
     b = np.asarray(bonds, dtype=np.int64).reshape(-1, 2)
     if op_type == "harmonic_bond":
         f = mm.HarmonicBondForce()

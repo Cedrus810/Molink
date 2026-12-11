@@ -9,7 +9,8 @@
  * - 力类算子:力 atomic_add 进 forces(调用方先 kc_force_zero),逐项能量写
  *   e_scratch,再以固定顺序归约到 e_partial[1](split_reduce,SS-5,能量
  *   run_to_run 确定)。
- * - box 为设备指针 [3](正交盒边长,nm);传 NULL = 无 PBC。
+ * - box 为设备指针 double[6] = {ax, by, cz, bx, cx, cy}(nm;ABI 14 起,OpenMM 约化三斜盒,正交盒后三项为 0;
+ *   Python 侧用 binding_table.pack_box 生成);传 NULL = 无 PBC。ABI 13 及以前是 double[3] 正交盒边长。
  */
 #pragma once
 #include <stddef.h>
@@ -89,6 +90,10 @@ int kc_tpl_distance_batch(const double* x, const double* box, int n, const int* 
                           double* cvs);
 int kc_tpl_torsion_batch(const double* x, const double* box, int n, const int* ints,
                          const double* dbls, int nop, double* forces, double* parts, double* cvs);
+/* ABI 13:torsion 共享(一个唯一二面角一个线程;ints 布局见 templates.cuh TSH_GI) */
+int kc_tpl_torsion_shared(const double* x, const double* box, int n, const int* ints,
+                          const double* dbls, int nop, int ng, double* forces, double* parts,
+                          double* cvs);
 int kc_tpl_contact_batch(const double* x, const double* box, int n, const int* gidx,
                          const int* ints, const double* dbls, int nop, long max_np,
                          double* forces, double* s, double* parts, double* cvs);
@@ -141,7 +146,8 @@ enum {
     KC_OP_ENERGY_REDUCE, KC_OP_KINETIC_ENERGY,
     KC_OP_TPL_DIST_BATCH, KC_OP_TPL_CONTACT_BATCH, KC_OP_TPL_KICK_DRIFT,
     KC_OP_TPL_CONTACT_BLOCK,
-    KC_OP_CV_TORSION, KC_OP_TPL_TORSION_BATCH  /* 16、17:ABI 12 */
+    KC_OP_CV_TORSION, KC_OP_TPL_TORSION_BATCH,  /* 16、17:ABI 12 */
+    KC_OP_TPL_TORSION_SHARED  /* 18:ABI 13(torsion CSE lowering) */
 };
 
 typedef struct {

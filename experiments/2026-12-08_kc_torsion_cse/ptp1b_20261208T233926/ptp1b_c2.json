@@ -1,0 +1,453 @@
+{
+ "add_us": {
+  "kcf": {
+   "mean_us": 70.81432236009277,
+   "ci95": [
+    56.774578248587204,
+    90.00460181632661
+   ]
+  },
+  "kcb": {
+   "mean_us": 50.13912176946178,
+   "ci95": [
+    38.776182065339526,
+    62.538625294109806
+   ]
+  },
+  "kcu": {
+   "mean_us": 192.0036575756967,
+   "ci95": [
+    175.40595046666567,
+    211.66248643567087
+   ]
+  },
+  "omm": {
+   "mean_us": 1782.136385969352,
+   "ci95": [
+    1698.7718440061144,
+    1880.2156224868668
+   ]
+  },
+  "kcf_minus_kcb": {
+   "mean_us": 20.675200590630993,
+   "ci95": [
+    4.22937390030711,
+    37.9245503077982
+   ]
+  }
+ },
+ "ms": {
+  "base": [
+   566.3322249893099,
+   576.4781939797103,
+   576.3506649527699,
+   581.6659280098975,
+   591.9383729342371,
+   577.3511710576713,
+   585.7048840261996,
+   576.9560500048101
+  ],
+  "kcf": [
+   695.7293269224465,
+   666.7448941152543,
+   632.3358269874007,
+   648.3543848153204,
+   648.6793151125312,
+   628.9003258571029,
+   649.0452820435166,
+   629.5027129817754
+  ],
+  "kcb": [
+   646.4183451607823,
+   611.0147358849645,
+   609.1024680063128,
+   631.9980449043214,
+   637.7916410565376,
+   644.8966790921986,
+   613.3845320437104,
+   639.2840179614723
+  ],
+  "kcu": [
+   784.519654000178,
+   758.2520497962832,
+   826.7215818632394,
+   753.1710779294372,
+   774.9500630889088,
+   773.0477231089026,
+   747.2247979603708,
+   750.9198028128594
+  ],
+  "omm": [
+   2423.664277885109,
+   2418.279471807182,
+   2333.3325788844377,
+   2651.33875887841,
+   2275.0111930072308,
+   2237.764314049855,
+   2220.6990350969136,
+   2329.7789481002837
+  ]
+ },
+ "cse": {
+  "kinds": {
+   "point": {
+    "requested": 80,
+    "unique": 18
+   },
+   "torsion": {
+    "requested": 20,
+    "unique": 8
+   }
+  },
+  "duplicated": true,
+  "shared": {
+   "point": {
+    "keys": 16,
+    "examples": [
+     {
+      "key": [
+       [
+        2960
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cp180psi",
+       "p180psi",
+       "sp180psi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        2961
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cp180psi",
+       "p180psi",
+       "sp180psi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        2963
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cd181phi",
+       "cp180psi",
+       "d181phi",
+       "p180psi",
+       "sd181phi",
+       "sp180psi"
+      ],
+      "requests": 6
+     },
+     {
+      "key": [
+       [
+        2974
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cd181phi",
+       "cd181psi",
+       "cp180psi",
+       "d181phi",
+       "d181psi",
+       "p180psi",
+       "sd181phi",
+       "sd181psi",
+       "sp180psi"
+      ],
+      "requests": 9
+     },
+     {
+      "key": [
+       [
+        2976
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cd181phi",
+       "cd181psi",
+       "d181phi",
+       "d181psi",
+       "sd181phi",
+       "sd181psi"
+      ],
+      "requests": 6
+     },
+     {
+      "key": [
+       [
+        2978
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cd181phi",
+       "cd181psi",
+       "cf182phi",
+       "d181phi",
+       "d181psi",
+       "f182phi",
+       "sd181phi",
+       "sd181psi",
+       "sf182phi"
+      ],
+      "requests": 9
+     },
+     {
+      "key": [
+       [
+        2986
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cd181psi",
+       "cf182phi",
+       "cf182psi",
+       "d181psi",
+       "f182phi",
+       "f182psi",
+       "sd181psi",
+       "sf182phi",
+       "sf182psi"
+      ],
+      "requests": 9
+     },
+     {
+      "key": [
+       [
+        2988
+       ],
+       "atom",
+       false
+      ],
+      "users": [
+       "cf182phi",
+       "cf182psi",
+       "f182phi",
+       "f182psi",
+       "sf182phi",
+       "sf182psi"
+      ],
+      "requests": 6
+     }
+    ]
+   },
+   "torsion": {
+    "keys": 6,
+    "examples": [
+     {
+      "key": [
+       [
+        2960,
+        2961,
+        2963,
+        2974
+       ],
+       true
+      ],
+      "users": [
+       "cp180psi",
+       "p180psi",
+       "sp180psi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        2963,
+        2974,
+        2976,
+        2978
+       ],
+       true
+      ],
+      "users": [
+       "cd181phi",
+       "d181phi",
+       "sd181phi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        2974,
+        2976,
+        2978,
+        2986
+       ],
+       true
+      ],
+      "users": [
+       "cd181psi",
+       "d181psi",
+       "sd181psi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        2978,
+        2986,
+        2988,
+        2990
+       ],
+       true
+      ],
+      "users": [
+       "cf182phi",
+       "f182phi",
+       "sf182phi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        2986,
+        2988,
+        2990,
+        3006
+       ],
+       true
+      ],
+      "users": [
+       "cf182psi",
+       "f182psi",
+       "sf182psi"
+      ],
+      "requests": 3
+     },
+     {
+      "key": [
+       [
+        3006,
+        3008,
+        3011,
+        3013
+       ],
+       true
+      ],
+      "users": [
+       "cg183psi",
+       "g183psi",
+       "sg183psi"
+      ],
+      "requests": 3
+     }
+    ]
+   }
+  },
+  "deps": {
+   "cd181phi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "cd181psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "cf182phi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "cf182psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "cg183psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "cp180psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "d181phi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "d181psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "f182phi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "f182psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "g183psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "p180psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "q266chi1": {
+    "point": 4,
+    "torsion": 1
+   },
+   "q266chi2": {
+    "point": 4,
+    "torsion": 1
+   },
+   "sd181phi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "sd181psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "sf182phi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "sf182psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "sg183psi": {
+    "point": 4,
+    "torsion": 1
+   },
+   "sp180psi": {
+    "point": 4,
+    "torsion": 1
+   }
+  }
+ },
+ "correct": true,
+ "calib": {
+  "path": "/home/ruigengji/molink/experiments/2026-12-08_kc_torsion_cse/calib_cache/NVIDIA-GeForce-RTX-2080-Ti_68_7.5_580.196.07_13.json",
+  "action": "loaded",
+  "reason": null
+ }
+}

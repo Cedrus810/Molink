@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 ARCHS = (75, 86, 89, 120)
-ABI_VERSION = 12  # …5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D);12:cv_torsion_bias + torsion batch(M-D 第二段)
+ABI_VERSION = 14  # 14:box = double[6] 约化三斜盒(pack_box,2026-12-09);13:torsion 共享模板(CSE lowering,2026-12-08);…5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D);12:cv_torsion_bias + torsion batch(M-D 第二段)
 
 # 每条逻辑发射实际起的 kernel 数(含内部固定顺序归约;批次 6 报 launch 数用)
 KERNELS_PER_LAUNCH = {
@@ -45,12 +45,14 @@ OPCODES = {
     "kc_tpl_distance_batch": 12, "kc_tpl_contact_batch": 13, "kc_tpl_kick_drift": 14,
     "kc_tpl_contact_block": 15,  # V1-6
     "cv_torsion_bias": 16, "kc_tpl_torsion_batch": 17,  # ABI 12(M-D 第二段)
+    "kc_tpl_torsion_shared": 18,  # ABI 13(torsion CSE lowering)
 }
 # 融合 op 码在 C 侧计写次数的槽位(与 executor.cu out_slots 一致;Python 据此补齐成员实例写次数)
-FUSED_OUT_POS = {12: (4, 5, 6), 13: (5, 6, 7, 8), 14: (4, 5), 15: (5, 6, 7), 17: (4, 5, 6)}
+FUSED_OUT_POS = {12: (4, 5, 6), 13: (5, 6, 7, 8), 14: (4, 5), 15: (5, 6, 7), 17: (4, 5, 6), 18: (4, 5, 6)}
 # 融合组每次发射实际起的 kernel 数
 KERNELS_PER_FUSED = {"kc_tpl_distance_batch": 1, "kc_tpl_contact_batch": 3,
-                     "kc_tpl_kick_drift": 1, "kc_tpl_contact_block": 1, "kc_tpl_torsion_batch": 1}
+                     "kc_tpl_kick_drift": 1, "kc_tpl_contact_block": 1, "kc_tpl_torsion_batch": 1,
+                     "kc_tpl_torsion_shared": 1}
 # V1-4 graph 模式(kc_exec_run 的 graph_mode)
 GRAPH_MODES = {None: 0, "instantiate": 1, "update": 2}
 
@@ -100,6 +102,7 @@ _SIGS = {
     "kc_cv_distance_bias": [_P, _P, _I, _I, _I, _D, _D, _P, _P, _P],
     "kc_cv_torsion_bias": [_P, _P, _I, _P, _I, _I, _D, _D, _D, _D, _P, _P, _P],  # ABI 12
     "kc_tpl_torsion_batch": [_P, _P, _I, _P, _P, _I, _P, _P, _P],              # ABI 12
+    "kc_tpl_torsion_shared": [_P, _P, _I, _P, _P, _I, _I, _P, _P, _P],         # ABI 13
     "kc_cv_contact_bias": [_P, _P, _P, _I, _P, _I, _I, _D, _I, _D, _D, _P, _P, _P, _P],
     "kc_rmsd_observer": [_P, _P, _I, _I, _P, _P],
     "kc_vv_v_half": [_P, _P, _P, _I, _D, _P],
@@ -125,6 +128,29 @@ class KCError(RuntimeError):
     def __init__(self, code, where, msg):
         super().__init__(f"{where}: code {code}:{msg}")
         self.code = code
+
+
+BOX_DOUBLES = 6  # ABI 14:设备 box = {ax, by, cz, bx, cx, cy}(kernels/common.cuh kc_min_image)
+
+
+def pack_box(box):
+    """盒子 → 设备 box 布局 double[6](ABI 14,2026-12-09)。
+
+    接受:3 个边长(正交盒);3×3 盒向量(行 = a、b、c,OpenMM 约化形式:a=(ax,0,0)、b=(bx,by,0)、c=(cx,cy,cz));
+    已打包的 6 个数。约化形式里必须为 0 的三项不为 0 时报错(这种盒子装不进 6 个数)。"""
+    import numpy as np
+    b = np.asarray(box, dtype=np.float64)
+    if b.shape == (3,):
+        out = np.array([b[0], b[1], b[2], 0.0, 0.0, 0.0])
+    elif b.shape == (3, 3):
+        if b[0, 1] != 0 or b[0, 2] != 0 or b[1, 2] != 0:
+            raise ValueError(f"box vectors are not in OpenMM reduced form (a_y, a_z, b_z must be 0): {b.tolist()}")
+        out = np.array([b[0, 0], b[1, 1], b[2, 2], b[1, 0], b[2, 0], b[2, 1]])
+    elif b.shape == (BOX_DOUBLES,):
+        out = b.copy()
+    else:
+        raise ValueError(f"box must have shape (3,), (3, 3) or (6,), got {b.shape}")
+    return np.ascontiguousarray(out)
 
 
 def lib_root():

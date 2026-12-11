@@ -13,6 +13,7 @@ import ctypes as C
 
 import numpy as np
 
+from ..backends.cuda import binding_table as bt
 from ..operators import oracle
 
 
@@ -88,7 +89,7 @@ def gpu_evaluate(lib, op_type, params, positions, box=None, bonds=()):
     n = len(x)
     with Pool(lib) as dev:
         dx = dev(x)
-        dbox = dev(np.asarray(box, dtype=np.float64)).ptr if box is not None else None
+        dbox = dev(bt.pack_box(box)).ptr if box is not None else None
         f = dev(nbytes=x.nbytes)
         lib.call("kc_force_zero", f.ptr, n)
         e = dev(nbytes=8)

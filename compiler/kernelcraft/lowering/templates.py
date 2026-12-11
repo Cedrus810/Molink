@@ -21,6 +21,8 @@ INSTANTIATIONS = {
     ("chain", ("vv_v_half", "vv_x")): "kc_tpl_kick_drift",
     ("block", "cv_contact_bias"): "kc_tpl_contact_block",   # V1-6:单 block 融合(F5),由 cost model 选用
     ("batch", "cv_torsion_bias"): "kc_tpl_torsion_batch",   # M-D 第二段(ABI 12)
+    # ABI 13:torsion batch 组有重复二面角时 executor.lower 换用的共享模板(CSE lowering;不由 fusion 选,lookup 不查 "shared")
+    ("shared", "cv_torsion_bias"): "kc_tpl_torsion_shared",
 }
 
 # 与库内清单字符串的对应(核对用)
@@ -32,6 +34,7 @@ _LIB_NAMES = {
     ("chain", ("vv_v_half", "vv_x")): "chain:vv_v_half+vv_x",
     ("block", "cv_contact_bias"): "block:cv_contact_bias",
     ("batch", "cv_torsion_bias"): "batch:cv_torsion_bias",
+    ("shared", "cv_torsion_bias"): "shared:cv_torsion_bias",   # ABI 13
 }
 
 
@@ -98,6 +101,38 @@ def torsion_dbls(p):
     """(k, at, A, B):A = c·cos(n·x0)、B = c·sin(n·x0) 在主机算好(kernel 不调用双精度 cos / sin,见 templates.cuh)。"""
     nx0 = int(p["n"]) * float(p["x0"])
     return [float(p["k"]), float(p["at"]), float(p["c"]) * np.cos(nx0), float(p["c"]) * np.sin(nx0)]
+
+
+def torsion_groups(params_list, base_dir=None):
+    """按共享项 torsion 的键(analysis/cse.py:4 原子,反向的 4 元组规范到同一键)分组。返回 [(原子, [成员下标…])],
+    按首个成员出现的顺序;原子取该组第一个成员自己的原子序(反向 φ 相同)。"""
+    groups, where = [], {}
+    for k, p in enumerate(params_list):
+        a = tuple(torsion_atoms(p, base_dir))
+        key = min(a, tuple(reversed(a)))
+        if key not in where:
+            where[key] = len(groups)
+            groups.append((list(a), []))
+        groups[where[key]][1].append(k)
+    return groups
+
+
+TSH_MAX = 32  # torsion 共享:每组至多 32 个成员(一个 warp;templates.cuh k_torsion_shared)
+
+
+def pack_torsion_shared(params_list, part_idx, cv_idx, base_dir=None):
+    """ABI 13 torsion 共享(templates.cuh TSH_GI):ints = 成员表(同 pack_torsion,成员序不变,所以全局参数在 dbls 里
+    的位置不变)+ 分组表 (a0, a1, a2, a3, start, count) + 成员序表;dbls 同 pack_torsion。返回 (ints, dbls, 分组数)。"""
+    ints, dbls = pack_torsion(params_list, part_idx, cv_idx, base_dir)
+    groups = torsion_groups(params_list, base_dir)
+    gtab, order, ng = [], [], 0
+    for atoms, mem in groups:  # kernel 一个 warp 一组:超过 32 个成员的组拆成几组(各自施力,结果不变)
+        for c in range(0, len(mem), TSH_MAX):
+            part = mem[c:c + TSH_MAX]
+            gtab += atoms + [len(order), len(part)]
+            order += part
+            ng += 1
+    return np.concatenate([ints, np.array(gtab + order, dtype=np.int32)]), dbls, ng
 
 
 def pack_torsion(params_list, part_idx, cv_idx, base_dir=None):

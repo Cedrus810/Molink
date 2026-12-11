@@ -21,6 +21,9 @@ namespace kc_tpl {
 //          A = c·cos(n·x0)、B = c·sin(n·x0)(主机预算;func 0 时不用)(M-D 第二段,ABI 12)
 constexpr int DIST_NI = 4, DIST_ND = 2;
 constexpr int TORS_NI = 8, TORS_ND = 4;
+// torsion 共享(ABI 13,CSE lowering):ints = 成员表 [TORS_NI × nop](与 torsion batch 同布局、同成员序)
+//   + 分组表 [TSH_GI × ng] = (a0, a1, a2, a3, start, count) + 成员序表 [nop](分组 g 的成员是 order[start, start + count))
+constexpr int TSH_GI = 6;
 constexpr int CONT_NI = 8, CONT_ND = 3;
 
 __device__ inline void pair_d(const double* x, const double* box, int a, int b, double& dx,
@@ -136,6 +139,142 @@ struct TorsionBias {  // 与 cv.cu k_cv_torsion 同式(不共享代码)
         }
     }
 };
+
+// torsion 共享(ABI 13,docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §2 第 1 条):一个唯一二面角一个 warp
+// (<<<ng, 32>>>;每组至多 32 个成员,主机 pack_torsion_shared 把更大的组拆开)。线程 t 负责组内第 t 个成员:
+// 先把自己的成员参数读进寄存器,同时线程 0 算几何(用分组表里的原子序 = 第一个成员的原子序;反向的 4 元组 φ 相同,
+// cse.py)放进 shared memory;同步后各成员照 TorsionBias 同式写自己的 cv / 能量(atan2、R 由需要的成员线程自己算),
+// dU/dφ 按固定的 warp 归约树求和(确定),线程 0 一次施力(每个原子 3 个 atomicAdd,不再每个成员各 12 个)。
+// 能量、cv 与 batch 逐位相同(成员原子序与分组相同时);力是同一组项换了求和次序。
+// 2026-12-08 的前三版(一线程串行成员;warp 但 atan2 在线程 0;warp 但成员同步后才读参数)在 2080 Ti 上都比 batch 慢,
+// nsys 13.3 / 13.0 vs batch 10.7 µs/次;第四版成员参数挪到同步之前仍 12.7 vs 10.4:∂φ/∂x(FP64 除法)排在归约之后,
+// 本版由空闲 lane 与成员并行算。
+__global__ void k_torsion_shared(const double* x, const double* box, int n, const int* ints,
+                                 const double* dbls, int nop, int ng, double* f, double* parts,
+                                 double* cvs, int* err) {
+    __shared__ double sg[20];  // 0–2 b0、3–5 b1、6–8 b2、9–11 n1、12–14 n2、15 b1n、16 a2、17 c2、18 X、19 Y
+    __shared__ double sgr[12];  // ∂φ/∂x:原子 0–3 各 3 个分量(与成员计算并行,由空闲的 lane 算)
+    const int* G = ints + TORS_NI * nop + TSH_GI * blockIdx.x;
+    const int* order = ints + TORS_NI * nop + TSH_GI * ng;
+    const int i0 = G[0], i1 = G[1], i2 = G[2], i3 = G[3], start = G[4], cnt = G[5];
+    if (i0 < 0 || i0 >= n || i1 < 0 || i1 >= n || i2 < 0 || i2 >= n || i3 < 0 || i3 >= n ||
+        start < 0 || cnt < 1 || cnt > 32 || start + cnt > nop) {
+        if (threadIdx.x == 0) kc_flag(err, KC_ERR_INDEX);
+        return;  // 整个 block 一起返回(条件对所有线程相同)
+    }
+    const int t = threadIdx.x;
+    bool act = t < cnt;
+    int func = 0, nper = 1, pi = 0, ci = 0;
+    double kap = 0.0, at = 0.0, A = 0.0, B = 0.0;
+    if (act) {  // 成员参数先读(与线程 0 的几何重叠)
+        const int m = order[start + t];
+        if (m < 0 || m >= nop) {
+            kc_flag(err, KC_ERR_INDEX);
+            act = false;
+        } else {
+            const int* I = ints + TORS_NI * m;
+            const double* P = dbls + TORS_ND * m;
+            func = I[4];
+            nper = I[5];
+            pi = I[6];
+            ci = I[7];
+            kap = P[0];
+            at = P[1];
+            A = P[2];
+            B = P[3];
+            if (func < 0 || func > 2 || nper < 1) {
+                kc_flag(err, KC_ERR_INDEX);
+                act = false;
+            }
+        }
+    }
+    if (t == 0) {
+        double b0[3], b1[3], b2[3];
+#pragma unroll
+        for (int d = 0; d < 3; ++d) {
+            b0[d] = x[3 * i1 + d] - x[3 * i0 + d];
+            b1[d] = x[3 * i2 + d] - x[3 * i1 + d];
+            b2[d] = x[3 * i3 + d] - x[3 * i2 + d];
+        }
+        kc_min_image(b0[0], b0[1], b0[2], box);
+        kc_min_image(b1[0], b1[1], b1[2], box);
+        kc_min_image(b2[0], b2[1], b2[2], box);
+        const double n1[3] = {b0[1] * b1[2] - b0[2] * b1[1], b0[2] * b1[0] - b0[0] * b1[2],
+                              b0[0] * b1[1] - b0[1] * b1[0]};
+        const double n2[3] = {b1[1] * b2[2] - b1[2] * b2[1], b1[2] * b2[0] - b1[0] * b2[2],
+                              b1[0] * b2[1] - b1[1] * b2[0]};
+        const double b1n = sqrt(b1[0] * b1[0] + b1[1] * b1[1] + b1[2] * b1[2]);
+#pragma unroll
+        for (int d = 0; d < 3; ++d) {
+            sg[d] = b0[d];
+            sg[3 + d] = b1[d];
+            sg[6 + d] = b2[d];
+            sg[9 + d] = n1[d];
+            sg[12 + d] = n2[d];
+        }
+        sg[15] = b1n;
+        sg[16] = n1[0] * n1[0] + n1[1] * n1[1] + n1[2] * n1[2];
+        sg[17] = n2[0] * n2[0] + n2[1] * n2[1] + n2[2] * n2[2];
+        sg[18] = n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2];        // X
+        sg[19] = b1n * (b0[0] * n2[0] + b0[1] * n2[1] + b0[2] * n2[2]);  // Y
+    }
+    __syncthreads();
+    const int glane = cnt < 32 ? 31 : 0;  // 算 ∂φ/∂x 的 lane:有空闲 lane 时与成员并行(含 FP64 除法,不放在归约之后)
+    if (t == glane) {
+        const double b1n = sg[15], a2 = sg[16], c2 = sg[17];
+        const double fg = sg[0] * sg[3] + sg[1] * sg[4] + sg[2] * sg[5];
+        const double hg = sg[6] * sg[3] + sg[7] * sg[4] + sg[8] * sg[5];
+#pragma unroll
+        for (int d = 0; d < 3; ++d) {
+            const double n1 = sg[9 + d], n2 = sg[12 + d];
+            sgr[d] = -(b1n / a2) * n1;
+            sgr[3 + d] = (b1n / a2 + fg / (a2 * b1n)) * n1 + hg / (c2 * b1n) * n2;
+            sgr[6 + d] = -(hg / (c2 * b1n)) * n2 - fg / (a2 * b1n) * n1 - (b1n / c2) * n2;
+            sgr[9 + d] = (b1n / c2) * n2;
+        }
+    }
+    double gl = 0.0;
+    if (act) {
+        const double X = sg[18], Y = sg[19];
+        const double tp = 6.283185307179586476925286766559;
+        double s, dsdphi, dd;
+        if (func == 0) {
+            s = atan2(Y, X);
+            dsdphi = 1.0;
+            dd = (s - at) - tp * floor(((s - at) + 0.5 * tp) / tp);
+        } else {  // 同 TorsionBias:cos φ、sin φ 连乘 n 次,不调用双精度 cos / sin
+            const double R = sqrt(X * X + Y * Y), cp = X / R, sp = Y / R;
+            double Cn = cp, Sn = sp;
+            for (int r = 1; r < nper; ++r) {
+                const double u = Cn * cp - Sn * sp;
+                Sn = Cn * sp + Sn * cp;
+                Cn = u;
+            }
+            if (func == 1) {
+                s = A * Cn + B * Sn;
+                dsdphi = nper * (B * Cn - A * Sn);
+            } else {
+                s = A * Sn - B * Cn;
+                dsdphi = nper * (A * Cn + B * Sn);
+            }
+            dd = s - at;
+        }
+        cvs[ci] = s;
+        parts[pi] = 0.5 * kap * dd * dd;
+        gl = -kap * dd * dsdphi;
+    }
+#pragma unroll
+    for (int o = 16; o > 0; o >>= 1) gl += __shfl_down_sync(0xffffffffu, gl, o);  // 固定归约树(blockDim = 32)
+    __syncwarp();  // sgr 对 lane 0 可见(block 就是一个 warp)
+    if (t != 0) return;
+#pragma unroll
+    for (int d = 0; d < 3; ++d) {
+        atomicAdd(&f[3 * i0 + d], gl * sgr[d]);
+        atomicAdd(&f[3 * i1 + d], gl * sgr[3 + d]);
+        atomicAdd(&f[3 * i2 + d], gl * sgr[6 + d]);
+        atomicAdd(&f[3 * i3 + d], gl * sgr[9 + d]);
+    }
+}
 
 template <class Op, int NI, int ND>
 __global__ void k_batch(const double* x, const double* box, int n, const int* ints,

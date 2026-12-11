@@ -32,6 +32,28 @@ int* kc_err_ptr() {
     return g_err;
 }
 
+// 2026-12-09(MOLINK 模块用,molink_module/kc_molink_module.cu):守卫标志改放映射的 pinned 主机内存——kernel 置位时
+// 直接写主机内存,host 直接读,正常路径没有拷贝(每步 D2H 拷贝在 64 原子体系上实测约多 10 µs/步)。
+// 返回主机指针;必须在 kc_err_ptr() 第一次分配之前调用(已分配成设备内存时返回 nullptr)。再次调用返回同一指针。
+int* kc_err_host_mapped() {
+    static int* h = nullptr;
+    if (h) return h;
+    if (g_err) return nullptr;
+    int* p = nullptr;
+    if (cudaHostAlloc(reinterpret_cast<void**>(&p), sizeof(int), cudaHostAllocMapped | cudaHostAllocPortable) !=
+        cudaSuccess)
+        return nullptr;
+    *p = 0;
+    int* d = nullptr;
+    if (cudaHostGetDevicePointer(reinterpret_cast<void**>(&d), p, 0) != cudaSuccess) {
+        cudaFreeHost(p);
+        return nullptr;
+    }
+    g_err = d;
+    h = p;
+    return h;
+}
+
 __global__ void k_reduce_sum(const double* a, long n, double* out) {
     __shared__ double sh[KC_BLOCK];
     double v = 0.0;
@@ -42,7 +64,7 @@ __global__ void k_reduce_sum(const double* a, long n, double* out) {
 
 extern "C" {
 
-int kc_abi_version(void) { return 12; }  // 2:exec_run;3:kinetic_energy;4:step_wall_ms;5:energy_reduce 连续块;6:V1-1 模板;7:执行器融合 op 码;8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板 + kernel_info + microbench(V1-6);11:kc_exec_forces 力区域计划(M-D);12:cv_torsion_bias + torsion batch 模板 + microbench 9(M-D 第二段)
+int kc_abi_version(void) { return 14; }  // 14:box 改为 double[6] 约化三斜盒(2026-12-09);13:torsion 共享模板(CSE lowering,2026-12-08); 2:exec_run;3:kinetic_energy;4:step_wall_ms;5:energy_reduce 连续块;6:V1-1 模板;7:执行器融合 op 码;8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板 + kernel_info + microbench(V1-6);11:kc_exec_forces 力区域计划(M-D);12:cv_torsion_bias + torsion batch 模板 + microbench 9(M-D 第二段)
 int kc_compiled_arch(void) { return KC_ARCH; }
 
 int kc_device_cc(int* major, int* minor) {

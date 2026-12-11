@@ -13,7 +13,7 @@ export() 产出计划 dict(可 json.dumps),由 abi.module 包装(libkernelcraft_
 计划格式(force_region_version 1):
   n_atoms, pbc
   slots:    [{key, nbytes, role, [dtype, data] | [parent, offset]}],role ∈
-            positions(double[N,3],每次填入)、forces(double[N,3],力块自己清零)、box(double[3],每次填入;
+            positions(double[N,3],每次填入)、forces(double[N,3],力块自己清零)、box(double[6] 约化三斜盒 {ax,by,cz,bx,cx,cy},ABI 14;每次填入;
             pbc 时)、energy(double[1],energy_reduce 写)、static(带初值)、scratch(不需初值)、view(父槽偏移)
   launches: [{op, op_name, label, slots[12], ints[4], dbls[4]}],按发射序
   roles:    {positions, forces, box, energy} → 槽号
@@ -49,7 +49,7 @@ def _bind_layout(op_type, pname):
 
 
 def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, cost_consts=None,
-           globals_map=None, alternatives=None, module_overhead_us=0.0):
+           globals_map=None, alternatives=None, module_overhead_us=0.0, torsion_cse=False):
     """spec:完整 step spec(含 integrator;dt 与质量只用于让 lower() 走通,不进力区域计划)。
     globals_map:{"<算子名>.<参数>": "<Context 全局参数名>"};被绑定的参数每次力评估取全局参数的当前值
     (setParameter 下一次力评估生效,docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md §3.3)。只支持 cv_distance_bias 的 k / d0、
@@ -65,7 +65,7 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
                             constraints=fusion_constraints)
     zeros = np.zeros((n, 3))
     plan = executor.lower(ir, spec, np.ones(n), zeros, zeros, refs=refs, base_dir=base_dir,
-                          fusion_plan=fplan)
+                          fusion_plan=fplan, torsion_cse=torsion_cse)
     er = [(oid, L) for oid, L in plan.step if L.op == bt.OPCODES["energy_reduce"]]
     if len(er) != 1:
         raise ValueError("力区域计划需要恰好一个 energy_reduce")
@@ -146,7 +146,10 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
                                                         module_overhead_us, alternatives, base_dir)
     from ..analysis import cse
     rep = cse.report(ir, spec["system"]["pbc"], base_dir, types=reg.force_block_types())
-    if rep["duplicated"]:  # D3:只在有重复共享项时写进计划解释(只报告,不改发射)
+    if rep["duplicated"]:  # D3:只在有重复共享项时写进计划解释
+        lowered = {gid: d["cse"] for gid, d in plan.fused.items() if "cse" in d}
+        if lowered:  # ABI 13(2026-12-08):哪些共享项真的在发射里只算一次了(其余种类仍只报告)
+            rep = {**rep, "lowered": dict(sorted(lowered.items()))}
         explain["cse"] = rep
     opq = [o["name"] for o in region_ops if reg.is_opaque(o["type"])]
     if opq:  # D2:黑盒单独发射,不参与融合(没有黑盒时不出现这个键,计划与 D1 前逐字节相同)
@@ -280,8 +283,8 @@ class Prepared:
         roles = self.region["roles"]
         self.lib.call("kc_h2d", C.c_void_p(self.ptrs[roles["positions"]]), x.ctypes.data, C.c_size_t(x.nbytes))
         if self.region["pbc"]:
-            b = np.ascontiguousarray(box, dtype=np.float64)
-            self.lib.call("kc_h2d", C.c_void_p(self.ptrs[roles["box"]]), b.ctypes.data, C.c_size_t(24))
+            b = bt.pack_box(box)  # ABI 14:double[6](3 个边长或 3×3 约化盒向量都可)
+            self.lib.call("kc_h2d", C.c_void_p(self.ptrs[roles["box"]]), b.ctypes.data, C.c_size_t(b.nbytes))
 
     def launch(self):
         """在默认流上发射一遍(不同步)。"""
@@ -312,3 +315,36 @@ def run(lib, region, positions, box=None):
         return pr.fetch()
     finally:
         pr.close()
+
+
+def register_commit_check(module_path):
+    """把 libkernelcraft_module.so 的 molink_kc_check_device_error 登记为 MOLINK runtime 的提交前检查
+    (molink.runtime.commit_checks;2026-12-09,同 molink.jaxmlp.force.register_overflow_check)。
+
+    模块每步把 KERNELCRAFT 设备守卫标志(越界索引等失败输入)异步拷回,下一次力评估时报错;登记之后,SegmentRunner /
+    `molink run` 在写输出和 checkpoint 之前还会同步检查一次,出错那一段不提交。同一路径的 .so 在进程里只装一次,这里
+    ctypes 打开的就是 MOLINKForce 插件用的那一份。旧版模块(ABI 13 及以前)没有这个函数:只提示一次,照旧运行。"""
+    import os
+
+    from molink.runtime import commit_checks
+    path = os.path.abspath(module_path)
+    key = ("kernelcraft_device_error", path)
+    if key in commit_checks.registered():
+        return
+    lib = C.CDLL(path)
+    fn = getattr(lib, "molink_kc_check_device_error", None)
+    if fn is None:
+        print(f"NOTE: {path} has no molink_kc_check_device_error (built before 2026-12-09): this module does not "
+              "report KERNELCRAFT device errors at all", flush=True)
+        commit_checks.register(key, lambda: None)
+        return
+    fn.argtypes, fn.restype = [C.c_char_p, C.c_size_t], C.c_int
+
+    def check():
+        buf = C.create_string_buffer(1024)
+        bad = fn(buf, len(buf))
+        if bad != 0:
+            raise RuntimeError(f"kernelcraft module ({path}): {buf.value.decode(errors='replace')}; the results since "
+                               "the last checkpoint are not committed")
+
+    commit_checks.register(key, check)

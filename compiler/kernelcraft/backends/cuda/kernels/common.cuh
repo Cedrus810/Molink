@@ -11,6 +11,7 @@ constexpr int KC_BLOCK = 256;  // 2 的幂(block_sum 树形归约要求)
 int kc_set_cuda_error(cudaError_t e, const char* where);
 int kc_set_error(int code, const char* msg);
 int* kc_err_ptr();  // 设备侧守卫标志(int[1]),懒分配
+int* kc_err_host_mapped();  // 同一标志放映射的 pinned 主机内存(MOLINK 模块用;见 kc_runtime.cu)
 // 发射用的 stream(V1-4,ABI 8):缺省 0 = 旧默认流,与 B1 行为相同;执行器在 CUDA Graph
 // 捕获期间把它换成专用捕获 stream(默认流不能被 stream capture 捕获),捕获完换回 0。
 cudaStream_t kc_stream();
@@ -39,12 +40,20 @@ static inline bool kc_overlap(const void* a, size_t na, const void* b, size_t nb
 // ---- 设备侧
 __device__ inline void kc_flag(int* err, int code) { atomicCAS(err, 0, code); }
 
-// 正交盒最小镜像(round-half-even,与 numpy.round 一致)
+// 最小镜像(round-half-even,与 numpy.round 一致)。
+// ABI 14 起 box = double[6] = {ax, by, cz, bx, cx, cy}:OpenMM 约化形式的三斜盒 a=(ax,0,0)、b=(bx,by,0)、c=(cx,cy,cz)
+// (见 binding_table.pack_box)。按 OpenMM 的次序先减 c、再减 b、最后减 a(同 OpenMM APPLY_PERIODIC_TO_DELTA,
+// 那里取整用 floor(x+0.5),只在恰好半格处不同)。正交盒(bx=cx=cy=0)时每个分量只减自己那一项,与 ABI 13 及以前逐位相同。
 __device__ inline void kc_min_image(double& dx, double& dy, double& dz, const double* box) {
     if (box) {
+        const double sz = rint(dz / box[2]);
+        dx -= sz * box[4];
+        dy -= sz * box[5];
+        dz -= box[2] * sz;
+        const double sy = rint(dy / box[1]);
+        dx -= sy * box[3];
+        dy -= box[1] * sy;
         dx -= box[0] * rint(dx / box[0]);
-        dy -= box[1] * rint(dy / box[1]);
-        dz -= box[2] * rint(dz / box[2]);
     }
 }
 

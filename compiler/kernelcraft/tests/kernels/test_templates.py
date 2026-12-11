@@ -66,7 +66,7 @@ def test_distance_batch_equals_unfused(pbc):
     box = BOX if pbc else None
     with Pool(LIB) as dev:
         dx = dev(X)
-        db = dev(box).ptr if pbc else None
+        db = dev(bt.pack_box(box)).ptr if pbc else None
         # unfused:逐个 kc_cv_distance_bias
         fu = dev(nbytes=X.nbytes)
         LIB.call("kc_force_zero", fu.ptr, N)
@@ -97,7 +97,7 @@ def test_contact_batch_equals_unfused(pbc):
     box = BOX if pbc else None
     with Pool(LIB) as dev:
         dx = dev(X)
-        db = dev(box).ptr if pbc else None
+        db = dev(bt.pack_box(box)).ptr if pbc else None
         fu = dev(nbytes=X.nbytes)
         LIB.call("kc_force_zero", fu.ptr, N)
         eu, cu = [], []

@@ -49,6 +49,7 @@ _ROLES = {
     "kc_tpl_contact_block": {5: "A", 6: "P", 7: "W"},
     "cv_torsion_bias": {3: "A", 4: "W", 5: "W"},          # ABI 12
     "kc_tpl_torsion_batch": {4: "A", 5: "P", 6: "W"},
+    "kc_tpl_torsion_shared": {4: "A", 5: "P", 6: "W"},  # ABI 13:槽布局同 torsion batch
 }
 _OP_NAME = {v: k for k, v in bt.OPCODES.items()}
 

@@ -1,0 +1,5 @@
+2026-12-08T23:39:26+09:00
+kasuga01
+ 23:39:26 up 12 days,  9:38, 18 users,  load average: 39.99, 38.38, 32.02
+NVIDIA GeForce RTX 2080 Ti, 580.196.07, 0 %, 196 MiB
+1043094, /home/ruigengji/miniforge3/envs/openmm_dev/bin/python

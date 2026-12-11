@@ -94,8 +94,12 @@ def _table(t, base_dir):
 
 
 def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
-          fusion_plan=None):
+          fusion_plan=None, torsion_cse=False):
     """refs:{rmsd 算子名: ref[M,3]};缺省从 base_dir/ref_file 读。
+    torsion_cse(ABI 13,2026-12-08):True 时,融合的 torsion batch 里有重复二面角就改用共享模板 kc_tpl_torsion_shared
+    (几何只算一次;没有重复时照旧 batch)。默认 False(一律 batch,计划与 ABI 12 相同):2080 Ti 实测共享模板在小规模
+    (PTP1B C2,20 个成员 / 8 个唯一)比 batch 慢约 25%,成员上百后才更快(experiments/2026-12-08_kc_torsion_cse);
+    自动选择要接进 cost model,尚未做。
     fusion_plan:analysis.fusion.propose() 的结果;给出时 accepted 组按 V1-1 模板一次发射
     (V1-3),发射序取组收缩后的拓扑序(analysis.fusion.condensed_order);None = B1 unfused。"""
     sysd = spec["system"]
@@ -115,7 +119,7 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
             host = np.asarray(velocities, dtype=np.float64)
         return plan.slot(i, nbytes, host)
 
-    box = (plan.slot("static:box", 24, np.asarray(sysd["box"], dtype=np.float64))
+    box = (plan.slot("static:box", 8 * bt.BOX_DOUBLES, bt.pack_box(sysd["box"]))
            if sysd["pbc"] else -1)
     inv_m = plan.slot("static:inv_mass", 8 * n,
                       1.0 / np.asarray(masses, dtype=np.float64))
@@ -166,6 +170,17 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
             frc = inst(view(mem[0], "atomic_add"))
             pidx = [part_index[view(o, "reduce")] for o in mem]
             cidx = list(range(len(mem)))
+            if sym == "kc_tpl_torsion_batch" and torsion_cse:  # ABI 13:有重复二面角时共享几何(CSE lowering)
+                prm = [o["params"] for o in mem]
+                nuniq = len(_tpl.torsion_groups(prm, base_dir))
+                if nuniq < len(mem):
+                    ints, dbls, ng = _tpl.pack_torsion_shared(prm, pidx, cidx, base_dir)  # ng ≥ nuniq(> 32 成员的组拆开)
+                    plan.fused[gid].update(symbol="kc_tpl_torsion_shared",
+                                           cse={"kind": "torsion", "requested": len(mem), "unique": nuniq})
+                    return _launch("kc_tpl_torsion_shared",
+                                   [x, box, plan.slot(f"static:{gid}.ints", ints.nbytes, ints),
+                                    plan.slot(f"static:{gid}.dbls", dbls.nbytes, dbls),
+                                    frc, parts_block, cv_blocks[gid]], [n, len(mem), ng])
             if sym == "kc_tpl_torsion_batch":  # M-D 第二段(ABI 12)
                 ints, dbls = _tpl.pack_torsion([o["params"] for o in mem], pidx, cidx, base_dir)
                 return _launch(sym, [x, box, plan.slot(f"static:{gid}.ints", ints.nbytes, ints),
