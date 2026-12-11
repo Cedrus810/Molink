@@ -29,6 +29,7 @@ import openmm as mm
 import openmm.unit as u
 
 from .process import dump_config
+from . import commit_checks
 from .trajectory import DCDTrajectory
 
 
@@ -520,6 +521,7 @@ class SegmentRunner:
             seg += 1
             if self.context.getStepCount() != step:
                 raise RuntimeError(f"step count {self.context.getStepCount()} != expected {step}")
+            commit_checks.run()  # 2026-12-08: modules that detect errors asynchronously (jax_mlp edge overflow)
             self._boundary(step)
             if seg % self.checkpoint_every == 0 or step >= total_steps:
                 self._checkpoint(step)

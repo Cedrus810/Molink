@@ -31,6 +31,8 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -113,6 +115,12 @@ bool debug_counts() {
     return v;
 }
 
+// 测试用（2026-12-08）：第 K 次 enqueue（从 1 数）执行后把溢出标志置 1，模拟边容量溢出，用于负对照（正常运行不设）
+long test_overflow_at() {
+    static long v = std::getenv("MOLINK_JAX_MLP_TEST_OVERFLOW_AT") ? std::atol(std::getenv("MOLINK_JAX_MLP_TEST_OVERFLOW_AT")) : 0;
+    return v;
+}
+
 bool verbose() {
     static bool v = std::getenv("MOLINK_JAX_PROBE_VERBOSE") != nullptr;
     return v;
@@ -149,6 +157,7 @@ struct molink_module {
     CUdeviceptr d_pairs = 0, d_counts = 0, d_box = 0, d_flag = 0, d_glob = 0;
     int32_t* h_flag = nullptr;  // pinned
     CUevent ev = nullptr, ev_out = nullptr;
+    CUevent ev_flag = nullptr;  // 记在标志读回之后（2026-12-08）：molink_jax_mlp_check_overflow 同步它再看 h_flag
     CUstream relay = nullptr;
     // 本次绑定
     void* pos = nullptr;
@@ -163,6 +172,10 @@ struct molink_module {
     int max_count = -1;  // 只在 MOLINK_JAX_MLP_COUNTS 时记录(每步同步读回,测容量用)
     std::string last_error;
 };
+
+// 本进程里活着的模块实例（2026-12-08，docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §4 边容量溢出）
+std::mutex g_live_mu;
+std::set<molink_module*> g_live;
 
 extern "C" {
 
@@ -298,6 +311,7 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         cu(cuEventCreate(&m->ev, CU_EVENT_DISABLE_TIMING), "cuEventCreate");
         cu(cuEventCreate(&m->ev_out, CU_EVENT_DISABLE_TIMING), "cuEventCreate");
         cu(cuStreamCreate(&m->relay, CU_STREAM_NON_BLOCKING), "cuStreamCreate");
+        cu(cuEventCreate(&m->ev_flag, CU_EVENT_DISABLE_TIMING), "cuEventCreate flag");
         // 只提示、不拦(用户 2026-11-19:生产用 shim;没开时结果对但每步多一次 context 切换,实测 4.3–4.5 ms/步)
         if (m->create_ctx != m->primary)
             std::fprintf(stderr, "[jax_mlp] primary-context shim not active: results are correct but each step pays a "
@@ -311,12 +325,20 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         delete m;
         return MOLINK_ERR_INVALID_ARG;
     }
+    {
+        std::lock_guard<std::mutex> lk(g_live_mu);
+        g_live.insert(m);
+    }
     *out = m;
     return MOLINK_OK;
 }
 
 molink_status molink_module_destroy(molink_module* m) {
     if (!m) return MOLINK_OK;
+    {
+        std::lock_guard<std::mutex> lk(g_live_mu);
+        g_live.erase(m);
+    }
     CtxGuard guard;
     if (m->A.api) {
         const PJRT_Api* api = m->A.api;
@@ -339,6 +361,7 @@ molink_status molink_module_destroy(molink_module* m) {
     if (m->relay) cuStreamSynchronize(m->relay);
     if (m->ev) cuEventDestroy(m->ev);
     if (m->ev_out) cuEventDestroy(m->ev_out);
+    if (m->ev_flag) cuEventDestroy(m->ev_flag);
     if (m->relay) cuStreamDestroy(m->relay);
     for (CUdeviceptr p : {m->d_pairs, m->d_counts, m->d_box, m->d_flag, m->d_glob})
         if (p) cuMemFree(p);
@@ -436,7 +459,10 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
         cuCtxSetCurrent(guard.saved);
         cu(cuEventRecord(m->ev_out, m->relay), "relay event");
         cu(cuStreamWaitEvent(s, m->ev_out, 0), "runtime stream wait");
+        if (test_overflow_at() > 0 && m->enqueues + 1 == test_overflow_at())
+            cu(cuMemsetD32Async(m->d_flag, 1, 1, s), "test overflow");
         cu(cuMemcpyDtoHAsync(m->h_flag, m->d_flag, 4, s), "flag readback");
+        cu(cuEventRecord(m->ev_flag, s), "flag event");
         m->enqueues++;
         if (m->edges && debug_counts()) {  // 调试:同步读回本次对数(会同步 host,只在测容量时开)
             int32_t c2[2];
@@ -458,5 +484,34 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
 molink_status molink_module_validate(molink_module*, const molink_reference*, molink_report**) { return MOLINK_ERR_UNSUPPORTED; }
 molink_status molink_report_free(molink_report*) { return MOLINK_OK; }
 const char* molink_module_last_error(const molink_module* m) { return m ? m->last_error.c_str() : ""; }
+
+// 提交前检查（2026-12-08）：等每个实例最近一次的标志读回完成，返回溢出的实例数（0 = 都没溢出，-1 = CUDA 出错），
+// 说明写进 msg。enqueue 只在下一次调用时看上一次的标志（异步，不同步主机），所以溢出那一步与之后一两步的结果
+// 可能已经被积分、写出；runtime 在写输出行 / checkpoint 前调用本函数（molink.runtime.commit_checks），
+// 防止它们被提交为有效结果。不与 enqueue 并发调用（runtime 在两段之间、同一线程里调）。
+int molink_jax_mlp_check_overflow(char* msg, size_t n) {
+    std::lock_guard<std::mutex> lk(g_live_mu);
+    int bad = 0;
+    std::string text;
+    CtxGuard guard;
+    for (molink_module* m : g_live) {
+        if (m->enqueues == 0) continue;
+        cuCtxSetCurrent(m->create_ctx);
+        if (cuEventSynchronize(m->ev_flag) != CUDA_SUCCESS) {
+            if (msg && n) std::snprintf(msg, n, "cuEventSynchronize failed on the overflow-flag event");
+            return -1;
+        }
+        if (*m->h_flag != 0) {
+            bad++;
+            if (text.empty())
+                text = "neighbor pairs exceeded the exported capacity (candidate pairs " + std::to_string(m->cap) +
+                       " or pairs within the cutoff " + std::to_string(m->pair_cap) + ") within the last " +
+                       std::to_string(m->enqueues) + " force evaluations; results since the overflow used truncated "
+                       "edges; re-export with larger --capacity / --pair-capacity";
+        }
+    }
+    if (msg && n) std::snprintf(msg, n, "%s", text.c_str());
+    return bad;
+}
 
 }  // extern "C"

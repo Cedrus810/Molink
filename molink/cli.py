@@ -437,6 +437,7 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
 
     # HamiltonianIR 准入核对（H2，ADR-008；可选：实例写了 admission 块才查，同 observer 路径）
     from .forces.admission import AdmissionRefused, check_force_admission
+    from .runtime import commit_checks
     try:
         admission = check_force_admission(m, args.manifest, instance)
     except AdmissionRefused as e:
@@ -525,6 +526,7 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
             pe, ke = st.getPotentialEnergy().value_in_unit(kj), st.getKineticEnergy().value_in_unit(kj)
             me = (context.getState(getEnergy=True, groups={group}).getPotentialEnergy().value_in_unit(kj)
                   if group is not None else "")
+            commit_checks.run()  # 2026-12-08: before the row and the checkpoint (jax_mlp edge overflow)
             with open(csv_path, "a") as fh:
                 fh.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},{me!r}\n"
                          if me != "" else

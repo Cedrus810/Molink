@@ -1,0 +1,27 @@
+{
+ "manifest": "jax_mlp",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  0,
+  1
+ ],
+ "force_group": null,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed"
+ },
+ "n_particles": 306,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.0005,
+ "report_interval": 50,
+ "total_steps": 100,
+ "started_at_step": 0,
+ "admission": {
+  "status": "not_admitted"
+ },
+ "finished_at_step": 100,
+ "steps_this_call": 100,
+ "wall_s": 0.557,
+ "ms_per_step": 5.575
+}

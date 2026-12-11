@@ -1,0 +1,11 @@
+NOTE: /home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so has no molink_jax_mlp_check_overflow (built before 2026-12-08): edge-capacity overflow is reported at the next force evaluation only, not checked before checkpoints
+round 0 old: 1.606 ms/step; other GPU processes: none
+round 1 old: 1.125 ms/step; other GPU processes: none
+round 2 old: 1.123 ms/step; other GPU processes: none
+round 3 old: 1.114 ms/step; other GPU processes: none
+round 4 old: 1.113 ms/step; other GPU processes: none
+round 5 old: 1.126 ms/step; other GPU processes: none
+round 6 old: 1.135 ms/step; other GPU processes: none
+round 7 old: 1.136 ms/step; other GPU processes: none
+round 8 old: 1.146 ms/step; other GPU processes: none
+median old 1.126 | ratio over old {'old': 1.0}

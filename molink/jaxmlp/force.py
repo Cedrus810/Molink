@@ -101,4 +101,35 @@ def JaxForce(model_dir: str, module: str | None = None, pjrt_plugin: str | None 
         f.addNeighborList(list_name, list(range(int(meta["n_atoms"]))), [], float(meta["rcut_nm"]))
     if force_group is not None:
         f.setForceGroup(int(force_group))
+    register_overflow_check(module)
     return f
+
+
+def register_overflow_check(module: str) -> None:
+    """把模块 .so 的 molink_jax_mlp_check_overflow 登记为提交前检查（2026-12-08，molink.runtime.commit_checks）。
+    同一路径的 .so 在进程里只装一次，这里 ctypes 打开的就是 MOLINKForce 插件用的那一份。旧版 .so 没有这个函数：
+    只提示一次，照旧运行（溢出仍在下一次力评估时报错）。"""
+    import ctypes
+
+    from molink.runtime import commit_checks
+    path = os.path.abspath(module)
+    key = ("jax_mlp_overflow", path)
+    if key in commit_checks.registered():
+        return
+    lib = ctypes.CDLL(path)
+    fn = getattr(lib, "molink_jax_mlp_check_overflow", None)
+    if fn is None:
+        print(f"NOTE: {path} has no molink_jax_mlp_check_overflow (built before 2026-12-08): edge-capacity "
+              "overflow is reported at the next force evaluation only, not checked before checkpoints", flush=True)
+        commit_checks.register(key, lambda: None)
+        return
+    fn.argtypes, fn.restype = [ctypes.c_char_p, ctypes.c_size_t], ctypes.c_int
+
+    def check():
+        buf = ctypes.create_string_buffer(1024)
+        bad = fn(buf, len(buf))
+        if bad != 0:
+            raise RuntimeError(f"jax_mlp ({path}): {buf.value.decode(errors='replace')}; the results since the last "
+                               "checkpoint are not committed")
+
+    commit_checks.register(key, check)

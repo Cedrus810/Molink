@@ -1,0 +1,10 @@
+round 0 new: 1.126 ms/step; other GPU processes: none
+round 1 new: 1.128 ms/step; other GPU processes: none
+round 2 new: 1.171 ms/step; other GPU processes: none
+round 3 new: 1.119 ms/step; other GPU processes: none
+round 4 new: 1.120 ms/step; other GPU processes: none
+round 5 new: 1.121 ms/step; other GPU processes: none
+round 6 new: 1.135 ms/step; other GPU processes: none
+round 7 new: 1.133 ms/step; other GPU processes: none
+round 8 new: 1.143 ms/step; other GPU processes: none
+median new 1.128 | ratio over new {'new': 1.0}
