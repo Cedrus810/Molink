@@ -278,3 +278,38 @@ declaration, identity, admission report) and an append-only
   with HI-PLG-008. Coming back = re-admission + `register`.
 - Registry files carry timestamps (they are a history); admission reports
   still do not (§6).
+
+### 7d. Force-provider modules (schema 0.3, ADR-008, 2026-12-07)
+
+- `kind: force_provider`, `schema_version: "0.3"`: a force module the MOLINK
+  runtime attaches to an OpenMM System. Required: `entry_point` (evaluator
+  factory), `builder` (= the MOLINK manifest's `adapter.options.builder`),
+  `energy_unit` kJ/mol, `force_unit` kJ/mol/nm, `position_unit` nm,
+  `periodic`, `precision` (double | mixed | single), `role_in_hamiltonian`,
+  `energy_channel`, `energy_zero` (interaction_only |
+  includes_reference_energies | arbitrary; declared, not verified);
+  optional `displaces_terms` (empty = additive), `energy_zero_note`,
+  `config`. Violations: HI-PLG-001.
+- Factory contract: `build(config) -> fn(positions (N,3) nm, box (3,3) nm |
+  None) -> (energy kJ/mol, forces (N,3) kJ/mol/nm)` of the module ALONE over
+  the whole system. Call failures / wrong shapes: HI-PLG-005.
+- Static: name free (HI-REF-006); `periodic` matches the system boundary
+  (HI-SEM-001); displaced terms exist and electrostatics is computed once
+  (HI-PLG-003); with the MOLINK manifest: kind, adapter and builder
+  (HI-PLG-006), units and `force_semantics: conservative_gradient`
+  (HI-UNT-001).
+- Oracle (HI-PLG-004): determinism, finiteness, F = -grad U by five-point
+  FD, translation invariance, minimum-image invariance (periodic). Policy by
+  `precision`: double -> `plugin_oracle_v1` (bitwise determinism);
+  mixed/single -> `force_provider_gpu_v3` (bounded repeat spread, fixed FD
+  step on a deterministic atom subset; limits from measurement on two
+  models and two GPUs; v1, v2 superseded 2026-12-07). A policy
+  check without a calibrated limit fails.
+- `admit_force_provider(decl, system, positions, box=, molink_manifest=)`;
+  `admit_plugin` refuses force_provider declarations (HI-PLG-006), and so
+  does `evaluate_with_plugins` (the runtime evaluates them inside OpenMM).
+  Registry (§7c) unchanged; its policy id follows `precision`.
+- OpenMM import: a periodic System is imported only without energy terms
+  (forces ignored or an all-zero NonbondedForce, orthorhombic box);
+  `periodic=True` declares a force-free System periodic. Otherwise
+  HI-CAP-001 as before.

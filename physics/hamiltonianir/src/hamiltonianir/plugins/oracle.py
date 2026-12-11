@@ -417,3 +417,201 @@ def _run_observable_oracle_checks(decl, system, positions, params, *, box,
         metrics={"translation_relative_shift": worst,
                  "translation_rel_tol": tol}))
     return findings, measured
+
+
+# ---------------------------------------------------------------------------
+# force_provider (ADR-008, 2026-12-07)
+
+FORCE_GPU_POLICY_PATH = _ROOT / "tolerance_policies" / \
+    "force_provider_gpu_v3.json"  # v1, v2 superseded 2026-12-07 (ADR-008)
+
+
+def force_policy(decl) -> dict:
+    """double -> plugin_oracle_v1 (unchanged, ADR-004); mixed/single ->
+    force_provider_gpu_v3 (thresholds from measurement, ADR-008 §4; v1, v2 superseded)."""
+    if decl.precision == "double":
+        return load_policy()
+    return json.loads(FORCE_GPU_POLICY_PATH.read_text())
+
+
+def _force_call(fn: Callable, positions: np.ndarray, box, n: int
+                ) -> tuple[float, np.ndarray]:
+    try:
+        out = fn(positions, box)
+    except Exception as exc:  # noqa: BLE001 - a crash is a contract failure
+        raise PluginAdmissionError(
+            f"force_provider evaluator raised {exc!r}",
+            code="HI-PLG-005") from exc
+    if not (isinstance(out, tuple) and len(out) == 2):
+        raise PluginAdmissionError(
+            "force_provider evaluator must return (energy, forces)",
+            code="HI-PLG-005")
+    e, f = out
+    try:
+        e = float(e)
+        f = np.asarray(f, dtype=np.float64)
+    except (TypeError, ValueError) as exc:
+        raise PluginAdmissionError(
+            f"force_provider evaluator returned non-numeric output: {exc}",
+            code="HI-PLG-005") from exc
+    if f.shape != (n, 3):
+        raise PluginAdmissionError(
+            f"force_provider forces shape {f.shape} != ({n}, 3)",
+            code="HI-PLG-005")
+    return e, f
+
+
+def fd_atoms(n: int, k: int | None) -> np.ndarray:
+    """Atoms whose coordinates the FD check perturbs: all (k None) or k
+    evenly spaced indices (deterministic, reports stay reproducible)."""
+    if k is None or k >= n:
+        return np.arange(n)
+    return np.unique(np.linspace(0, n - 1, k).round().astype(int))
+
+
+def _fd_subset(q: np.ndarray, energy_fn, atoms: np.ndarray, h: float
+               ) -> np.ndarray:
+    """Five-point central differences with a fixed step h (nm) on the
+    coordinates of `atoms` only; returns (len(atoms), 3)."""
+    grad = np.zeros((len(atoms), 3))
+    for r, i in enumerate(atoms):
+        for k in range(3):
+            vals = []
+            for d in (h, 2 * h, -h, -2 * h):
+                p = q.copy()
+                p[i, k] += d
+                vals.append(energy_fn(p))
+            f1, f2, f_1, f_2 = vals
+            grad[r, k] = (-f2 + 8.0 * f1 - 8.0 * f_1 + f_2) / (12.0 * h)
+    return grad
+
+
+def _check(check: str, value: float, limit, code: str, what: str,
+           metrics: dict) -> AdmissionFinding:
+    if limit is None:  # a policy without a calibrated limit never passes
+        return _finding(check, False, code="HI-PLG-004",
+                        message=f"{what}: tolerance policy has no "
+                                "calibrated limit for this check",
+                        metrics=metrics)
+    ok = bool(np.isfinite(value) and value <= limit)
+    return _finding(check, ok, code=code,
+                    message="" if ok else
+                    f"{what} {value:.3e} > limit {limit}", metrics=metrics)
+
+
+def run_force_oracle_checks(decl, system: PhysicalSystemDoc,
+                            positions: np.ndarray, *, box=None,
+                            ) -> tuple[list[AdmissionFinding], dict]:
+    """Behavioral oracle of a ForceProviderDoc. Returns (findings,
+    measured). Load / call contract failures become failing findings
+    (HI-PLG-005), as for energy terms."""
+    try:
+        return _run_force_oracle_checks(decl, system, positions, box=box)
+    except PluginAdmissionError as exc:
+        return [AdmissionFinding(
+            stage="oracle", check="callable_contract", status="fail",
+            code=exc.code or "HI-PLG-005", message=str(exc))], {}
+
+
+def _run_force_oracle_checks(decl, system, positions, *, box):
+    policy = force_policy(decl)
+    factory = load_entry_point(decl)
+    try:
+        fn = factory(decl.config)
+    except Exception as exc:  # noqa: BLE001
+        raise PluginAdmissionError(
+            f"force_provider factory {decl.entry_point!r} failed: {exc!r}",
+            code="HI-PLG-005") from exc
+    if not callable(fn):
+        raise PluginAdmissionError(
+            f"force_provider factory {decl.entry_point!r} did not return a "
+            "callable", code="HI-PLG-005")
+    q = np.asarray(positions, dtype=np.float64)
+    n = q.shape[0]
+    box_arr = None if box is None else np.asarray(box, dtype=np.float64)
+    if decl.periodic and box_arr is None:
+        raise PluginAdmissionError(
+            "periodic force_provider needs the box (3, 3) nm",
+            code="HI-PLG-005")
+
+    def call(p):
+        return _force_call(fn, p, box_arr, n)
+
+    findings: list[AdmissionFinding] = []
+    measured: dict = {"policy_id": policy["policy_id"]}
+    energy, forces = call(q)
+    fmax = float(np.max(np.abs(forces))) if forces.size else 0.0
+    measured["energy"] = energy
+    measured["max_abs_force"] = fmax
+
+    # determinism: bitwise (double) or bounded by measured run-to-run noise
+    reps = [call(q) for _ in range(int(policy.get("determinism_repeats", 1)))]
+    de = max(abs(e - energy) for e, _ in reps)
+    df = max(float(np.max(np.abs(f - forces))) for _, f in reps)
+    measured["determinism_energy_rel"] = de / max(abs(energy), 1.0)
+    measured["determinism_force_scaled"] = df / max(fmax, 1.0)
+    if policy.get("determinism") == "bitwise":
+        ok = all(repr(e) == repr(energy) and np.array_equal(f, forces)
+                 for e, f in reps)
+        findings.append(_finding(
+            "determinism", ok, code="HI-PLG-004",
+            message="" if ok else "identical inputs produced different "
+            "outputs (bitwise comparison of energy and forces)"))
+    else:
+        findings.append(_check(
+            "determinism_energy", measured["determinism_energy_rel"],
+            policy.get("determinism_energy_rel"), "HI-PLG-004",
+            "repeat-evaluation energy spread (relative)", {}))
+        findings.append(_check(
+            "determinism_forces", measured["determinism_force_scaled"],
+            policy.get("determinism_force_scaled"), "HI-PLG-004",
+            "repeat-evaluation force spread (scaled)", {}))
+
+    nonfinite = [k for k, v in (("energy", np.isfinite(energy)),
+                                ("forces", np.all(np.isfinite(forces))))
+                 if not v]
+    findings.append(_finding("outputs_finite", not nonfinite,
+                             code="HI-PLG-004",
+                             message="" if not nonfinite else
+                             f"non-finite outputs: {nonfinite}"))
+
+    # F = -grad U against five-point central differences
+    def energy_fn(p):
+        return call(p)[0]
+    if policy.get("fd_step_nm") is None:  # plugin_oracle_v1 step rule
+        atoms = np.arange(n)
+        grad = fd_gradient(q, energy_fn)
+    else:
+        atoms = fd_atoms(n, policy.get("fd_atoms"))
+        grad = _fd_subset(q, energy_fn, atoms, float(policy["fd_step_nm"]))
+    residual = scaled_residual(forces[atoms], -grad)
+    measured["max_scaled_force_residual"] = residual
+    measured["fd_atoms"] = int(len(atoms))
+    findings.append(_check(
+        "force_gradient_consistency", residual, policy.get("threshold"),
+        "HI-PLG-004", "forces vs finite-difference gradient: scaled residual",
+        {"max_scaled_force_residual": residual}))
+
+    # translation invariance; minimum image (periodic)
+    tol = policy.get("translation_rel_tol")
+    shift = _TRANSLATION_DELTA if box_arr is None \
+        else _TRANSLATION_DELTA @ box_arr
+    e_shift = call(q + shift)[0]
+    rel = abs(energy - e_shift) / max(abs(energy), 1.0)
+    measured["translation_relative_shift"] = rel
+    findings.append(_check(
+        "translation_invariance", rel, tol, "HI-PLG-004",
+        "energy change under a rigid translation (relative)",
+        {"translation_relative_shift": rel}))
+    if box_arr is not None:
+        worst = 0.0
+        for axis in range(3):
+            p = q.copy()
+            p[0] += box_arr[axis]
+            worst = max(worst, abs(energy - call(p)[0]) / max(abs(energy), 1.0))
+        measured["minimum_image_relative_shift"] = worst
+        findings.append(_check(
+            "minimum_image_invariance", worst, tol, "HI-PLG-004",
+            "energy change when atom 0 moves by one box vector (relative)",
+            {"minimum_image_relative_shift": worst}))
+    return findings, measured

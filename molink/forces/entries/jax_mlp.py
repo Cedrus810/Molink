@@ -43,3 +43,12 @@ def build(instance: dict, system):
         forces.append(zero_nonbonded(system.getNumParticles(), float(meta["rcut_nm"]), bool(meta["periodic"])))
     forces.append(JaxForce(instance["model_dir"], instance.get("module"), instance.get("pjrt_plugin")))
     return forces
+
+
+def admission_files(instance: dict) -> list:
+    """HamiltonianIR 准入（ADR-008）要跟踪的模型文件：登记记 {path, size}，变了要重新准入。
+    jaxc.log 等日志不算；module / pjrt_plugin 路径已在实例里，登记自己会记。"""
+    import os
+    d = instance.get("model_dir") or ""
+    names = ("model.pjrt", "meta.json", "model.mlir", "compile_options.pb", "cueq_plans.txt")
+    return [os.path.join(d, x) for x in names if os.path.isfile(os.path.join(d, x))]

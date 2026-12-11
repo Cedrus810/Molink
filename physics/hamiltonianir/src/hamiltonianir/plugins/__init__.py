@@ -8,8 +8,10 @@ Public surface:
 
 from hamiltonianir.plugins.admission import (
     AdmissionReport,
+    admit_force_provider,
     admit_plugin,
     parse_declaration,
+    tolerance_policy_id,
 )
 from hamiltonianir.plugins.evaluation import (
     PluginEvaluation,
@@ -22,6 +24,8 @@ from hamiltonianir.plugins.registry import (
     retire,
 )
 from hamiltonianir.plugins.schema import (
+    FORCE_PROVIDER_SCHEMA_VERSION,
+    ForceProviderDoc,
     OBSERVABLE_SCHEMA_VERSION,
     PLUGIN_SCHEMA_VERSION,
     ObservablePluginDoc,
@@ -29,6 +33,10 @@ from hamiltonianir.plugins.schema import (
 )
 
 __all__ = [
+    "FORCE_PROVIDER_SCHEMA_VERSION",
+    "ForceProviderDoc",
+    "admit_force_provider",
+    "tolerance_policy_id",
     "OBSERVABLE_SCHEMA_VERSION",
     "ObservablePluginDoc",
     "PLUGIN_SCHEMA_VERSION",

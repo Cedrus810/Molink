@@ -1,0 +1,103 @@
+{
+ "config": {
+  "manifest": "/home/ruigengji/molink/molink/forces/manifests/jax_mlp.yaml",
+  "instance": {
+   "model_dir": "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic",
+   "periodic": true,
+   "module": "/home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so",
+   "pjrt_plugin": "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so"
+  },
+  "system_xml": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md_system.xml",
+  "evaluate_on": {
+   "platform": "CUDA",
+   "properties": {
+    "Precision": "mixed"
+   }
+  },
+  "files": [
+   "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic/compile_options.pb",
+   "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic/meta.json",
+   "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic/model.mlir",
+   "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic/model.pjrt"
+  ]
+ },
+ "box_nm": [
+  [
+   1.5,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   1.5,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.5
+  ]
+ ],
+ "conformations": {
+  "cubic": {
+   "energy": 586.7052841142801,
+   "max_abs_force": 167.6893310546875,
+   "determinism_energy_rel": 1.662655569534622e-08,
+   "determinism_force_scaled": 2.047373865390901e-06,
+   "fd": {
+    "0.0001": {
+     "residual": 0.00021880372734929762,
+     "flip_forces": 1.9997811962726506,
+     "scale_1.01": 0.009800356065569721
+    },
+    "0.0003": {
+     "residual": 5.8164974769850944e-05,
+     "flip_forces": 2.0000225521568002,
+     "scale_1.01": 0.010022777678368537
+    },
+    "0.001": {
+     "residual": 1.953162843772522e-05,
+     "flip_forces": 2.0000101394516596,
+     "scale_1.01": 0.010010240846176407
+    },
+    "0.003": {
+     "residual": 7.120746326843004e-05,
+     "flip_forces": 1.9999997192949575,
+     "scale_1.01": 0.009999716487906951
+    }
+   },
+   "translation_rel": 7.947293139661523e-09,
+   "minimum_image_rel": 2.4246012237944738e-08
+  },
+  "md": {
+   "energy": 578.7901890805841,
+   "max_abs_force": 137.86395263671875,
+   "determinism_energy_rel": 3.3498567987661e-08,
+   "determinism_force_scaled": 2.1029209350427646e-06,
+   "fd": {
+    "0.0001": {
+     "residual": 0.0001743883611591989,
+     "flip_forces": 1.9999843651632987,
+     "scale_1.01": 0.00998420881493179
+    },
+    "0.0003": {
+     "residual": 0.0003194355561324875,
+     "flip_forces": 1.999974375366096,
+     "scale_1.01": 0.009974119119756895
+    },
+    "0.001": {
+     "residual": 8.959946816318196e-05,
+     "flip_forces": 1.999998042874402,
+     "scale_1.01": 0.009998023303146206
+    },
+    "0.003": {
+     "residual": 4.771609795962496e-05,
+     "flip_forces": 1.999992608248991,
+     "scale_1.01": 0.009992534331480842
+    }
+   },
+   "translation_rel": 1.1389872563223198e-08,
+   "minimum_image_rel": 5.06113919401342e-09
+  }
+ }
+}

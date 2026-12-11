@@ -1,0 +1,38 @@
+"""force_provider 声明（ADR-008）的纯 numpy 示例工厂：相邻粒子间谐和键 0.5·k·(r − r0)²。
+
+build(config) -> fn(positions (N,3) nm, box (3,3) nm | None) -> (能量 kJ/mol, 力 (N,3) kJ/mol/nm)。
+真实模块的工厂是 MOLINK 的 molink.forces.admission:evaluator（经 OpenMM Context 求值）；本文件只给 HamiltonianIR
+自己的单元测试用。config 键：k（kJ/mol/nm²）、r0（nm）、defect（测试负对照用：
+"flip_forces" 力取反、"anchor" 加一项拴在实验室 x=0 的外场、"noise" 每次调用能量加不同的扰动）。
+"""
+import numpy as np
+
+
+def build(config):
+    k, r0 = float(config.get("k", 500.0)), float(config.get("r0", 0.15))
+    defect = config.get("defect")
+    calls = [0]
+
+    def fn(q, box):
+        q = np.asarray(q, float)
+        d = q[1:] - q[:-1]
+        if box is not None:
+            L = np.diag(np.asarray(box, float))
+            d = d - np.round(d / L) * L
+        r = np.linalg.norm(d, axis=1)
+        e = float(np.sum(0.5 * k * (r - r0) ** 2))
+        g = (k * (r - r0) / r)[:, None] * d  # dE/d(q[i+1])
+        f = np.zeros_like(q)
+        f[1:] -= g
+        f[:-1] += g
+        if defect == "flip_forces":
+            f = -f
+        elif defect == "anchor":
+            e += float(np.sum(0.5 * 10.0 * q[:, 0] ** 2))
+            f[:, 0] -= 10.0 * q[:, 0]
+        elif defect == "noise":
+            calls[0] += 1
+            e += 1e-9 * calls[0]
+        return e, f
+
+    return fn

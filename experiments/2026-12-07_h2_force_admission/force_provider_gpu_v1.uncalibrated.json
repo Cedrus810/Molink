@@ -1,0 +1,15 @@
+{
+  "policy_id": "force_provider_gpu_v1",
+  "description": "force_provider oracle for modules computing in mixed/single precision (ADR-008 §4): repeat-evaluation spread instead of bitwise determinism; forces vs five-point central FD with a fixed step on a deterministic atom subset; translation and minimum-image invariance",
+  "determinism": "bounded",
+  "determinism_repeats": 5,
+  "determinism_energy_rel": null,
+  "determinism_force_scaled": null,
+  "fd_step_nm": null,
+  "fd_atoms": 16,
+  "threshold": null,
+  "translation_rel_tol": null,
+  "metric_definition": "scaled residual = max |F + grad_fd U| / max(max |F|, 1 kJ/mol/nm) over the FD atoms; relative energy change = |dE| / max(|E|, 1 kJ/mol)",
+  "calibrated_on": null,
+  "notes": "null = not calibrated yet: a check with a null limit fails (never passes by default). Fill from the first-case measurement (pair_mlp FP32, ADR-008 §6) and record the measurement here."
+}

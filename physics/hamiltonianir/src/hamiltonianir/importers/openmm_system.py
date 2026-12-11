@@ -83,32 +83,48 @@ def _v(q, u) -> float:
 
 
 def import_openmm_system(system_xml: str | Path, structure: str | Path,
-                         name: str | None = None):
+                         name: str | None = None,
+                         periodic: bool | None = None):
     """File entry point: serialized System XML + structure (cif/pdb) for
-    topology and coordinates. Returns (doc_dict, positions_nm, report)."""
+    topology and coordinates. Returns (doc_dict, positions_nm, report).
+    periodic: see from_openmm."""
     system_xml, structure = Path(system_xml), Path(structure)
     system = openmm.XmlSerializer.deserialize(system_xml.read_text())
     topology, positions = _read_structure(structure)
     doc, positions, report = from_openmm(system, topology, positions,
-                                         name=name or system_xml.stem)
+                                         name=name or system_xml.stem,
+                                         periodic=periodic)
     report["source_system"] = str(system_xml)
     report["source_structure"] = str(structure)
     return doc, positions, report
 
 
-def from_openmm(system, topology, positions_nm, name: str = "imported"):
+def from_openmm(system, topology, positions_nm, name: str = "imported",
+                periodic: bool | None = None):
     """Returns (doc_dict, positions_nm, report).
 
     doc_dict is a schema-v0.2 PhysicalSystemDoc dict; particle ids are
     "a00000".. in OpenMM particle order (the canonical sort keeps it);
-    report lists ignored forces and the constraint count."""
+    report lists ignored forces and the constraint count.
+
+    periodic (ADR-008, 2026-12-07): None = as the System says
+    (usesPeriodicBoundaryConditions). A periodic system is imported only
+    when it has no energy term: every force is ignored or a NonbondedForce
+    whose parameters are all zero (the MD side of a machine-learned
+    force_provider, which may carry one only for OpenMM's neighbor list),
+    with an orthorhombic default box. True declares a force-free System
+    periodic (OpenMM reports PBC only through its forces)."""
     positions = np.asarray(positions_nm, dtype=np.float64)
     n = system.getNumParticles()
     if topology.getNumAtoms() != n or positions.shape != (n, 3):
         raise _refuse(f"structure has {topology.getNumAtoms()} atoms, "
                       f"system has {n} particles")
-    if system.usesPeriodicBoundaryConditions():
-        raise _refuse("periodic systems are out of scope (vacuum only)")
+    uses_pbc = system.usesPeriodicBoundaryConditions()
+    if periodic is False and uses_pbc:
+        raise _refuse("periodic=False but the System uses periodic "
+                      "boundary conditions")
+    if uses_pbc or periodic:
+        return _from_openmm_periodic(system, topology, positions, name)
     vsites = [i for i in range(n) if system.isVirtualSite(i)]
     if vsites:
         raise _refuse(f"{len(vsites)} virtual sites", first=vsites[0])
@@ -236,3 +252,70 @@ def _table_term(name, operator, columns, rows, vals,
             "parameter_refs": [],
             "table": {"columns": [list(c) for c in columns],
                       "atoms": rows, "values": vals}}
+
+
+def _zero_nonbonded(f) -> bool:
+    """A NonbondedForce that contributes exactly zero energy."""
+    if not isinstance(f, openmm.NonbondedForce):
+        return False
+    if f.getNumParticleParameterOffsets() or \
+            f.getNumExceptionParameterOffsets() or f.getNumGlobalParameters():
+        return False
+    for i in range(f.getNumParticles()):
+        q, _, e = f.getParticleParameters(i)
+        if _v(q, unit.elementary_charge) != 0.0 or \
+                _v(e, unit.kilojoule_per_mole) != 0.0:
+            return False
+    for x in range(f.getNumExceptions()):
+        _, _, qp, _, e = f.getExceptionParameters(x)
+        if _v(qp, unit.elementary_charge**2) != 0.0 or \
+                _v(e, unit.kilojoule_per_mole) != 0.0:
+            return False
+    return True
+
+
+def _from_openmm_periodic(system, topology, positions, name):
+    """Periodic import without energy terms (ADR-008); see from_openmm."""
+    n = system.getNumParticles()
+    vsites = [i for i in range(n) if system.isVirtualSite(i)]
+    if vsites:
+        raise _refuse(f"{len(vsites)} virtual sites", first=vsites[0])
+    forces = [system.getForce(k) for k in range(system.getNumForces())]
+    kinds = [type(f).__name__ for f in forces]
+    energetic = sorted({type(f).__name__ for f in forces
+                        if type(f).__name__ not in IGNORED_FORCES
+                        and not _zero_nonbonded(f)})
+    if energetic:
+        raise _refuse(f"periodic systems are imported only without energy "
+                      f"terms (ADR-008); this one has {energetic}",
+                      forces=energetic)
+    a, b, c = [[_v(x, unit.nanometer) for x in vec]
+               for vec in system.getDefaultPeriodicBoxVectors()]
+    if a[1] or a[2] or b[0] or b[2] or c[0] or c[1]:
+        raise _refuse("periodic import supports orthorhombic boxes only",
+                      box=[a, b, c])
+    atoms = list(topology.atoms())
+    particles = []
+    for i in range(n):
+        el = atoms[i].element
+        particles.append({"id": f"a{i:05d}",
+                          "species": el.symbol if el is not None else "X",
+                          "mass": [_v(system.getParticleMass(i), unit.dalton),
+                                   "u"],
+                          "charge": [0.0, "e"]})
+    doc = {"schema_version": "0.2",
+           "name": name,
+           "particles": particles,
+           "parameters": [],
+           "boundary": {"type": "periodic",
+                        "box_lengths": [[a[0], "nm"], [b[1], "nm"],
+                                        [c[2], "nm"]]},
+           "semantics": {"periodicity": "orthorhombic_min_image"},
+           "energy_terms": []}
+    report = {"n_particles": n,
+              "forces": kinds,
+              "ignored_forces": [k for k, f in zip(kinds, forces)
+                                 if k in IGNORED_FORCES or _zero_nonbonded(f)],
+              "n_constraints": system.getNumConstraints(),
+              "openmm_version": openmm.__version__}
+    return doc, positions, report

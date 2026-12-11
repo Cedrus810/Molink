@@ -435,9 +435,24 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     import openmm.unit as u
     from .forces import OpenMMForceAdapterError, attach
 
+    # HamiltonianIR 准入核对（H2，ADR-008；可选：实例写了 admission 块才查，同 observer 路径）
+    from .forces.admission import AdmissionRefused, check_force_admission
+    try:
+        admission = check_force_admission(m, args.manifest, instance)
+    except AdmissionRefused as e:
+        print(f"refused by HamiltonianIR admission: {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # noqa: BLE001 - bad admission config / unreadable files
+        print(f"admission check failed: {e!r}", file=sys.stderr)
+        return 2
+    if admission["status"] == "not_admitted":
+        print("NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)")
+    for w in admission.get("warnings", ()):
+        print(f"WARNING admission: {w} (recorded-class change; run continues)")
+
     system, integrator = bundle["system"], bundle["integrator"]
     try:
-        idx = attach(system, m, instance, validate=False)  # cmd_run 已校验
+        idx = attach(system, m, instance, validate=False, check_admission=False)  # cmd_run 已校验；准入上面已核对
     except (OpenMMForceAdapterError, ValueError) as e:
         print(f"module {m.get('name')!r} not attached: {e}", file=sys.stderr)
         return 2
@@ -499,7 +514,7 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
             "properties": {k: context.getPlatform().getPropertyValue(context, k) for k in properties},
             "n_particles": system.getNumParticles(), "integrator": type(integrator).__name__,
             "step_size_ps": integrator.getStepSize().value_in_unit(u.picosecond), "report_interval": report,
-            "total_steps": int(args.total_steps), "started_at_step": step}
+            "total_steps": int(args.total_steps), "started_at_step": step, "admission": admission}
     t0, n_run = time.perf_counter(), 0
     try:
         while step < int(args.total_steps):

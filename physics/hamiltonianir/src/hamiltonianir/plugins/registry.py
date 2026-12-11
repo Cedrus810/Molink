@@ -247,8 +247,9 @@ def check(registry, name: str, decl, system: PhysicalSystemDoc,
         return RegistryCheck(False, "HI-PLG-007",
                              f"declaration name {decl.name!r} != {name!r}")
     if tolerance_policy_id is None:
-        from hamiltonianir.plugins.oracle import load_policy
-        tolerance_policy_id = load_policy()["policy_id"]
+        from hamiltonianir.plugins.admission import \
+            tolerance_policy_id as _policy_id
+        tolerance_policy_id = _policy_id(decl)  # ADR-008: by precision
     now = plugin_identity(decl, system, tolerance_policy_id)
     old = entry["identity"]
     diffs: list[str] = []

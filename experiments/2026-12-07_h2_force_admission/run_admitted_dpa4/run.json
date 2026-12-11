@@ -1,0 +1,30 @@
+{
+ "manifest": "dpa4_deepmd",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  0
+ ],
+ "force_group": null,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed"
+ },
+ "n_particles": 306,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.0005,
+ "report_interval": 50,
+ "total_steps": 200,
+ "started_at_step": 0,
+ "admission": {
+  "status": "admitted",
+  "plugin": "dpa4_cubic",
+  "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/registry",
+  "admitted_at": "2026-12-07T20:42:57+0900",
+  "warnings": []
+ },
+ "finished_at_step": 200,
+ "steps_this_call": 200,
+ "wall_s": 2.994,
+ "ms_per_step": 14.9703
+}

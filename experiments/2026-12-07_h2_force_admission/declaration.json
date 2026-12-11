@@ -1,0 +1,16 @@
+{
+ "schema_version": "0.3",
+ "name": "pair_mlp_cubic",
+ "kind": "force_provider",
+ "entry_point": "molink.forces.admission:evaluator",
+ "builder": "molink.forces.entries.jax_mlp:build",
+ "energy_unit": "kJ/mol",
+ "force_unit": "kJ/mol/nm",
+ "position_unit": "nm",
+ "periodic": true,
+ "precision": "mixed",
+ "role_in_hamiltonian": "dynamics",
+ "energy_channel": "custom",
+ "energy_zero": "interaction_only",
+ "energy_zero_note": "pair_mlp: sum over pairs, every pair term vanishes at r >= 0.5 nm (no atomic reference energies); jax_mlp ABI: positions and forces float32, energy float64"
+}

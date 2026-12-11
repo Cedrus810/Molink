@@ -1,0 +1,165 @@
+"""force_provider 的 HamiltonianIR 准入（H2；physics/hamiltonianir/docs/adr/ADR-008-force-provider-admission.md）。
+
+用户 2026-12-07 对 ADR-008 草稿答"可以做起来"。和 observer 的 H1（molink/observer/admission.py）同一套做法：
+实例配置写了 `admission` 块才查；不写就照常跑，结果标 `{"status": "not_admitted"}`（用户 2026-11-18 选 A，查登记可选）。
+
+    "admission": {
+      "registry":    登记目录（ADR-007），
+      "declaration": force_provider 声明 JSON（schema 0.3；config 留空，运行时按下面的规则填），
+      "system_xml":  MD 侧 System（不含本模块的力）的 XML，
+      "structure":   结构文件（pdb/cif；原子名与初始坐标，oracle 在这组坐标上求值），
+      "evaluate_on": {"platform": "CUDA", "properties": {"Precision": "mixed"}}（oracle 建 Context 用；默认 Reference）
+    }
+
+声明的 config 由 admission_config() 生成：实例（去掉 admission 与 force_group）、manifest 路径、system_xml、
+evaluate_on，以及 builder 所在模块可选提供的 `admission_files(instance) -> [文件路径]`（模型文件；登记按 ADR-007
+记 {path, size}，变了阻断）。准入与运行前核对用同一个函数生成，所以两边逐字段可比。
+
+求值器工厂 evaluator(config) 是声明的 entry_point（"molink.forces.admission:evaluator"）：用 builder 把模块的
+Force 加进一个只有粒子、没有其他力的 System 副本，在 evaluate_on 上建 Context，返回
+fn(positions (N,3) nm, box (3,3) nm | None) -> (能量 kJ/mol, 力 (N,3) kJ/mol/nm)。
+"""
+from __future__ import annotations
+
+import importlib
+import json
+import os
+import sys
+from pathlib import Path
+
+from molink.observer.admission import AdmissionRefused, _HIR_SRC
+
+ENTRY_POINT = "molink.forces.admission:evaluator"
+_KEYS = ("registry", "declaration", "system_xml", "structure")
+
+__all__ = ["ENTRY_POINT", "AdmissionRefused", "admission_config", "evaluator", "load_declaration", "admit",
+           "check_force_admission"]
+
+
+def _hir():
+    try:
+        import hamiltonianir  # noqa: F401
+    except ImportError:
+        sys.path.insert(0, str(_HIR_SRC))
+    import hamiltonianir.plugins as plugins
+    from hamiltonianir.hir.schema import PhysicalSystemDoc
+    from hamiltonianir.importers.openmm_system import import_openmm_system
+    return plugins, PhysicalSystemDoc, import_openmm_system
+
+
+def _load_manifest(path: str) -> dict:
+    import yaml
+    with open(path) as fh:
+        return yaml.safe_load(fh)
+
+
+def _block(instance: dict) -> dict:
+    block = instance.get("admission")
+    missing = [k for k in _KEYS if not (block or {}).get(k)]
+    if missing:
+        raise ValueError(f"instance admission 块缺 {missing}（需要 {list(_KEYS)}）")
+    return block
+
+
+def admission_config(manifest_path: str, instance: dict) -> dict:
+    """声明的 config（准入与运行前核对共用）。"""
+    block = _block(instance)
+    manifest = _load_manifest(manifest_path)
+    inst = {k: v for k, v in instance.items() if k not in ("admission", "force_group")}
+    files: list = []
+    spec = ((manifest.get("adapter") or {}).get("options") or {}).get("builder", "")
+    mod = importlib.import_module(spec.partition(":")[0]) if ":" in spec else None
+    if mod is not None and hasattr(mod, "admission_files"):
+        files = sorted(os.path.abspath(p) for p in mod.admission_files(inst))
+    return {"manifest": os.path.abspath(manifest_path),
+            "instance": inst,
+            "system_xml": os.path.abspath(block["system_xml"]),
+            "evaluate_on": block.get("evaluate_on") or {"platform": "Reference", "properties": {}},
+            "files": files}
+
+
+def evaluator(config: dict):
+    """HamiltonianIR force_provider 工厂（ADR-008 第 3 条）。"""
+    import numpy as np
+    import openmm as mm
+    import openmm.unit as u
+
+    from molink.forces import attach
+
+    src = mm.XmlSerializer.deserialize(Path(config["system_xml"]).read_text())
+    system = mm.System()  # 只有粒子与盒子：Context 的能量 = 模块的能量
+    for i in range(src.getNumParticles()):
+        system.addParticle(src.getParticleMass(i))
+    system.setDefaultPeriodicBoxVectors(*src.getDefaultPeriodicBoxVectors())
+    attach(system, _load_manifest(config["manifest"]), dict(config["instance"]), validate=True)
+    ev = config.get("evaluate_on") or {}
+    platform = mm.Platform.getPlatformByName(ev.get("platform", "Reference"))
+    ctx = mm.Context(system, mm.VerletIntegrator(0.001), platform, dict(ev.get("properties") or {}))
+    kj, kjnm = u.kilojoule_per_mole, u.kilojoule_per_mole / u.nanometer
+
+    def fn(positions, box):
+        if box is not None:
+            ctx.setPeriodicBoxVectors(*[mm.Vec3(*map(float, v)) for v in np.asarray(box, float)])
+        ctx.setPositions(np.asarray(positions, float) * u.nanometer)
+        st = ctx.getState(getEnergy=True, getForces=True)
+        return (float(st.getPotentialEnergy().value_in_unit(kj)),
+                np.asarray(st.getForces(asNumpy=True).value_in_unit(kjnm), dtype=np.float64))
+
+    fn.context = ctx  # 调用方要关时用
+    return fn
+
+
+def load_declaration(manifest_path: str, instance: dict):
+    """声明 JSON + 运行期 config -> ForceProviderDoc。"""
+    plugins, _, _ = _hir()
+    d = json.loads(Path(_block(instance)["declaration"]).read_text())
+    d["config"] = admission_config(manifest_path, instance)
+    return plugins.parse_declaration(d)
+
+
+def _system(instance: dict, periodic: bool):
+    _, PhysicalSystemDoc, import_openmm_system = _hir()
+    b = _block(instance)
+    doc, positions, _ = import_openmm_system(b["system_xml"], b["structure"], periodic=periodic or None)
+    return PhysicalSystemDoc.model_validate(doc), positions
+
+
+def _box(system_xml: str, periodic: bool):
+    if not periodic:
+        return None
+    import numpy as np
+    import openmm as mm
+    import openmm.unit as u
+    src = mm.XmlSerializer.deserialize(Path(system_xml).read_text())
+    return np.array([v.value_in_unit(u.nanometer) for v in src.getDefaultPeriodicBoxVectors()], float)
+
+
+def admit(manifest_path: str, instance: dict, *, register: bool = True):
+    """跑准入（静态检查 + oracle）；通过且 register=True 时登记。返回 AdmissionReport。"""
+    plugins, _, _ = _hir()
+    decl = load_declaration(manifest_path, instance)
+    system, positions = _system(instance, decl.periodic)
+    report = plugins.admit_force_provider(decl, system, positions, box=_box(_block(instance)["system_xml"],
+                                                                             decl.periodic),
+                                          molink_manifest=_load_manifest(manifest_path))
+    if register and report.verdict == "admitted":
+        plugins.register(_block(instance)["registry"], decl, system, report)
+    return report
+
+
+def check_force_admission(manifest: dict, manifest_path: str, instance: dict) -> dict:
+    """运行前核对（ADR-008 第 5 条）。返回写进 run.json 的结果；拒跑抛 AdmissionRefused，配置错抛 ValueError。"""
+    if not instance.get("admission"):
+        return {"status": "not_admitted"}
+    plugins, _, _ = _hir()
+    decl = load_declaration(manifest_path, instance)
+    builder = ((manifest.get("adapter") or {}).get("options") or {}).get("builder")
+    if builder != decl.builder:
+        raise AdmissionRefused("HI-PLG-007", f"manifest builder {builder!r} != admitted builder {decl.builder!r}")
+    system, _ = _system(instance, decl.periodic)
+    registry = _block(instance)["registry"]
+    res = plugins.check(registry, decl.name, decl, system)
+    if not res.ok:
+        raise AdmissionRefused(res.code, res.message, res.diffs)
+    return {"status": "admitted", "plugin": decl.name, "registry": os.path.abspath(registry),
+            "admitted_at": (res.entry or {}).get("admitted_at"), "warnings": list(res.warnings)}

@@ -305,3 +305,98 @@ def run_observable_static_checks(
             "molink_manifest_units", not mismatched, code="HI-UNT-001",
             message="; ".join(mismatched)))
     return findings, bound
+
+
+# ---------------------------------------------------------------------------
+# force_provider (ADR-008, 2026-12-07)
+
+_MANIFEST_UNITS = (("energy_units", "energy_unit"),
+                   ("force_units", "force_unit"),
+                   ("position_units", "position_unit"))
+
+
+def run_force_static_checks(
+        decl, system: PhysicalSystemDoc, *,
+        molink_manifest: dict[str, Any] | None = None,
+) -> tuple[list[AdmissionFinding], dict[str, float]]:
+    """Static checks of a ForceProviderDoc (no plugin code runs).
+
+    molink_manifest: the MOLINK manifest of the module (kind, physics,
+    adapter). None -> the consistency checks are not_applicable (recorded,
+    not counted as a pass)."""
+    findings: list[AdmissionFinding] = []
+    particle_ids = {p.id for p in system.particles}
+    term_names = [t.name for t in system.energy_terms]
+
+    findings.append(_finding(
+        "name_not_taken", decl.name not in term_names, code="HI-REF-006",
+        message="" if decl.name not in term_names else
+        f"plugin name {decl.name!r} collides with an existing term name"))
+
+    sys_periodic = system.boundary.type == "periodic"
+    findings.append(_finding(
+        "periodicity_matches_system", decl.periodic == sys_periodic,
+        code="HI-SEM-001",
+        message="" if decl.periodic == sys_periodic else
+        f"declaration periodic={decl.periodic} but the system boundary is "
+        f"{system.boundary.type!r}"))
+
+    # additive (displaces nothing) or replacement of named existing terms;
+    # electrostatics computed exactly once (ADR-004 audit, all particles)
+    displaced = set(decl.displaces_terms)
+    unknown_displaced = sorted(displaced - set(term_names))
+    findings.append(_finding(
+        "displaced_terms_exist", not unknown_displaced, code="HI-PLG-003",
+        message="" if not unknown_displaced else
+        f"displaces_terms references unknown term names {unknown_displaced}"))
+    if decl.energy_channel == "electrostatics":
+        overlapping = [t.name for t in system.energy_terms
+                       if t.operator in ("coulomb_direct",
+                                         "nonbonded_lb_nocutoff")
+                       and term_atom_ids(system, t) & particle_ids]
+        complete = set(overlapping) <= displaced
+        findings.append(_finding(
+            "electrostatics_single_count", complete, code="HI-PLG-003",
+            message="" if complete else
+            f"energy_channel='electrostatics' overlaps terms "
+            f"{sorted(overlapping)} but displaces_terms={sorted(displaced)} "
+            "does not cover them; electrostatic coupling must be computed "
+            "exactly once"))
+    else:
+        findings.append(AdmissionFinding(
+            stage="static", check="electrostatics_single_count",
+            status="not_applicable",
+            message=f"energy_channel={decl.energy_channel!r}"))
+
+    if molink_manifest is None:
+        findings.append(AdmissionFinding(
+            stage="static", check="molink_manifest_consistency",
+            status="not_applicable",
+            message="no MOLINK manifest supplied"))
+        return findings, {}
+    m = molink_manifest
+    adapter = m.get("adapter") or {}
+    builder = (adapter.get("options") or {}).get("builder")
+    problems = []
+    if m.get("kind") != "force_provider":
+        problems.append(f"manifest kind {m.get('kind')!r} != 'force_provider'")
+    if adapter.get("type") != "openmm_force":
+        problems.append(f"manifest adapter.type {adapter.get('type')!r} != "
+                        "'openmm_force'")
+    if builder != decl.builder:
+        problems.append(f"manifest builder {builder!r} != declared "
+                        f"{decl.builder!r}")
+    findings.append(_finding(
+        "molink_manifest_builder", not problems, code="HI-PLG-006",
+        message="; ".join(problems)))
+    phys = m.get("physics") or {}
+    bad = [f"{mk}: manifest {phys.get(mk)!r}, declared {getattr(decl, dk)!r}"
+           for mk, dk in _MANIFEST_UNITS
+           if not _same_unit(str(phys.get(mk)), getattr(decl, dk))]
+    if phys.get("force_semantics") != "conservative_gradient":
+        bad.append(f"force_semantics {phys.get('force_semantics')!r} != "
+                   "'conservative_gradient' (forces are checked as -grad U)")
+    findings.append(_finding(
+        "molink_manifest_units", not bad, code="HI-UNT-001",
+        message="; ".join(bad)))
+    return findings, {}

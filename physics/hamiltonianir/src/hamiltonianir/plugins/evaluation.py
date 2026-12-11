@@ -103,9 +103,17 @@ def evaluate_with_plugins(system_doc: PhysicalSystemDoc,
 
     # observable_record plugins are run by the runtime, never evaluated
     # as energy terms (ADR-006 decision 6)
-    from hamiltonianir.plugins.schema import ObservablePluginDoc
+    from hamiltonianir.plugins.schema import (ForceProviderDoc,
+                                              ObservablePluginDoc)
     obs = sorted(decl.name for decl, _, _ in plugins
                  if isinstance(decl, ObservablePluginDoc))
+    fps = sorted(decl.name for decl, _, _ in plugins
+                 if isinstance(decl, ForceProviderDoc))
+    if fps:  # ADR-008: the MOLINK runtime evaluates them inside OpenMM
+        raise PluginAdmissionError(
+            f"force_provider plugins {fps} are evaluated by the MOLINK "
+            "runtime, not by evaluate_with_plugins (ADR-008)",
+            code="HI-PLG-006")
     if obs:
         raise PluginAdmissionError(
             f"observable_record plugins {obs} are not energy terms and "

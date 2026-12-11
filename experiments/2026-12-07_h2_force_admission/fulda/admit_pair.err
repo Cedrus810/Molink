@@ -1,0 +1,4 @@
+E1207 21:10:38.874026  267623 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+refused by HamiltonianIR admission: HI-PLG-007: plugin 'pair_mlp_cubic' changed since its admission at 2026-12-07T21:10:39+0900; re-admit it:
+  config.instance.pjrt_plugin.path: '/home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so' != '/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/__init__.py'
+  config.instance.pjrt_plugin.size: 489555272 != 1597

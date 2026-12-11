@@ -20,17 +20,22 @@ from pydantic import ValidationError
 from hamiltonianir.errors import PluginAdmissionError
 from hamiltonianir.hir.schema import PhysicalSystemDoc
 from hamiltonianir.plugins.oracle import (
+    force_policy,
+    run_force_oracle_checks,
     run_observable_oracle_checks,
     run_oracle_checks,
 )
 from hamiltonianir.plugins.schema import (
+    FORCE_PROVIDER_SCHEMA_VERSION,
     OBSERVABLE_SCHEMA_VERSION,
     PLUGIN_SCHEMA_VERSION,
+    ForceProviderDoc,
     ObservablePluginDoc,
     PluginDoc,
 )
 from hamiltonianir.plugins.static_checks import (
     AdmissionFinding,
+    run_force_static_checks,
     run_observable_static_checks,
     run_static_checks,
 )
@@ -44,6 +49,18 @@ def parse_declaration(data: Mapping[str, Any]) -> PluginDoc | ObservablePluginDo
     ObservablePluginDoc (kind observable_record, schema 0.2, ADR-006) from
     raw dict/YAML data, wrapping pydantic validation errors in the stable
     HI-PLG-001 code."""
+    if dict(data).get("kind") == "force_provider":  # ADR-008
+        try:
+            fp = ForceProviderDoc.model_validate(dict(data))
+        except ValidationError as exc:
+            raise PluginAdmissionError(
+                f"plugin declaration failed schema validation: {exc}",
+                code="HI-PLG-001") from exc
+        if fp.schema_version != FORCE_PROVIDER_SCHEMA_VERSION:
+            raise PluginAdmissionError(
+                f"unsupported plugin schema_version {fp.schema_version!r}",
+                code="HI-PLG-001")
+        return fp
     if dict(data).get("kind") == "observable_record":
         try:
             obs = ObservablePluginDoc.model_validate(dict(data))
@@ -125,6 +142,46 @@ def declaration_hash(decl: PluginDoc | ObservablePluginDoc) -> str:
     ).hexdigest()
 
 
+def tolerance_policy_id(decl) -> str:
+    """Policy the oracle uses for this declaration (also the registry's
+    blocking identity field)."""
+    if isinstance(decl, ForceProviderDoc):
+        return force_policy(decl)["policy_id"]
+    return "plugin_oracle_v1"
+
+
+def admit_force_provider(decl: ForceProviderDoc, system: PhysicalSystemDoc,
+                         positions: np.ndarray, *, box=None,
+                         molink_manifest: Mapping[str, Any] | None = None,
+                         ) -> AdmissionReport:
+    """Admission of a force_provider (ADR-008): schema (parse_declaration)
+    -> static checks -> oracle through the declared evaluator factory.
+    Never raises for a rejected module; HI-EVL-001 for bad positions."""
+    positions = np.asarray(positions, dtype=np.float64)
+    n = len(system.particles)
+    if positions.shape != (n, 3) or not np.all(np.isfinite(positions)):
+        raise PluginAdmissionError(
+            f"positions must be finite ({n}, 3), got {positions.shape}",
+            code="HI-EVL-001")
+    findings, _ = run_force_static_checks(
+        decl, system, molink_manifest=None if molink_manifest is None
+        else dict(molink_manifest))
+    common = dict(plugin_name=decl.name, declaration_hash=declaration_hash(decl),
+                  system_hash=content_hash(system),
+                  tolerance_policy_id=tolerance_policy_id(decl))
+    if any(f.status == "fail" for f in findings):
+        return AdmissionReport(verdict="rejected", stage_reached="static",
+                               findings=tuple(findings), **common)
+    oracle_findings, measured = run_force_oracle_checks(
+        decl, system, positions, box=box)
+    findings.extend(oracle_findings)
+    verdict = "rejected" if any(f.status == "fail" for f in findings) \
+        else "admitted"
+    return AdmissionReport(verdict=verdict, stage_reached="oracle",
+                           findings=tuple(findings), measured=measured,
+                           **common)
+
+
 def admit_plugin(decl: PluginDoc | ObservablePluginDoc,
                  system: PhysicalSystemDoc,
                  positions: np.ndarray,
@@ -148,6 +205,10 @@ def admit_plugin(decl: PluginDoc | ObservablePluginDoc,
         raise PluginAdmissionError(
             "positions contain non-finite values", code="HI-EVL-001")
 
+    if isinstance(decl, ForceProviderDoc):
+        raise PluginAdmissionError(
+            "force_provider declarations are admitted with "
+            "admit_force_provider (ADR-008)", code="HI-PLG-006")
     observable = isinstance(decl, ObservablePluginDoc)
     if observable:
         findings, bound = run_observable_static_checks(

@@ -1,0 +1,19 @@
+{
+ "model": "/home/ruigengji/OpenMMML-DPA4C/experiments/2026-10-20_dpa4_triton_levels/frozen_dpa4_mini_graph_t2.pt2",
+ "symbols_file": "/home/ruigengji/molink/experiments/2026-11-19_dpa4_molink_run/water306.symbols",
+ "charge": 0,
+ "multiplicity": 1,
+ "periodic": true,
+ "admission": {
+  "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/registry",
+  "declaration": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/declaration_dpa4.json",
+  "system_xml": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md_system.xml",
+  "structure": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md.pdb",
+  "evaluate_on": {
+   "platform": "CUDA",
+   "properties": {
+    "Precision": "mixed"
+   }
+  }
+ }
+}

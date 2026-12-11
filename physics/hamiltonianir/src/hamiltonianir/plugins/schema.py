@@ -207,3 +207,79 @@ class ObservablePluginDoc(_Doc):
             raise PluginAdmissionError(
                 "duplicate names in outputs", code="HI-PLG-001")
         return self
+
+
+# ---------------------------------------------------------------------------
+# force_provider (ADR-008, schema 0.3, 2026-12-07): a force module that the
+# MOLINK runtime attaches to an OpenMM System (CONTRACT v0.2 §3.7).
+
+FORCE_PROVIDER_SCHEMA_VERSION = "0.3"
+
+
+def _module_attr(spec: str) -> bool:
+    module, sep, attr = spec.partition(":")
+    return bool(sep and module and attr and ":" not in attr)
+
+
+class ForceProviderDoc(_Doc):
+    """Declaration of a force_provider module (ADR-008).
+
+    Callable contract: entry_point names a factory build(config) -> fn,
+    fn(positions (N, 3) nm, box (3, 3) nm or None) -> (energy kJ/mol,
+    forces (N, 3) kJ/mol/nm) of the module's Force(s) ALONE, over the
+    whole system. The factory (MOLINK: molink.forces.admission:evaluator)
+    builds that Force with the real builder from config, so the object the
+    oracle checks is the one the runtime loads."""
+
+    schema_version: Literal["0.3"]
+    name: str
+    kind: Literal["force_provider"]
+    entry_point: str
+    # MOLINK manifest adapter.options.builder ("module:attr"); checked
+    # against the manifest at admission (static) and before every run.
+    builder: str
+    energy_unit: Literal["kJ/mol"]
+    force_unit: Literal["kJ/mol/nm"]
+    position_unit: Literal["nm"]
+    periodic: bool
+    # Numerical precision of the module's own computation; selects the
+    # oracle tolerance policy (double: plugin_oracle_v1; mixed/single:
+    # force_provider_gpu_v1, calibrated by measurement).
+    precision: Literal["double", "mixed", "single"]
+    role_in_hamiltonian: Literal["dynamics", "reweighting", "observable"]
+    energy_channel: Literal["electrostatics", "dispersion", "bonded",
+                            "bias", "custom"]
+    # empty = added on top of the existing terms; non-empty = replaces them
+    displaces_terms: tuple[str, ...] = ()
+    # Energy reference. Declared, not verified (needs per-model reference
+    # energies); a blocking identity field like every declaration field.
+    energy_zero: Literal["interaction_only", "includes_reference_energies",
+                         "arbitrary"]
+    energy_zero_note: str = ""
+    # JSON object handed to the factory unchanged (filled by the runtime
+    # from the instance; files in it are identity-tracked, ADR-007).
+    config: dict | None = None
+
+    @property
+    def selection_atoms(self) -> tuple[str, ...]:
+        return ()
+
+    @property
+    def lambda_namespace(self) -> tuple[str, ...]:
+        return ()
+
+    @model_validator(mode="after")
+    def _consistency(self) -> "ForceProviderDoc":
+        if not self.name:
+            raise PluginAdmissionError(
+                "plugin name must be non-empty", code="HI-PLG-001")
+        for what, spec in (("entry_point", self.entry_point),
+                           ("builder", self.builder)):
+            if not _module_attr(spec):
+                raise PluginAdmissionError(
+                    f"{what} {spec!r} must be 'module:attr' or "
+                    "'path/file.py:attr'", code="HI-PLG-001")
+        if len(set(self.displaces_terms)) != len(self.displaces_terms):
+            raise PluginAdmissionError(
+                "duplicate names in displaces_terms", code="HI-PLG-001")
+        return self

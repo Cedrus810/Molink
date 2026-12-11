@@ -1,0 +1,18 @@
+{
+ "model_dir": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/fulda/models/pair",
+ "periodic": true,
+ "module": "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/build/libmolink_jax_mlp.so",
+ "pjrt_plugin": "/home/canna/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/__init__.py",
+ "admission": {
+  "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/fulda/registry",
+  "declaration": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/declaration.json",
+  "system_xml": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md_system.xml",
+  "structure": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md.pdb",
+  "evaluate_on": {
+   "platform": "CUDA",
+   "properties": {
+    "Precision": "mixed"
+   }
+  }
+ }
+}

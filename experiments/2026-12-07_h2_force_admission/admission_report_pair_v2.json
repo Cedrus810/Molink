@@ -1,0 +1,123 @@
+{
+  "plugin_name": "pair_mlp_cubic",
+  "verdict": "admitted",
+  "stage_reached": "oracle",
+  "declaration_hash": "3499ee7ec69230e63f5b2cc9633bba223a12c3c5aad1210ba9344caaf4224532",
+  "system_hash": "99c69e72329b7e5bb5f98a208a4181b49a1c3662c6d0585227ef163e103ade8d",
+  "findings": [
+    {
+      "stage": "static",
+      "check": "name_not_taken",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "periodicity_matches_system",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "displaced_terms_exist",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "electrostatics_single_count",
+      "status": "not_applicable",
+      "code": null,
+      "message": "energy_channel='custom'",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "molink_manifest_builder",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "static",
+      "check": "molink_manifest_units",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "determinism_energy",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "determinism_forces",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "outputs_finite",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {}
+    },
+    {
+      "stage": "oracle",
+      "check": "force_gradient_consistency",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {
+        "max_scaled_force_residual": 7.126824082567975e-05
+      }
+    },
+    {
+      "stage": "oracle",
+      "check": "translation_invariance",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {
+        "translation_relative_shift": 7.947293333433149e-09
+      }
+    },
+    {
+      "stage": "oracle",
+      "check": "minimum_image_invariance",
+      "status": "pass",
+      "code": null,
+      "message": "",
+      "metrics": {
+        "minimum_image_relative_shift": 2.4246012044173107e-08
+      }
+    }
+  ],
+  "tolerance_policy_id": "force_provider_gpu_v2",
+  "measured": {
+    "policy_id": "force_provider_gpu_v2",
+    "energy": 586.7052841142802,
+    "max_abs_force": 167.6893310546875,
+    "determinism_energy_rel": 1.6626555501574587e-08,
+    "determinism_force_scaled": 2.001876668382214e-06,
+    "max_scaled_force_residual": 7.126824082567975e-05,
+    "fd_atoms": 16,
+    "translation_relative_shift": 7.947293333433149e-09,
+    "minimum_image_relative_shift": 2.4246012044173107e-08
+  }
+}

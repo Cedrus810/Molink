@@ -1,0 +1,109 @@
+{
+ "config": {
+  "manifest": "/home/ruigengji/molink/molink/forces/manifests/dpa4_deepmd.yaml",
+  "instance": {
+   "model": "/home/ruigengji/molink/experiments/2026-11-19_dpa4_fulda/frozen_dpa4_mini_graph_t2_sm120.pt2",
+   "symbols_file": "/home/ruigengji/molink/experiments/2026-11-19_dpa4_molink_run/water306.symbols",
+   "charge": 0,
+   "multiplicity": 1,
+   "periodic": true
+  },
+  "system_xml": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md_system.xml",
+  "evaluate_on": {
+   "platform": "CUDA",
+   "properties": {
+    "Precision": "mixed"
+   }
+  },
+  "files": []
+ },
+ "box_nm": [
+  [
+   1.5,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   1.5,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.5
+  ]
+ ],
+ "conformations": {
+  "cubic": {
+   "energy": -20469397.45628558,
+   "max_abs_force": 14904.33058798546,
+   "determinism_energy_rel": 2.6515129261274304e-11,
+   "determinism_force_scaled": 6.28761937706668e-07,
+   "fd": {
+    "0.0001": {
+     "residual": 0.005760340924508324,
+     "flip_forces": 2.0010616002154444,
+     "scale_1.01": 0.011828002025099208
+    },
+    "0.0003": {
+     "residual": 0.0025150188945428074,
+     "flip_forces": 2.0019055757078235,
+     "scale_1.01": 0.011924631464901787
+    },
+    "0.001": {
+     "residual": 0.0006023415374546534,
+     "flip_forces": 1.999934885276365,
+     "scale_1.01": 0.009983829046060804
+    },
+    "0.003": {
+     "residual": 0.0003381744212640564,
+     "flip_forces": 1.9999121150135988,
+     "scale_1.01": 0.009911236163734757
+    },
+    "0.01": {
+     "residual": 0.05060993536984185,
+     "flip_forces": 1.9915356982449623,
+     "scale_1.01": 0.05308127279380413
+    }
+   },
+   "translation_rel": 2.1817885836857966e-11,
+   "minimum_image_rel": 9.306766146369733e-12
+  },
+  "md": {
+   "energy": -20471236.815347984,
+   "max_abs_force": 4881.393316854257,
+   "determinism_energy_rel": 3.502616778626557e-11,
+   "determinism_force_scaled": 5.42090188351939e-07,
+   "fd": {
+    "0.0001": {
+     "residual": 0.002146712595422326,
+     "flip_forces": 1.9998756226596415,
+     "scale_1.01": 0.00987437888623804
+    },
+    "0.0003": {
+     "residual": 0.0006242678590110138,
+     "flip_forces": 2.0000270153030346,
+     "scale_1.01": 0.010027285456064768
+    },
+    "0.001": {
+     "residual": 0.0001881917647756522,
+     "flip_forces": 1.9998786860844646,
+     "scale_1.01": 0.009877472945309053
+    },
+    "0.003": {
+     "residual": 0.00021522405598559758,
+     "flip_forces": 1.9999086474288499,
+     "scale_1.01": 0.00990773390313838
+    },
+    "0.01": {
+     "residual": 0.029063602189436065,
+     "flip_forces": 1.9868364421946727,
+     "scale_1.01": 0.03740022670579139
+    }
+   },
+   "translation_rel": 1.8754165712696425e-11,
+   "minimum_image_rel": 2.357600515154947e-11
+  }
+ }
+}

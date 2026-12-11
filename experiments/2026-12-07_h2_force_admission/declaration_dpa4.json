@@ -1,0 +1,16 @@
+{
+ "schema_version": "0.3",
+ "name": "dpa4_cubic",
+ "kind": "force_provider",
+ "entry_point": "molink.forces.admission:evaluator",
+ "builder": "molink.forces.entries.dpa4_deepmd:build",
+ "energy_unit": "kJ/mol",
+ "force_unit": "kJ/mol/nm",
+ "position_unit": "nm",
+ "periodic": true,
+ "precision": "single",
+ "role_in_hamiltonian": "dynamics",
+ "energy_channel": "custom",
+ "energy_zero": "includes_reference_energies",
+ "energy_zero_note": "DeepmdForce total energy incl. per-element reference energies: about -2.05e7 kJ/mol for the 306-atom water box (same scale as MACE-OFF24 with E0); model frozen_dpa4_mini_graph_t2 (triton level 2, fp32 path, OpenMMML-DPA4C/experiments/2026-10-20_dpa4_triton_levels)"
+}

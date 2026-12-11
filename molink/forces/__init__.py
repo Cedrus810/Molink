@@ -41,9 +41,19 @@ def resolve_builder(manifest: dict):
     return fn
 
 
-def attach(system, manifest: dict, instance: dict, validate: bool = True) -> list[int]:
-    """校验 manifest、调用 builder、把返回的 Force 加进 system。返回这些 Force 在 system 里的下标。"""
+def attach(system, manifest: dict, instance: dict, validate: bool = True, manifest_path: str | None = None,
+           check_admission: bool = True) -> list[int]:
+    """校验 manifest、调用 builder、把返回的 Force 加进 system。返回这些 Force 在 system 里的下标。
+    实例写了 `admission` 块时先做 HamiltonianIR 准入核对（H2，ADR-008；molink.forces.admission），这时要给
+    manifest_path（声明的 config 里记的是 manifest 文件）；拒跑抛 AdmissionRefused。check_admission=False：
+    调用方已经核对过（`molink run` 先核对、把结果写进 run.json）。"""
     import openmm as mm
+
+    if check_admission and isinstance(instance, dict) and instance.get("admission"):
+        if not manifest_path:
+            raise OpenMMForceAdapterError("instance has an admission block: pass manifest_path to attach()")
+        from .admission import check_force_admission
+        check_force_admission(manifest, manifest_path, instance)
 
     if validate:
         from molink.manifest import validate_manifest

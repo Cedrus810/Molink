@@ -1,0 +1,90 @@
+{
+  "policy_id": "force_provider_gpu_v3",
+  "description": "force_provider oracle for modules computing in mixed/single precision (ADR-008 \u00a74): repeat-evaluation spread instead of bitwise determinism; forces vs five-point central FD with a fixed step on a deterministic atom subset; translation and minimum-image invariance",
+  "determinism": "bounded",
+  "determinism_repeats": 5,
+  "determinism_energy_rel": 5e-06,
+  "determinism_force_scaled": 0.0005,
+  "fd_step_nm": 0.003,
+  "fd_atoms": 16,
+  "threshold": 0.04,
+  "translation_rel_tol": 5e-06,
+  "metric_definition": "scaled residual = max |F + grad_fd U| / max(max |F|, 1 kJ/mol/nm) over the FD atoms; relative energy change = |dE| / max(|E|, 1 kJ/mol)",
+  "calibrated_on": "pair_mlp (jax_mlp module; positions/forces float32 at the ABI, energy float64) and DPA4 (DeepmdForce, frozen_dpa4_mini_graph_t2.pt2, fp32 path), 306-atom water box 1.5 nm, conformations cubic and md, OpenMM CUDA Precision=mixed, RTX 2080 Ti (kasuga01) and RTX 5090 (fulda, sm_120 artifacts), 2026-12-07; experiments/2026-12-07_h2_force_admission/calib.json, calib_dpa4.json; fulda/calib_pair.json, fulda/calib_dpa4.json",
+  "measured": {
+    "rtx2080ti": {
+      "determinism_energy_rel_max": {
+        "pair_mlp": 3.35e-08,
+        "dpa4": 3.5e-11
+      },
+      "determinism_force_scaled_max": {
+        "pair_mlp": 2.1e-06,
+        "dpa4": 6.63e-07
+      },
+      "fd_residual_max_by_step_nm": {
+        "pair_mlp": {
+          "0.0001": 0.000219,
+          "0.0003": 0.000319,
+          "0.001": 8.96e-05,
+          "0.003": 7.12e-05
+        },
+        "dpa4": {
+          "0.0001": 0.00599,
+          "0.0003": 0.00215,
+          "0.001": 0.00069,
+          "0.003": 0.000281,
+          "0.01": 0.0506
+        }
+      },
+      "translation_rel_max": {
+        "pair_mlp": 1.14e-08,
+        "dpa4": 2.13e-11
+      },
+      "minimum_image_rel_max": {
+        "pair_mlp": 2.42e-08,
+        "dpa4": 1.83e-11
+      },
+      "defect_controls_at_0.003": {
+        "forces_x1.01": "0.0097-0.0100",
+        "forces_negated": "2.00"
+      }
+    },
+    "rtx5090": {
+      "determinism_energy_rel_max": {
+        "pair_mlp": 3.35e-08,
+        "dpa4": 3.5e-11
+      },
+      "determinism_force_scaled_max": {
+        "pair_mlp": 2.05e-06,
+        "dpa4": 6.29e-07
+      },
+      "fd_residual_max_by_step_nm": {
+        "pair_mlp": {
+          "0.0001": 0.000219,
+          "0.0003": 0.000319,
+          "0.001": 9.62e-05,
+          "0.003": 7.12e-05,
+          "0.01": 0.00142
+        },
+        "dpa4": {
+          "0.0001": 0.00576,
+          "0.0003": 0.00252,
+          "0.001": 0.000602,
+          "0.003": 0.000338,
+          "0.01": 0.0506
+        }
+      },
+      "translation_rel_max": {
+        "pair_mlp": 1.14e-08,
+        "dpa4": 2.18e-11
+      },
+      "minimum_image_rel_max": {
+        "pair_mlp": 2.42e-08,
+        "dpa4": 2.36e-11
+      }
+    }
+  },
+  "headroom": "every limit >= 100x the measured maximum over both models and both GPUs (ADR-003 rule): determinism energy 149x, forces 238x; FD residual 118x at h = 0.003 nm (max 3.38e-4, DPA4 cubic on the 5090, 89x under the v2 limit; 0.003 nm stays the step with the smallest maximum); translation / minimum image 207x. Consequence: a uniform force error of about 4% of max |F| sits at the FD limit; sign errors and missing terms (residual ~2) are rejected. Relative energy limits are loose in absolute terms for modules whose energy carries reference energies (DPA4: |E| ~2e7 kJ/mol, 5e-6 relative ~100 kJ/mol)",
+  "notes": "recalibrate (new policy id) when a new model class or GPU architecture is admitted, keeping the >100x rule",
+  "supersedes": "force_provider_gpu_v2 (2080 Ti only; FD limit 0.03, 89x for DPA4 on the 5090)"
+}
