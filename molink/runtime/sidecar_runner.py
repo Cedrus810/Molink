@@ -38,6 +38,7 @@ the Sidecar's config.yaml and config.resolved.yaml). The method is declared by `
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 import time
@@ -237,6 +238,14 @@ class SidecarRunner(SegmentRunner):
         self.log(f"start run {self.run_id} at step {step} with sidecar ({self.mode}), segment {self.n} steps, "
                  f"update_stride {self.update_stride}, commit lag {self.lag}, params {self.target.parameters(self.context)}")
         return step
+
+    def _validate_resume(self, st: dict) -> None:
+        """resume_from (2026-12-07): also read the arrays the older checkpoint names (tables_<step>.npz; a copy, st
+        itself stays JSON). state.json before 2026-11-27 has no tables_file: nothing more to read."""
+        if "sidecar" not in st:
+            raise ValueError("not written by a SidecarRunner (no 'sidecar' block)")
+        super()._validate_resume(st)
+        _load_checkpoint_arrays(self.outdir, copy.deepcopy(st["sidecar"]))
 
     def _resume(self, st: dict) -> int:
         if "sidecar" not in st:

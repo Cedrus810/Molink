@@ -418,20 +418,43 @@ class SegmentRunner:
                     raise FileNotFoundError(f"resume_from={self.resume_from}: {p} does not exist (newest is {st['step']})")
                 newest = st["step"]
                 st = json.load(open(p))
+                # 2026-12-07 (PLAN_2026-12-03 §1, HANDOFF_2026-11-30): check the older checkpoint before touching
+                # anything. Before, the newer checkpoints were removed and state.json replaced first, so a missing or
+                # broken .chk / tables_<step>.npz of the older one raised with the newer resume point already gone.
+                try:
+                    self._validate_resume(st)
+                except Exception as e:
+                    raise RuntimeError(f"resume_from={self.resume_from}: checkpoint {self.resume_from} cannot be resumed "
+                                       f"({e!r}); nothing was changed: {self.p_state} (step {newest}), the newer "
+                                       "checkpoints and the outputs are as they were") from e
                 self.log(f"resuming from the older checkpoint {self.resume_from} (newest {newest}); the newer "
                          "checkpoints belong to an abandoned timeline and are removed now")
+                # state.json first: a crash before the removal below leaves newer files that state.json does not name;
+                # the pruning in _write_checkpoint removes anything newer than the checkpoint it writes
+                with open(self.p_state + ".tmp", "w") as fh:
+                    json.dump(st, fh)
+                os.replace(self.p_state + ".tmp", self.p_state)
                 for f in os.listdir(self.outdir):  # review P1-4: never leave them for a later crash to resume from
                     for pre, suf in (("checkpoint_", ".chk"), ("state_", ".json"), ("tables_", ".npz")):
                         if f.startswith(pre) and f.endswith(suf) and f[len(pre):-len(suf)].isdigit() \
                                 and int(f[len(pre):-len(suf)]) > self.resume_from:
                             os.remove(os.path.join(self.outdir, f))
-                with open(self.p_state + ".tmp", "w") as fh:
-                    json.dump(st, fh)
-                os.replace(self.p_state + ".tmp", self.p_state)
             return self._resume(st)
         step = self._fresh(self.context.getStepCount())
         self._write_identity()
         return step
+
+    def _validate_resume(self, st: dict) -> None:
+        """Checks of a checkpoint before resume_from switches the timeline to it (2026-12-07): the run identity, the CV
+        columns, the OpenMM checkpoint loads and has the step of st. No file is changed (the Context is loaded; _resume
+        loads it again). Subclasses add their own parts (SidecarRunner: the tables_<step>.npz arrays)."""
+        self._check_identity()
+        if st["cv_names"] != self.readout.cv_names:
+            raise ValueError(f"CV columns {st['cv_names']} differ from this run's {self.readout.cv_names}")
+        with open(os.path.join(self.outdir, st["checkpoint"]), "rb") as fh:
+            self.context.loadCheckpoint(fh.read())
+        if self.context.getStepCount() != st["step"]:
+            raise RuntimeError(f"checkpoint step {self.context.getStepCount()} != state step {st['step']}")
 
     def _resume(self, st: dict) -> int:
         self._check_identity()

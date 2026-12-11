@@ -451,7 +451,11 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         return 2
     outdir = args.out or "molink_run"
     os.makedirs(outdir, exist_ok=True)
-    chk, state_path = os.path.join(outdir, "checkpoint.chk"), os.path.join(outdir, "state.json")
+    # 2026-12-07 (PLAN_2026-12-03 §1): checkpoint_<step>.chk, named by state.json (written last). Before, every
+    # report overwrote checkpoint.chk and then state.json: an interruption between the two left the old step in
+    # state.json over the new checkpoint, and the resume advanced and labelled the output from the wrong step.
+    # checkpoint.chk without a name in state.json = written before 2026-12-07 (resumed when the steps agree).
+    legacy_chk, state_path = os.path.join(outdir, "checkpoint.chk"), os.path.join(outdir, "state.json")
     csv_path = os.path.join(outdir, "energies.csv")
     platform_name = bundle.get("platform", "CUDA")
     properties = dict(bundle.get("properties") or {})
@@ -462,10 +466,19 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         print(f"cannot create the Context on {platform_name!r} {properties}: {e!r}", file=sys.stderr)
         return 1
     step = 0
-    if os.path.isfile(state_path) and os.path.isfile(chk):
-        step = int(json.load(open(state_path))["step"])
+    saved = json.load(open(state_path)) if os.path.isfile(state_path) else None
+    chk = os.path.join(outdir, saved["checkpoint"]) if saved and saved.get("checkpoint") else legacy_chk
+    if saved is not None and os.path.isfile(chk):
+        step = int(saved["step"])
         with open(chk, "rb") as fh:
             context.loadCheckpoint(fh.read())  # 系统不一致时 OpenMM 自己报错
+        if context.getStepCount() != step:  # 先核对步数，再截断 csv
+            print(f"cannot resume {outdir}: {os.path.basename(chk)} is at step {context.getStepCount()} but "
+                  f"{state_path} says {step}"
+                  + (" (checkpoint.chk of a run written before 2026-12-07, overwritten before state.json: the run was "
+                     "interrupted between the two writes; energies.csv rows up to the checkpoint step are valid)"
+                     if chk == legacy_chk else ""), file=sys.stderr)
+            return 1
         print(f"resuming from {state_path} at step {step} (a run always continues from the last checkpoint)")
         if os.path.isfile(csv_path):  # 丢掉 checkpoint 之后写的行（上次在写 csv 与存 checkpoint 之间中断）
             lines = open(csv_path).read().splitlines()
@@ -501,13 +514,17 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
                 fh.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},{me!r}\n"
                          if me != "" else
                          f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},\n")
-            tmp = chk + ".tmp"
+            name = f"checkpoint_{step}.chk"
+            tmp = os.path.join(outdir, name + ".tmp")
             with open(tmp, "wb") as fh:
                 fh.write(context.createCheckpoint())
-            os.replace(tmp, chk)
+            os.replace(tmp, os.path.join(outdir, name))
             with open(state_path + ".tmp", "w") as fh:
-                json.dump({"step": step, "written": time.strftime("%Y-%m-%dT%H:%M:%S")}, fh)
+                json.dump({"step": step, "checkpoint": name, "written": time.strftime("%Y-%m-%dT%H:%M:%S")}, fh)
             os.replace(state_path + ".tmp", state_path)
+            for f in os.listdir(outdir):  # after state.json names the new one: the others are no resume point
+                if f != name and (f == "checkpoint.chk" or (f.startswith("checkpoint_") and f.endswith(".chk"))):
+                    os.remove(os.path.join(outdir, f))
     except Exception as e:  # noqa: BLE001 - run errors: report, keep the checkpoint for resume
         print(f"run failed at step {step}: {e!r} (the last checkpoint in {outdir} is intact; rerun the same command "
               "to resume)", file=sys.stderr)
@@ -518,7 +535,7 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     with open(os.path.join(outdir, "run.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
     print(f"done: {m.get('name')} force(s) {idx} on {platform_name}, step {step}, "
-          f"{meta['ms_per_step']} ms/step this call; outputs in {outdir}/ (energies.csv, run.json, checkpoint.chk)")
+          f"{meta['ms_per_step']} ms/step this call; outputs in {outdir}/ (energies.csv, run.json, state.json, checkpoint_{step}.chk)")
     return 0
 
 

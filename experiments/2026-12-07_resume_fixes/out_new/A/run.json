@@ -1,0 +1,21 @@
+{
+ "manifest": "demo_harmonic",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  1
+ ],
+ "force_group": 3,
+ "platform": "Reference",
+ "properties": {},
+ "n_particles": 8,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.002,
+ "report_interval": 50,
+ "total_steps": 150,
+ "started_at_step": 0,
+ "finished_at_step": 150,
+ "steps_this_call": 150,
+ "wall_s": 5.76,
+ "ms_per_step": 38.3999
+}

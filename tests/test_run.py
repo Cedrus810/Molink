@@ -192,6 +192,57 @@ class TestRunForceProvider(unittest.TestCase):
         self.assertEqual(a, b)  # Reference platform + OpenMM checkpoint: bitwise continuation
         self.assertEqual(json.load(open(os.path.join(db, "out", "run.json")))["started_at_step"], 100)
 
+    def test_interrupt_between_checkpoint_and_state_resumes_right(self):
+        """2026-12-07(docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §1):第 100 步的 checkpoint 写好后、发布 state.json
+        的 os.replace 失败一次。state.json 仍指第 50 步及其 checkpoint;再跑 --total-steps 100 从 50 续,energies.csv
+        与连续作业逐字相同。修复前:checkpoint.chk 已被第 100 步覆盖,续跑按 50 计步,最后一行标 100、时间 0.300000。"""
+        from unittest import mock
+        import molink.cli as cli
+        da, db = _out("fp_int_A"), _out("fp_int_B")
+        ip = _instance(da, {"k": 200.0, "force_group": 3})
+        argv = ["run", "--manifest", DEMO_FP, "--instance", ip, "--driver", FP_DRIVER]
+        oa, ob = os.path.join(da, "out"), os.path.join(db, "out")
+        self.assertEqual(main(argv + ["--total-steps", "100", "--out", oa]), 0)
+        self.assertEqual(main(argv + ["--total-steps", "50", "--out", ob]), 0)
+        real = os.replace
+
+        def flaky(src, dst):
+            if os.path.basename(dst) == "state.json":
+                raise OSError("injected: state.json not published")
+            return real(src, dst)
+        with mock.patch.object(cli.os, "replace", side_effect=flaky):
+            self.assertEqual(main(argv + ["--total-steps", "100", "--out", ob]), 1)
+        st = json.load(open(os.path.join(ob, "state.json")))
+        self.assertEqual((st["step"], st["checkpoint"]), (50, "checkpoint_50.chk"))
+        self.assertTrue(os.path.isfile(os.path.join(ob, "checkpoint_50.chk")))
+        self.assertEqual(main(argv + ["--total-steps", "100", "--out", ob, "--resume"]), 0)
+        a = open(os.path.join(oa, "energies.csv")).read()
+        b = open(os.path.join(ob, "energies.csv")).read()
+        self.assertEqual(a, b)
+        self.assertEqual(b.strip().splitlines()[-1].split(",")[:2], ["100", "0.200000"])
+        self.assertEqual(sorted(f for f in os.listdir(ob) if f.endswith(".chk")), ["checkpoint_100.chk"])
+
+    def test_legacy_single_checkpoint(self):
+        """2026-12-07 前写的输出(checkpoint.chk、state.json 不指名):步数一致照常续;不一致时报错退出 1,不动 csv。"""
+        da, db = _out("fp_leg_A"), _out("fp_leg_B")
+        ip = _instance(da, {"k": 200.0, "force_group": 3})
+        argv = ["run", "--manifest", DEMO_FP, "--instance", ip, "--driver", FP_DRIVER]
+        oa, ob = os.path.join(da, "out"), os.path.join(db, "out")
+        self.assertEqual(main(argv + ["--total-steps", "200", "--out", oa]), 0)
+        self.assertEqual(main(argv + ["--total-steps", "100", "--out", ob]), 0)
+        os.rename(os.path.join(ob, "checkpoint_100.chk"), os.path.join(ob, "checkpoint.chk"))
+        sp = os.path.join(ob, "state.json")
+        json.dump({"step": 100, "written": "legacy"}, open(sp, "w"))
+        bad = os.path.join(db, "bad")
+        shutil.copytree(ob, bad)
+        json.dump({"step": 50, "written": "legacy"}, open(os.path.join(bad, "state.json"), "w"))
+        csv_before = open(os.path.join(bad, "energies.csv")).read()
+        self.assertEqual(main(argv + ["--total-steps", "200", "--out", bad]), 1)
+        self.assertEqual(open(os.path.join(bad, "energies.csv")).read(), csv_before)
+        self.assertEqual(main(argv + ["--total-steps", "200", "--out", ob]), 0)
+        self.assertEqual(open(os.path.join(oa, "energies.csv")).read(), open(os.path.join(ob, "energies.csv")).read())
+        self.assertEqual(sorted(f for f in os.listdir(ob) if f.endswith(".chk")), ["checkpoint_200.chk"])
+
     def test_bad_instance_exit_2(self):
         d = _out("fp_badinst")
         ip = _instance(d, {"periodic": False})  # dpa4_deepmd needs 'model' -> builder ValueError before any import
