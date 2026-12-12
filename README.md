@@ -35,30 +35,47 @@ potential + KERNELCRAFT bias in one Context (32-CV overhead ≈ +217 µs/step un
 Paper draft: `docs/PAPER_DRAFT_v5.md`; one-page status: `docs/STATE.md`; latest handoff:
 `docs/HANDOFF_2026-12-04.md`.
 
+Update (2026-12-09): three foundations are in place and usable — the MOLINK runtime,
+KERNELCRAFT (`compiler/kernelcraft/`), HamiltonianIR (`physics/hamiltonianir/`) and
+the JAX force-module base (`molink/jaxmlp/`, `sdk/modules/jax_mlp/`). Since 12-07:
+`resume_from` validates the old restore point before changing anything, and `molink run`
+writes per-step checkpoints; force modules can be admitted through HamiltonianIR
+(ADR-008; pair_mlp and DPA4 pass on an RTX 2080 Ti and an RTX 5090); a JAX edge-capacity
+overflow now stops a run before the result is committed; KERNELCRAFT gained a shared
+torsion template (off by default: faster only for large CV sets), triclinic boxes and
+device-side error reporting (ABI 14). `pair_radial="index"` brings MACE-OFF24 medium to
+**1.785 ms/step** on the 5090. Evidence per item in `docs/STATE.md` §3.
+
 > **Running cuEquivariance models requires `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**
 > (set it in run scripts, not in code; see `experiments/2026-12-04_cueq_cache/RESULTS.md`).
 
 - Architecture design: `MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - Construction plan: `MOLINK_CONSTRUCTION_PLAN_v0.1.md`
-- KERNELCRAFT design suite (intra-step GPU execution-graph compiler;
-  design stage, zero code): `docs/KERNELCRAFT_DESIGN_SUITE.md`
+- KERNELCRAFT: design suite in `docs/KERNELCRAFT_*.md`, implementation in
+  `compiler/kernelcraft/` (IR, lowering, CUDA backend, OpenMM seam); V0/V1 with host-side
+  force regions, fusion and torsion operators
+- HamiltonianIR: `physics/hamiltonianir/` (contracts and admission for observers and
+  force providers; ADRs under its `docs/adr/`)
 - Deliverables and audits: `docs/` (baseline audit, AOT dependency audit,
-  OpenMM hook map, handoff execution plan)
+  OpenMM hook map, handoff execution plan; archive in `docs/archive/`)
 
 ## Layout
 
 ```
-molink/     Python package: manifest, scheduling IR, legality, scheduler, cache, CLI
+molink/     Python package: manifest, scheduling IR, legality, scheduler, cache, CLI;
+            runtime/ (segment loop, checkpoints, molink run), forces/ and observer/ (module
+            admission), jaxmlp/ (export path, JaxForce, cuEquivariance route)
 schemas/    JSON Schema for module-manifest / schedule-ir
-sdk/        C ABI headers + Tool S (harmonic) example module (CPU reference + CUDA skeleton)
+sdk/        C ABI headers, example modules and sdk/modules/jax_mlp (the JAX-MLP module)
 adapters/   retired OpenMM plugin skeleton (build/load entrypoints disabled)
 projects/   active OpenMM plugin implementation (openmm-kokkos merger)
+compiler/   KERNELCRAFT: intra-step GPU execution-graph compiler (kernelcraft/)
+physics/    HamiltonianIR: the contract layer that admits observers and force modules
 bench/      harness: workload generation, run.py (variants M/A/B/C/D/E), nsys analysis
-compiler/   placeholder (IR lives in the molink package; MLIR decision deferred to G3 review, ADR-002)
-runtime/    placeholder (execution engine in Phase 3; plan dry-run via `molink plan replay`)
+runtime/    placeholder at the top level (the runtime lives in molink/runtime/)
 tests/      unittest (all pure-Python tests run without a GPU)
 demos/      one-command demo
-docs/       deliverables
+docs/       deliverables (sealed material in docs/archive/)
 env/        environment lock table (Day 0)
 ```
 

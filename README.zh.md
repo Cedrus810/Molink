@@ -24,29 +24,42 @@ CUDA 后端、kernel 注册、reference 后端、测试与基准脚本;第三方
 KERNELCRAFT bias 同在一个 Context（32 个 CV 不融合约 +217 µs/步）。论文草稿:`docs/PAPER_DRAFT_v5.md`;
 一页状态:`docs/STATE.md`;最新交接:`docs/HANDOFF_2026-12-04.md`。
 
+更新（2026-12-09）:三层底座与 JAX 力模块底座都已可用——MOLINK runtime、KERNELCRAFT
+（`compiler/kernelcraft/`）、HamiltonianIR（`physics/hamiltonianir/`）和 JAX 力模块底座
+（`molink/jaxmlp/`、`sdk/modules/jax_mlp/`）。12-07 之后:`resume_from` 先校验旧恢复点、再改动任何
+东西,`molink run` 的 checkpoint 按步编号;力模块可以经 HamiltonianIR 准入(ADR-008;pair_mlp 与 DPA4
+在 2080 Ti 和 5090 上通过);JAX 边容量溢出改为在结果提交前停下;KERNELCRAFT 新增二面角共享模板
+（默认关:只有 CV 多时才更快）、三斜盒和设备端错误上报(ABI 14)。`pair_radial="index"` 后
+MACE-OFF24 medium 在 5090 上为 **1.785 ms/步**。各项证据见 `docs/STATE.md` §3。
+
 > **运行 cuEquivariance 模型必须设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**（写进运行脚本,不写进代码;
 > 见 `experiments/2026-12-04_cueq_cache/RESULTS.md`）。
 
 - 架构设计:`MOLINK_ARCHITECTURE_DESIGN_v0.1.md`
 - 施工计划:`MOLINK_CONSTRUCTION_PLAN_v0.1.md`
-- KERNELCRAFT 设计套件(step 内 GPU 执行图编译器;仅设计阶段,零代码):
-  `docs/KERNELCRAFT_DESIGN_SUITE.md`
-- 交付物与审计:`docs/`(基线审计、AOT 依赖实证、OpenMM hook 侦察、交接执行计划)
+- KERNELCRAFT:设计套件在 `docs/KERNELCRAFT_*.md`,实现在 `compiler/kernelcraft/`
+  (IR、lowering、CUDA 后端、OpenMM 接缝);V0/V1 已有宿主内力区域、融合与二面角算子
+- HamiltonianIR:`physics/hamiltonianir/`(observer 与力模块的契约与准入;ADR 在其 `docs/adr/`)
+- 交付物与审计:`docs/`(基线审计、AOT 依赖实证、OpenMM hook 侦察、交接执行计划;已封存的在
+  `docs/archive/`)
 
 ## 目录
 
 ```
-molink/     Python 包:manifest、调度 IR、legality、scheduler、cache、CLI
+molink/     Python 包:manifest、调度 IR、legality、scheduler、cache、CLI;
+            runtime/（段循环、checkpoint、molink run）、forces/ 与 observer/（模块准入）、
+            jaxmlp/（导出路径、JaxForce、cuEquivariance 路线）
 schemas/    module-manifest / schedule-ir 的 JSON Schema
-sdk/        C ABI 头文件 + Tool S(harmonic)示例模块(CPU 参考 + CUDA 骨架)
+sdk/        C ABI 头文件、示例模块和 sdk/modules/jax_mlp（JAX-MLP 模块）
 adapters/   已停用的 OpenMM 历史骨架(构建/加载入口关闭)
 projects/   正式 OpenMM 插件实现(openmm-kokkos 合并目录)
+compiler/   KERNELCRAFT:step 内 GPU 执行图编译器(kernelcraft/)
+physics/    HamiltonianIR:准入 observer 与力模块的契约层
 bench/      harness:workload 生成、run.py(变体 M/A/B/C/D/E)、nsys 分析
-compiler/   占位(IR 暂住 molink 包;MLIR 决策推迟到 G3 评审,ADR-002)
-runtime/    占位(执行引擎在 Phase 3;plan 的 dry-run 走 `molink plan replay`)
+runtime/    顶层的占位目录(运行时在 molink/runtime/)
 tests/      unittest(无 GPU 可跑全部纯 Python 测试)
 demos/      一条命令演示
-docs/       交付物
+docs/       交付物(已封存的在 docs/archive/)
 env/        版本锁定表(Day 0)
 ```
 
