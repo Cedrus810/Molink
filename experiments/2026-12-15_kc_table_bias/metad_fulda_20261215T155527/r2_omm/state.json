@@ -1,0 +1,1 @@
+{"run_id": "metad-omm", "step": 100000, "version": 200, "segment_steps": 500, "start_step": 0, "parameters": {}, "cv_names": ["d181phi", "d181psi"], "checkpoint": "checkpoint_100000.chk", "written": "2026-12-15 15:57:07", "local": {"tables": {"bias": {"$npz": "a0"}}, "method": {"V": {"$npz": "a1"}, "n": 200}, "tables_file": "tables_100000.npz"}}

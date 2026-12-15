@@ -1,0 +1,23 @@
+[15:58:22] setup 0.11 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:58:22] start run metad-base at step 0, segment 500 steps, params {}
+[15:58:23] step 5000/100000  version 0  4639 steps/s
+[15:58:24] step 10000/100000  version 0  4639 steps/s
+[15:58:25] step 15000/100000  version 0  4639 steps/s
+[15:58:26] step 20000/100000  version 0  4637 steps/s
+[15:58:27] step 25000/100000  version 0  4637 steps/s
+[15:58:29] step 30000/100000  version 0  4635 steps/s
+[15:58:30] step 35000/100000  version 0  4636 steps/s
+[15:58:31] step 40000/100000  version 0  4636 steps/s
+[15:58:32] step 45000/100000  version 0  4636 steps/s
+[15:58:33] step 50000/100000  version 0  4637 steps/s
+[15:58:34] step 55000/100000  version 0  4637 steps/s
+[15:58:35] step 60000/100000  version 0  4637 steps/s
+[15:58:36] step 65000/100000  version 0  4638 steps/s
+[15:58:37] step 70000/100000  version 0  4638 steps/s
+[15:58:38] step 75000/100000  version 0  4638 steps/s
+[15:58:39] step 80000/100000  version 0  4638 steps/s
+[15:58:40] step 85000/100000  version 0  4637 steps/s
+[15:58:41] step 90000/100000  version 0  4637 steps/s
+[15:58:43] step 95000/100000  version 0  4636 steps/s
+[15:58:44] step 100000/100000  version 0  4636 steps/s
+[15:58:44] base: run 21.57 s, steady 215.2 µs/step, commits 0, fit None ms, upload None ms

@@ -1,0 +1,9 @@
+{"version": 0, "step": 0, "parameters": {}}
+{"version": 1, "step": 500, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 2, "step": 1000, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 3, "step": 1500, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 4, "step": 2000, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 5, "step": 2500, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 6, "step": 3000, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 7, "step": 3500, "parameters": {}, "tables": {"bias": {"n": 1369}}}
+{"version": 8, "step": 4000, "parameters": {}, "tables": {"bias": {"n": 1369}}}

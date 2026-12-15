@@ -1,0 +1,8 @@
+[15:35:18] setup 0.32 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:35:19] start run metad-kct at step 0, segment 500 steps, params {}
+[15:35:20] step 1000/2000  version 2  1391 steps/s
+[15:35:21] step 2000/2000  version 4  1396 steps/s
+[15:35:22] resumed run metad-kct at step 2000 (bias version 4) from checkpoint_2000.chk
+[15:35:23] step 3000/4000  version 6  1460 steps/s
+[15:35:24] step 4000/4000  version 8  1439 steps/s
+[15:35:24] kct: run 4.11 s, steady 701.6 µs/step, commits 9, fit 5.188748938962817 ms, upload 0.3934937994927168 ms

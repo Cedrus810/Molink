@@ -1,0 +1,4 @@
+[15:35:11] setup 0.39 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:35:13] start run metad-omm at step 0, segment 500 steps, params {}
+[15:35:16] step 4000/4000  version 8  1427 steps/s
+[15:35:16] omm: run 3.47 s, steady 673.8 µs/step, commits 8, fit 0.0017194543033838272 ms, upload 1.3212279882282019 ms

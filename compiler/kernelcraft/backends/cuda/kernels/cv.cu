@@ -1,5 +1,6 @@
 // CV bias 内建算子(05 §3 钉死形式):cv_distance_bias、cv_contact_bias;cv_torsion_bias(M-D 第二段,2026-11-23)。
 #include "common.cuh"
+#include "geom.cuh"
 
 // ---------------------------------------------------------------- cv_distance_bias
 // 单线程:d = |x_i − x_j|,U = ½k(d − d0)²,F_i = −k(d − d0)(x_i − x_j)/d
@@ -166,6 +167,68 @@ __global__ void k_contact_e(const double* cv, double k, double c0, double* e) {
     if (threadIdx.x == 0 && blockIdx.x == 0) e[0] = 0.5 * k * (cv[0] - c0) * (cv[0] - c0);
 }
 
+// ---------------------------------------------------------------- cv_torsion_table_bias(ABI 15,2026-12-15)
+// U = T(φ1) 或 T(φ1, φ2);φ 与 ∂φ/∂x 同 k_cv_torsion(Blondel–Karplus)。T:[−π, π] 上的周期三次样条,
+// 求值公式同 openmm-ES ost_geom_bias(表布局见 runtime/table_spline.py)。单线程,一个算子一次发射。
+__device__ inline void kc_table_locate(double s, int nn, int& cell, double& loc, double& h) {
+    const double lo = -3.141592653589793238462643383279502884, P = 6.283185307179586476925286766559;
+    const double t = lo + ((s - lo) - floor((s - lo) / P) * P);
+    h = P / (nn - 1);
+    int i = (int) floor((t - lo) / h);
+    i = i < 0 ? 0 : (i > nn - 2 ? nn - 2 : i);
+    cell = i;
+    loc = (t - (lo + i * h)) / h;
+}
+
+__global__ void k_cv_torsion_table(const double* x, const double* box, int n, const int* atoms, int dim, int nx,
+                                   int ny, const double* c, double* f, double* e, double* cv, int* err) {
+    if (threadIdx.x != 0 || blockIdx.x != 0) return;
+    double phi[2] = {0, 0}, g[2][4][3];
+#pragma unroll
+    for (int a = 0; a < 2; ++a)  // 循环界写死再按 dim 跳过:全部展开,g 留在寄存器里
+        if (a < dim && !kc_torsion_geom(x, box, n, atoms + 4 * a, phi[a], g[a])) {
+            kc_flag(err, KC_ERR_INDEX);
+            return;
+        }
+    double val = 0.0, df[2] = {0, 0};
+    if (dim == 1) {
+        int i;
+        double b, h;
+        kc_table_locate(phi[0], nx, i, b, h);
+        const double* y = c;
+        const double* y2 = c + nx;
+        const double a = 1.0 - b;
+        val = a * y[i] + b * y[i + 1] + ((a * a * a - a) * y2[i] + (b * b * b - b) * y2[i + 1]) * h * h / 6.0;
+        df[0] = (y[i + 1] - y[i]) / h + (-(3 * a * a - 1) * y2[i] + (3 * b * b - 1) * y2[i + 1]) * h / 6.0;
+    } else {
+        int i, j;
+        double t, u, hx, hy;
+        kc_table_locate(phi[0], nx, i, t, hx);
+        kc_table_locate(phi[1], ny, j, u, hy);
+        const double* cc = c + 16 * (i + (nx - 1) * j);
+        const double tp[4] = {1, t, t * t, t * t * t}, up[4] = {1, u, u * u, u * u * u};
+        for (int a = 0; a < 4; ++a)
+            for (int b = 0; b < 4; ++b) {
+                const double k = cc[4 * a + b];
+                val += k * tp[a] * up[b];
+                if (a > 0) df[0] += k * a * tp[a - 1] * up[b];
+                if (b > 0) df[1] += k * b * tp[a] * up[b - 1];
+            }
+        df[0] /= hx;
+        df[1] /= hy;
+    }
+    cv[0] = phi[0];
+    e[0] = val;
+#pragma unroll
+    for (int a = 0; a < 2; ++a) {
+        if (a >= dim) break;
+#pragma unroll
+        for (int k = 0; k < 4; ++k)
+#pragma unroll
+            for (int d = 0; d < 3; ++d) atomicAdd(&f[3 * atoms[4 * a + k] + d], -df[a] * g[a][k][d]);
+    }
+}
+
 extern "C" {
 
 int kc_cv_distance_bias(const double* x, const double* box, int n, int i, int j,
@@ -193,6 +256,20 @@ int kc_cv_torsion_bias(const double* x, const double* box, int n, const int* ato
     k_cv_torsion<<<1, 1, 0, kc_stream()>>>(x, box, n, atoms4, func, nper, kappa, at, A, B, forces,
                                            e_partial, cv_value, err);
     return kc_launch_check("cv_torsion_bias");
+}
+
+int kc_cv_torsion_table(const double* x, const double* box, int n, const int* atoms, int dim, int nx, int ny,
+                        const double* coeffs, double* forces, double* e_partial, double* cv_value) {
+    if (!x || !atoms || !coeffs || !forces || !e_partial || !cv_value || n <= 0 || dim < 1 || dim > 2 || nx < 3 ||
+        (dim == 2 && ny < 3))
+        return kc_set_error(KC_ERR_ARG, "cv_torsion_table_bias: 参数非法");
+    const size_t xs = sizeof(double) * 3 * n;
+    KC_NO_ALIAS(x, xs, forces, xs, "cv_torsion_table_bias(x, forces)");
+    int* err = kc_err_ptr();
+    if (!err) return kc_set_error(KC_ERR_CUDA, "守卫标志分配失败");
+    k_cv_torsion_table<<<1, 1, 0, kc_stream()>>>(x, box, n, atoms, dim, nx, ny, coeffs, forces, e_partial, cv_value,
+                                                 err);
+    return kc_launch_check("cv_torsion_table_bias");
 }
 
 int kc_cv_contact_bias(const double* x, const double* box, const int* group_a, int na,

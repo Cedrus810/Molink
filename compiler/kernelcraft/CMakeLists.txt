@@ -21,6 +21,7 @@ add_library(kernelcraft_v0 SHARED
   backends/cuda/kernels/forces.cu
   backends/cuda/kernels/cv.cu
   backends/cuda/kernels/rmsd.cu
+  backends/cuda/kernels/table_bias.cu
   backends/cuda/kernels/vv.cu
   backends/cuda/kernels/executor.cu
   backends/cuda/kernels/templates.cu

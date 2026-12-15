@@ -170,6 +170,148 @@ OPERATORS = {
         fusion=dict(batch=True, elementwise=False, global_boundary=False), bindable=("k", "at"),
         cost=dict(family="torsion", size="one"), oracle="builtin", shared_terms="builtin",
     ),
+    "cv_torsion_table_bias": dict(
+        # 可更新表偏置(ABI 15,2026-12-15;docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §2 第 2 条)。
+        # U = T(φ1) 或 T(φ1, φ2):φ 同 cv_torsion_bias(PLUMED 符号,(−π, π]);T 为 [−π, π] 上的周期三次样条,
+        # 语义与系数布局同 openmm-ES physics_contract §5 "Table interpolation"(OpenMM Continuous{1,2}DFunction 的
+        # 样条;runtime/table_spline.py)。nx(、ny)= 每轴节点数(含两端,首尾相等)。系数在运行期可整表替换:
+        # 在 OpenMM 里由 MOLINKForce 的同名表(addTable(table, [系数个数]) + setTableValues + updateParametersInContext,
+        # 下一次力评估生效)提供;没有同名表时用计划里的初值(coeff_file,缺省全 0)。record cv_value = φ1。
+        kind=KIND_FORCE, domain="PerBond", elaborated_only=False,
+        params={
+            "atoms": ("table", None),                                   # φ1 的 4 个原子
+            "atoms2": ("table", None),                                  # 可选:φ2 的 4 个原子(2D 表)
+            "nx": ("int", lambda v: v >= 3),
+            "ny": ("int", lambda v: v >= 3),                            # 有 atoms2 时必需
+            "table": ("str", lambda v: v.replace("_", "").isalnum()),   # 运行期表名(计划文本里不能有空白)
+            "coeff_file": ("str", None),                                # 可选:初始系数 .npy(相对 spec 目录)
+        },
+        optional=("atoms2", "ny", "coeff_file"),
+        inputs=(("positions", "t"),),
+        outputs=(("forces", "t", "atomic_add"),),
+        effects=("Read", "AtomicAdd", "Reduce"), accumulation="atomic",
+        records=(("cv_value", "dimensionless"),), cutoff_box=False,
+        fusion=dict(batch=False, elementwise=False, global_boundary=False), bindable=(),
+        cost=None, oracle="builtin", shared_terms=None,
+    ),
+    "cv_table_bias": dict(
+        # 通用表偏置(ABI 15,2026-12-15;PLAN_2026-12-03 §2 第 2 条):U = T(s1[, s2[, s3]]),每个轴的 CV 是二面角
+        # (kind "torsion",4 个原子,φ 同 cv_torsion_bias)、距离(kind "distance",2 个原子,最小镜像)、角度(kind "angle",
+        # 3 个原子,顶点为中间原子,θ ∈ [0, π],同 OpenMM CustomAngleForce theta)、RMSD(kind "rmsd",2026-12-16:原子组 +
+        # ref_file<sfx>,同 cv_rmsd_bias 的 CV,可选 squared<sfx>)或配位数(kind "coordination",2026-12-16:组 A = atoms<sfx>、
+        # 组 B = atoms_b<sfx>,C = Σ 1/(1 + (r/r0)^p),同 cv_contact_bias 的 CV;r0<sfx>、p<sfx>)或路径 CV(kind "path_s" /
+        # "path_z",2026-12-16:PLUMED PATHMSD,openmm-ES physics_contract §1.2 / docs/rmsd_path.md:d_k = 到第 k 帧的 OPTIMAL
+        # 等权 MSD(nm²),s = Σ k e^{−λ(d_k − d_min)} / Σ e^{−λ(d_k − d_min)}(k 从 1 起),z = −ln Σ e^{−λ(d_k − d_min)}/λ + d_min
+        # (nm²);原子组 atoms<sfx>,帧 frames_file<sfx>([N, m, 3] nm),lambda<sfx>(nm⁻²))或组心距离(kind "com_distance",
+        # 2026-12-16:组 A = atoms<sfx>、组 B = atoms_b<sfx> 的加权中心之间的距离;权重缺省相等,weights_file<sfx> 给
+        # [na + nb] 个正数(先 A 后 B,如质量);PBC 下各组先按组内次序链式补全,两中心之差再取最小镜像)或回转半径(kind
+        # "gyration",2026-12-16:R_g = sqrt(Σ w_i |x_i − c|² / Σ w_i),组 atoms<sfx>,权重缺省相等,weights_file<sfx> 给 [m] 个
+        # 正数;PBC 下组内链式补全)。T 是各轴网格上的三次样条,
+        # 语义同 openmm-ES physics_contract §5(OpenMM Continuous{1,2,3}DFunction):
+        #   periodic = 1:周期样条,自变量按周期 hi − lo 折回(只允许二面角轴);
+        #   periodic = 0:自然样条,自变量截断到 [clamp_lo, clamp_hi](缺省 = 网格往里收 8 ulp,同 openmm-ES
+        #     _clamp_limits;用户决定 N1):超出时偏置保持边界值、力为 0。
+        # 系数的取得与运行期替换同 cv_torsion_table_bias(MOLINKForce 同名表;缺省计划初值 coeff_file / 全 0)。
+        # record cv_value = s1。
+        kind=KIND_FORCE, domain="PerBond", elaborated_only=False,
+        params={
+            "kind": ("str", lambda v: v in ("torsion", "distance", "angle", "rmsd", "coordination", "path_s", "path_z", "com_distance", "gyration")),
+            "atoms": ("table", None),
+            "lo": ("float", None), "hi": ("float", None),
+            "kind2": ("str", lambda v: v in ("torsion", "distance", "angle", "rmsd", "coordination", "path_s", "path_z", "com_distance", "gyration")),
+            "atoms2": ("table", None),
+            "lo2": ("float", None), "hi2": ("float", None),
+            "kind3": ("str", lambda v: v in ("torsion", "distance", "angle", "rmsd", "coordination", "path_s", "path_z", "com_distance", "gyration")),
+            "atoms3": ("table", None),
+            "lo3": ("float", None), "hi3": ("float", None),
+            "periodic": ("int", lambda v: v in (0, 1)),
+            "clamp_lo": ("float", None), "clamp_hi": ("float", None),
+            "clamp_lo2": ("float", None), "clamp_hi2": ("float", None),
+            "clamp_lo3": ("float", None), "clamp_hi3": ("float", None),
+            "nx": ("int", lambda v: v >= 2),
+            "ny": ("int", lambda v: v >= 2),
+            "nz": ("int", lambda v: v >= 2),
+            "ref_file": ("str", None), "squared": ("int", lambda v: v in (0, 1)),
+            "atoms_b": ("table", None), "r0": ("float", lambda v: v > 0),
+            "p": ("int", lambda v: v >= 2 and v % 2 == 0),
+            "ref_file2": ("str", None), "squared2": ("int", lambda v: v in (0, 1)),
+            "atoms_b2": ("table", None), "r02": ("float", lambda v: v > 0),
+            "p2": ("int", lambda v: v >= 2 and v % 2 == 0),
+            "ref_file3": ("str", None), "squared3": ("int", lambda v: v in (0, 1)),
+            "atoms_b3": ("table", None), "r03": ("float", lambda v: v > 0),
+            "p3": ("int", lambda v: v >= 2 and v % 2 == 0),
+            "frames_file": ("str", None), "lambda": ("float", lambda v: v > 0),
+            "frames_file2": ("str", None), "lambda2": ("float", lambda v: v > 0),
+            "frames_file3": ("str", None), "lambda3": ("float", lambda v: v > 0),
+            "weights_file": ("str", None), "weights_file2": ("str", None), "weights_file3": ("str", None),
+            "table": ("str", lambda v: v.replace("_", "").isalnum()),
+            "coeff_file": ("str", None),
+        },
+        optional=("kind2", "atoms2", "lo2", "hi2", "ny", "kind3", "atoms3", "lo3", "hi3", "nz", "clamp_lo", "clamp_hi",
+                  "clamp_lo2", "clamp_hi2", "clamp_lo3", "clamp_hi3", "coeff_file",
+                  "ref_file", "squared", "atoms_b", "r0", "p", "ref_file2", "squared2", "atoms_b2", "r02", "p2", "ref_file3", "squared3", "atoms_b3", "r03", "p3",
+                  "frames_file", "lambda", "frames_file2", "lambda2", "frames_file3", "lambda3",
+                  "weights_file", "weights_file2", "weights_file3"),
+        inputs=(("positions", "t"),),
+        outputs=(("forces", "t", "atomic_add"),),
+        effects=("Read", "AtomicAdd", "Reduce"), accumulation="atomic",
+        records=(("cv_value", "dimensionless"),), cutoff_box=False,
+        fusion=dict(batch=False, elementwise=False, global_boundary=False), bindable=(),
+        cost=None, oracle="builtin", shared_terms=None,
+    ),
+    "cv_bias": dict(
+        # 通用解析偏置(ABI 15,2026-12-16;用户:"继续做就行了"):单个 CV(kind 同 cv_table_bias 的轴:torsion / distance /
+        # angle / rmsd / coordination / path_s / path_z / com_distance / gyration,原子与组参数同名)上的 openmm-ES physics_contract §2 偏置:
+        #   harmonic ½κd²;upper_wall κ((d + offset)/eps)^exp(d + offset > 0);lower_wall κ(−(d − offset)/eps)^exp
+        #   (d − offset < 0);d = s − at,二面角折回到 (−π, π]。κ、at 可绑定全局参数;exp(缺省 2)、eps(缺省 1)、
+        #   offset(缺省 0)是常数(同 openmm-ES)。record cv_value = s。
+        kind=KIND_FORCE, domain="Global", elaborated_only=False,
+        params={
+            "kind": ("str", lambda v: v in ("torsion", "distance", "angle", "rmsd", "coordination", "path_s", "path_z", "com_distance", "gyration")),
+            "atoms": ("table", None),
+            "ref_file": ("str", None), "squared": ("int", lambda v: v in (0, 1)),
+            "atoms_b": ("table", None), "r0": ("float", lambda v: v > 0),
+            "p": ("int", lambda v: v >= 2 and v % 2 == 0),
+            "frames_file": ("str", None), "lambda": ("float", lambda v: v > 0),
+            "weights_file": ("str", None),
+            "func": ("str", lambda v: v in ("harmonic", "upper_wall", "lower_wall")),
+            "k": ("float", lambda v: v > 0),
+            "at": ("float", None),
+            "exp": ("int", lambda v: v >= 1),
+            "eps": ("float", lambda v: v > 0),
+            "offset": ("float", None),
+        },
+        optional=("ref_file", "squared", "atoms_b", "r0", "p", "frames_file", "lambda", "weights_file", "exp", "eps",
+                  "offset"),
+        inputs=(("positions", "t"),),
+        outputs=(("forces", "t", "atomic_add"),),
+        effects=("Read", "AtomicAdd", "Reduce"), accumulation="atomic",
+        records=(("cv_value", "dimensionless"),), cutoff_box=False,
+        fusion=dict(batch=False, elementwise=False, global_boundary=True), bindable=("k", "at"),
+        cost=None, oracle="builtin", shared_terms=None,
+    ),
+    "cv_rmsd_bias": dict(
+        # RMSD 偏置(ABI 15,2026-12-15;用户:"我们今天和明天主要工作是增加功能")。CV 同 openmm-ES physics_contract §1.2
+        # 的 rmsd、type optimal、align = displace 等权:两组都去几何中心,最优真转动(四元数),s = sqrt(mean |R x̃ − ỹ|²)
+        # (nm;squared = 1 时 s = 均方,nm²)。PBC 时组内原子按给定次序链式补全(PLUMED makeWhole,同 §1.2)。
+        # U = ½k(s − at)²;k、at 可绑定全局参数(拉伸 / 伞形窗口)。ref_file:[m, 3] nm(.npy,与 group 同序)。
+        kind=KIND_FORCE, domain="Global", elaborated_only=False,
+        params={
+            "group": ("table", None),
+            "ref_file": ("str", None),
+            "k": ("float", lambda v: v > 0),
+            "at": ("float", None),
+            "squared": ("int", lambda v: v in (0, 1)),
+        },
+        optional=("squared",),
+        inputs=(("positions", "t"),),
+        outputs=(("forces", "t", "atomic_add"),),
+        effects=("Read", "AtomicAdd", "Reduce"), accumulation="atomic",
+        records=(("cv_value", "nm"),), cutoff_box=False,
+        # 先归约出转动与 RMSD 再施力:全局中间量,不进 chain(FL-2)
+        fusion=dict(batch=False, elementwise=False, global_boundary=True), bindable=("k", "at"),
+        cost=None, oracle="builtin", shared_terms=None,
+    ),
     "rmsd_observer": dict(
         # 全局归约边界;V0 观测不施 bias(04 §4 C3)。
         kind=KIND_OBSERVER, domain="Global", elaborated_only=False,

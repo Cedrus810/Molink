@@ -1,0 +1,23 @@
+[15:57:56] setup 0.11 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:57:57] start run metad-omm at step 0, segment 500 steps, params {}
+[15:57:58] step 5000/100000  version 10  4122 steps/s
+[15:57:59] step 10000/100000  version 20  4126 steps/s
+[15:58:00] step 15000/100000  version 30  4126 steps/s
+[15:58:01] step 20000/100000  version 40  4128 steps/s
+[15:58:03] step 25000/100000  version 50  4131 steps/s
+[15:58:04] step 30000/100000  version 60  4133 steps/s
+[15:58:05] step 35000/100000  version 70  4134 steps/s
+[15:58:06] step 40000/100000  version 80  4133 steps/s
+[15:58:07] step 45000/100000  version 90  4133 steps/s
+[15:58:09] step 50000/100000  version 100  4133 steps/s
+[15:58:10] step 55000/100000  version 110  4133 steps/s
+[15:58:11] step 60000/100000  version 120  4133 steps/s
+[15:58:12] step 65000/100000  version 130  4132 steps/s
+[15:58:14] step 70000/100000  version 140  4132 steps/s
+[15:58:15] step 75000/100000  version 150  4132 steps/s
+[15:58:16] step 80000/100000  version 160  4132 steps/s
+[15:58:17] step 85000/100000  version 170  4132 steps/s
+[15:58:18] step 90000/100000  version 180  4132 steps/s
+[15:58:20] step 95000/100000  version 190  4133 steps/s
+[15:58:21] step 100000/100000  version 200  4133 steps/s
+[15:58:21] omm: run 24.20 s, steady 241.6 µs/step, commits 200, fit 0.00022957101464271545 ms, upload 0.2111443318426609 ms

@@ -1,0 +1,23 @@
+[15:58:45] setup 0.11 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:58:45] start run metad-kct at step 0, segment 500 steps, params {}
+[15:58:46] step 5000/100000  version 10  4257 steps/s
+[15:58:47] step 10000/100000  version 20  4260 steps/s
+[15:58:49] step 15000/100000  version 30  4257 steps/s
+[15:58:50] step 20000/100000  version 40  4259 steps/s
+[15:58:51] step 25000/100000  version 50  4260 steps/s
+[15:58:52] step 30000/100000  version 60  4260 steps/s
+[15:58:53] step 35000/100000  version 70  4259 steps/s
+[15:58:54] step 40000/100000  version 80  4260 steps/s
+[15:58:56] step 45000/100000  version 90  4260 steps/s
+[15:58:57] step 50000/100000  version 100  4259 steps/s
+[15:58:58] step 55000/100000  version 110  4259 steps/s
+[15:58:59] step 60000/100000  version 120  4260 steps/s
+[15:59:00] step 65000/100000  version 130  4260 steps/s
+[15:59:01] step 70000/100000  version 140  4260 steps/s
+[15:59:03] step 75000/100000  version 150  4260 steps/s
+[15:59:04] step 80000/100000  version 160  4260 steps/s
+[15:59:05] step 85000/100000  version 170  4261 steps/s
+[15:59:06] step 90000/100000  version 180  4261 steps/s
+[15:59:07] step 95000/100000  version 190  4262 steps/s
+[15:59:08] step 100000/100000  version 200  4262 steps/s
+[15:59:09] kct: run 23.47 s, steady 234.2 µs/step, commits 200, fit 1.108251977711916 ms, upload 0.05508912727236748 ms

@@ -1,0 +1,4 @@
+[15:35:05] setup 0.36 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:35:06] start run metad-kct at step 0, segment 500 steps, params {}
+[15:35:09] step 4000/4000  version 8  1420 steps/s
+[15:35:10] kct: run 3.55 s, steady 682.1 µs/step, commits 8, fit 6.019077962264419 ms, upload 0.47778955195099115 ms

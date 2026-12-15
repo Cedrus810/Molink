@@ -1,0 +1,8 @@
+[15:35:26] setup 0.32 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[15:35:27] start run metad-omm at step 0, segment 500 steps, params {}
+[15:35:28] step 1000/2000  version 2  1332 steps/s
+[15:35:29] step 2000/2000  version 4  1357 steps/s
+[15:35:30] resumed run metad-omm at step 2000 (bias version 4) from checkpoint_2000.chk
+[15:35:31] step 3000/4000  version 6  1360 steps/s
+[15:35:32] step 4000/4000  version 8  1397 steps/s
+[15:35:33] omm: run 4.62 s, steady 701.7 µs/step, commits 9, fit 0.0019320286810398102 ms, upload 1.3411298859864473 ms

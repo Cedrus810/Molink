@@ -16,7 +16,7 @@ set(KC ${CMAKE_CURRENT_SOURCE_DIR}/../backends/cuda/kernels)
 
 add_library(kernelcraft_module SHARED
     kc_molink_module.cu
-    ${KC}/kc_runtime.cu ${KC}/forces.cu ${KC}/cv.cu ${KC}/rmsd.cu ${KC}/vv.cu ${KC}/executor.cu ${KC}/templates.cu)
+    ${KC}/kc_runtime.cu ${KC}/forces.cu ${KC}/cv.cu ${KC}/rmsd.cu ${KC}/table_bias.cu ${KC}/vv.cu ${KC}/executor.cu ${KC}/templates.cu)
 target_include_directories(kernelcraft_module PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../sdk/include ${KC})
 target_compile_definitions(kernelcraft_module PRIVATE KC_ARCH=0)
 target_compile_options(kernelcraft_module PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-O3>)

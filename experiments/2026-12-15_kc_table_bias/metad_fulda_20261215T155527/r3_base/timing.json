@@ -1,0 +1,20 @@
+{
+ "arm": "base",
+ "host": "fulda",
+ "import_s": 0.34833693504333496,
+ "setup_s": 0.11225342750549316,
+ "fit_ms": [],
+ "upload_ms": [],
+ "plan_s": 4.76837158203125e-07,
+ "context_s": [
+  0.31682634353637695
+ ],
+ "run_s": [
+  21.571727991104126
+ ],
+ "steady_us_per_step": 215.2392864227295,
+ "fit_ms_median": null,
+ "upload_ms_median": null,
+ "commits": 0,
+ "process_to_end_s": 22.45519518852234
+}

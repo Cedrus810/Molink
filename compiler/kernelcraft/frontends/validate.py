@@ -169,6 +169,8 @@ def _check_params(op, entry, ptr, out, n, pbc, box):
     for key, (ptype, pred) in entry["params"].items():
         vptr = f"{ptr}/params/{key}"
         if key not in params:
+            if key in entry.get("optional", ()):  # 2026-12-15:可选参数(cv_torsion_table_bias)
+                continue
             out.append(d("KC-P106", vptr, f"缺参数 {key!r}"))
             continue
         v = params[key]
@@ -211,12 +213,61 @@ def _check_params(op, entry, ptr, out, n, pbc, box):
             out.append(d("KC-P108", f"{ptr}/params/j",
                          "cv_distance_bias 的 i 与 j 不得相同"))
 
-    if otype == "cv_torsion_bias":  # P108(4 个互不相同的原子;M-D 第二段)
-        at = params.get("atoms")
+    if otype in ("cv_torsion_bias", "cv_torsion_table_bias"):  # P108(4 个互不相同的原子;M-D 第二段)
+        for key in ("atoms", "atoms2"):
+            at = params.get(key)
+            idx = at.get("indices") if isinstance(at, dict) else None
+            if isinstance(idx, list) and (len(idx) != 4 or len(set(idx)) != 4):
+                out.append(d("KC-P108", f"{ptr}/params/{key}",
+                             f"{otype} 的 {key} 需要 4 个互不相同的原子,实际 {idx!r}"))
+
+    if otype == "cv_table_bias":  # 2026-12-15:通用表偏置
+        for sfx, nk in (("2", "ny"), ("3", "nz")):
+            grp = ("kind" + sfx, "atoms" + sfx, "lo" + sfx, "hi" + sfx, nk)
+            given = [k in params for k in grp]
+            if any(given) and not all(given):
+                out.append(d("KC-P106", f"{ptr}/params", f"cv_table_bias:第 {sfx} 轴要同时给 {list(grp)},或都不给"))
+        if "kind3" in params and "kind2" not in params:
+            out.append(d("KC-P106", f"{ptr}/params", "cv_table_bias:有第 3 轴就要有第 2 轴"))
+        for sfx in ("", "2", "3"):
+            kind, at = params.get("kind" + sfx), params.get("atoms" + sfx)
+            idx = at.get("indices") if isinstance(at, dict) else None
+            need = {"torsion": 4, "distance": 2, "angle": 3}.get(kind)
+            if kind == "rmsd" and "ref_file" + sfx not in params:
+                out.append(d("KC-P106", f"{ptr}/params", f"cv_table_bias:rmsd 轴要给 ref_file{sfx}"))
+            if kind in ("path_s", "path_z") and not all(k + sfx in params for k in ("frames_file", "lambda")):
+                out.append(d("KC-P106", f"{ptr}/params", f"cv_table_bias:{kind} 轴要给 frames_file{sfx}、lambda{sfx}"))
+            if kind == "com_distance" and "atoms_b" + sfx not in params:
+                out.append(d("KC-P106", f"{ptr}/params", f"cv_table_bias:com_distance 轴要给 atoms_b{sfx}"))
+            if kind == "coordination" and not all(k + sfx in params for k in ("atoms_b", "r0", "p")):
+                out.append(d("KC-P106", f"{ptr}/params", f"cv_table_bias:coordination 轴要给 atoms_b{sfx}、r0{sfx}、p{sfx}"))
+            if need and isinstance(idx, list) and (len(idx) != need or len(set(idx)) != need):
+                out.append(d("KC-P108", f"{ptr}/params/atoms{sfx}",
+                             f"cv_table_bias 的 {kind} 轴需要 {need} 个互不相同的原子,实际 {idx!r}"))
+            lo, hi = params.get("lo" + sfx), params.get("hi" + sfx)
+            if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and not lo < hi:
+                out.append(d("KC-P106", f"{ptr}/params/hi{sfx}", f"网格要 lo{sfx} < hi{sfx},实际 [{lo}, {hi}]"))
+        if params.get("periodic") == 1:
+            if any(params.get(k) in ("distance", "angle", "rmsd", "coordination", "path_s", "path_z", "com_distance",
+                                   "gyration")
+                   for k in ("kind", "kind2", "kind3")):
+                out.append(d("KC-P106", f"{ptr}/params/periodic", "周期表只允许二面角轴(距离、角度、RMSD、配位数不是周期量)"))
+            if any(isinstance(params.get(k), int) and params.get(k) < 3 for k in ("nx", "ny", "nz")):
+                out.append(d("KC-P106", f"{ptr}/params", "周期表每轴至少 3 个节点(OpenMM 的要求)"))
+
+    if otype == "cv_bias":  # 2026-12-16:通用解析偏置
+        kind, at = params.get("kind"), params.get("atoms")
         idx = at.get("indices") if isinstance(at, dict) else None
-        if isinstance(idx, list) and (len(idx) != 4 or len(set(idx)) != 4):
-            out.append(d("KC-P108", f"{ptr}/params/atoms",
-                         f"cv_torsion_bias 需要 4 个互不相同的原子,实际 {idx!r}"))
+        need = {"torsion": 4, "distance": 2, "angle": 3}.get(kind)
+        if need and isinstance(idx, list) and (len(idx) != need or len(set(idx)) != need):
+            out.append(d("KC-P108", f"{ptr}/params/atoms", f"cv_bias 的 {kind} 需要 {need} 个互不相同的原子,实际 {idx!r}"))
+        req = {"rmsd": ("ref_file",), "coordination": ("atoms_b", "r0", "p"), "path_s": ("frames_file", "lambda"),
+               "path_z": ("frames_file", "lambda"), "com_distance": ("atoms_b",)}.get(kind, ())
+        if not all(k in params for k in req):
+            out.append(d("KC-P106", f"{ptr}/params", f"cv_bias:{kind} 要给 {list(req)}"))
+
+    if otype == "cv_torsion_table_bias" and ("atoms2" in params) != ("ny" in params):  # 2D 表:atoms2 与 ny 同时给
+        out.append(d("KC-P106", f"{ptr}/params", "cv_torsion_table_bias:2D 表要同时给 atoms2 和 ny,1D 表两者都不给"))
 
 
 def _check_table(v, vptr, out, n):

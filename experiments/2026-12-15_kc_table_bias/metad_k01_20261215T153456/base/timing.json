@@ -1,0 +1,20 @@
+{
+ "arm": "base",
+ "host": "kasuga01",
+ "import_s": 0.9309549331665039,
+ "setup_s": 0.6557693481445312,
+ "fit_ms": [],
+ "upload_ms": [],
+ "plan_s": 4.76837158203125e-06,
+ "context_s": [
+  1.0203256607055664
+ ],
+ "run_s": [
+  3.9917054176330566
+ ],
+ "steady_us_per_step": 626.4631748199463,
+ "fit_ms_median": null,
+ "upload_ms_median": null,
+ "commits": 0,
+ "process_to_end_s": 6.633472919464111
+}

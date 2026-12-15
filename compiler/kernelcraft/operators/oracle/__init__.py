@@ -26,12 +26,12 @@ import numpy as np
 
 from .bonded import harmonic_bond, harmonic_bond_energy
 from .cv import (cv_contact_bias, cv_contact_energy, cv_distance_bias,
-                 cv_distance_energy, cv_torsion_bias, cv_torsion_energy)
+                 cv_distance_energy, cv_torsion_bias, cv_torsion_energy, cv_torsion_table_bias, cv_table_bias, cv_rmsd_bias, cv_bias)
 from .nonbonded import lj_cutoff, lj_cutoff_energy
 from .rmsd import kabsch_rmsd
 
 USER_TYPES = ("harmonic_bond", "lj_cutoff", "cv_distance_bias",
-              "cv_contact_bias", "rmsd_observer", "cv_torsion_bias")
+              "cv_contact_bias", "rmsd_observer", "cv_torsion_bias", "cv_torsion_table_bias", "cv_table_bias", "cv_rmsd_bias", "cv_bias")
 
 
 def _table(t, base_dir):
@@ -66,6 +66,32 @@ def evaluate(op_type, params, positions, box=None, bonds=(), base_dir=None):
         atoms = [int(v) for v in _table(params["atoms"], base_dir)]
         e, f, v = cv_torsion_bias(x, atoms, params["func"], params["n"], params["x0"], params["c"],
                                   params["k"], params["at"], box)
+        return {"energy": e, "forces": f, "records": {"cv_value": v}}
+    if op_type == "cv_torsion_table_bias":  # ABI 15
+        from ...lowering import templates as tpl
+        sets = [[int(v) for v in _table(params["atoms"], base_dir)]]
+        if "atoms2" in params:
+            sets.append([int(v) for v in _table(params["atoms2"], base_dir)])
+        e, f, v = cv_torsion_table_bias(x, sets, tpl.table_shape(params), tpl.table_coeffs(params, base_dir), box)
+        return {"energy": e, "forces": f, "records": {"cv_value": v}}
+    if op_type == "cv_table_bias":  # ABI 15
+        from ...lowering import templates as tpl
+        e, f, v = cv_table_bias(x, tpl.table_axes(params, base_dir), int(params["periodic"]), tpl.table_shape(params),
+                                tpl.table_coeffs(params, base_dir), box)
+        return {"energy": e, "forces": f, "records": {"cv_value": v}}
+    if op_type == "cv_bias":  # ABI 15
+        from ...lowering import templates as tpl
+        q = {kk: vv for kk, vv in params.items() if kk not in ("func", "k", "at", "exp", "eps", "offset")}
+        q.update(lo=0.0, hi=1.0)
+        (ax,) = tpl.table_axes(q, base_dir)
+        e, f, v = cv_bias(x, ax, params["func"], params["k"], params["at"], params.get("exp", 2),
+                          params.get("eps", 1.0), params.get("offset", 0.0), box)
+        return {"energy": e, "forces": f, "records": {"cv_value": v}}
+    if op_type == "cv_rmsd_bias":  # ABI 15
+        group = _table(params["group"], base_dir)
+        ref = np.load(Path(base_dir) / params["ref_file"]) \
+            if isinstance(params["ref_file"], str) else np.asarray(params["ref_file"])
+        e, f, v = cv_rmsd_bias(x, group, ref, params["k"], params["at"], params.get("squared", 0), box)
         return {"energy": e, "forces": f, "records": {"cv_value": v}}
     if op_type == "rmsd_observer":
         group = _table(params["group"], base_dir)

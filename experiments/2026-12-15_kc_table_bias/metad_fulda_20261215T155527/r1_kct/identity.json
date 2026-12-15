@@ -1,0 +1,27 @@
+{
+ "biases": {
+  "arm": "kct",
+  "grid": [
+   37,
+   37
+  ],
+  "height": 1.2,
+  "kind": "local_metad_demo",
+  "sigma": 0.35
+ },
+ "cvs": [
+  "d181phi",
+  "d181psi"
+ ],
+ "platform": {
+  "name": "CUDA",
+  "precision": "mixed"
+ },
+ "run": {
+  "mode": null,
+  "runner": "segment",
+  "segment_steps": 500,
+  "update_stride": 1,
+  "walkers": 1
+ }
+}
