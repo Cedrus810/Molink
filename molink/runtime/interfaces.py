@@ -77,6 +77,26 @@ class LocalSchedule:
         raise NotImplementedError
 
 
+class LocalTables:
+    """本地表方法(可选,2026-12-15;docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §2 第 2 条):不经 sidecar、在 MD
+    进程里更新的表(如本地 MetaD 的山丘网格)。方法代码属于使用者(RUNTIME_DESIGN §7.3),runner 只管提交、版本和续跑:
+      tables(step, cv) -> {表名: 节点值 ndarray}:边界 step 上、读完 CV 之后调用,返回要提交的表(空 = 不变);
+                          runner 用 CommitTarget.set_table 提交,版本 +1,新表管 (step, step + n]。
+      state() -> dict:方法状态(ndarray 可放在任意层的 dict 里),随 checkpoint 存(数组进 tables_<step>.npz);
+      load(state):续跑时恢复。
+    CommitTarget 要有 tables(当前各表的值)与 set_table;续跑时 runner 把 checkpoint 里的表重新 set_table(表不在
+    OpenMM checkpoint 里)。"""
+
+    def tables(self, step: int, cv: list) -> dict:
+        raise NotImplementedError
+
+    def state(self) -> dict:
+        raise NotImplementedError
+
+    def load(self, state: dict) -> None:
+        raise NotImplementedError
+
+
 @dataclass
 class MethodSpec:
     """MD 侧 runner 需要知道的方法声明,由方法提供(替掉 runner 里写死的方法代码,§3 表)。
