@@ -1,0 +1,5 @@
+[14:28:07] setup 5.95 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[14:28:10] [kernelcraft calib] 重新标定:没有这台机器的缓存
+[14:28:16] [kernelcraft calib] 标定 3.0 s,写入 /home/ruigengji/molink/experiments/2026-12-15_kc_full_job/calib_cache/NVIDIA-GeForce-RTX-2080-Ti_68_7.5_620.70.06_14.json
+[14:28:16] kcf: export 0.088 s, launches 3, kernels 3, globals 20
+[14:28:16] kcu: export 0.003 s, launches 22, kernels 22, globals 20

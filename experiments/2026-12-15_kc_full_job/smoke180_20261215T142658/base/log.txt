@@ -1,0 +1,5 @@
+[14:28:30] setup 0.17 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[14:28:31] start run c2steer-base at step 0, segment 500 steps, params {}
+[14:28:33] step 1000/2000  version 0  875 steps/s
+[14:28:34] step 2000/2000  version 0  893 steps/s
+[14:28:36] base: run 4.89 s (70.7 ns/day), steady 742.2 µs/step, first segment 1.566 s, plan 0.000 s, context 0.63 s

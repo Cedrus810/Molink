@@ -1,0 +1,23 @@
+[14:58:49] setup 0.11 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[14:58:50] start run c2steer-omm at step 0, segment 500 steps, params {'at_p180psi': 2.9013897706935468, 'at_d181phi': -1.164720326749777, 'at_d181psi': 2.674512635166589, 'at_f182phi': 1.1369211647372535, 'at_f182psi': -0.40705075207193553, 'at_g183psi': -2.964865376393835, 'at_cp180psi': -0.9712897290642163, 'at_sp180psi': 0.23789968939526013, 'at_cd181phi': 0.39500748630803983, 'at_sd181phi': -0.9186779009863053, 'at_cd181psi': -0.8928869050425342, 'at_sd181psi': 0.45028099538350985, 'at_cf182phi': 0.42039005315247685, 'at_sf182phi': 0.907343486894824, 'at_cf182psi': 0.9182924302624207, 'at_sf182psi': -0.3959027816557206, 'at_cg183psi': -0.984424337079968, 'at_sg183psi': -0.17580877271815956, 'at_q266chi1': -1.2336934957672971, 'at_q266chi2': -3.1131694899348927}
+[14:58:53] step 5000/100000  version 10  1538 steps/s
+[14:58:56] step 10000/100000  version 20  1538 steps/s
+[14:58:59] step 15000/100000  version 30  1538 steps/s
+[14:59:03] step 20000/100000  version 40  1538 steps/s
+[14:59:06] step 25000/100000  version 50  1538 steps/s
+[14:59:09] step 30000/100000  version 60  1538 steps/s
+[14:59:12] step 35000/100000  version 70  1538 steps/s
+[14:59:16] step 40000/100000  version 80  1538 steps/s
+[14:59:19] step 45000/100000  version 90  1538 steps/s
+[14:59:22] step 50000/100000  version 100  1538 steps/s
+[14:59:25] step 55000/100000  version 110  1539 steps/s
+[14:59:29] step 60000/100000  version 120  1539 steps/s
+[14:59:32] step 65000/100000  version 130  1540 steps/s
+[14:59:35] step 70000/100000  version 140  1540 steps/s
+[14:59:38] step 75000/100000  version 150  1540 steps/s
+[14:59:42] step 80000/100000  version 160  1540 steps/s
+[14:59:45] step 85000/100000  version 170  1541 steps/s
+[14:59:48] step 90000/100000  version 180  1541 steps/s
+[14:59:51] step 95000/100000  version 190  1541 steps/s
+[14:59:54] step 100000/100000  version 200  1541 steps/s
+[14:59:55] omm: run 64.89 s (266.3 ns/day), steady 648.3 µs/step, first segment 0.325 s, plan 0.000 s, context 0.47 s

@@ -1,0 +1,17 @@
+[14:29:44] setup 0.79 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[14:29:45] [kernelcraft calib] 读缓存 /home/ruigengji/molink/experiments/2026-12-15_kc_full_job/calib_cache/NVIDIA-GeForce-RTX-2080-Ti_68_7.5_620.70.06_14.json(身份逐字段一致)
+[14:29:45] kcf: export 0.337 s, launches 3, kernels 3, globals 20
+[14:29:45] kcu: export 0.003 s, launches 22, kernels 22, globals 20
+[14:29:48]    initial_mid kcf: E 1.4791956039 (ref 1.4791956960)  dE/bound 0.000496  dF/noise 0.535  PASS
+[14:29:48]    initial_mid kcu: E 1.4791956039 (ref 1.4791956960)  dE/bound 0.000496  dF/noise 0.535  PASS
+[14:29:48]    initial_mid omm: E 1.4791952431 (ref 1.4791956960)  dE/bound 0.00244  dF/noise 0.5  PASS
+[14:29:48]    initial_mid readout: max|φ_numpy − θ_OpenMM| = 1.36e-06 rad
+[14:29:48]    initial_end kcf: E 5.9167825998 (ref 5.9167827838)  dE/bound 0.000496  dF/noise 0.509  PASS
+[14:29:48]    initial_end kcu: E 5.9167825998 (ref 5.9167827838)  dE/bound 0.000496  dF/noise 0.509  PASS
+[14:29:48]    initial_end omm: E 5.9167816239 (ref 5.9167827838)  dE/bound 0.00313  dF/noise 0.5  PASS
+[14:29:48]    initial_end readout: max|φ_numpy − θ_OpenMM| = 1.36e-06 rad
+[14:29:51] 1000_steps_end kcf: E 5.5026870106 (ref 5.5026900387)  dE/bound 0.00783  dF/noise 0.541  PASS
+[14:29:51] 1000_steps_end kcu: E 5.5026870106 (ref 5.5026900387)  dE/bound 0.00783  dF/noise 0.541  PASS
+[14:29:51] 1000_steps_end omm: E 5.5026876082 (ref 5.5026900387)  dE/bound 0.00628  dF/noise 0.5  PASS
+[14:29:51] 1000_steps_end readout: max|φ_numpy − θ_OpenMM| = 1.09e-06 rad
+[14:29:51] check PASS

@@ -1,0 +1,25 @@
+[14:50:08] setup 0.12 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[14:50:09] [kernelcraft calib] 读缓存 /home/ruigengji/molink/experiments/2026-12-15_kc_full_job/calib_cache/NVIDIA-GeForce-RTX-5090_170_12.0_615.71.09_14.json(身份逐字段一致)
+[14:50:09] kcf: export 0.057 s, launches 3, kernels 3, globals 20
+[14:50:10] start run c2steer-kcf at step 0, segment 500 steps, params {'at_p180psi': 2.9013897706935468, 'at_d181phi': -1.164720326749777, 'at_d181psi': 2.674512635166589, 'at_f182phi': 1.1369211647372535, 'at_f182psi': -0.40705075207193553, 'at_g183psi': -2.964865376393835, 'at_cp180psi': -0.9712897290642163, 'at_sp180psi': 0.23789968939526013, 'at_cd181phi': 0.39500748630803983, 'at_sd181phi': -0.9186779009863053, 'at_cd181psi': -0.8928869050425342, 'at_sd181psi': 0.45028099538350985, 'at_cf182phi': 0.42039005315247685, 'at_sf182phi': 0.907343486894824, 'at_cf182psi': 0.9182924302624207, 'at_sf182psi': -0.3959027816557206, 'at_cg183psi': -0.984424337079968, 'at_sg183psi': -0.17580877271815956, 'at_q266chi1': -1.2336934957672971, 'at_q266chi2': -3.1131694899348927}
+[14:50:11] step 5000/100000  version 10  4535 steps/s
+[14:50:12] step 10000/100000  version 20  4534 steps/s
+[14:50:13] step 15000/100000  version 30  4536 steps/s
+[14:50:14] step 20000/100000  version 40  4535 steps/s
+[14:50:15] step 25000/100000  version 50  4536 steps/s
+[14:50:16] step 30000/100000  version 60  4534 steps/s
+[14:50:18] step 35000/100000  version 70  4534 steps/s
+[14:50:19] step 40000/100000  version 80  4533 steps/s
+[14:50:20] step 45000/100000  version 90  4533 steps/s
+[14:50:21] step 50000/100000  version 100  4520 steps/s
+[14:50:22] step 55000/100000  version 110  4522 steps/s
+[14:50:23] step 60000/100000  version 120  4522 steps/s
+[14:50:24] step 65000/100000  version 130  4523 steps/s
+[14:50:25] step 70000/100000  version 140  4524 steps/s
+[14:50:26] step 75000/100000  version 150  4524 steps/s
+[14:50:27] step 80000/100000  version 160  4524 steps/s
+[14:50:29] step 85000/100000  version 170  4524 steps/s
+[14:50:30] step 90000/100000  version 180  4525 steps/s
+[14:50:31] step 95000/100000  version 190  4525 steps/s
+[14:50:32] step 100000/100000  version 200  4526 steps/s
+[14:50:32] kcf: run 22.10 s (782.0 ns/day), steady 220.2 µs/step, first segment 0.110 s, plan 1.011 s, context 0.34 s

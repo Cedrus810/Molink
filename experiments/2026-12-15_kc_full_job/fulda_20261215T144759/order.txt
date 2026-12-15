@@ -1,0 +1,5 @@
+round 1: kcu omm kcf base
+round 2: omm kcf kcu base
+round 3: kcu kcf base omm
+round 4: base kcf omm kcu
+round 5: kcf omm kcu base

@@ -1,0 +1,7 @@
+2026-12-15T14:47:59+09:00
+fulda
+ 14:47:59 up 68 days, 23:17,  1 user,  load average: 0.06, 0.58, 0.51
+NVIDIA GeForce RTX 5090, 615.71.09, 0 %, 2 MiB
+ROUNDS=5 STEPS=100000 LRUN=/home/cyanus/molink_rt/kc_full_job/fulda_20261215T144759
+2026-12-15T15:00:50+09:00
+ 15:00:50 up 68 days, 23:30,  1 user,  load average: 1.00, 0.98, 0.82

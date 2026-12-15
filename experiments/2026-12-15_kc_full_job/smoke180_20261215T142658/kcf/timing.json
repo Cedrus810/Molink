@@ -1,0 +1,29 @@
+{
+ "arm": "kcf",
+ "import_s": 0.2649667263031006,
+ "host": "kasuga",
+ "setup_s": 0.16980409622192383,
+ "calib_s": 0.4034905433654785,
+ "calib_action": "loaded",
+ "export_kcf_s": 0.13341283798217773,
+ "launches_kcf": 3,
+ "kernels_kcf": 3,
+ "plan_s": 0.7419524192810059,
+ "context_s": 0.6928024291992188,
+ "run_s": 6.219195365905762,
+ "first_segment_s": 1.8375258445739746,
+ "steady_segment_median_s": 0.3983335494995117,
+ "steady_us_per_step": 796.6670989990234,
+ "segment_s": [
+  1.8375258445739746,
+  0.4855015277862549,
+  0.3983335494995117,
+  0.39507269859313965
+ ],
+ "after_last_boundary_s": 3.102761745452881,
+ "steps": 2000,
+ "segment": 500,
+ "checkpoint_every": 2,
+ "ns_per_day_run": 55.569889618617395,
+ "process_to_end_s": 8.555374145507812
+}

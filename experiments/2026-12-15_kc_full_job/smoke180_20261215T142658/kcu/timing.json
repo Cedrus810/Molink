@@ -1,0 +1,27 @@
+{
+ "arm": "kcu",
+ "import_s": 0.2617311477661133,
+ "host": "kasuga",
+ "setup_s": 0.168565034866333,
+ "export_kcu_s": 0.003232717514038086,
+ "launches_kcu": 22,
+ "kernels_kcu": 22,
+ "plan_s": 0.15785861015319824,
+ "context_s": 0.6483972072601318,
+ "run_s": 6.312194347381592,
+ "first_segment_s": 1.9000530242919922,
+ "steady_segment_median_s": 0.48848438262939453,
+ "steady_us_per_step": 976.968765258789,
+ "segment_s": [
+  1.9000530242919922,
+  0.5904426574707031,
+  0.48848438262939453,
+  0.4835066795349121
+ ],
+ "after_last_boundary_s": 2.84970760345459,
+ "steps": 2000,
+ "segment": 500,
+ "checkpoint_every": 2,
+ "ns_per_day_run": 54.75116591480757,
+ "process_to_end_s": 7.946441888809204
+}

@@ -1,0 +1,24 @@
+[14:59:56] setup 0.12 s: 48652 atoms, box [8.0, 8.0, 8.0], 20 CVs (8 torsions)
+[14:59:56] kcu: export 0.003 s, launches 22, kernels 22, globals 20
+[14:59:56] start run c2steer-kcu at step 0, segment 500 steps, params {'at_p180psi': 2.9013897706935468, 'at_d181phi': -1.164720326749777, 'at_d181psi': 2.674512635166589, 'at_f182phi': 1.1369211647372535, 'at_f182psi': -0.40705075207193553, 'at_g183psi': -2.964865376393835, 'at_cp180psi': -0.9712897290642163, 'at_sp180psi': 0.23789968939526013, 'at_cd181phi': 0.39500748630803983, 'at_sd181phi': -0.9186779009863053, 'at_cd181psi': -0.8928869050425342, 'at_sd181psi': 0.45028099538350985, 'at_cf182phi': 0.42039005315247685, 'at_sf182phi': 0.907343486894824, 'at_cf182psi': 0.9182924302624207, 'at_sf182psi': -0.3959027816557206, 'at_cg183psi': -0.984424337079968, 'at_sg183psi': -0.17580877271815956, 'at_q266chi1': -1.2336934957672971, 'at_q266chi2': -3.1131694899348927}
+[14:59:58] step 5000/100000  version 10  3156 steps/s
+[14:59:59] step 10000/100000  version 20  3154 steps/s
+[15:00:01] step 15000/100000  version 30  3155 steps/s
+[15:00:02] step 20000/100000  version 40  3155 steps/s
+[15:00:04] step 25000/100000  version 50  3156 steps/s
+[15:00:06] step 30000/100000  version 60  3156 steps/s
+[15:00:07] step 35000/100000  version 70  3156 steps/s
+[15:00:09] step 40000/100000  version 80  3156 steps/s
+[15:00:10] step 45000/100000  version 90  3156 steps/s
+[15:00:12] step 50000/100000  version 100  3156 steps/s
+[15:00:13] step 55000/100000  version 110  3156 steps/s
+[15:00:15] step 60000/100000  version 120  3156 steps/s
+[15:00:17] step 65000/100000  version 130  3156 steps/s
+[15:00:18] step 70000/100000  version 140  3156 steps/s
+[15:00:20] step 75000/100000  version 150  3157 steps/s
+[15:00:21] step 80000/100000  version 160  3157 steps/s
+[15:00:23] step 85000/100000  version 170  3157 steps/s
+[15:00:25] step 90000/100000  version 180  3157 steps/s
+[15:00:26] step 95000/100000  version 190  3157 steps/s
+[15:00:28] step 100000/100000  version 200  3157 steps/s
+[15:00:28] kcu: run 31.68 s (545.5 ns/day), steady 316.3 µs/step, first segment 0.158 s, plan 0.015 s, context 0.32 s
