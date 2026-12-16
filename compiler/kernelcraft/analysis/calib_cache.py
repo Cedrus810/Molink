@@ -76,6 +76,31 @@ def diff_identity(a, b):
     return [(k, a.get(k), b.get(k)) for k in IDENTITY_FIELDS if a.get(k) != b.get(k)]
 
 
+def _has_tsh_microbench(lib):
+    """库有没有 microbench kind 10(2026-12-16 起编的库才有)。"""
+    return _lib_can_bench(lib, "tsh")
+
+
+def _lib_can_bench(lib, name):
+    """库能不能标定 cost.KERNEL_IDS 里的这个 kernel:kc_kernel_info 认得它,且对应的 microbench kind 跑得起来。"""
+    from . import cost
+    out, sm, ms = (C.c_int * 4)(), (C.c_int * 1)(), C.c_double()
+    kind, fit, _chk = cost._MB[name]
+    try:
+        lib.call("kc_kernel_info", cost.KERNEL_IDS[name], out, sm)
+        lib.call("kc_microbench", kind, fit[0], 1, C.byref(ms))
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def missing_kernels(lib, consts):
+    """2026-12-16(P2.4):库能标定、缓存里却没有的 kernel(通用化 12-16 P1.3 只查 tsh 的特判)。"""
+    from . import cost
+    have = set(consts.get("kernels", {}))
+    return [nm for nm in cost._MB if nm not in have and _lib_can_bench(lib, nm)]
+
+
 def load_or_calibrate(lib, cache_dir=None, log=print, recalibrate=False):
     """返回 (consts, info):consts 可直接给 cost.Model / force_region.export(cost_consts=…)(含 "region");
     info = {"path", "action": "loaded" | "calibrated", "reason", "seconds"?}。"""
@@ -99,6 +124,8 @@ def load_or_calibrate(lib, cache_dir=None, log=print, recalibrate=False):
                     reason = f"缓存格式版本 {data.get('schema')} ≠ {SCHEMA}"
                 elif d:
                     reason = "身份字段不同:" + "; ".join(f"{k}: 缓存 {x!r} → 当前 {y!r}" for k, x, y in d)
+                elif missing_kernels(lib, data["consts"]):
+                    reason = f"库能标定、缓存里没有的 kernel:{missing_kernels(lib, data['consts'])}(缓存写于新 kernel 加入之前)"
                 else:
                     log(f"[kernelcraft calib] 读缓存 {path}(身份逐字段一致)")
                     return data["consts"], {"path": str(path), "action": "loaded", "reason": None}

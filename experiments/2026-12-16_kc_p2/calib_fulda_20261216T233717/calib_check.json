@@ -1,0 +1,63 @@
+{
+ "calib": {
+  "path": "/home/ruigengji/molink/build/kernelcraft-calib/NVIDIA-GeForce-RTX-5090_170_12.0_615.71.09_16.json",
+  "action": "calibrated",
+  "reason": "\u6ca1\u6709\u8fd9\u53f0\u673a\u5668\u7684\u7f13\u5b58",
+  "seconds": 0.7326159542426467
+ },
+ "decisions": [
+  {
+   "group": "fg-001",
+   "kind": "cvgroup",
+   "members": [
+    "op-0000",
+    "op-0001",
+    "op-0002",
+    "op-0003",
+    "op-0004",
+    "op-0005",
+    "op-0006",
+    "op-0007",
+    "op-0008",
+    "op-0009",
+    "op-0010",
+    "op-0011",
+    "op-0012",
+    "op-0013",
+    "op-0014",
+    "op-0015",
+    "op-0016",
+    "op-0017"
+   ],
+   "requested_nodes": 19,
+   "unique_nodes": 8,
+   "unique_small": 3,
+   "unique_group": 5,
+   "options_us": {
+    "kc_tpl_cv_group": 25.815660890657455,
+    "unfused": 114.47808472439647
+   },
+   "chosen": "kc_tpl_cv_group",
+   "why": "\u4e00\u6b21 cv_group \u53d1\u5c04\u9884\u6d4b 25.82 \u00b5s < \u9010\u4e2a\u53d1\u5c04 114.48 \u00b5s"
+  }
+ ],
+ "measured_us": {
+  "unfused": [
+   6457.7687392011285,
+   6456.803036853671,
+   6456.953552551568,
+   6456.888890825212,
+   6456.955601461232,
+   6456.370744854212
+  ],
+  "cv_group": [
+   2956.7042319104075,
+   2956.694304011762,
+   2956.757405772805,
+   2956.5590946003795,
+   2956.3765320926905,
+   2956.561171449721
+  ]
+ },
+ "auto_uses_cv_group": true
+}

@@ -76,8 +76,8 @@ def check_group(ir, kind, members, constraints=None):
     # FL-1
     for e in ir["edges"]:
         if e["src"] in mset and e["dst"] in mset:
-            if kind == "batch":
-                out.append(_diag("FL-1", members, f"batch 成员间有 {e['type']} 边 "
+            if kind in ("batch", "cvgroup"):
+                out.append(_diag("FL-1", members, f"{kind} 成员间有 {e['type']} 边 "
                                  f"{e['src']}→{e['dst']}({e['instance']}),不独立"))
             elif e["type"] == "PHYSICAL":
                 out.append(_diag("FL-1", members, f"chain 跨 PHYSICAL 边 {e['src']}→{e['dst']}"
@@ -89,6 +89,10 @@ def check_group(ir, kind, members, constraints=None):
             if t in gb or t not in ew:
                 out.append(_diag("FL-2", members, f"{m}({t})不是逐元素算子或是全局归约边界,"
                                  "不能进 chain"))
+    elif kind == "cvgroup":  # 2026-12-16(P2.1):单 block CV 偏置一族 + 二面角模板偏置,可混合 type(模板内部处理全局量)
+        bad = sorted({t for t in types if t not in tpl.CVGROUP_TYPES})
+        if bad:
+            out.append(_diag("FL-2", members, f"cvgroup 只允许 type ∈ {sorted(tpl.CVGROUP_TYPES)},实际含 {bad}"))
     else:
         bt_ = reg.batch_types()
         if len(set(types)) != 1 or types[0] not in bt_:
@@ -123,7 +127,7 @@ def check_group(ir, kind, members, constraints=None):
     for m in members:
         if ops[m]["name"] in nf:
             out.append(_diag("FL-4", members, f"{m}({ops[m]['name']})在 no_fuse 约束内"))
-    if cons.get("no_reorder") and kind == "batch":
+    if cons.get("no_reorder") and kind in ("batch", "cvgroup"):
         ps = [pos[m] for m in members]
         if ps != list(range(ps[0], ps[0] + len(ps))):
             out.append(_diag("FL-4", members, "no_reorder:batch 成员在 topo 全序中不连续,合并会改发射次序"))
@@ -134,6 +138,57 @@ def check_group(ir, kind, members, constraints=None):
             out.append(_diag("FL-4", members, f"deterministic:合并 {len(adders)} 个 atomic_add 写者"
                              "会改变力的累加次序"))
     return sorted_unique(out)
+
+
+def _cvgroup_candidates(ir, base_dir=None, refs=None):
+    """cvgroup 候选(2026-12-16,P2.1):单 block CV 偏置一族(cv_bias / cv_table_bias / cv_rmsd_bias)按黑盒位置分段,
+    每段一个候选;系数表超过 4 张时按出现顺序切开。二面角模板偏置 cv_torsion_bias 不在这里(它默认走 torsion batch);
+    与段内节点共用二面角的 cv_torsion_bias 记进候选的 "join"(由 cost.select 决定是否并入,P2.3)。
+    只有一个成员、且成员内部没有重复节点时不成候选(没有可共享的计算,也不省发射)。"""
+    ops, pos, _succ = _ctx(ir)
+    fam = [t for t in tpl.CVGROUP_TYPES if t != "cv_torsion_bias"]
+    ids = [oid for oid in ir["topo_order"] if ops[oid]["type"] in fam]
+    if not ids:
+        return []
+    cuts = _opaque_positions(ir, pos)
+    segs, cur = [], [ids[0]]
+    for oid in ids[1:]:
+        if any(pos[cur[-1]] < c < pos[oid] for c in cuts):
+            segs.append(cur)
+            cur = [oid]
+        else:
+            cur.append(oid)
+    segs.append(cur)
+    out = []
+    for seg in segs:  # 系数表 ≤ 4 张
+        parts, cur, tabs = [], [], []
+        for oid in seg:
+            p = ops[oid]["params"]
+            nt = [p["table"]] if ops[oid]["type"] == "cv_table_bias" and p["table"] not in tabs else []
+            if len(tabs) + len(nt) > tpl.CVGROUP_MAX_TABLES:
+                parts.append(cur)
+                cur, tabs = [], []
+                nt = [p["table"]] if ops[oid]["type"] == "cv_table_bias" else []
+            cur.append(oid)
+            tabs += nt
+        parts.append(cur)
+        for mem in parts:
+            types = [ops[m]["type"] for m in mem]
+            prm = [ops[m]["params"] for m in mem]
+            rl = [(refs or {}).get(ops[m]["name"]) for m in mem]
+            try:
+                req, uniq, _s, _g = tpl.cv_group_stats(types, prm, base_dir, rl)
+            except (OSError, ValueError, KeyError):
+                continue  # 读不到参照 / 帧文件等:不成候选(照旧单独发射,由执行器报真正的错)
+            keys = set()
+            for t, p, r in zip(types, prm, rl):
+                keys |= {k for k, *_ in tpl.cv_nodes_of(t, p, base_dir, r)}
+            join = [oid for oid in ir["topo_order"] if ops[oid]["type"] == "cv_torsion_bias"
+                    and tpl.cv_nodes_of("cv_torsion_bias", ops[oid]["params"], base_dir)[0][0] in keys]
+            if len(mem) < 2 and req == uniq and not join:
+                continue
+            out.append((mem, join))
+    return out
 
 
 def _candidates(ir):
@@ -181,13 +236,23 @@ def _candidates(ir):
 
 
 def _lowering(kind, types):
+    if kind == "cvgroup":
+        return "kc_tpl_cv_group"
     return tpl.lookup(kind, types[0] if kind == "batch" else tuple(types))
 
 
-def propose(ir, constraints=None):
+def propose(ir, constraints=None, cvgroup=False, base_dir=None, refs=None):
+    """cvgroup(2026-12-16,P2.1):True 时另外生成 cvgroup 候选(通用 CSE,lowering kc_tpl_cv_group);缺省 False,
+    计划与之前逐字节相同。"""
     ops, pos, _succ = _ctx(ir)
     plan = {"accepted": [], "not_lowerable": [], "rejected": []}
-    for k, (kind, members) in enumerate(_candidates(ir)):
+    cands = list(_candidates(ir))
+    joins = {}
+    if cvgroup:
+        for mem, join in _cvgroup_candidates(ir, base_dir, refs):
+            joins[len(cands)] = join
+            cands.append(("cvgroup", mem))
+    for k, (kind, members) in enumerate(cands):
         members = sorted(members, key=pos.__getitem__)
         types = [ops[m]["type"] for m in members]
         g = {"id": f"fg-{k:03d}", "kind": kind, "members": members, "types": types}
@@ -205,6 +270,8 @@ def propose(ir, constraints=None):
                     sym = s2
                     break
         g["lowering"] = sym
+        if kind == "cvgroup" and joins.get(k):
+            g["join"] = joins[k]
         (plan["accepted"] if sym else plan["not_lowerable"]).append(g)
     opq = [{"id": oid, "name": ops[oid]["name"], "type": ops[oid]["type"],
             "reason": "未声明效应(黑盒,RFC §1.2):同步边界,没有参与融合,单独发射"}

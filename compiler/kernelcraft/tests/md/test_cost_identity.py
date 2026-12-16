@@ -86,5 +86,7 @@ def test_calibration_sane(consts):
     for name, r in consts["kernels"].items():
         ws = [w for w, _t in r["points"]]
         assert ws == sorted(set(ws)) and all(math.isfinite(t) and t > 0 for _w, t in r["points"]), name
-        assert r["local_bytes"] == 0 and r["blocks_per_sm"] > 0, name
+        # cvg / cvb(ABI 16):单 block CV kernel 本身带栈帧(局部数组、exp / log / sincos),分组与不分组两个选项都是这类
+        # kernel,cost model 对它们不按 spill 判不可行(analysis/cost.py Model.cv_*),这里只查驻留数
+        assert (r["local_bytes"] == 0 or name in ("cvg", "cvb")) and r["blocks_per_sm"] > 0, name
         assert all(x["measured_us"] > 0 for x in r["check"]), name

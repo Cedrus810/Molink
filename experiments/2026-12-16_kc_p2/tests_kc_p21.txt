@@ -1,0 +1,26 @@
+......................ss................................................ [ 15%]
+........................................................................ [ 31%]
+......................F................................................. [ 46%]
+........................................................................ [ 62%]
+........................................................................ [ 77%]
+........................................................................ [ 93%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+____________________________ test_calibration_sane _____________________________
+
+consts = {'model': 'piecewise_linear', 'n_sm': 68, 't_launch_us': 3.779199905693531, 'idle_block': -0.040319981053471565, ...}
+
+    def test_calibration_sane(consts):
+        assert consts["n_sm"] > 0 and consts["t_launch_us"] > 0
+        assert consts["model"] == "piecewise_linear"
+        for name, r in consts["kernels"].items():
+            ws = [w for w, _t in r["points"]]
+            assert ws == sorted(set(ws)) and all(math.isfinite(t) and t > 0 for _w, t in r["points"]), name
+>           assert r["local_bytes"] == 0 and r["blocks_per_sm"] > 0, name
+E           AssertionError: cvg
+E           assert (512 == 0)
+
+compiler/kernelcraft/tests/md/test_cost_identity.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED compiler/kernelcraft/tests/md/test_cost_identity.py::test_calibration_sane
+1 failed, 461 passed, 2 skipped in 48.62s

@@ -1,0 +1,5 @@
+2026-12-16T23:37:16+09:00
+kasuga01
+ 23:37:16 up 20 days,  9:36, 19 users,  load average: 0.72, 1.07, 1.16
+NVIDIA GeForce RTX 2080 Ti, 0 %, 1 MiB
+3e4776bf581a8e45cecb6c2ca39655a1  /home/ruigengji/molink/experiments/2026-12-16_kc_p2/calib_check.py

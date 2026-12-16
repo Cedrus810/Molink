@@ -1,0 +1,6 @@
+2026-12-16T23:31:44+09:00
+kasuga01
+ 23:31:44 up 20 days,  9:30, 19 users,  load average: 0.98, 1.35, 1.25
+NVIDIA GeForce RTX 2080 Ti, 0 %, 1 MiB
+b817e82ff0f4179f6f65f94bde1734b0  /home/ruigengji/molink/experiments/2026-12-16_kc_p2/e2e.py
+6e5204aadb9777fa422c5461a6756c01  /home/ruigengji/molink/build/kc_module-abi16/libkernelcraft_module.so

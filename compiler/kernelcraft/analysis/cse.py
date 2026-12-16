@@ -73,8 +73,33 @@ BUILTIN = {"cv_distance_bias": _terms_distance, "cv_contact_bias": _terms_contac
            "rmsd_observer": _terms_rmsd, "cv_torsion_bias": _terms_torsion}
 
 
+_CVG_NODE_TERM = {"torsion": "torsion", "distance": "pair"}
+
+
+def _terms_cv_family(op, ctx):
+    """2026-12-16(P2.1):cv_bias / cv_table_bias / cv_rmsd_bias 的共享项 = 它们的 CV 节点(lowering/templates.cv_nodes_of,
+    与 kc_tpl_cv_group 去重用的是同一个键)。二面角、距离节点按 torsion / pair 记(与 cv_torsion_bias、cv_distance_bias
+    的键同口径,跨族的重复也能看到);其余记 cv_node。读不到参照 / 帧文件时不报。"""
+    from ..lowering import templates as tpl
+    try:
+        nodes = tpl.cv_nodes_of(op["type"], op["params"], ctx["base_dir"])
+    except (OSError, ValueError, KeyError):
+        return []
+    out = []
+    for key, kind, a, _ex, _o in nodes:
+        if kind == "torsion":
+            out.append(("torsion", (key[1], bool(ctx["pbc"]))))
+        elif kind == "distance":
+            out.append(("pair", _pair(a[0], a[1], ctx["pbc"])))
+        else:
+            out.append(("cv_node", key))
+    return out
+
+
 def terms_of(op, ctx):
     st = reg.OPERATORS[op["type"]].get("shared_terms")
+    if st is None and op["type"] in ("cv_bias", "cv_table_bias", "cv_rmsd_bias"):
+        return [(str(k), tuple(key)) for k, key in _terms_cv_family(op, ctx)]
     if st is None:
         return []
     fn = BUILTIN[op["type"]] if st == "builtin" else st
@@ -82,7 +107,7 @@ def terms_of(op, ctx):
 
 
 def _jsonable(key):
-    return [(_jsonable(x) if isinstance(x, tuple) else x) for x in key]
+    return [(_jsonable(x) if isinstance(x, tuple) else (f"<{len(x)} bytes>" if isinstance(x, bytes) else x)) for x in key]
 
 
 def report(ir, pbc, base_dir=None, types=None):

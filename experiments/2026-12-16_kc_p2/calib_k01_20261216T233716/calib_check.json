@@ -1,0 +1,63 @@
+{
+ "calib": {
+  "path": "/home/ruigengji/molink/build/kernelcraft-calib/NVIDIA-GeForce-RTX-2080-Ti_68_7.5_580.196.07_16.json",
+  "action": "calibrated",
+  "reason": "\u6ca1\u6709\u8fd9\u53f0\u673a\u5668\u7684\u7f13\u5b58",
+  "seconds": 1.3686133441515267
+ },
+ "decisions": [
+  {
+   "group": "fg-001",
+   "kind": "cvgroup",
+   "members": [
+    "op-0000",
+    "op-0001",
+    "op-0002",
+    "op-0003",
+    "op-0004",
+    "op-0005",
+    "op-0006",
+    "op-0007",
+    "op-0008",
+    "op-0009",
+    "op-0010",
+    "op-0011",
+    "op-0012",
+    "op-0013",
+    "op-0014",
+    "op-0015",
+    "op-0016",
+    "op-0017"
+   ],
+   "requested_nodes": 19,
+   "unique_nodes": 8,
+   "unique_small": 3,
+   "unique_group": 5,
+   "options_us": {
+    "kc_tpl_cv_group": 37.20713744405657,
+    "unfused": 164.78030802682042
+   },
+   "chosen": "kc_tpl_cv_group",
+   "why": "\u4e00\u6b21 cv_group \u53d1\u5c04\u9884\u6d4b 37.21 \u00b5s < \u9010\u4e2a\u53d1\u5c04 164.78 \u00b5s"
+  }
+ ],
+ "measured_us": {
+  "unfused": [
+   8541.753179160878,
+   8542.120564961806,
+   8541.339359944686,
+   8541.481185238808,
+   8541.30071005784,
+   8541.75426531583
+  ],
+  "cv_group": [
+   3923.41835424304,
+   3923.3469194732606,
+   3924.1848699748516,
+   3923.3035454526544,
+   3923.3826159033924,
+   3923.2548291329294
+  ]
+ },
+ "auto_uses_cv_group": true
+}

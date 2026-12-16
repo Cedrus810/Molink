@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 ARCHS = (75, 86, 89, 120)
-ABI_VERSION = 14  # 14:box = double[6] 约化三斜盒(pack_box,2026-12-09);13:torsion 共享模板(CSE lowering,2026-12-08);…5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D);12:cv_torsion_bias + torsion batch(M-D 第二段)
+ABI_VERSION = 16  # 16:kc_tpl_cv_group 通用 CSE(2026-12-16,P2.1);15:cv_torsion_table_bias / cv_table_bias 可更新表偏置、cv_rmsd_bias(2026-12-15);14:box = double[6] 约化三斜盒(pack_box,2026-12-09);13:torsion 共享模板(CSE lowering,2026-12-08);…5:energy_reduce 连续块(B1);6:V1-1 模板;7:执行器融合 op 码(V1-3);8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板(V1-6);11:kc_exec_forces(M-D);12:cv_torsion_bias + torsion batch(M-D 第二段)
 
 # 每条逻辑发射实际起的 kernel 数(含内部固定顺序归约;批次 6 报 launch 数用)
 KERNELS_PER_LAUNCH = {
@@ -24,6 +24,10 @@ KERNELS_PER_LAUNCH = {
     "cv_contact_bias": 4, "rmsd_observer": 1, "vv_v_half": 1, "vv_x": 1,
     "vv_v_half2": 1, "energy_reduce": 1, "kinetic_energy": 2,
     "cv_torsion_bias": 1,  # ABI 12
+    "cv_torsion_table_bias": 1,  # ABI 15
+    "cv_table_bias": 1,  # ABI 15
+    "cv_rmsd_bias": 1,  # ABI 15
+    "cv_bias": 1,  # ABI 15
 }
 
 # 可绑定 Context 全局参数的 bias 参数在发射记录里的位置(注册表 bindable 给出"能不能绑",这里给"在哪"):
@@ -34,6 +38,8 @@ DBL_LAYOUT = {
     "cv_contact_bias": {"unfused": {"r0": 0, "k": 1, "c0": 2}, "fused_stride": 3,
                         "fused": {"r0": 0, "k": 1, "c0": 2}},
     "cv_torsion_bias": {"unfused": {"k": 0, "at": 1}, "fused_stride": 4, "fused": {"k": 0, "at": 1}},  # ABI 12
+    "cv_rmsd_bias": {"unfused": {"k": 0, "at": 1}, "fused_stride": 2, "fused": {"k": 0, "at": 1}},  # ABI 15(不融合)
+    "cv_bias": {"unfused": {"k": 0, "at": 1}, "fused_stride": 2, "fused": {"k": 0, "at": 1}},  # ABI 15(不融合)
 }
 
 # 执行器 op 码与发射记录(与 kc_api.h 一致)
@@ -46,13 +52,19 @@ OPCODES = {
     "kc_tpl_contact_block": 15,  # V1-6
     "cv_torsion_bias": 16, "kc_tpl_torsion_batch": 17,  # ABI 12(M-D 第二段)
     "kc_tpl_torsion_shared": 18,  # ABI 13(torsion CSE lowering)
+    "cv_torsion_table_bias": 19,  # ABI 15(可更新表偏置)
+    "cv_table_bias": 20,  # ABI 15(通用表偏置)
+    "cv_rmsd_bias": 21,  # ABI 15(RMSD 偏置)
+    "cv_bias": 22,  # ABI 15(通用解析偏置)
+    "kc_tpl_cv_group": 23,  # ABI 16(通用 CSE:唯一 CV 节点 + 多个偏置消费者)
 }
 # 融合 op 码在 C 侧计写次数的槽位(与 executor.cu out_slots 一致;Python 据此补齐成员实例写次数)
-FUSED_OUT_POS = {12: (4, 5, 6), 13: (5, 6, 7, 8), 14: (4, 5), 15: (5, 6, 7), 17: (4, 5, 6), 18: (4, 5, 6)}
+FUSED_OUT_POS = {12: (4, 5, 6), 13: (5, 6, 7, 8), 14: (4, 5), 15: (5, 6, 7), 17: (4, 5, 6), 18: (4, 5, 6),
+                 23: (4, 5, 6, 7)}
 # 融合组每次发射实际起的 kernel 数
 KERNELS_PER_FUSED = {"kc_tpl_distance_batch": 1, "kc_tpl_contact_batch": 3,
                      "kc_tpl_kick_drift": 1, "kc_tpl_contact_block": 1, "kc_tpl_torsion_batch": 1,
-                     "kc_tpl_torsion_shared": 1}
+                     "kc_tpl_torsion_shared": 1, "kc_tpl_cv_group": 1}
 # V1-4 graph 模式(kc_exec_run 的 graph_mode)
 GRAPH_MODES = {None: 0, "instantiate": 1, "update": 2}
 
@@ -71,6 +83,10 @@ BINDINGS = {
                   "launch": "grid(32N/256) × 256(V0.1:一 warp 一粒子,O(N²))+ reduce 1×256"},
     "cv_distance_bias": {"symbol": "kc_cv_distance_bias", "launch": "1 × 1"},
     "cv_torsion_bias": {"symbol": "kc_cv_torsion_bias", "launch": "1 × 1"},
+    "cv_torsion_table_bias": {"symbol": "kc_cv_torsion_table", "launch": "1 × 1"},  # ABI 15
+    "cv_table_bias": {"symbol": "kc_cv_table", "launch": "1 × 256(单 block;组轴协作归约)"},  # ABI 15
+    "cv_rmsd_bias": {"symbol": "kc_cv_rmsd_bias", "launch": "1 × 256(单 block:补全、归约、转动、施力)"},  # ABI 15
+    "cv_bias": {"symbol": "kc_cv_bias", "launch": "1 × 256(同 cv_table_bias 的单 block)"},  # ABI 15
     "cv_contact_bias": {"symbol": "kc_cv_contact_bias",
                         "launch": "s: grid(na·nb/256) × 256 → reduce → f: 同 → e: 1 × 1"},
     "rmsd_observer": {"symbol": "kc_rmsd_observer", "launch": "1 × 256(单 block 两阶段归约)"},
@@ -103,6 +119,10 @@ _SIGS = {
     "kc_cv_torsion_bias": [_P, _P, _I, _P, _I, _I, _D, _D, _D, _D, _P, _P, _P],  # ABI 12
     "kc_tpl_torsion_batch": [_P, _P, _I, _P, _P, _I, _P, _P, _P],              # ABI 12
     "kc_tpl_torsion_shared": [_P, _P, _I, _P, _P, _I, _I, _P, _P, _P],         # ABI 13
+    "kc_cv_torsion_table": [_P, _P, _I, _P, _I, _I, _I, _P, _P, _P, _P],        # ABI 15
+    "kc_cv_table": [_P, _P, _I, _P, _P, _I, _I, _I, _P, _P, _P, _P, _P],        # ABI 15
+    "kc_cv_rmsd_bias": [_P, _P, _I, _P, _I, _P, _I, _D, _D, _P, _P, _P, _P],     # ABI 15
+    "kc_cv_bias": [_P, _P, _I, _P, _P, _I, _I, _D, _D, _D, _D, _P, _P, _P, _P],  # ABI 15
     "kc_cv_contact_bias": [_P, _P, _P, _I, _P, _I, _I, _D, _I, _D, _D, _P, _P, _P, _P],
     "kc_rmsd_observer": [_P, _P, _I, _I, _P, _P],
     "kc_vv_v_half": [_P, _P, _P, _I, _D, _P],

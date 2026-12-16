@@ -50,6 +50,11 @@ _ROLES = {
     "cv_torsion_bias": {3: "A", 4: "W", 5: "W"},          # ABI 12
     "kc_tpl_torsion_batch": {4: "A", 5: "P", 6: "W"},
     "kc_tpl_torsion_shared": {4: "A", 5: "P", 6: "W"},  # ABI 13:槽布局同 torsion batch
+    "cv_torsion_table_bias": {4: "A", 5: "W", 6: "W"},  # ABI 15(s3 系数表:只读;在 OpenMM 里映射到运行期表)
+    "cv_table_bias": {5: "S", 6: "A", 7: "W", 8: "W"},  # ABI 15(s4 系数表,同上;s5 rmsd 轴补全坐标 scratch)
+    "cv_rmsd_bias": {4: "S", 5: "A", 6: "W", 7: "W"},   # ABI 15(s4 补全后的组坐标 scratch)
+    "cv_bias": {4: "S", 5: "A", 6: "W", 7: "W"},        # ABI 15(s4 同 cv_table_bias 的 scratch)
+    "kc_tpl_cv_group": {4: "S", 5: "A", 6: "P", 7: "W"},  # ABI 16(s4 节点状态与工作区 scratch;s8..s11 系数表只读)
 }
 _OP_NAME = {v: k for k, v in bt.OPCODES.items()}
 

@@ -56,6 +56,11 @@ int out_slots(const kc_launch& L, int* o) {
         case KC_OP_TPL_TORSION_BATCH: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; return 3;
         case KC_OP_TPL_TORSION_SHARED: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; return 3;
         case KC_OP_TPL_CONTACT_BLOCK: o[0] = L.slots[5]; o[1] = L.slots[6]; o[2] = L.slots[7]; return 3;
+        case KC_OP_CV_TORSION_TABLE: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; return 3;
+        case KC_OP_CV_TABLE: o[0] = L.slots[5]; o[1] = L.slots[6]; o[2] = L.slots[7]; o[3] = L.slots[8]; return 4;
+        case KC_OP_CV_RMSD: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; o[3] = L.slots[7]; return 4;
+        case KC_OP_CV_BIAS: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; o[3] = L.slots[7]; return 4;
+        case KC_OP_TPL_CV_GROUP: o[0] = L.slots[4]; o[1] = L.slots[5]; o[2] = L.slots[6]; o[3] = L.slots[7]; return 4;
     }
     return 0;
 }
@@ -112,6 +117,21 @@ int launch(const kc_launch& L, void* const* sl) {
         case KC_OP_TPL_CONTACT_BLOCK:
             return kc_tpl_contact_block(CD(0), CD(1), L.ints[0], CI(2), CI(3), CD(4), L.ints[1],
                                         D(5), D(6), D(7));
+        case KC_OP_CV_TORSION_TABLE:  // ABI 15
+            return kc_cv_torsion_table(CD(0), CD(1), L.ints[0], CI(2), L.ints[1], L.ints[2], L.ints[3], CD(3),
+                                       D(4), D(5), D(6));
+        case KC_OP_CV_TABLE:  // ABI 15
+            return kc_cv_table(CD(0), CD(1), L.ints[0], CI(2), CD(3), L.ints[1], L.ints[2], L.ints[3], CD(4), D(5), D(6),
+                               D(7), D(8));
+        case KC_OP_CV_RMSD:  // ABI 15
+            return kc_cv_rmsd_bias(CD(0), CD(1), L.ints[0], CI(2), L.ints[1], CD(3), L.ints[2], L.dbls[0], L.dbls[1],
+                                   D(4), D(5), D(6), D(7));
+        case KC_OP_CV_BIAS:  // ABI 15
+            return kc_cv_bias(CD(0), CD(1), L.ints[0], CI(2), CD(3), L.ints[1], L.ints[2], L.dbls[0], L.dbls[1],
+                              L.dbls[2], L.dbls[3], D(4), D(5), D(6), D(7));
+        case KC_OP_TPL_CV_GROUP:  // ABI 16
+            return kc_cv_group(CD(0), CD(1), L.ints[0], CI(2), CD(3), L.ints[1], L.ints[2], D(4), D(5), D(6), D(7),
+                               CD(8), CD(9), CD(10), CD(11));
     }
     return kc_set_error(KC_ERR_ARG, "未知 op 码");
 }
@@ -360,3 +380,6 @@ extern "C" int kc_exec_forces(void* const* slots, int nslots, const kc_launch* l
     kc_set_stream(saved);
     return rc;
 }
+
+// 2026-12-16:op 码在本构建的范围内(kc_api.h 的 enum 连续,最后一个是 KC_OP_CV_BIAS)。
+extern "C" int kc_op_supported(int op) { return op >= KC_OP_FORCE_ZERO && op <= KC_OP_TPL_CV_GROUP ? 1 : 0; }  // ABI 16:到 cv_group

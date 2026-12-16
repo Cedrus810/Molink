@@ -8,7 +8,9 @@
 #endif
 
 static char g_msg[512] = "";
-static int* g_err = nullptr;
+// 2026-12-16(P1.1):当前发射写哪个守卫标志。按线程存:同一进程里多个 MOLINK 模块实例各有自己的标志,
+// 实例在发射前用 kc_set_err_target 指过去(不同 Context 可能在不同线程里 enqueue)。没指过时按旧行为懒分配一份设备内存。
+static thread_local int* g_err = nullptr;
 static cudaStream_t g_stream = 0;  // V1-4:见 common.cuh
 
 cudaStream_t kc_stream() { return g_stream; }
@@ -35,6 +37,22 @@ int* kc_err_ptr() {
 // 2026-12-09(MOLINK 模块用,molink_module/kc_molink_module.cu):守卫标志改放映射的 pinned 主机内存——kernel 置位时
 // 直接写主机内存,host 直接读,正常路径没有拷贝(每步 D2H 拷贝在 64 原子体系上实测约多 10 µs/步)。
 // 返回主机指针;必须在 kc_err_ptr() 第一次分配之前调用(已分配成设备内存时返回 nullptr)。再次调用返回同一指针。
+// 2026-12-16(P1.1):给一个模块实例新配一份映射的 pinned 主机 int(清零),返回主机指针,*dev = 设备指针;失败返回 nullptr。
+int* kc_err_alloc_mapped(int** dev) {
+    int* p = nullptr;
+    if (cudaHostAlloc(reinterpret_cast<void**>(&p), sizeof(int), cudaHostAllocMapped | cudaHostAllocPortable) !=
+        cudaSuccess)
+        return nullptr;
+    *p = 0;
+    if (cudaHostGetDevicePointer(reinterpret_cast<void**>(dev), p, 0) != cudaSuccess) {
+        cudaFreeHost(p);
+        return nullptr;
+    }
+    return p;
+}
+
+void kc_set_err_target(int* dev) { g_err = dev; }
+
 int* kc_err_host_mapped() {
     static int* h = nullptr;
     if (h) return h;
@@ -64,7 +82,7 @@ __global__ void k_reduce_sum(const double* a, long n, double* out) {
 
 extern "C" {
 
-int kc_abi_version(void) { return 14; }  // 14:box 改为 double[6] 约化三斜盒(2026-12-09);13:torsion 共享模板(CSE lowering,2026-12-08); 2:exec_run;3:kinetic_energy;4:step_wall_ms;5:energy_reduce 连续块;6:V1-1 模板;7:执行器融合 op 码;8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板 + kernel_info + microbench(V1-6);11:kc_exec_forces 力区域计划(M-D);12:cv_torsion_bias + torsion batch 模板 + microbench 9(M-D 第二段)
+int kc_abi_version(void) { return 16; }  // 16:cv_group 通用 CSE(2026-12-16,P2.1);15:cv_torsion_table_bias(2026-12-15);14:box 改为 double[6] 约化三斜盒(2026-12-09);13:torsion 共享模板(CSE lowering,2026-12-08); 2:exec_run;3:kinetic_energy;4:step_wall_ms;5:energy_reduce 连续块;6:V1-1 模板;7:执行器融合 op 码;8:CUDA Graph 执行器(V1-4);9:kc_mem_info(V1-5);10:contact 单 block 模板 + kernel_info + microbench(V1-6);11:kc_exec_forces 力区域计划(M-D);12:cv_torsion_bias + torsion batch 模板 + microbench 9(M-D 第二段)
 int kc_compiled_arch(void) { return KC_ARCH; }
 
 int kc_device_cc(int* major, int* minor) {

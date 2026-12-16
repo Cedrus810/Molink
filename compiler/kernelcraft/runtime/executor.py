@@ -96,7 +96,7 @@ def _table(t, base_dir):
 def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
           fusion_plan=None, torsion_cse=False):
     """refs:{rmsd 算子名: ref[M,3]};缺省从 base_dir/ref_file 读。
-    torsion_cse(ABI 13,2026-12-08):True 时,融合的 torsion batch 里有重复二面角就改用共享模板 kc_tpl_torsion_shared
+    torsion_cse(ABI 13,2026-12-08):dict {融合组 id: bool}(2026-12-16,force_region.export 按 cost model 逐组选)或 bool;True 时,融合的 torsion batch 里有重复二面角就改用共享模板 kc_tpl_torsion_shared
     (几何只算一次;没有重复时照旧 batch)。默认 False(一律 batch,计划与 ABI 12 相同):2080 Ti 实测共享模板在小规模
     (PTP1B C2,20 个成员 / 8 个唯一)比 batch 慢约 25%,成员上百后才更快(experiments/2026-12-08_kc_torsion_cse);
     自动选择要接进 cost model,尚未做。
@@ -148,7 +148,7 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
     groups = {g["id"]: g for g in (fusion_plan or {}).get("accepted", [])}
     cv_blocks = {}
     for gid, g in groups.items():
-        if g["kind"] == "batch":  # 成员 cv record 排成连续块(同 energy partial 块的做法)
+        if g["kind"] in ("batch", "cvgroup"):  # 成员 cv record 排成连续块(同 energy partial 块的做法)
             cvb = plan.slot(f"static:{gid}.cv", 8 * len(g["members"]))
             for k, m in enumerate(g["members"]):
                 plan.view(view(ops[m], "write", "cv_value."), cvb, 8 * k, 8)
@@ -164,13 +164,47 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
         g = groups[gid]
         mem = [ops[m] for m in g["members"]]
         sym = g["lowering"]
+        if sym == "kc_tpl_cv_group":  # ABI 16(2026-12-16,P2.1):唯一 CV 节点 + 多个偏置消费者,一次发射
+            x = inst(mem[0]["inputs"][0]["instance"])
+            frc = inst(view(mem[0], "atomic_add"))
+            pidx = [part_index[view(o, "reduce")] for o in mem]
+            pk = _tpl.pack_cv_group([o["type"] for o in mem], [o["params"] for o in mem], pidx, list(range(len(mem))),
+                                    base_dir, [(refs or {}).get(o["name"]) for o in mem])
+            tabs = []
+            for o in mem:  # 系数表槽与不分组时同名(table:<名字>),OpenMM 里照样映射到 MOLINKForce 的运行期表
+                if o["type"] == "cv_table_bias":
+                    coeffs = _tpl.table_coeffs(o["params"], base_dir)
+                    tkey = f"table:{o['params']['table']}"
+                    if tkey in plan.slot_keys and plan.slot_nbytes[plan.key_slot(tkey)] != coeffs.nbytes:
+                        raise ValueError(f"表 {o['params']['table']!r} 被两个表偏置算子用,但系数个数不同")
+                    s = plan.slot(tkey, coeffs.nbytes, coeffs)
+                    if s not in tabs:
+                        tabs.append(s)
+            plan.fused[gid].update(cse={"kind": "cv", "requested": pk["requested"], "unique": pk["unique"]},
+                                   consumer_dbl_base=pk["consumer_dbl_base"])
+            sl = [x, box, plan.slot(f"static:{gid}.ints", pk["ints"].nbytes, pk["ints"]),
+                  plan.slot(f"static:{gid}.dbls", pk["dbls"].nbytes, pk["dbls"]),
+                  plan.slot(f"scratch:{gid}", 8 * pk["nscr"]), frc, parts_block, cv_blocks[gid]] + tabs
+            return _launch(sym, sl, [n, pk["U"], pk["K"]])
+        if sym == "kc_tpl_torsion_shared":  # 2026-12-16(P2.3):cost.select 在划分里直接选了共享模板
+            x = inst(mem[0]["inputs"][0]["instance"])
+            frc = inst(view(mem[0], "atomic_add"))
+            pidx = [part_index[view(o, "reduce")] for o in mem]
+            prm = [o["params"] for o in mem]
+            nuniq = len(_tpl.torsion_groups(prm, base_dir))
+            ints, dbls, ng = _tpl.pack_torsion_shared(prm, pidx, list(range(len(mem))), base_dir)
+            plan.fused[gid].update(cse={"kind": "torsion", "requested": len(mem), "unique": nuniq})
+            return _launch(sym, [x, box, plan.slot(f"static:{gid}.ints", ints.nbytes, ints),
+                                 plan.slot(f"static:{gid}.dbls", dbls.nbytes, dbls),
+                                 frc, parts_block, cv_blocks[gid]], [n, len(mem), ng])
         if sym in ("kc_tpl_distance_batch", "kc_tpl_contact_batch", "kc_tpl_contact_block",
                    "kc_tpl_torsion_batch"):
             x = inst(mem[0]["inputs"][0]["instance"])
             frc = inst(view(mem[0], "atomic_add"))
             pidx = [part_index[view(o, "reduce")] for o in mem]
             cidx = list(range(len(mem)))
-            if sym == "kc_tpl_torsion_batch" and torsion_cse:  # ABI 13:有重复二面角时共享几何(CSE lowering)
+            use_shared = torsion_cse.get(gid, False) if isinstance(torsion_cse, dict) else bool(torsion_cse)
+            if sym == "kc_tpl_torsion_batch" and use_shared:  # ABI 13:有重复二面角时共享几何(CSE lowering)
                 prm = [o["params"] for o in mem]
                 nuniq = len(_tpl.torsion_groups(prm, base_dir))
                 if nuniq < len(mem):
@@ -259,6 +293,58 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
                             inst(view(op, "atomic_add")), inst(view(op, "reduce")),
                             inst(view(op, "write", "cv_value."))],
                         [n, _tpl.TORSION_FUNC[p["func"]], int(p["n"])], _tpl.torsion_dbls(p))
+        elif t == "cv_torsion_table_bias":  # ABI 15(可更新表偏置)
+            atoms = np.concatenate([_tpl.torsion_atoms(p, base_dir)] +
+                                   ([_tpl.torsion_atoms({"atoms": p["atoms2"]}, base_dir)] if "atoms2" in p else []))
+            atoms = np.asarray(atoms, dtype=np.int32)
+            coeffs = _tpl.table_coeffs(p, base_dir)
+            tkey = f"table:{p['table']}"
+            if tkey in plan.slot_keys and plan.slot_nbytes[plan.key_slot(tkey)] != coeffs.nbytes:
+                raise ValueError(f"表 {p['table']!r} 被两个 cv_torsion_table_bias 用,但系数个数不同")
+            L = _launch(t, [inst(op["inputs"][0]["instance"]), box,
+                            plan.slot(f"static:{op['name']}.atoms", atoms.nbytes, atoms),
+                            plan.slot(f"table:{p['table']}", coeffs.nbytes, coeffs),
+                            inst(view(op, "atomic_add")), inst(view(op, "reduce")),
+                            inst(view(op, "write", "cv_value."))],
+                        [n, len(atoms) // 4, int(p["nx"]), int(p.get("ny", 0))])
+        elif t == "cv_table_bias":  # ABI 15(通用表偏置;refs[算子名] 可为 {轴后缀: rmsd 参考坐标})
+            ints, dbls, nscr = _tpl.pack_table(p, base_dir, (refs or {}).get(op["name"]))
+            coeffs = _tpl.table_coeffs(p, base_dir)
+            tkey = f"table:{p['table']}"
+            if tkey in plan.slot_keys and plan.slot_nbytes[plan.key_slot(tkey)] != coeffs.nbytes:
+                raise ValueError(f"表 {p['table']!r} 被两个表偏置算子用,但系数个数不同")
+            L = _launch(t, [inst(op["inputs"][0]["instance"]), box,
+                            plan.slot(f"static:{op['name']}.ints", ints.nbytes, ints),
+                            plan.slot(f"static:{op['name']}.dbls", dbls.nbytes, dbls),
+                            plan.slot(tkey, coeffs.nbytes, coeffs),
+                            plan.slot(f"scratch:{op['name']}", 8 * nscr),
+                            inst(view(op, "atomic_add")), inst(view(op, "reduce")),
+                            inst(view(op, "write", "cv_value."))],
+                        [n, int(p["nx"]), int(p.get("ny", 0)), int(p.get("nz", 0))])
+        elif t == "cv_bias":  # ABI 15(通用解析偏置)
+            ints, dbls, nscr, (fn, ex, kk, at, eps, off) = _tpl.pack_bias(p, base_dir, (refs or {}).get(op["name"]))
+            L = _launch(t, [inst(op["inputs"][0]["instance"]), box,
+                            plan.slot(f"static:{op['name']}.ints", ints.nbytes, ints),
+                            plan.slot(f"static:{op['name']}.dbls", dbls.nbytes, dbls),
+                            plan.slot(f"scratch:{op['name']}", 8 * nscr),
+                            inst(view(op, "atomic_add")), inst(view(op, "reduce")),
+                            inst(view(op, "write", "cv_value."))],
+                        [n, fn, ex], [kk, at, eps, off])
+        elif t == "cv_rmsd_bias":  # ABI 15
+            g = _table(p["group"], base_dir)
+            ref = (refs or {}).get(op["name"])
+            if ref is None:
+                ref = np.load(Path(base_dir) / p["ref_file"])
+            ref = np.ascontiguousarray(ref, dtype=np.float64)
+            if ref.shape != (len(g), 3):
+                raise ValueError(f"cv_rmsd_bias {op['name']}: ref 形状 {ref.shape} ≠ ({len(g)}, 3)")
+            L = _launch(t, [inst(op["inputs"][0]["instance"]), box,
+                            plan.slot(f"static:{op['name']}.group", g.nbytes, g),
+                            plan.slot(f"static:{op['name']}.ref", ref.nbytes, ref),
+                            plan.slot(f"scratch:{op['name']}", 8 * 3 * len(g)),
+                            inst(view(op, "atomic_add")), inst(view(op, "reduce")),
+                            inst(view(op, "write", "cv_value."))],
+                        [n, len(g), int(p.get("squared", 0))], [p["k"], p["at"]])
         elif t == "rmsd_observer":
             g = _table(p["group"], base_dir)
             ref = (refs or {}).get(op["name"])

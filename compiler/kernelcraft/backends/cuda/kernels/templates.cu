@@ -155,7 +155,7 @@ int kc_tpl_contact_block(const double* x, const double* box, int n, const int* g
 // 静态 shared 字节/block、block = 256 时每 SM 最多驻留 block 数;out_sm[0] = SM 数。
 // id:0 contact_s_batch 1 contact_reduce_batch 2 contact_f_batch 3 contact_block_batch
 //     4 distance batch 5 chain kick∘drift 6 chain kick 7 chain drift 8 空 kernel(microbench)
-//     9 torsion batch(ABI 12)  10 torsion shared(ABI 13)
+//     9 torsion batch(ABI 12)  10 torsion shared(ABI 13)  11 cv_group  12 cv_table / cv_bias(ABI 16)
 __global__ void k_empty() {}
 
 static const void* kernel_ptr(int id) {
@@ -171,6 +171,8 @@ static const void* kernel_ptr(int id) {
         case 8: return (const void*)k_empty;
         case 9: return (const void*)k_batch<TorsionBias, TORS_NI, TORS_ND>;
         case 10: return (const void*)k_torsion_shared;
+        case 11: return kc_cv_kernel_ptr(0);  // ABI 16:k_cv_group(table_bias.cu)
+        case 12: return kc_cv_kernel_ptr(1);  // ABI 16:k_cv_table(单个 cv_bias / cv_table_bias 的 kernel)
     }
     return nullptr;
 }
@@ -214,7 +216,80 @@ static __global__ void k_iota(int* g, int n) {
     if (i < n) g[i] = i;
 }
 
+// kind 11 / 12(2026-12-16,P2.1 / P2.4):cv_group 与单个 cv_bias 的发射(真 kernel,经 kc_cv_group / kc_cv_bias)。
+//   11:cv_group,param = 唯一距离节点数 u,每个节点 2 个 harmonic 消费者(K = 2u),原子各不相同(n = 2u + 2)
+//   12:单个 cv_bias(距离、harmonic),param 忽略;即"不分组时每个消费者一次发射"的成本
+static int kc_microbench_cv(int kind, long param, int reps, double* out_ms) {
+    const int u = kind == 11 ? (int)(param > 0 ? param : 1) : 1;
+    const int K = kind == 11 ? 2 * u : 1;
+    const int n = 2 * u + 2;
+    std::vector<int> hi;
+    std::vector<double> hd;
+    if (kind == 11) {
+        hi.assign(8L * u + 16L * K, 0);
+        hd.assign(4L * u + 20L * K, 0.0);
+        for (int a = 0; a < u; ++a) {
+            int* N = &hi[8L * a];
+            N[0] = 1; N[1] = 2 * a; N[2] = 2 * a + 1; N[3] = -1; N[4] = -1;
+        }
+        for (int k = 0; k < K; ++k) {
+            int* I = &hi[8L * u + 16L * k];
+            I[0] = 1; I[1] = 1; I[2] = k / 2; I[13] = 2; I[14] = k; I[15] = k;
+            double* P = &hd[4L * u + 20L * k];
+            P[0] = 1.0; P[1] = 0.3; P[2] = 1.0;
+        }
+    } else {
+        hi.assign(20, -1);
+        hi[0] = 1; hi[1] = 0; hi[2] = 1; hi[3] = hi[4] = hi[5] = hi[6] = hi[7] = 0; hi[8] = 0; hi[9] = 1;
+        hd.assign(24, 0.0);
+        hd[1] = 1.0;
+    }
+    double *x = nullptr, *f = nullptr, *scr = nullptr, *parts = nullptr, *cvs = nullptr, *dbls = nullptr;
+    int* ints = nullptr;
+    int rc = KC_OK;
+    auto M = [&](void** p, size_t b) { return cudaMalloc(p, b) == cudaSuccess; };
+    cudaEvent_t e0, e1;
+    cudaEventCreate(&e0);
+    cudaEventCreate(&e1);
+    if (!M((void**)&x, 24L * n) || !M((void**)&f, 24L * n) || !M((void**)&scr, 8L * (32L * u + 8)) ||
+        !M((void**)&parts, 8L * K) || !M((void**)&cvs, 8L * K) || !M((void**)&ints, 4L * hi.size()) ||
+        !M((void**)&dbls, 8L * hd.size())) {
+        rc = kc_set_error(KC_ERR_CUDA, "microbench: 分配失败");
+    } else {
+        k_fill_lattice<<<kc_grid(n), KC_BLOCK>>>(x, n);
+        cudaMemset(f, 0, 24L * n);
+        cudaMemcpy(ints, hi.data(), 4L * hi.size(), cudaMemcpyHostToDevice);
+        cudaMemcpy(dbls, hd.data(), 8L * hd.size(), cudaMemcpyHostToDevice);
+        cudaDeviceSynchronize();
+        auto once = [&]() {
+            return kind == 11 ? kc_cv_group(x, nullptr, n, ints, dbls, u, K, scr, f, parts, cvs, nullptr, nullptr, nullptr,
+                                            nullptr)
+                              : kc_cv_bias(x, nullptr, n, ints, dbls, 1, 2, 1.0, 0.3, 1.0, 0.0, scr, f, parts, cvs);
+        };
+        for (int w = 0; w < 3 && rc == KC_OK; ++w) rc = once();
+        if (rc == KC_OK) {
+            cudaEventRecord(e0);
+            for (int r = 0; r < reps && rc == KC_OK; ++r) rc = once();
+            cudaEventRecord(e1);
+            cudaError_t ce = cudaEventSynchronize(e1);
+            float ms = 0.f;
+            cudaEventElapsedTime(&ms, e0, e1);
+            if (ce || cudaGetLastError()) rc = kc_set_error(KC_ERR_CUDA, "microbench: 执行失败");
+            *out_ms = ms / reps;
+        }
+    }
+    for (void* p : {(void*)x, (void*)f, (void*)scr, (void*)parts, (void*)cvs, (void*)dbls, (void*)ints})
+        if (p) cudaFree(p);
+    cudaEventDestroy(e0);
+    cudaEventDestroy(e1);
+    int* err = kc_err_ptr();
+    if (err) cudaMemset(err, 0, sizeof(int));
+    return rc;
+}
+
 int kc_microbench(int kind, long param, int reps, double* out_ms) {
+    if (kind == 11 || kind == 12) return (out_ms && reps > 0 && param >= 0) ? kc_microbench_cv(kind, param, reps, out_ms)
+                                                              : kc_set_error(KC_ERR_ARG, "microbench: 参数非法");
     if (!out_ms || reps <= 0 || param < 0) return kc_set_error(KC_ERR_ARG, "microbench: 参数非法");
     // 合成 contact 体系:A = [0, na)、B = [na, na + nb),na ≈ nb ≈ √param(近似方阵,与真实 contact CV 的两组规模相近;
     // 初版固定 na = 256,param 小时 256 个线程全打在同一个 B 原子上,测到的是 atomic 竞争,2026-11-15 改)
@@ -228,7 +303,10 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
     double *x = nullptr, *v = nullptr, *f = nullptr, *im = nullptr, *vh = nullptr, *xn = nullptr;
     double *s = nullptr, *parts = nullptr, *cvs = nullptr, *dbls = nullptr;
     int *gidx = nullptr, *ints = nullptr, *err = kc_err_ptr();
-    const int nop = (kind == 8 || kind == 9) ? (int)(param > 0 ? param : 1) : 1;
+    // kind 10(2026-12-16,P1.3):二面角共享模板,param = 唯一二面角数 u,每个 3 个成员(nop = 3u;PTP1B C2 是 20 / 8)
+    const int nop = (kind == 8 || kind == 9) ? (int)(param > 0 ? param : 1) : (kind == 10 ? 3 * (int)(param > 0 ? param : 1) : 1);
+    const int ngrp = kind == 10 ? (int)(param > 0 ? param : 1) : 0;
+    const long nints = 8L * nop + (kind == 10 ? 6L * ngrp + nop : 0);
     int rc = KC_OK;
     cudaEvent_t e0, e1;
     cudaEventCreate(&e0);
@@ -237,7 +315,7 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
     if (!err || !M((void**)&x, 24L * n) || !M((void**)&v, 24L * n) || !M((void**)&f, 24L * n) ||
         !M((void**)&im, 8L * n) || !M((void**)&vh, 24L * n) || !M((void**)&xn, 24L * n) ||
         !M((void**)&s, 8L * np) || !M((void**)&parts, 8L * nop) || !M((void**)&cvs, 8L * nop) ||
-        !M((void**)&gidx, 4L * (na + nb)) || !M((void**)&ints, 4L * 8 * nop) ||
+        !M((void**)&gidx, 4L * (na + nb)) || !M((void**)&ints, 4L * nints) ||
         !M((void**)&dbls, 8L * 4 * nop)) {
         rc = kc_set_error(KC_ERR_CUDA, "microbench: 分配失败");
     } else {
@@ -246,19 +324,26 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
         cudaMemset(v, 0, 24L * n);
         cudaMemset(f, 0, 24L * n);
         cudaMemset(im, 0, 8L * n);
-        std::vector<int> hi(8 * nop, 0);
-        const int nd = kind == 9 ? 4 : 3;  // 每算子 double 个数(torsion 4,其余 ≤ 3)
+        std::vector<int> hi(nints, 0);
+        const int nd = (kind == 9 || kind == 10) ? 4 : 3;  // 每算子 double 个数(torsion 4,其余 ≤ 3)
         std::vector<double> hd(nd * nop, 0.0);
         for (int o = 0; o < nop; ++o) {
             int* I = &hi[8 * o];
             if (kind == 8) { I[0] = 0; I[1] = 1; I[2] = o; I[3] = o; }  // distance:i, j, part, cv
-            else if (kind == 9) { I[0] = 0; I[1] = 1; I[2] = 4; I[3] = 13; I[4] = 1; I[5] = 1; I[6] = o; I[7] = o; }  // torsion,cos
+            else if (kind == 9 || kind == 10) { I[0] = 0; I[1] = 1; I[2] = 4; I[3] = 13; I[4] = 1; I[5] = 1; I[6] = o; I[7] = o; }  // torsion,cos
             else { I[0] = 0; I[1] = na; I[2] = na; I[3] = nb; I[4] = 6; I[5] = o; I[6] = o; I[7] = 0; }
             double* D = &hd[nd * o];
             D[0] = 0.5; D[1] = 1.0; D[2] = 2.0;
             if (nd == 4) D[3] = 1.0;
         }
-        cudaMemcpy(ints, hi.data(), 4L * 8 * nop, cudaMemcpyHostToDevice);
+        if (kind == 10) {  // 分组表 (a0, a1, a2, a3, start, count) × u + 成员序表(templates.cuh TSH_GI)
+            for (int g = 0; g < ngrp; ++g) {
+                int* G = &hi[8L * nop + 6L * g];
+                G[0] = 0; G[1] = 1; G[2] = 4; G[3] = 13; G[4] = 3 * g; G[5] = 3;
+            }
+            for (int o = 0; o < nop; ++o) hi[8L * nop + 6L * ngrp + o] = o;
+        }
+        cudaMemcpy(ints, hi.data(), 4L * nints, cudaMemcpyHostToDevice);
         cudaMemcpy(dbls, hd.data(), 8L * nd * nop, cudaMemcpyHostToDevice);
         cudaDeviceSynchronize();
         const int gb = kc_grid(np);
@@ -275,9 +360,10 @@ int kc_microbench(int kind, long param, int reps, double* out_ms) {
                 case 7: k_chain<Kick><<<kc_grid(3L * n), KC_BLOCK>>>(ea, 3L * n); break;
                 case 8: k_batch<DistanceBias, DIST_NI, DIST_ND><<<dim3(1, nop), 1>>>(x, nullptr, n, ints, dbls, f, parts, cvs, err); break;
                 case 9: k_batch<TorsionBias, TORS_NI, TORS_ND><<<dim3(1, nop), 1>>>(x, nullptr, n, ints, dbls, f, parts, cvs, err); break;
+                case 10: k_torsion_shared<<<ngrp, 32>>>(x, nullptr, n, ints, dbls, nop, ngrp, f, parts, cvs, err); break;
             }
         };
-        if (kind < 0 || kind > 9) {
+        if (kind < 0 || kind > 10) {
             rc = kc_set_error(KC_ERR_ARG, "microbench: 未知 kind");
         } else {
             for (int w = 0; w < 3; ++w) once();  // 预热

@@ -30,7 +30,8 @@ from ..lowering import templates as tpl
 BLOCK = 256
 # kc_kernel_info 的 id(templates.cu)
 KERNEL_IDS = {"s": 0, "reduce": 1, "f": 2, "block": 3, "dist": 4, "kick_drift": 5, "kick": 6,
-              "drift": 7, "empty": 8, "tors": 9}  # tors:ABI 12(M-D 第二段)
+              "drift": 7, "empty": 8, "tors": 9, "tsh": 10,  # tors:ABI 12(M-D 第二段);tsh:ABI 13 共享模板
+              "cvg": 11, "cvb": 12}  # ABI 16(2026-12-16,P2.1):cv_group、单个 cv_bias(k_cv_table)
 # microbench:kind、拟合点(param)、检验点(param,不参与拟合)。点覆盖实际用到的尺寸(小 contact 16–64 对起),
 # 2026-11-15 fulda 上两点直线外推到最小点以下得出负值、选错 lowering 后改为多点分段线性(见 RESULTS)。
 _MB = {
@@ -39,7 +40,14 @@ _MB = {
     "reduce": (3, (16, 64, 256, 1024, 4096, 16384, 65536, 262144), (512, 32768)),
     "block": (5, (16, 64, 256, 1024, 4096, 16384), (512, 8192)),
     "dist": (8, (1, 2, 4, 16, 32), (8, 24)),
-    "tors": (9, (1, 2, 4, 16, 32), (8, 24)),   # ABI 12;库是 ABI 11 时没有这个 kind
+    "tors": (9, (1, 2, 4, 16, 32, 192, 1536, 12288), (8, 24, 768)),   # ABI 12;大点 2026-12-16(P1.3,与 tsh 对照)
+    # 2026-12-16(P1.3):二面角共享模板,param = 唯一二面角数 u(每个 3 个成员);w = u(一个唯一二面角一个 warp)。
+    # 点覆盖 C2(8)到上千;tors 的点只到 32 个算子,大 batch 沿最后一段斜率外推(_interp),这里给 tors 也加大点见下。
+    "tsh": (10, (1, 2, 4, 8, 16, 64, 256, 1024), (32, 512)),
+    # 2026-12-16(P2.1 / P2.4):cv_group,param = 唯一距离节点数 u(每个节点 2 个消费者);w = max(唯一小节点数, ⌈消费者数 / 2⌉)。
+    # cvb:单个 cv_bias(距离、harmonic)一次发射,param 忽略(一个点)。
+    "cvg": (11, (1, 2, 4, 8, 16, 32, 64, 128, 256, 1024), (12, 48, 512)),
+    "cvb": (12, (1,), ()),
     "kick_drift": (6, (1000, 4096, 10648, 32768, 49152, 65536, 81920, 110592, 221184, 442368),
                    (2048, 40000, 160000)),
     "kick": (7, (1000, 4096, 10648, 32768, 49152, 65536, 81920, 110592, 221184, 442368),
@@ -81,6 +89,10 @@ def calibrate(lib, reps=200, budget_us=50000.0):
     for name, kid in KERNEL_IDS.items():
         if name == "tors" and int(lib.raw("kc_abi_version")) < 12:
             continue
+        if name == "tsh" and int(lib.raw("kc_abi_version")) < 13:
+            continue
+        if name in ("cvg", "cvb") and int(lib.raw("kc_abi_version")) < 16:
+            continue
         lib.call("kc_kernel_info", kid, out, sm)
         res[name] = {"regs": out[0], "local_bytes": out[1], "shared_bytes": out[2],
                      "blocks_per_sm": out[3]}
@@ -98,6 +110,10 @@ def calibrate(lib, reps=200, budget_us=50000.0):
     kern = {}
     for name, (kind, fit, check) in _MB.items():
         if name not in res:  # 库里没有的 kernel(旧 ABI)不标定
+            continue
+        try:  # 库里没有这个 microbench kind(如 2026-12-16 前编的库没有 kind 10 / 11 / 12):跳过,按未标定处理
+            mb(kind, fit[0], 3)
+        except Exception:  # noqa: BLE001
             continue
         by_w = {}
         raw = []
@@ -170,6 +186,26 @@ class Model:
     def torsion_batch(self, k):
         return self.kern("tors", k) if self._feasible("tors") else math.inf
 
+    def torsion_shared(self, ng):
+        """2026-12-16(P1.3):共享模板,ng = 分组数(唯一二面角,> 32 个成员的拆开);一个分组一个 warp。
+        标定用每个唯一 3 个成员;成员在 warp 里并行算,成员数的影响没有单独标定。"""
+        return self.kern("tsh", ng) if self._feasible("tsh") else math.inf
+
+    # ---- cv_group(2026-12-16,P2.1):单 block CV 偏置一族
+    def cv_single(self):
+        """一个 cv_bias / cv_table_bias / cv_rmsd_bias 单独发射(一个小 CV)的 µs。"""
+        return self.kern("cvb", 1)
+
+    def cv_unfused(self, n_ops, n_group_evals):
+        """不分组:每个算子一次发射;组 CV(RMSD、路径、配位数……)每次被请求都算一遍,每次按一次 cv_bias 发射计
+        (启发式:组 CV 的计算量没有单独标定)。"""
+        return n_ops * self.cv_single() + n_group_evals * self.cv_single()
+
+    def cv_group(self, n_small, n_consumers, n_group_nodes):
+        """分组:一次 cv_group 发射(小节点每线程一个、消费者每线程一个),唯一组 CV 各算一次(同上,按一次 cv_bias 计)。"""
+        w = max(n_small, math.ceil(n_consumers / 2), 1)
+        return self.kern("cvg", w) + n_group_nodes * self.cv_single()
+
     def chain(self, n, fused):
         if fused:
             return self.kern("kick_drift", n) if self._feasible("kick_drift") else math.inf
@@ -224,6 +260,18 @@ def _opt_torsion(model, typ, sizes):
     return opt
 
 
+def _opt_torsion_shared(model, typ, sizes):
+    """2026-12-16(P2.3):划分单位是"同一个二面角的全部成员"(sizes = 每个单位的成员数)。子组可选:逐个发射、batch、
+    共享模板(子组里有重复二面角、且有 tsh 标定时);共享模板按分组数 ng = Σ ⌈单位大小 / 32⌉ 计。"""
+    k = sum(sizes)
+    opt = {"unfused": model.torsion_unfused(k)}
+    if k > 1:
+        opt[tpl.lookup("batch", typ)] = model.torsion_batch(k)
+    if any(s > 1 for s in sizes) and model.has("tsh"):
+        opt["kc_tpl_torsion_shared"] = model.torsion_shared(sum(math.ceil(s / tpl.TSH_MAX) for s in sizes))
+    return opt
+
+
 # 成本族用到的标定 kernel(常数表里缺任何一个 = 这个族没有标定)
 FAMILY_KERNELS = {"contact": ("s", "reduce", "f", "block"), "distance": ("dist",), "torsion": ("tors",)}
 
@@ -256,11 +304,74 @@ def _best(opts):
     return min(sorted(opts.items()), key=lambda kv: kv[1])  # 同价按名字定序(确定性)
 
 
-def _partition(model, typ, members, sizes, beam):
+def _partition_uniform(model, typ, members, size, beam, opt_fn=None):
+    """_partition 的等规模版(2026-12-16,P1.3):所有成员规模相同时,划分的代价只取决于各子组的成员数,
+    状态取子组大小的多重集合 ((大小, 个数), ...)(大小降序),算法同 _partition(贪心两两合并 + beam,同样的停止条件;
+    候选按 (总预测, 状态) 排序),最后把成员按 sorted(members) 依次分给各子组(大的在前)。原版对每个状态试所有成员组合,
+    实测 96 个成员 71 s、192 个约 20 min;这里只试不同大小的组合,代价按多重集合计算。"""
+    memo = {}
+
+    def gcost(m):
+        if m not in memo:
+            memo[m] = _best((opt_fn or _options)(model, typ, [size] * m))[1]
+        return memo[m]
+
+    def cost(st):
+        return sum(c * gcost(m) for m, c in st)
+
+    def merge(st, a, b):
+        cnt = dict(st)
+        for v in (a, b):
+            cnt[v] -= 1
+            if cnt[v] == 0:
+                del cnt[v]
+        cnt[a + b] = cnt.get(a + b, 0) + 1
+        return tuple(sorted(cnt.items(), reverse=True))
+
+    start = ((1, len(members)),)
+    start_cost = cost(start)
+    beam_states = [(start_cost, start)]
+    best = beam_states[0]
+    levels = 0
+    while True:
+        cand = {}
+        for _c, st in beam_states:
+            vals = [m for m, _ in st]
+            cnt = dict(st)
+            for i, a in enumerate(vals):
+                for b in vals[i:]:
+                    if a == b and cnt[a] < 2:
+                        continue
+                    merged = merge(st, a, b)
+                    if merged not in cand:
+                        cand[merged] = cost(merged)
+        if not cand:
+            break
+        nxt = sorted((c, st) for st, c in cand.items())[:beam]
+        if nxt[0][0] >= best[0]:
+            break
+        best = nxt[0]
+        beam_states = nxt
+        levels += 1
+    order = sorted(members)
+    part, k = [], 0
+    for m, c in best[1]:
+        for _ in range(c):
+            part.append(tuple(sorted(order[k:k + m])))
+            k += m
+    return tuple(sorted(part)), best[0], {"start_us": start_cost, "levels": levels, "uniform": True}
+
+
+def _partition(model, typ, members, sizes, beam, opt_fn=None):
     """greedy 两两合并 + beam:状态 = 子组划分;每层对 beam 内每个状态试全部两两合并,
-    保留总预测时间最小的 beam 个;没有任何合并能降低总时间时停止。返回 (划分, 总 µs, 搜索记录)。"""
+    保留总预测时间最小的 beam 个;没有任何合并能降低总时间时停止。返回 (划分, 总 µs, 搜索记录)。
+    成员规模全相同时走 _partition_uniform(同一算法,状态按子组大小,2026-12-16)。"""
+    if len(members) > 2 and len({sizes[m] for m in members}) == 1:
+        return _partition_uniform(model, typ, members, sizes[members[0]], beam, opt_fn)
+    fn = opt_fn or _options
+
     def cost(part):
-        return sum(_best(_options(model, typ, [sizes[m] for m in g]))[1] for g in part)
+        return sum(_best(fn(model, typ, [sizes[m] for m in g]))[1] for g in part)
 
     start = tuple(sorted((m,) for m in members))
     start_cost = cost(start)
@@ -287,22 +398,111 @@ def _partition(model, typ, members, sizes, beam):
     return best[1], best[0], {"start_us": start_cost, "levels": levels}
 
 
-def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
+def _torsion_units(ir, members, base_dir):
+    """2026-12-16(P2.3):按二面角键(analysis/cse.py 的口径)把成员聚成划分单位,{单位 id: [成员…]}(按首个成员的拓扑序)。"""
+    ops = {o["id"]: o for o in ir["operators"]}
+    units, where = {}, {}
+    for m in members:
+        a = tuple(tpl.torsion_atoms(ops[m]["params"], base_dir))
+        key = min(a, tuple(reversed(a)))
+        if key not in where:
+            where[key] = f"u{len(where):05d}"
+            units[where[key]] = []
+        units[where[key]].append(m)
+    return units
+
+
+def _torsion_partition(model, ir, typ, members, beam, base_dir, share):
+    """一组 cv_torsion_bias 的最优划分:[(成员, 选项 µs, 选定 lowering, 规模)…] 与总预测、搜索记录。
+    share = True 时划分单位是"同一个二面角的全部成员",共享模板作为子组选项(P2.3);否则同原来(单位 = 单个成员)。"""
+    pos = {oid: i for i, oid in enumerate(ir["topo_order"])}
+    if share:
+        units = _torsion_units(ir, members, base_dir)
+        sizes = {u: len(ms) for u, ms in units.items()}
+        part, total, info = _partition(model, typ, sorted(units), sizes, beam, _opt_torsion_shared)
+        groups = [sorted([m for u in g for m in units[u]], key=pos.__getitem__) for g in part]
+        out = []
+        for g, ug in zip(groups, part):
+            opts = _opt_torsion_shared(model, typ, [sizes[u] for u in ug])
+            out.append((g, opts, _best(opts)[0], [sizes[u] for u in ug]))
+        return out, total, {**info, "units": len(units)}
+    sizes = {m: 1 for m in members}  # 二面角的规模量是 one
+    part, total, info = _partition(model, typ, members, sizes, beam)
+    out = []
+    for g in part:
+        g = sorted(g, key=pos.__getitem__)
+        opts = _options(model, typ, [1] * len(g))
+        out.append((g, opts, _best(opts)[0], [1] * len(g)))
+    return out, total, info
+
+
+def _cvgroup_cost(model, ir, members, base_dir, refs=None):
+    """(分组 µs, 不分组 µs, 统计):cvgroup 的两个选项(P2.1)。refs:{算子名: 参照 / 帧}(同 executor.lower)。"""
+    ops = {o["id"]: o for o in ir["operators"]}
+    types = [ops[m]["type"] for m in members]
+    prm = [ops[m]["params"] for m in members]
+    rl = [(refs or {}).get(ops[m]["name"]) for m in members]
+    req, uniq, small, grp = tpl.cv_group_stats(types, prm, base_dir, rl)
+    n_group_evals = 0
+    for typ_, p_, r_ in zip(types, prm, rl):
+        n_group_evals += sum(1 for _k, kind, *_r in tpl.cv_nodes_of(typ_, p_, base_dir, r_)
+                             if kind not in ("torsion", "distance", "angle"))
+    return (model.cv_group(small, len(members), grp), model.cv_unfused(len(members), n_group_evals),
+            {"requested_nodes": req, "unique_nodes": uniq, "unique_small": small, "unique_group": grp})
+
+
+def select(ir, fplan, model, beam=4, base_dir=None, constraints=None, torsion_share=False, refs=None):
     """按 cost model 改写 V1-2 融合计划:batch 组 → 子组 + 选定 lowering;chain 组 → 融合或不融合。
-    返回新计划(结构同 fusion.propose,accepted 组带 "predicted_us";另加 "decisions" 解释每个原组)。"""
+    返回新计划(结构同 fusion.propose,accepted 组带 "predicted_us";另加 "decisions" 解释每个原组)。
+    2026-12-16:
+    - torsion_share(P2.3):二面角组的划分单位改成"同一个二面角的全部成员",共享模板 kc_tpl_torsion_shared 作为子组选项
+      进入划分搜索(原来是划分之后才对整组二选一,force_region._choose_torsion_cse)。
+    - cvgroup 组(P2.1):比较一次 cv_group 发射与逐个发射;组里登记了 "join"(与组内节点共用二面角的 cv_torsion_bias)
+      时,比较"并入 cvgroup"与"留在二面角组"两种整体配置的总预测,取小的(P2.3,共享计算候选进划分)。"""
     ops = {o["id"]: o for o in ir["operators"]}
     pos = {oid: i for i, oid in enumerate(ir["topo_order"])}
     n = next(b for b in ir["buffers"] if b["name"] == "positions")["shape"][0]
     accepted, decisions = [], []
+    groups_in = [dict(g) for g in fplan["accepted"]]
+    # ---- P2.3:cv_torsion_bias 并入 cvgroup 还是留在二面角组
+    tors_calib = family_calibrated(model, "torsion")
+    cv_calib = model.has("cvg") and model.has("cvb")
+    for g in groups_in:
+        if g["kind"] != "cvgroup" or not g.get("join") or not (tors_calib and cv_calib):
+            continue
+        J = [m for m in g["join"] if not any(m in h["members"] for h in groups_in if h["kind"] == "cvgroup")]
+        tg = [h for h in groups_in if h["kind"] == "batch" and h["types"][0] == "cv_torsion_bias"]
+        tmem = sorted({m for h in tg for m in h["members"]} | set(J), key=pos.__getitem__)
+        rest = [m for m in tmem if m not in J]
+        _p0, t_stay, _i0 = _torsion_partition(model, ir, "cv_torsion_bias", tmem, beam, base_dir, torsion_share)
+        t_rest = (_torsion_partition(model, ir, "cv_torsion_bias", rest, beam, base_dir, torsion_share)[1]
+                  if rest else 0.0)
+        c_stay = min(_cvgroup_cost(model, ir, g["members"], base_dir, refs)[:2])
+        joined = sorted(g["members"] + J, key=pos.__getitem__)
+        c_join = min(_cvgroup_cost(model, ir, joined, base_dir, refs)[:2])
+        stay, join = t_stay + c_stay, t_rest + c_join
+        diags = fusion.check_group(ir, "cvgroup", joined, constraints)
+        do = join < stay and not diags
+        decisions.append({"group": g["id"], "kind": "cvgroup_join", "candidates": J,
+                          "options_us": {"join": join, "stay": stay}, "chosen": "join" if do else "stay",
+                          "why": (f"并入 cvgroup 预测 {join:.2f} µs < 留在二面角组 {stay:.2f} µs" if do else
+                                  (f"留在二面角组 {stay:.2f} µs ≤ 并入 {join:.2f} µs" if not diags else
+                                   "并入后的组不合法:" + "; ".join(x.message for x in diags)))})
+        if do:
+            g["members"], g["types"] = joined, [ops[m]["type"] for m in joined]
+            for h in tg:
+                h["members"] = [m for m in h["members"] if m not in J]
+                h["types"] = [ops[m]["type"] for m in h["members"]]
+    groups_in = [h for h in groups_in if h["members"]]
     # 不在任何组里的可融合 CV(V1-2 只为 ≥ 2 个成员建 batch 组)也评估单成员 lowering(如单 block 融合)
-    grouped = {m for g in fplan["accepted"] for m in g["members"]}
+    grouped = {m for g in groups_in for m in g["members"]}
     nf = set((constraints or {}).get("no_fuse", ()))
     singles = [{"id": f"fs-{oid}", "kind": "batch", "members": [oid], "types": [ops[oid]["type"]],
                 "lowering": None}
                for oid in ir["topo_order"]
                if ops[oid]["type"] in reg.batch_types() and oid not in grouped
                and ops[oid]["name"] not in nf]
-    for g in list(fplan["accepted"]) + singles:
+    for g in groups_in + singles:
         typ = g["types"][0]
         if g["kind"] == "chain":
             tf, tu = model.chain(n, True), model.chain(n, False)
@@ -314,6 +514,22 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
             if keep:
                 accepted.append({**g, "predicted_us": tf})
             continue
+        if g["kind"] == "cvgroup":
+            if not cv_calib:
+                accepted.append({**g, "predicted_us": None})
+                decisions.append({"group": g["id"], "kind": "cvgroup", "members": g["members"],
+                                  "chosen": g["lowering"], "why": "cv_group 没有标定(cvg / cvb):按合法性默认分组,预测不完整"})
+                continue
+            tg_, tu_, st = _cvgroup_cost(model, ir, g["members"], base_dir, refs)
+            keep = tg_ < tu_
+            decisions.append({"group": g["id"], "kind": "cvgroup", "members": g["members"], **st,
+                              "options_us": {g["lowering"]: tg_, "unfused": tu_},
+                              "chosen": g["lowering"] if keep else "unfused",
+                              "why": (f"一次 cv_group 发射预测 {tg_:.2f} µs < 逐个发射 {tu_:.2f} µs" if keep else
+                                      f"逐个发射预测 {tu_:.2f} µs ≤ cv_group {tg_:.2f} µs")})
+            if keep:
+                accepted.append({**g, "predicted_us": tg_})
+            continue
         if not family_calibrated(model, _family(typ)):
             # 常数表里没有这个族的标定(旧常数表、新算子):按合法性默认保留 V1-2 的组,不做成本划分;
             # predict_region / choose_backend 把它记为"预测不完整",region_bench.decide 据此自跑实测(D5)
@@ -323,15 +539,20 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
                               "chosen": g["lowering"] if len(g["members"]) > 1 else "unfused",
                               "why": f"成本族 {_family(typ)} 没有标定:按合法性默认融合,预测不完整"})
             continue
-        sizes = {m: _size(ops[m], base_dir) for m in g["members"]}
-        part, total, info = _partition(model, typ, g["members"], sizes, beam)
+        if typ == "cv_torsion_bias" and torsion_share:
+            parts, total, info = _torsion_partition(model, ir, typ, g["members"], beam, base_dir, True)
+        else:
+            sizes = {m: _size(ops[m], base_dir) for m in g["members"]}
+            part, total, info = _partition(model, typ, g["members"], sizes, beam)
+            parts = []
+            for members in part:
+                members = sorted(members, key=pos.__getitem__)
+                opts = _options(model, typ, [sizes[m] for m in members])
+                parts.append((members, opts, _best(opts)[0], [sizes[m] for m in members]))
         sub = []
-        for j, members in enumerate(sorted(part, key=lambda ms: pos[ms[0]])):
-            members = sorted(members, key=pos.__getitem__)
-            opts = _options(model, typ, [sizes[m] for m in members])
-            low, t = _best(opts)
-            entry = {"members": members, "sizes": [sizes[m] for m in members],
-                     "options_us": opts, "chosen": low}
+        for j, (members, opts, low, szs) in enumerate(sorted(parts, key=lambda e: pos[e[0][0]])):
+            t_ = opts[low]
+            entry = {"members": members, "sizes": szs, "options_us": opts, "chosen": low}
             if low != "unfused":
                 kind = "batch"
                 diags = fusion.check_group(ir, kind, members, constraints)
@@ -340,12 +561,13 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None):
                 else:
                     accepted.append({"id": f"{g['id']}.{j}", "kind": kind, "members": members,
                                      "types": [typ] * len(members), "lowering": low,
-                                     "predicted_us": t})
+                                     "predicted_us": t_})
             sub.append(entry)
         decisions.append({"group": g["id"], "kind": "batch", "type": typ,
                           "members": g["members"], "beam": beam, "levels": info["levels"],
                           "all_singleton_us": info["start_us"], "chosen_total_us": total,
-                          "subgroups": sub})
+                          "subgroups": sub, **({"torsion_share": True, "units": info.get("units")}
+                                               if typ == "cv_torsion_bias" and torsion_share else {})})
     out = {k: v for k, v in fplan.items() if k != "accepted"}
     out["accepted"] = sorted(accepted, key=lambda g: pos[g["members"][0]])
     out["decisions"] = decisions
@@ -362,6 +584,9 @@ def predict_plan(model, ir, fplan, base_dir=None):
     for g in (fplan or {}).get("accepted", []):
         grouped |= set(g["members"])
         typ, low = g["types"][0], g["lowering"]
+        if low in ("kc_tpl_torsion_shared", "kc_tpl_cv_group"):  # 2026-12-16:预测由 cost.select 记在组上
+            tot += g.get("predicted_us") or 0.0
+            continue
         if g["kind"] == "chain":
             tot += model.chain(n, True)
         elif family_calibrated(model, _family(typ)):
@@ -399,6 +624,9 @@ def predict_region(model, ir, fplan, base_dir=None):
         if g["kind"] == "chain":
             continue
         grouped |= set(g["members"])
+        if g["lowering"] in ("kc_tpl_torsion_shared", "kc_tpl_cv_group"):  # 2026-12-16:预测由 cost.select 记在组上
+            tot += g.get("predicted_us") or 0.0
+            continue
         if not family_calibrated(model, _family(g["types"][0])):
             continue  # 没有标定:不计(choose_backend 记为预测不完整)
         sizes = [_size(ops[m], base_dir) for m in g["members"]]

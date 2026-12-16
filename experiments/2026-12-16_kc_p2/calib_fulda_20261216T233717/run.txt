@@ -1,0 +1,5 @@
+2026-12-16T23:37:17+09:00
+fulda
+ 23:37:17 up 70 days,  8:07,  1 user,  load average: 0.29, 0.22, 0.09
+NVIDIA GeForce RTX 5090, 0 %, 2 MiB
+3e4776bf581a8e45cecb6c2ca39655a1  /home/ruigengji/molink/experiments/2026-12-16_kc_p2/calib_check.py

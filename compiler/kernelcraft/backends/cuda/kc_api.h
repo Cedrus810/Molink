@@ -22,6 +22,9 @@ extern "C" {
 enum { KC_OK = 0, KC_ERR_CUDA = 1, KC_ERR_ARG = 2, KC_ERR_ALIAS = 3, KC_ERR_INDEX = 4 };
 
 int kc_abi_version(void);
+/* 2026-12-16:本构建认不认得这个 op 码(1 认得 / 0 不认得);MOLINK 模块 create 时逐条核对计划(新计划 + 旧模块在
+   建 Context 时就报错,不用等到第一次力评估) */
+int kc_op_supported(int op);
 int kc_compiled_arch(void);                 /* 本 .so 编译目标架构,如 75 */
 int kc_device_cc(int* major, int* minor);
 const char* kc_last_error(void);
@@ -59,6 +62,41 @@ int kc_cv_distance_bias(const double* x, const double* box, int n, int i, int j,
 int kc_cv_torsion_bias(const double* x, const double* box, int n, const int* atoms4, int func,
                        int nper, double kappa, double at, double A, double B, double* forces,
                        double* e_partial, double* cv_value);
+
+/* ABI 15(2026-12-15):可更新表偏置。atoms = 设备端 int[4·dim](φ1 的 4 个原子,dim = 2 时再接 φ2 的 4 个);
+ * U = T(φ1) 或 T(φ1, φ2),T 为 [−π, π] 上的周期三次样条,coeffs 的布局见 runtime/table_spline.py
+ * (1D:[y(nx), y''(nx)];2D:16·(nx−1)(ny−1),同 openmm-ES ost_geom_bias 的表)。cv_value = φ1。 */
+int kc_cv_torsion_table(const double* x, const double* box, int n, const int* atoms, int dim, int nx, int ny,
+                        const double* coeffs, double* forces, double* e_partial, double* cv_value);
+
+/* ABI 15(2026-12-15 / 16):通用表偏置,1–3 轴,单 block。轴的 kind:0 二面角、1 距离、2 角度、3 RMSD、4 配位数、5 / 6 路径 s / z。
+ * ints = [dim, periodic, kind1, kind2, kind3, 0, 0, 0, ax1[4], ax2[4], ax3[4], 尾部组原子…],
+ * dbls = [lo, hi, clo, chi] × 3 + [e0..e3] × 3 + 尾部 rmsd 参考坐标…(布局见 lowering/templates.pack_table);
+ * scratch = rmsd 轴的补全组坐标。periodic = 1 时自变量按 hi − lo 折回,0 时截断到 [clo, chi](超出:边界值、力 0)。
+ * coeffs:1D / 2D 同 kc_cv_torsion_table,3D 每格 64 个 c[a + 4b + 16q](runtime/table_spline.py)。cv_value = s1。 */
+int kc_cv_table(const double* x, const double* box, int n, const int* ints, const double* dbls, int nx, int ny,
+                int nz, const double* coeffs, double* scratch, double* forces, double* e_partial, double* cv_value);
+
+/* ABI 15(2026-12-15):RMSD 偏置。group = 设备端 int[m],ref = double[m·3](与 group 同序),scratch = double[m·3]
+ * (补全后的组坐标);box 非 NULL 时组内按给定次序链式补全(X_i = X_{i−1} + mic(x_i − x_{i−1}))。两组去几何中心,
+ * 最优真转动(Horn 四元数),s = RMSD(squared = 1 时为均方);U = ½k(s − at)²;cv_value = s。 */
+int kc_cv_rmsd_bias(const double* x, const double* box, int n, const int* group, int m, const double* ref,
+                    int squared, double k, double at, double* scratch, double* forces, double* e_partial,
+                    double* cv_value);
+
+/* ABI 15(2026-12-16):通用解析偏置 cv_bias,单轴,CV 与 kc_cv_table 相同(ints / dbls 同其布局,dim = 1)。func 1 harmonic、
+ * 2 upper_wall、3 lower_wall(openmm-ES physics_contract §2;二面角的差折回);kap、at 可由全局参数改(发射 d0、d1)。 */
+int kc_cv_bias(const double* x, const double* box, int n, const int* ints, const double* dbls, int func, int expo,
+               double kap, double at, double eps, double off, double* scratch, double* forces, double* e_partial,
+               double* cv_value);
+
+/* ABI 16(2026-12-16,P2.1 通用 CSE):cv_group,一次发射 U 个唯一 CV 节点(同一 CV 只算一次)与 K 个偏置消费者
+ * (样条表 1–3 轴、harmonic / 上下墙、二面角模板偏置);消费者的 −dU/ds 累加到节点,每个节点施力一次。
+ * 布局见 table_bias.cu k_cv_group 前的注释与 lowering/templates.pack_cv_group;c0..c3 = 至多 4 张系数表(不用的给 NULL)。 */
+const void* kc_cv_kernel_ptr(int which); /* 0 k_cv_group、1 k_cv_table(kc_kernel_info 用) */
+int kc_cv_group(const double* x, const double* box, int n, const int* ints, const double* dbls, int U, int K,
+                double* scratch, double* forces, double* parts, double* cvs, const double* c0, const double* c1,
+                const double* c2, const double* c3);
 
 int kc_cv_contact_bias(const double* x, const double* box, const int* group_a,
                        int na, const int* group_b, int nb, int n, double r0, int p,
@@ -139,6 +177,17 @@ int kc_microbench(int kind, long param, int reps, double* out_ms);
  *   CV_TORSION        s0 x s1 box s2 atoms[4] s3 forces s4 e_partial s5 cv        i0 n i1 func i2 nper
  *                                                                                 d0 kappa d1 at d2 A d3 B
  *   TPL_TORSION_BATCH s0 x s1 box s2 ints s3 dbls s4 forces s5 parts 块 s6 cv 块  i0 n i1 nop
+ *   --- ABI 15 ---
+ *   CV_TORSION_TABLE  s0 x s1 box s2 atoms[4·dim] s3 coeffs s4 forces s5 e_partial s6 cv
+ *                                                                                 i0 n i1 dim i2 nx i3 ny
+ *   CV_TABLE          s0 x s1 box s2 ints s3 dbls s4 coeffs s5 scratch s6 forces s7 e_partial s8 cv
+ *                                                                                 i0 n i1 nx i2 ny i3 nz
+ *   CV_BIAS           s0 x s1 box s2 ints s3 dbls s4 scratch s5 forces s6 e_partial s7 cv   i0 n i1 func i2 exp
+ *                                                                                 d0 kappa d1 at d2 eps d3 offset
+ *   CV_RMSD           s0 x s1 box s2 group s3 ref s4 scratch s5 forces s6 e_partial s7 cv   i0 n i1 m i2 squared
+ *                                                                                 d0 k d1 at
+ *   TPL_CV_GROUP      s0 x s1 box s2 ints s3 dbls s4 scratch s5 forces s6 parts s7 cvs s8..s11 coeffs c0..c3
+ *                                                                                 i0 n i1 U i2 K
  */
 enum {
     KC_OP_FORCE_ZERO = 1, KC_OP_HARMONIC_BOND, KC_OP_LJ_CUTOFF, KC_OP_CV_DISTANCE,
@@ -147,7 +196,12 @@ enum {
     KC_OP_TPL_DIST_BATCH, KC_OP_TPL_CONTACT_BATCH, KC_OP_TPL_KICK_DRIFT,
     KC_OP_TPL_CONTACT_BLOCK,
     KC_OP_CV_TORSION, KC_OP_TPL_TORSION_BATCH,  /* 16、17:ABI 12 */
-    KC_OP_TPL_TORSION_SHARED  /* 18:ABI 13(torsion CSE lowering) */
+    KC_OP_TPL_TORSION_SHARED,  /* 18:ABI 13(torsion CSE lowering) */
+    KC_OP_CV_TORSION_TABLE,    /* 19:ABI 15(可更新表偏置) */
+    KC_OP_CV_TABLE,            /* 20:ABI 15(通用表偏置:二面角 / 距离 / 角度 / RMSD / 配位数,1–3 轴,周期 / 截断) */
+    KC_OP_CV_RMSD,             /* 21:ABI 15(RMSD 偏置) */
+    KC_OP_CV_BIAS,             /* 22:ABI 15(通用解析偏置:harmonic / 上下墙,七种 CV) */
+    KC_OP_TPL_CV_GROUP         /* 23:ABI 16(通用 CSE:唯一 CV 节点 + 多个偏置消费者,一次发射) */
 };
 
 typedef struct {
