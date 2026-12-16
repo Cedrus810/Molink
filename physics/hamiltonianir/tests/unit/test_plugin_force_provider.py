@@ -117,7 +117,7 @@ def test_schema_rejects():
 
 def test_uncalibrated_gpu_policy_never_passes(monkeypatch, tmp_path):
     rep = admit(decl_dict(precision="single"))
-    assert rep.tolerance_policy_id == "force_provider_gpu_v3"
+    assert rep.tolerance_policy_id == "force_provider_gpu_v4"
     import hamiltonianir.plugins.oracle as oracle
     import json
     pol = json.loads(oracle.FORCE_GPU_POLICY_PATH.read_text())
@@ -190,3 +190,24 @@ def test_periodic_import_without_energy_terms():
                     top, POS, periodic=True)
     doc, _, _ = from_openmm(make(), top, POS)  # no forces, no flag: vacuum
     assert doc["boundary"] == {"type": "vacuum"}
+
+
+
+def test_large_offset_no_longer_hides_energy_errors():
+    """force_provider_gpu_v4(2026-12-16):能量加 1e8 kJ/mol 的常数后,v3 的相对检查(|dE| / |E|)放过 0.05 kJ/mol 级的
+    重复求值扰动和外场漂移;与常数无关的检查(力等效 1.5|dE| / (h·max|F|),限值 = 已标定的 FD 阈值)拦下。
+    外场漂移这一例只有新的平移检查能拦(力与能量自洽,FD 查不出)。
+    干净的模块加同样的常数照常准入。"""
+    def fails(rep):
+        return {f.check for f in rep.findings if f.status == "fail"}
+    rep = admit(decl_dict(precision="single", config={"k": 500.0, "r0": 0.15, "offset": 1e8}))
+    assert rep.tolerance_policy_id == "force_provider_gpu_v4" and rep.verdict == "admitted", fails(rep)
+    assert rep.measured["translation_offset_free"] < 1e-3
+    rep = admit(decl_dict(precision="single", config={"k": 500.0, "r0": 0.15, "offset": 1e8,
+                                                      "defect": "offset_noise"}))
+    # 每次调用都变的能量也会让 FD、平移检查失败;要点是 v3 的相对重复性检查放过了它
+    assert "determinism_energy_offset_free" in fails(rep) and "determinism_energy" not in fails(rep), fails(rep)
+    rep = admit(decl_dict(precision="single", config={"k": 500.0, "r0": 0.15, "offset": 1e8,
+                                                      "defect": "offset_drift"}))
+    # 外场的力也带上了:FD 查不出;v3 的相对平移检查(÷ 1e8)也放过,只有与常数无关的平移检查拦下
+    assert fails(rep) == {"translation_invariance_offset_free"}, fails(rep)

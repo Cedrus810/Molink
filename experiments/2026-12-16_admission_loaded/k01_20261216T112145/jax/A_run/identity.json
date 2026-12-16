@@ -1,0 +1,35 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.jax_mlp:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  0,
+  1
+ ],
+ "instance": {
+  "admission": {
+   "declaration": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/declaration.json",
+   "evaluate_on": {
+    "platform": "CUDA",
+    "properties": {
+     "Precision": "mixed"
+    }
+   },
+   "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/registry",
+   "structure": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md.pdb",
+   "system_xml": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md_system.xml"
+  },
+  "model_dir": "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic",
+  "module": "/home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so",
+  "periodic": true,
+  "pjrt_plugin": "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so"
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "jax_mlp",
+  "version": "0.1.0"
+ }
+}

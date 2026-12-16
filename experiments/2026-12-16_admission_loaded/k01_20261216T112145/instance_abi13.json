@@ -1,0 +1,67 @@
+{
+ "base_dir": "/home/ruigengji/molink/experiments/2026-12-16_kc_molink_entry",
+ "module": "/home/ruigengji/molink/build/kc_module-abi13/libkernelcraft_module.so",
+ "force_group": 1,
+ "globals_map": {
+  "pull.at": "pull_at"
+ },
+ "operators": [
+  {
+   "name": "pull",
+   "type": "cv_bias",
+   "params": {
+    "kind": "distance",
+    "atoms": {
+     "indices": [
+      0,
+      7
+     ]
+    },
+    "func": "harmonic",
+    "k": 500.0,
+    "at": 1.5
+   }
+  },
+  {
+   "name": "rmsd",
+   "type": "cv_rmsd_bias",
+   "params": {
+    "group": {
+     "indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "ref_file": "ref_line.npy",
+    "k": 200.0,
+    "at": 0.0
+   }
+  },
+  {
+   "name": "tab",
+   "type": "cv_table_bias",
+   "params": {
+    "kind": "angle",
+    "atoms": {
+     "indices": [
+      1,
+      2,
+      3
+     ]
+    },
+    "lo": 1.5,
+    "hi": 3.14,
+    "periodic": 0,
+    "nx": 20,
+    "table": "angle",
+    "coeff_file": "angle_coeffs.npy"
+   }
+  }
+ ]
+}

@@ -423,12 +423,13 @@ def _run_observable_oracle_checks(decl, system, positions, params, *, box,
 # force_provider (ADR-008, 2026-12-07)
 
 FORCE_GPU_POLICY_PATH = _ROOT / "tolerance_policies" / \
-    "force_provider_gpu_v3.json"  # v1, v2 superseded 2026-12-07 (ADR-008)
+    "force_provider_gpu_v4.json"  # v1, v2 superseded 2026-12-07 (ADR-008); v3 -> v4 2026-12-16 (offset-free energy checks)
 
 
 def force_policy(decl) -> dict:
     """double -> plugin_oracle_v1 (unchanged, ADR-004); mixed/single ->
-    force_provider_gpu_v3 (thresholds from measurement, ADR-008 §4; v1, v2 superseded)."""
+    force_provider_gpu_v4 (thresholds from measurement, ADR-008 §4; v1-v3 superseded; v4 = v3 + offset-free
+    energy checks, 2026-12-16)."""
     if decl.precision == "double":
         return load_policy()
     return json.loads(FORCE_GPU_POLICY_PATH.read_text())
@@ -575,6 +576,19 @@ def _run_force_oracle_checks(decl, system, positions, *, box):
                              message="" if not nonfinite else
                              f"non-finite outputs: {nonfinite}"))
 
+    # 2026-12-16 (v4): the same energy checks without the |E| normalisation. A force-equivalent
+    # shift 1.5*|dE| / (h * max(max|F|, 1)) against the calibrated FD threshold: independent of a
+    # constant energy offset (a huge absolute energy no longer hides an energy error).
+    ofe_pending = bool(policy.get("offset_free_energy")) and policy.get("fd_step_nm") is not None
+    if ofe_pending:
+        measured["offset_free_energy_scale"] = float(policy["fd_step_nm"]) * max(fmax, 1.0) / 1.5
+        if policy.get("determinism") != "bitwise":
+            v = de / measured["offset_free_energy_scale"]
+            measured["determinism_energy_offset_free"] = v
+            findings.append(_check(
+                "determinism_energy_offset_free", v, policy.get("threshold"), "HI-PLG-004",
+                "repeat-evaluation energy spread (force-equivalent, offset-free)", {}))
+
     # F = -grad U against five-point central differences
     def energy_fn(p):
         return call(p)[0]
@@ -598,17 +612,31 @@ def _run_force_oracle_checks(decl, system, positions, *, box):
         else _TRANSLATION_DELTA @ box_arr
     e_shift = call(q + shift)[0]
     rel = abs(energy - e_shift) / max(abs(energy), 1.0)
+    if ofe_pending:
+        v = abs(energy - e_shift) / measured["offset_free_energy_scale"]
+        measured["translation_offset_free"] = v
+        findings.append(_check(
+            "translation_invariance_offset_free", v, policy.get("threshold"), "HI-PLG-004",
+            "energy change under a rigid translation (force-equivalent, offset-free)", {}))
     measured["translation_relative_shift"] = rel
     findings.append(_check(
         "translation_invariance", rel, tol, "HI-PLG-004",
         "energy change under a rigid translation (relative)",
         {"translation_relative_shift": rel}))
     if box_arr is not None:
-        worst = 0.0
+        worst, worst_abs = 0.0, 0.0
         for axis in range(3):
             p = q.copy()
             p[0] += box_arr[axis]
-            worst = max(worst, abs(energy - call(p)[0]) / max(abs(energy), 1.0))
+            d_abs = abs(energy - call(p)[0])
+            worst = max(worst, d_abs / max(abs(energy), 1.0))
+            worst_abs = max(worst_abs, d_abs)
+        if ofe_pending:
+            v = worst_abs / measured["offset_free_energy_scale"]
+            measured["minimum_image_offset_free"] = v
+            findings.append(_check(
+                "minimum_image_invariance_offset_free", v, policy.get("threshold"), "HI-PLG-004",
+                "energy change when atom 0 moves by one box vector (force-equivalent, offset-free)", {}))
         measured["minimum_image_relative_shift"] = worst
         findings.append(_check(
             "minimum_image_invariance", worst, tol, "HI-PLG-004",

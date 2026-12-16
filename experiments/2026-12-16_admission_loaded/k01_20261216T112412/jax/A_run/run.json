@@ -1,0 +1,112 @@
+{
+ "manifest": "jax_mlp",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  0,
+  1
+ ],
+ "force_group": null,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed"
+ },
+ "n_particles": 306,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.0005,
+ "report_interval": 50,
+ "schedule": null,
+ "total_steps": 200,
+ "started_at_step": 0,
+ "admission": {
+  "status": "admitted",
+  "plugin": "pair_mlp_cubic",
+  "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/registry",
+  "admitted_at": "2026-12-16T11:24:15+0900",
+  "warnings": [],
+  "loaded_at_admission": {
+   "forces": [
+    {
+     "backend": "abi.module",
+     "force_group": 0,
+     "index": 1,
+     "modules": [
+      {
+       "exports": {
+        "molink_jax_mlp_check_overflow": false,
+        "molink_kc_check_device_error": false,
+        "molink_kc_check_device_error_tag": false,
+        "molink_module_create_error": true
+       },
+       "library": "/home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so",
+       "mtime_ns": 1796297230000000000,
+       "size": 1415216
+      }
+     ],
+     "type": "MOLINKForce"
+    }
+   ],
+   "molinkforce_binding": "/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/python/molinkforce.py",
+   "openmm": "8.5.2.dev-36a30cb",
+   "platform": "CUDA",
+   "plugin_dir": "/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/plugins",
+   "properties": {
+    "CudaCompiler": "",
+    "CudaHostCompiler": "",
+    "DeterministicForces": "false",
+    "DeviceIndex": "0",
+    "DeviceName": "NVIDIA GeForce RTX 2080 Ti",
+    "DisablePmeStream": "false",
+    "Precision": "mixed",
+    "TempDirectory": "/tmp",
+    "UseBlockingSync": "false",
+    "UseCpuPme": "false"
+   }
+  }
+ },
+ "local_methods": [],
+ "loaded": {
+  "platform": "CUDA",
+  "properties": {
+   "DeviceIndex": "0",
+   "DeviceName": "NVIDIA GeForce RTX 2080 Ti",
+   "UseBlockingSync": "false",
+   "Precision": "mixed",
+   "UseCpuPme": "false",
+   "CudaCompiler": "",
+   "TempDirectory": "/tmp",
+   "CudaHostCompiler": "",
+   "DisablePmeStream": "false",
+   "DeterministicForces": "false"
+  },
+  "openmm": "8.5.2.dev-36a30cb",
+  "plugin_dir": "/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/plugins",
+  "forces": [
+   {
+    "index": 1,
+    "type": "MOLINKForce",
+    "backend": "abi.module",
+    "force_group": 0,
+    "modules": [
+     {
+      "library": "/home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so",
+      "size": 1415216,
+      "mtime_ns": 1796297230000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": false,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     }
+    ]
+   }
+  ],
+  "molinkforce_binding": "/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/python/molinkforce.py"
+ },
+ "loaded_diff_vs_admission": [],
+ "finished_at_step": 200,
+ "steps_this_call": 200,
+ "wall_s": 1.486,
+ "ms_per_step": 7.429
+}

@@ -4,6 +4,8 @@ build(config) -> fn(positions (N,3) nm, box (3,3) nm | None) -> (能量 kJ/mol, 
 真实模块的工厂是 MOLINK 的 molink.forces.admission:evaluator（经 OpenMM Context 求值）；本文件只给 HamiltonianIR
 自己的单元测试用。config 键：k（kJ/mol/nm²）、r0（nm）、defect（测试负对照用：
 "flip_forces" 力取反、"anchor" 加一项拴在实验室 x=0 的外场、"noise" 每次调用能量加不同的扰动）。
+2026-12-16 另加：offset（能量加一个常数，kJ/mol）配合 "offset_noise"（每次调用能量加 0.05 kJ/mol）、
+"offset_drift"（加 0.5·Σx 的外场，力也带上），用来检查大的绝对能量不再掩盖能量误差（force_provider_gpu_v4）。
 """
 import numpy as np
 
@@ -33,6 +35,13 @@ def build(config):
         elif defect == "noise":
             calls[0] += 1
             e += 1e-9 * calls[0]
+        elif defect == "offset_noise":
+            calls[0] += 1
+            e += 0.05 * calls[0]
+        elif defect == "offset_drift":
+            e += 0.5 * float(np.sum(q[:, 0]))
+            f[:, 0] -= 0.5
+        e += float(config.get("offset", 0.0))
         return e, f
 
     return fn

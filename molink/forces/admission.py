@@ -30,6 +30,7 @@ from pathlib import Path
 from molink.observer.admission import AdmissionRefused, _HIR_SRC
 
 ENTRY_POINT = "molink.forces.admission:evaluator"
+_LAST_LOADED: dict = {}  # 2026-12-16 (P1.4): loaded_identity of the last evaluator Context (admit() puts it in the report)
 _KEYS = ("registry", "declaration", "system_xml", "structure")
 
 __all__ = ["ENTRY_POINT", "AdmissionRefused", "admission_config", "evaluator", "load_declaration", "admit",
@@ -95,6 +96,9 @@ def evaluator(config: dict):
     ev = config.get("evaluate_on") or {}
     platform = mm.Platform.getPlatformByName(ev.get("platform", "Reference"))
     ctx = mm.Context(system, mm.VerletIntegrator(0.001), platform, dict(ev.get("properties") or {}))
+    from molink.forces.loaded import loaded_identity
+    _LAST_LOADED.clear()
+    _LAST_LOADED.update(loaded_identity(ctx))
     kj, kjnm = u.kilojoule_per_mole, u.kilojoule_per_mole / u.nanometer
 
     def fn(positions, box):
@@ -142,6 +146,8 @@ def admit(manifest_path: str, instance: dict, *, register: bool = True):
     report = plugins.admit_force_provider(decl, system, positions, box=_box(_block(instance)["system_xml"],
                                                                              decl.periodic),
                                           molink_manifest=_load_manifest(manifest_path))
+    if _LAST_LOADED:  # 2026-12-16 (P1.4): what the oracle actually loaded (library, exports, device), recorded class
+        report.measured["loaded"] = dict(_LAST_LOADED)
     if register and report.verdict == "admitted":
         plugins.register(_block(instance)["registry"], decl, system, report)
     return report
@@ -162,4 +168,5 @@ def check_force_admission(manifest: dict, manifest_path: str, instance: dict) ->
     if not res.ok:
         raise AdmissionRefused(res.code, res.message, res.diffs)
     return {"status": "admitted", "plugin": decl.name, "registry": os.path.abspath(registry),
-            "admitted_at": (res.entry or {}).get("admitted_at"), "warnings": list(res.warnings)}
+            "admitted_at": (res.entry or {}).get("admitted_at"), "warnings": list(res.warnings),
+            "loaded_at_admission": (((res.entry or {}).get("report") or {}).get("measured") or {}).get("loaded")}

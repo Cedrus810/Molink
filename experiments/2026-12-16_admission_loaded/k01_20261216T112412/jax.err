@@ -1,0 +1,15 @@
+E1216 11:24:14.419784 1569919 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+I1216 11:24:14.459611 1568807 service.cc:154] XLA service 0x55e06cd6e250 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I1216 11:24:14.459631 1568807 service.cc:170]   StreamExecutor [0]: NVIDIA GeForce RTX 2080 Ti, Compute Capability 7.5 (Driver: 13.0.0[580.196.7]; Runtime: 12.9.0; Toolkit: 12.9.0; DNN: 9.10.2)
+I1216 11:24:14.461415 1568807 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1216 11:24:14.461473 1568807 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1216 11:24:14.461493 1568807 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+I1216 11:24:16.259574 1568807 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1216 11:24:16.259669 1568807 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1216 11:24:16.259708 1568807 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.
+refused by HamiltonianIR admission: HI-PLG-007: plugin 'pair_mlp_cubic' changed since its admission at 2026-12-16T11:24:15+0900; re-admit it:
+  config.instance.module.path: '/home/ruigengji/molink/experiments/2026-12-03_cueq_probe/b2_5/build/libmolink_jax_mlp.so' != '/home/ruigengji/molink/experiments/2026-12-08_jax_overflow/build/libmolink_jax_mlp.so'
+  config.instance.module.size: 1415216 != 1439832
+I1216 11:24:18.225793 1568807 se_gpu_pjrt_client.cc:1450] Using BFC allocator.
+I1216 11:24:18.225848 1568807 gpu_helpers.cc:165] XLA backend will use up to 7.93GiB (8510242816 bytes) on device 0 for BFCAllocator.
+I1216 11:24:18.225871 1568807 gpu_helpers.cc:206] XLA backend will use up to 2837446656 bytes on device 0 for CollectiveBFCAllocator.

@@ -301,7 +301,7 @@ declaration, identity, admission report) and an append-only
 - Oracle (HI-PLG-004): determinism, finiteness, F = -grad U by five-point
   FD, translation invariance, minimum-image invariance (periodic). Policy by
   `precision`: double -> `plugin_oracle_v1` (bitwise determinism);
-  mixed/single -> `force_provider_gpu_v3` (bounded repeat spread, fixed FD
+  mixed/single -> `force_provider_gpu_v4`（2026-12-16：v3 + 与能量常数无关的三项能量检查，限值 = FD 阈值；v3 被取代） (bounded repeat spread, fixed FD
   step on a deterministic atom subset; limits from measurement on two
   models and two GPUs; v1, v2 superseded 2026-12-07). A policy
   check without a calibrated limit fails.

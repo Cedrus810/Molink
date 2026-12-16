@@ -1,0 +1,18 @@
+{
+ "model_dir": "/home/ruigengji/molink/experiments/2026-11-25_jaxmlp_base/pair_cubic",
+ "periodic": true,
+ "module": "/home/ruigengji/molink/experiments/2026-12-08_jax_overflow/build/libmolink_jax_mlp.so",
+ "pjrt_plugin": "/home/ruigengji/miniforge3/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+ "admission": {
+  "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/registry",
+  "declaration": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/declaration.json",
+  "system_xml": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md_system.xml",
+  "structure": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/md.pdb",
+  "evaluate_on": {
+   "platform": "CUDA",
+   "properties": {
+    "Precision": "mixed"
+   }
+  }
+ }
+}
