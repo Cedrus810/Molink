@@ -395,6 +395,142 @@ def _run_observer(m: dict, instance: dict, args) -> int:
     return 0
 
 
+def _first_evaluation(context, outdir) -> bool:
+    """一次能量 + 力求值(2026-12-16,P1.4):模块在第一次评估就出错时(旧构建不认计划里的算子、容量溢出、设备错误……)
+    在改写任何输出之前给出诊断。"""
+    try:
+        context.getState(getEnergy=True, getForces=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"the first force evaluation failed: {e!r}; nothing was written to {outdir} (check the module build: "
+              f"run.json of a good run records the loaded libraries)", file=sys.stderr)
+        return False
+    return True
+
+
+class _ResumeError(Exception):
+    pass
+
+
+def _write_file_atomic(path, data: bytes) -> dict:
+    from .runtime.resume_files import write_atomic
+    return write_atomic(path, data)
+
+
+def _verify_file(path, rec, what):
+    from .runtime.resume_files import ResumeFileError, verify
+    try:
+        return verify(path, rec, what)
+    except ResumeFileError as e:
+        raise _ResumeError(str(e))
+
+
+def _fp_identity(m, instance, idx, methods, sched=None) -> dict:
+    """force_provider 运行的模块身份(2026-12-16,P0.2):新开的运行写 identity.json,续跑逐项比对。
+    protocol.schedule:规范化的事件调度(report / update / save)。续跑时改了调度(如 update 100 → 150),步号会按新表
+    接着算(100 → 300 → 450 → 600),与连续跑的任何一种都不同,所以作为身份比对(2026-12-16 用户转来的复核发现)。"""
+    out = {"manifest": {k: m.get(k) for k in ("name", "version", "kind", "abi_version")},
+            "adapter": {"type": (m.get("adapter") or {}).get("type"),
+                        "builder": ((m.get("adapter") or {}).get("options") or {}).get("builder")},
+            "instance": json.loads(json.dumps(instance, sort_keys=True, default=str)),
+            "force_indices": list(idx), "local_methods": sorted(mt.name for mt in methods)}
+    if sched is not None:
+        out["protocol"] = {"schedule": sched.spec()}
+    return out
+
+
+def _fp_identity_diffs(old, new, path="", out=None) -> list:
+    out = [] if out is None else out
+    if isinstance(old, dict) and isinstance(new, dict):
+        for k in sorted(set(old) | set(new)):
+            p = f"{path}.{k}" if path else k
+            if k not in old:
+                out.append(f"{p}: not in the recorded identity")
+            elif k not in new:
+                out.append(f"{p}: no longer given")
+            else:
+                _fp_identity_diffs(old[k], new[k], p, out)
+    elif old != new:
+        out.append(f"{path}: {old!r} -> {new!r}")
+    return out
+
+
+def _fp_check_resume(outdir, state_path, csv_path, legacy_chk, context, methods, identity=None):
+    """force_provider 续跑输入的全部校验(2026-12-16,P0.1;只读输出目录,只改 Context)。返回 (step, local_state, chk)。
+    出错抛 _ResumeError(消息说明哪一项、怎么处理)。identity:本次运行的 _fp_identity;输出里有 identity.json 时逐项比对,
+    没有(2026-12-16 前写的)只提示。"""
+    import numpy as np
+    ip = os.path.join(outdir, "identity.json")
+    if identity is not None:
+        if os.path.isfile(ip):
+            try:
+                old = json.load(open(ip))
+            except Exception as e:  # noqa: BLE001
+                raise _ResumeError(f"{ip} is unreadable ({e!r})")
+            if "protocol" in identity and "protocol" not in old:  # identity.json written before the protocol was recorded
+                print(f"NOTE: {ip} has no 'protocol' (written before it was recorded): the event schedule is not checked")
+                identity = {k: v for k, v in identity.items() if k != "protocol"}
+            diffs = _fp_identity_diffs(old, identity)
+            if diffs:
+                raise _ResumeError("the run identity (module or event schedule) changed since this output was written:\n  "
+                                   + "\n  ".join(diffs))
+        else:
+            print(f"NOTE: {outdir} has no identity.json (written before 2026-12-16): the module identity is not checked")
+    try:
+        saved = json.load(open(state_path))
+        step = int(saved["step"])
+        if step < 0:
+            raise ValueError(step)
+    except Exception as e:  # noqa: BLE001
+        raise _ResumeError(f"{state_path} is unreadable or has no valid 'step' ({e!r})")
+    named = saved.get("checkpoint")
+    chk = os.path.join(outdir, named) if named else legacy_chk
+    if not os.path.isfile(chk):
+        raise _ResumeError(f"{state_path} (step {step}) points to {os.path.basename(chk)}, which is missing; restore it, "
+                           f"or move the directory away to start over")
+    files = saved.get("files") or {}
+    data = _verify_file(chk, files.get("checkpoint"), "checkpoint")
+    try:
+        context.loadCheckpoint(data)
+    except Exception as e:  # noqa: BLE001 - truncated / corrupted file, or a checkpoint of another system
+        raise _ResumeError(f"{os.path.basename(chk)} cannot be loaded into this system ({e!r})")
+    if context.getStepCount() != step:
+        raise _ResumeError(
+            f"{os.path.basename(chk)} is at step {context.getStepCount()} but {state_path} says {step}"
+            + (" (checkpoint.chk of a run written before 2026-12-07, overwritten before state.json: the run was "
+               "interrupted between the two writes; energies.csv rows up to the checkpoint step are valid)"
+               if chk == legacy_chk else ""))
+    names = [mt.name for mt in methods]
+    local = saved.get("local")
+    if not methods:
+        if local:
+            raise _ResumeError(f"{state_path} has in-process method state ({local}) but the module now registers no "
+                               f"method; the run was written with another module configuration")
+        return step, None, chk
+    lf = os.path.join(outdir, local) if local else None
+    if lf is None or not os.path.isfile(lf):
+        raise _ResumeError(f"the module has in-process methods {names} but {state_path} names "
+                           + (f"{local}, which is missing" if local else "no local_<step>.npz (run written without them)"))
+    import io
+    raw = _verify_file(lf, files.get("local"), "method state")
+    try:
+        with np.load(io.BytesIO(raw)) as z:
+            arrays = {k: np.array(z[k]) for k in z.files}
+    except Exception as e:  # noqa: BLE001
+        raise _ResumeError(f"{local} is unreadable ({e!r})")
+    saved_names = sorted({k.split("/", 1)[0] for k in arrays})
+    if saved_names != sorted(names):
+        raise _ResumeError(f"{local} holds state of methods {saved_names}, the module registers {sorted(names)}")
+    local_state = {n: {k.split("/", 1)[1]: v for k, v in arrays.items() if k.split("/", 1)[0] == n} for n in names}
+    for mt in methods:
+        check = getattr(mt, "validate", None)
+        if check is not None:
+            try:
+                check(local_state[mt.name])
+            except Exception as e:  # noqa: BLE001
+                raise _ResumeError(f"{local}: state of {mt.name!r} does not fit the current method ({e})")
+    return step, local_state, chk
+
+
 def _run_force_provider(m: dict, instance: dict, args) -> int:
     """force_provider + adapter openmm_force（CONTRACT v0.2 §3.7）：driver 给 MD 侧（不含模块的力），runtime 用
     molink.forces.attach 把模块的 Force 加进 System、建 Context、按 report_interval 推进。每段写一行能量
@@ -460,10 +596,26 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     except Exception as e:  # noqa: BLE001 - builder crashed (plugin import, model load …)
         print(f"module {m.get('name')!r} builder failed: {e!r}", file=sys.stderr)
         return 1
+    from .runtime import local_methods
+    methods = local_methods.take()  # 2026-12-16: in-process methods of the module (kernelcraft_region metad)
     group = instance.get("force_group")
     report = int(bundle.get("report_interval", 100))
     if report < 1:
         print("driver report_interval must be >= 1", file=sys.stderr)
+        return 2
+    # 2026-12-16 (PLAN_2026-12-03 底座 TODO P0.3): bundle "schedule" {report, update, save} — each a period or a list of
+    # absolute steps (molink.runtime.events). Without it: every report_interval all three, and the last (partial)
+    # segment too, as before. With it: the last step only saves (marked unscheduled unless it is a save step).
+    from .runtime.events import EventSchedule
+    sched_spec = bundle.get("schedule")
+    try:
+        sched = EventSchedule(sched_spec if sched_spec is not None
+                              else {"report": report, "update": report, "save": report})
+    except ValueError as e:
+        print(f"driver schedule: {e}", file=sys.stderr)
+        return 2
+    if sched_spec is not None and "save" not in sched.names():
+        print("driver schedule needs 'save' (the resume points)", file=sys.stderr)
         return 2
     outdir = args.out or "molink_run"
     os.makedirs(outdir, exist_ok=True)
@@ -473,6 +625,7 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     # checkpoint.chk without a name in state.json = written before 2026-12-07 (resumed when the steps agree).
     legacy_chk, state_path = os.path.join(outdir, "checkpoint.chk"), os.path.join(outdir, "state.json")
     csv_path = os.path.join(outdir, "energies.csv")
+    ev_path = os.path.join(outdir, "events.csv") if sched_spec is not None else None
     platform_name = bundle.get("platform", "CUDA")
     properties = dict(bundle.get("properties") or {})
     try:
@@ -481,19 +634,34 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     except Exception as e:  # noqa: BLE001
         print(f"cannot create the Context on {platform_name!r} {properties}: {e!r}", file=sys.stderr)
         return 1
-    step = 0
-    saved = json.load(open(state_path)) if os.path.isfile(state_path) else None
-    chk = os.path.join(outdir, saved["checkpoint"]) if saved and saved.get("checkpoint") else legacy_chk
-    if saved is not None and os.path.isfile(chk):
-        step = int(saved["step"])
-        with open(chk, "rb") as fh:
-            context.loadCheckpoint(fh.read())  # 系统不一致时 OpenMM 自己报错
-        if context.getStepCount() != step:  # 先核对步数，再截断 csv
-            print(f"cannot resume {outdir}: {os.path.basename(chk)} is at step {context.getStepCount()} but "
-                  f"{state_path} says {step}"
-                  + (" (checkpoint.chk of a run written before 2026-12-07, overwritten before state.json: the run was "
-                     "interrupted between the two writes; energies.csv rows up to the checkpoint step are valid)"
-                     if chk == legacy_chk else ""), file=sys.stderr)
+    # 2026-12-16 (P1.4): what this run actually loaded (module libraries + safety exports, platform, device);
+    # against the record made at admission (recorded class: differences warn, the registry's blocking fields decide)
+    from .forces.loaded import diff_loaded, loaded_identity
+    loaded = loaded_identity(context)
+    loaded_diff = None
+    if admission.get("loaded_at_admission"):
+        loaded_diff = diff_loaded(admission["loaded_at_admission"], loaded)
+        for dline in loaded_diff:
+            print(f"WARNING loaded vs admission: {dline}")
+    for fl in loaded.get("forces", []):
+        for mod in fl.get("modules", []):
+            ex = mod.get("exports") or {}
+            if "jax_mlp" in os.path.basename(mod.get("library") or "") and not ex.get("molink_jax_mlp_check_overflow"):
+                print(f"WARNING {mod.get('library')} has no molink_jax_mlp_check_overflow: edge-capacity overflow is not "
+                      "checked before outputs and checkpoints (build of 2026-12-08 or later has it)")
+    step, local_state = 0, None
+    if os.path.isfile(state_path):
+        # 2026-12-16 (PLAN_2026-12-03 底座 TODO P0.1): a state.json means "resume". Every resume input (state.json,
+        # the checkpoint it names, the step count, in-process method state, energies.csv) is checked first; any
+        # failure exits 1 before a byte of the output directory is touched. Before, a state.json whose checkpoint
+        # was missing fell through to the fresh-start branch and rewrote energies.csv with only its header.
+        try:
+            step, local_state, chk = _fp_check_resume(outdir, state_path, csv_path, legacy_chk, context, methods,
+                                                      _fp_identity(m, instance, idx, methods, sched))
+        except _ResumeError as e:
+            print(f"cannot resume {outdir}: {e} (nothing in {outdir} was changed)", file=sys.stderr)
+            return 1
+        if not _first_evaluation(context, outdir):  # 2026-12-16 (P1.4): module errors before any output changes
             return 1
         print(f"resuming from {state_path} at step {step} (a run always continues from the last checkpoint)")
         if os.path.isfile(csv_path):  # 丢掉 checkpoint 之后写的行（上次在写 csv 与存 checkpoint 之间中断）
@@ -501,47 +669,112 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
             keep = [lines[0]] + [ln for ln in lines[1:] if ln and int(ln.split(",")[0]) <= step]
             with open(csv_path, "w") as fh:
                 fh.write("\n".join(keep) + "\n")
+            if ev_path and os.path.isfile(ev_path):  # events after the resume point did not happen in this timeline
+                lines = open(ev_path).read().splitlines()
+                keep = [lines[0]] + [ln for ln in lines[1:] if ln and int(ln.split(",")[0]) <= step]
+                with open(ev_path, "w") as fh:
+                    fh.write("\n".join(keep) + "\n")
+        else:
+            print(f"NOTE: {csv_path} is missing; a new one starts at step {step}")
+            with open(csv_path, "w") as fh:
+                fh.write("step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol\n")
     else:
-        if "box" in bundle:
-            context.setPeriodicBoxVectors(*[mm.Vec3(*v) for v in np.asarray(bundle["box"], float)])
-        context.setPositions(np.asarray(bundle["positions"], float) * u.nanometer)
-        if bundle.get("temperature") is not None:
-            context.setVelocitiesToTemperature(float(bundle["temperature"]) * u.kelvin, int(bundle.get("seed", 0)))
+        try:  # 2026-12-16 (P1.4): setVelocitiesToTemperature evaluates forces; a module failing there was a traceback
+            if "box" in bundle:
+                context.setPeriodicBoxVectors(*[mm.Vec3(*v) for v in np.asarray(bundle["box"], float)])
+            context.setPositions(np.asarray(bundle["positions"], float) * u.nanometer)
+            if bundle.get("temperature") is not None:
+                context.setVelocitiesToTemperature(float(bundle["temperature"]) * u.kelvin, int(bundle.get("seed", 0)))
+        except Exception as e:  # noqa: BLE001
+            print(f"cannot set the initial state (first force evaluation of the module failed): {e!r}; nothing was "
+                  f"written to {outdir}", file=sys.stderr)
+            return 1
+        if not _first_evaluation(context, outdir):
+            return 1
         with open(csv_path, "w") as fh:
             fh.write("step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol\n")
+        if ev_path:
+            with open(ev_path, "w") as fh:
+                fh.write("step,event,note\n")
+        _write_file_atomic(os.path.join(outdir, "identity.json"),
+                           json.dumps(_fp_identity(m, instance, idx, methods, sched), indent=1, sort_keys=True).encode())
+    try:
+        for mt in methods:
+            mt.start(context, outdir, step, None if local_state is None else local_state[mt.name],
+                     sched.periods.get("update", report))
+    except Exception as e:  # noqa: BLE001
+        print(f"in-process method start failed: {e!r}", file=sys.stderr)
+        return 1
     kj = u.kilojoule_per_mole
     meta = {"manifest": m.get("name"), "version": m.get("version"), "adapter": "openmm_force",
             "force_indices": idx, "force_group": group, "platform": platform_name,
             "properties": {k: context.getPlatform().getPropertyValue(context, k) for k in properties},
             "n_particles": system.getNumParticles(), "integrator": type(integrator).__name__,
             "step_size_ps": integrator.getStepSize().value_in_unit(u.picosecond), "report_interval": report,
-            "total_steps": int(args.total_steps), "started_at_step": step, "admission": admission}
-    t0, n_run = time.perf_counter(), 0
+            "schedule": sched_spec,
+            "total_steps": int(args.total_steps), "started_at_step": step, "admission": admission,
+            "local_methods": [mt.name for mt in methods], "loaded": loaded,
+            **({"loaded_diff_vs_admission": loaded_diff} if loaded_diff is not None else {})}
+    t0, n_run, total = time.perf_counter(), 0, int(args.total_steps)
+    check_scopes = commit_checks.scopes_of(context)
+
+    def log_event(step_, name_, note=""):
+        if ev_path:
+            with open(ev_path, "a") as fh:
+                fh.write(f"{step_},{name_},{note}\n")
+
+    def save(step_, scheduled):
+        lname, files = None, {}
+        if methods:
+            import io
+            lname = f"local_{step_}.npz"
+            buf = io.BytesIO()
+            np.savez(buf, **{f"{mt.name}/{k}": v for mt in methods for k, v in mt.state().items()})
+            files["local"] = _write_file_atomic(os.path.join(outdir, lname), buf.getvalue())
+        name = f"checkpoint_{step_}.chk"
+        files["checkpoint"] = _write_file_atomic(os.path.join(outdir, name), context.createCheckpoint())
+        with open(state_path + ".tmp", "w") as fh:
+            json.dump({"step": step_, "checkpoint": name, "written": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                       **({"local": lname} if lname else {}), "files": files,
+                       **({} if scheduled else {"scheduled": False})}, fh)
+        os.replace(state_path + ".tmp", state_path)
+        for f in os.listdir(outdir):  # after state.json names the new one: the others are no resume point
+            if f not in (name, lname) and (f == "checkpoint.chk" or (f.startswith("checkpoint_") and f.endswith(".chk"))
+                                           or (f.startswith("local_") and f.endswith(".npz"))):
+                os.remove(os.path.join(outdir, f))
+
     try:
-        while step < int(args.total_steps):
-            n = min(report, int(args.total_steps) - step)
-            integrator.step(n)
-            step, n_run = step + n, n_run + n
-            st = context.getState(getEnergy=True)
-            pe, ke = st.getPotentialEnergy().value_in_unit(kj), st.getKineticEnergy().value_in_unit(kj)
-            me = (context.getState(getEnergy=True, groups={group}).getPotentialEnergy().value_in_unit(kj)
-                  if group is not None else "")
-            commit_checks.run()  # 2026-12-08: before the row and the checkpoint (jax_mlp edge overflow)
-            with open(csv_path, "a") as fh:
-                fh.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},{me!r}\n"
-                         if me != "" else
-                         f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},\n")
-            name = f"checkpoint_{step}.chk"
-            tmp = os.path.join(outdir, name + ".tmp")
-            with open(tmp, "wb") as fh:
-                fh.write(context.createCheckpoint())
-            os.replace(tmp, os.path.join(outdir, name))
-            with open(state_path + ".tmp", "w") as fh:
-                json.dump({"step": step, "checkpoint": name, "written": time.strftime("%Y-%m-%dT%H:%M:%S")}, fh)
-            os.replace(state_path + ".tmp", state_path)
-            for f in os.listdir(outdir):  # after state.json names the new one: the others are no resume point
-                if f != name and (f == "checkpoint.chk" or (f.startswith("checkpoint_") and f.endswith(".chk"))):
-                    os.remove(os.path.join(outdir, f))
+        while step < total:
+            nxt = sched.next_after(step)
+            nxt = total if nxt is None else min(nxt, total)
+            integrator.step(nxt - step)
+            step, n_run = nxt, n_run + (nxt - step)
+            events = sched.events_at(step)
+            if step == total and sched_spec is None:
+                events = ["report", "update", "save"]  # as before: the last partial segment is a full boundary
+            if not events and step != total:
+                continue
+            commit_checks.run(check_scopes)  # 2026-12-08; only this Context's module checks (2026-12-16, P1.1)
+            if "report" in events:
+                st = context.getState(getEnergy=True)
+                pe, ke = st.getPotentialEnergy().value_in_unit(kj), st.getKineticEnergy().value_in_unit(kj)
+                me = (context.getState(getEnergy=True, groups={group}).getPotentialEnergy().value_in_unit(kj)
+                      if group is not None else "")
+                with open(csv_path, "a") as fh:
+                    fh.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},{me!r}\n"
+                             if me != "" else
+                             f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},\n")
+                log_event(step, "report")
+            if "update" in events:
+                for mt in methods:  # new forces until the next update; state saved with the next save
+                    mt.boundary(context, step)
+                log_event(step, "update")
+            if "save" in events:
+                save(step, True)
+                log_event(step, "save")
+            elif step == total:  # end of this call off the save grid: an extra resume point, marked as such
+                save(step, False)
+                log_event(step, "save", "unscheduled(end)")
     except Exception as e:  # noqa: BLE001 - run errors: report, keep the checkpoint for resume
         print(f"run failed at step {step}: {e!r} (the last checkpoint in {outdir} is intact; rerun the same command "
               "to resume)", file=sys.stderr)

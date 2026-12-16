@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+hypothesis profile 'default'
+rootdir: /home/ruigengji/molink
+configfile: pyproject.toml
+plugins: anyio-4.14.2, xdist-3.8.0, hypothesis-6.170.9
+collecting ... collected 31 items / 23 deselected / 8 selected
+
+tests/runtime/test_segment_schedule.py::test_schedule_continuous_vs_interrupted PASSED [ 12%]
+tests/runtime/test_segment_schedule.py::test_schedule_change_refused PASSED [ 25%]
+tests/runtime/test_segment_schedule.py::test_without_schedule_identity_unchanged PASSED [ 37%]
+tests/runtime/test_segment_schedule.py::test_bad_schedules PASSED        [ 50%]
+tests/test_run.py::TestForceProviderEventSchedule::test_identity_without_protocol PASSED [ 62%]
+tests/test_run.py::TestForceProviderEventSchedule::test_periods_and_interrupt PASSED [ 75%]
+tests/test_run.py::TestForceProviderEventSchedule::test_schedule_change_on_resume PASSED [ 87%]
+tests/test_run.py::TestForceProviderEventSchedule::test_step_lists_and_bad_schedule 
+tests/test_run.py::TestForceProviderEventSchedule::test_step_lists_and_bad_schedule PASSED [100%]
+
+============= 8 passed, 23 deselected, 4 subtests passed in 3.86s ==============

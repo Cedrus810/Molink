@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- /home/ruigengji/miniforge3/envs/openmm_dev/bin/python
+hypothesis profile 'default'
+rootdir: /home/ruigengji/molink
+configfile: pyproject.toml
+plugins: anyio-4.14.2, xdist-3.8.0, hypothesis-6.170.9
+collecting ... collected 22 items
+
+tests/test_run.py::TestForceProviderResumeGuard::test_identity_change_refused_legacy_without_identity_resumes PASSED [  4%]
+tests/test_run.py::TestForceProviderResumeGuard::test_method_state_missing_or_mismatched 
+tests/test_run.py::TestForceProviderResumeGuard::test_method_state_missing_or_mismatched PASSED [  9%]
+tests/test_run.py::TestForceProviderResumeGuard::test_method_state_resumes PASSED [ 13%]
+tests/test_run.py::TestForceProviderResumeGuard::test_missing_checkpoint_keeps_outputs_then_resumes_after_restore PASSED [ 18%]
+tests/test_run.py::TestForceProviderResumeGuard::test_step_mismatch_corrupt_checkpoint_corrupt_state 
+tests/test_run.py::TestForceProviderResumeGuard::test_step_mismatch_corrupt_checkpoint_corrupt_state PASSED [ 22%]
+tests/runtime/test_resume_files.py::test_state_records_files PASSED      [ 27%]
+tests/runtime/test_resume_files.py::test_damaged_checkpoint_refused_and_untouched[truncate_tail] PASSED [ 31%]
+tests/runtime/test_resume_files.py::test_damaged_checkpoint_refused_and_untouched[swap_same_step] PASSED [ 36%]
+tests/runtime/test_resume_files.py::test_resume_from_older_truncated_refused PASSED [ 40%]
+tests/runtime/test_resume_files.py::test_interrupted_write_leftovers_resume_like_continuous PASSED [ 45%]
+tests/runtime/test_resume_files.py::test_legacy_state_without_files_resumes PASSED [ 50%]
+tests/runtime/test_resume_from.py::test_segment_bad_older_checkpoint_changes_nothing[chk_missing] PASSED [ 54%]
+tests/runtime/test_resume_from.py::test_segment_bad_older_checkpoint_changes_nothing[chk_header_cut] PASSED [ 59%]
+tests/runtime/test_resume_from.py::test_segment_bad_older_checkpoint_changes_nothing[chk_garbage] PASSED [ 63%]
+tests/runtime/test_resume_from.py::test_segment_bad_older_checkpoint_changes_nothing[state_step_mismatch] PASSED [ 68%]
+tests/runtime/test_resume_from.py::test_segment_fallback_ok_and_same_history PASSED [ 72%]
+tests/runtime/test_resume_from.py::test_sidecar_bad_tables_changes_nothing[npz_missing] PASSED [ 77%]
+tests/runtime/test_resume_from.py::test_sidecar_bad_tables_changes_nothing[npz_corrupt] PASSED [ 81%]
+tests/runtime/test_resume_from.py::test_sidecar_bad_tables_changes_nothing[npz_key_missing] PASSED [ 86%]
+tests/runtime/test_resume_from.py::test_sidecar_bad_tables_changes_nothing[no_sidecar_block] PASSED [ 90%]
+tests/runtime/test_resume_from.py::test_sidecar_fallback_ok[npz] PASSED  [ 95%]
+tests/runtime/test_resume_from.py::test_sidecar_fallback_ok[json] PASSED [100%]
+
+==================== 22 passed, 11 subtests passed in 3.48s ====================

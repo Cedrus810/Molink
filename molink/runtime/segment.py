@@ -19,6 +19,7 @@ openmm.unit). Framework-neutral driving is the host-integration step (KERNELCRAF
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import threading
@@ -30,6 +31,7 @@ import openmm.unit as u
 
 from .process import dump_config
 from . import commit_checks
+from .resume_files import verify, write_atomic
 from .trajectory import DCDTrajectory
 
 
@@ -56,6 +58,34 @@ def _trajectory_spec(spec, segment_steps: int, n_particles: int) -> dict | None:
     if os.path.basename(name) != name or not name.endswith(".dcd"):
         raise ValueError(f"trajectory.file {name!r}: a file name ending in .dcd (written in the output directory)")
     return {"every_steps": every, "atoms": atoms, "file": name}
+
+
+def _copy_tree(x):
+    """dict 树的拷贝:ndarray 拷成 float64 / 原 dtype 的新数组,dict 递归,其余原样(local_tables,2026-12-15)。"""
+    if isinstance(x, dict):
+        return {k: _copy_tree(v) for k, v in x.items()}
+    if isinstance(x, np.ndarray):
+        return np.array(x)
+    return x
+
+
+def _strip_tree(x, arrays: dict):
+    """dict 树里的 ndarray → {"$npz": "a<k>"},数组放进 arrays(同 SidecarRunner 的 tables_<step>.npz 约定)。"""
+    if isinstance(x, dict):
+        return {k: _strip_tree(v, arrays) for k, v in x.items()}
+    if isinstance(x, np.ndarray):
+        key = f"a{len(arrays)}"
+        arrays[key] = x
+        return {"$npz": key}
+    return x
+
+
+def _put_tree(x, npz: dict):
+    if isinstance(x, dict):
+        if set(x) == {"$npz"}:
+            return npz[x["$npz"]]
+        return {k: _put_tree(v, npz) for k, v in x.items()}
+    return x
 
 
 def tables_file(step: int) -> str:
@@ -95,7 +125,7 @@ class SegmentRunner:
                  checkpoint_every: int = 10, local_schedule=None, config=None, log=None, keep_checkpoints: int = 1,
                  resume_from: int | None = None, allow_platform_change: bool = False,
                  allow_legacy_resume: bool = False, trajectory: dict | None = None,
-                 async_checkpoint: bool | None = None):
+                 async_checkpoint: bool | None = None, local_tables=None, schedule=None):
         """target: CommitTarget (parameters / set_parameters / optional tables / set_table); readout: Readout
         (cv_names / cv_units / values_from_state, optional aux_from_state + aux_names / metric_from_state);
         identity: Identity (identity_sections() -> {"cvs": …, "biases": …}); local_schedule: optional
@@ -112,6 +142,19 @@ class SegmentRunner:
         checkpoint boundary as now, but written to disk by a background thread while the MD goes on; at most one write
         in flight, write errors raised at the next checkpoint / the end of run(). None = the default = True.
         config: optional; dumped to config.resolved.yaml on a fresh start (anything with a to_dict()).
+        local_tables (2026-12-15): optional LocalTables (interfaces.py): tables updated in this process at every
+        boundary (after the CV readout and the schedule), committed with target.set_table; the active tables and the
+        method state go with every checkpoint (arrays in tables_<step>.npz) and are set again on resume. None = the
+        runner as before (state.json and files unchanged).
+        schedule (2026-12-16, PLAN_2026-12-03 底座 TODO P0.3): optional {report, update, save} (molink.runtime.events:
+        each a period or a list of absolute Context steps; save is required). The run then advances from event to event
+        instead of the segment grid: report = the colvar.dat row (+ trajectory frame on its grid), update = the
+        local_schedule and local_tables commits, save = checkpoint; at one step always report -> update -> save; an
+        end of run() off the save list writes an extra checkpoint marked "scheduled": false in state.json; every event
+        goes to events.csv. segment_steps and checkpoint_every are then not used for timing (trajectory.every_steps
+        must be a multiple of the report period). The normalised schedule is part of identity.json ("run.schedule"):
+        a resume with another schedule is refused. SidecarRunner has its own loop (update_stride pipeline) and does
+        not take a schedule. None = the segment grid as before.
         """
         if segment_steps < 1:
             raise ValueError("segment_steps must be >= 1")
@@ -138,8 +181,21 @@ class SegmentRunner:
         self.metric_source = readout if hasattr(readout, "metric_from_state") else None  # string: metric with the CVs
         self.last_metric = None
         self.local_schedule = local_schedule
+        self.local_tables = local_tables
+        self.last_cv = None        # CV values of the last readout (local_tables gets them)
         self.last_state = None     # the State of the last readout (trajectory frames reuse its positions)
-        self.traj_spec, self.traj = _trajectory_spec(trajectory, self.n, context.getSystem().getNumParticles()), None
+        self.schedule = None
+        if schedule is not None:
+            from .events import EventSchedule
+            if type(self)._run is not SegmentRunner._run:
+                raise ValueError(f"{type(self).__name__} runs its own loop and does not take a schedule "
+                                 "(SegmentRunner does)")
+            self.schedule = schedule if isinstance(schedule, EventSchedule) else EventSchedule(dict(schedule))
+            if "save" not in self.schedule.names():
+                raise ValueError("schedule needs 'save' (the resume points)")
+        self.p_events = os.path.join(outdir, "events.csv") if self.schedule is not None else None
+        rp = (self.schedule.periods.get("report") if self.schedule is not None else self.n) or 1
+        self.traj_spec, self.traj = _trajectory_spec(trajectory, rp, context.getSystem().getNumParticles()), None
 
     # ---- files (kept open during run(): re-opening per row costs ~20 ms on NFS)
     def _readout(self) -> tuple:
@@ -148,7 +204,8 @@ class SegmentRunner:
         self.last_state = st
         self.last_aux = self.aux.aux_from_state(st) if self.aux is not None else []
         self.last_metric = self.metric_source.metric_from_state(st) if self.metric_source is not None else None
-        return self.readout.values_from_state(st), st.getTime().value_in_unit(u.picosecond)
+        self.last_cv = self.readout.values_from_state(st)
+        return self.last_cv, st.getTime().value_in_unit(u.picosecond)
 
     @staticmethod
     def _format_row(step: int, t: float, version: int, s) -> str:
@@ -229,8 +286,11 @@ class SegmentRunner:
         if os.path.exists(self.p_versions):
             keep = [l for l in open(self.p_versions) if l.strip() and json.loads(l)["version"] <= version]
             open(self.p_versions, "w").writelines(keep)
+        if self.p_events is not None and os.path.exists(self.p_events):  # events after the resume point did not happen
+            keep = [l for l in open(self.p_events) if l.startswith("step,") or (l.strip() and int(l.split(",")[0]) <= step)]
+            open(self.p_events, "w").writelines(keep)
 
-    def _checkpoint(self, step: int) -> None:
+    def _checkpoint(self, step: int, scheduled: bool = True) -> None:
         """Take the checkpoint at this boundary: the Context checkpoint bytes and state.json (serialised now, so later
         changes of the pending buffer, table, ... cannot reach it); write them to disk in the background (async, the
         default) or here. One write in flight at most, same files and order as before (tmp + rename, .chk before
@@ -242,7 +302,7 @@ class SegmentRunner:
                  "start_step": self.start_step,
                  "parameters": self.target.parameters(self.context), "cv_names": self.readout.cv_names,
                  "checkpoint": name,
-                 "written": _now(), **self._extra_state()}
+                 "written": _now(), **self._extra_state(), **({} if scheduled else {"scheduled": False})}
         arrays = self._checkpoint_arrays(state, step)  # tables out of the JSON (2026-11-27 C2): {key: float64 array}
         text = json.dumps(state)   # compact (user 2026-11-06 C2); readers use json.load
         if not self.async_checkpoint:
@@ -272,14 +332,15 @@ class SegmentRunner:
         """The disk half of _checkpoint (any thread): the order of the files is what resume relies on.
         2026-11-27 C2: the tables of this checkpoint (if any) go to tables_<step>.npz, after the .chk and before
         state.json (state.json, written last, is what makes the checkpoint; it names the .npz)."""
-        with open(os.path.join(self.outdir, name + ".tmp"), "wb") as fh:
-            fh.write(data)
-        os.replace(os.path.join(self.outdir, name + ".tmp"), os.path.join(self.outdir, name))
+        # 2026-12-16 (P0.2): size + sha256 of the files this state.json names, checked on resume (resume_files)
+        files = {"checkpoint": write_atomic(os.path.join(self.outdir, name), data)}
         if arrays:
-            tname = tables_file(step)
-            with open(os.path.join(self.outdir, tname + ".tmp"), "wb") as fh:
-                np.savez(fh, **arrays)
-            os.replace(os.path.join(self.outdir, tname + ".tmp"), os.path.join(self.outdir, tname))
+            buf = io.BytesIO()
+            np.savez(buf, **arrays)
+            files["tables"] = write_atomic(os.path.join(self.outdir, tables_file(step)), buf.getvalue())
+        st = json.loads(text)
+        st["files"] = files
+        text = json.dumps(st)
         with open(self.p_state + ".tmp", "w") as fh:
             fh.write(text)
         os.replace(self.p_state + ".tmp", self.p_state)
@@ -300,12 +361,56 @@ class SegmentRunner:
                         os.remove(os.path.join(self.outdir, f))
 
     def _extra_state(self) -> dict:
-        return {}
+        if self.local_tables is None:
+            return {}
+        # copies now: the writer may run in the background while the method / target change the arrays
+        return {"local": {"tables": {k: np.array(v, dtype=np.float64) for k, v in self.target.tables.items()},
+                          "method": _copy_tree(self.local_tables.state())}}
 
     def _checkpoint_arrays(self, state: dict, step: int) -> dict:
         """Hook (2026-11-27 C2): take the arrays out of `state` (in place, placeholders instead) and return them;
-        _write_checkpoint stores them in tables_<step>.npz. Default: none (state.json as before)."""
-        return {}
+        _write_checkpoint stores them in tables_<step>.npz. Default: none (state.json as before); with local_tables
+        (2026-12-15) the ndarrays of state["local"] (as SidecarRunner does for its "sidecar" block)."""
+        loc = state.get("local")
+        if not isinstance(loc, dict):
+            return {}
+        arrays = {}
+        state["local"] = _strip_tree(loc, arrays)
+        if arrays:
+            state["local"]["tables_file"] = tables_file(step)
+        return arrays
+
+    def _restore_local(self, st: dict, apply: bool) -> None:
+        """local_tables (2026-12-15): read state["local"] (with tables_<step>.npz); apply = set the tables and load the
+        method state, else only check that it reads."""
+        if self.local_tables is None:
+            return
+        loc = st.get("local")
+        if not isinstance(loc, dict):
+            raise ValueError("this run has local_tables but the checkpoint has no 'local' block")
+        loc = _copy_tree(loc)
+        name = loc.pop("tables_file", None)
+        if name is not None:
+            with np.load(os.path.join(self.outdir, name), allow_pickle=False) as z:
+                npz = {k: z[k] for k in z.files}
+            loc = _put_tree(loc, npz)
+        if apply:
+            for tname, values in loc["tables"].items():
+                self.target.set_table(self.context, tname, values)
+            self.local_tables.load(loc["method"])
+
+    def _commit_local_tables(self, step: int) -> None:
+        if self.local_tables is None:
+            return
+        new = self.local_tables.tables(step, self.last_cv)
+        if not new:
+            return
+        for tname, values in new.items():
+            self.target.set_table(self.context, tname, values)
+        self.version += 1
+        rec = {"version": self.version, "step": step, "parameters": self.target.parameters(self.context),
+               "tables": {k: {"n": int(np.size(v))} for k, v in new.items()}}
+        self._append(self.p_versions, json.dumps(rec) + "\n")
 
     # ---- run identity (user sections + run/platform; field-by-field, no hashes)
     def _platform_identity(self) -> dict:
@@ -326,7 +431,8 @@ class SegmentRunner:
                 "run": {"segment_steps": self.n, "update_stride": getattr(self, "update_stride", 1),
                         "walkers": getattr(self, "n_walkers", 1),
                         "runner": self.runner_kind,
-                        "mode": getattr(self, "mode", None)},
+                        "mode": getattr(self, "mode", None),
+                        **({"schedule": self.schedule.spec()} if self.schedule is not None else {})},
                 "platform": self._platform_identity()}
 
     def _write_identity(self) -> None:
@@ -445,6 +551,18 @@ class SegmentRunner:
         self._write_identity()
         return step
 
+    def _verify_files(self, st: dict) -> bytes:
+        """2026-12-16 (P0.2): the checkpoint (and tables_<step>.npz) state.json names, against the size / sha256 it
+        recorded (state.json written before 2026-12-16: existence only). Returns the checkpoint bytes."""
+        rec = st.get("files") or {}
+        data = verify(os.path.join(self.outdir, st["checkpoint"]), rec.get("checkpoint"), "checkpoint")
+        named = [b.get("tables_file") for b in (st.get("local"), st.get("sidecar")) if isinstance(b, dict)]
+        named = [n for n in named if n]
+        if rec.get("tables") or named:
+            verify(os.path.join(self.outdir, named[0] if named else tables_file(st["step"])), rec.get("tables"),
+                   "checkpoint arrays")
+        return data
+
     def _validate_resume(self, st: dict) -> None:
         """Checks of a checkpoint before resume_from switches the timeline to it (2026-12-07): the run identity, the CV
         columns, the OpenMM checkpoint loads and has the step of st. No file is changed (the Context is loaded; _resume
@@ -452,23 +570,23 @@ class SegmentRunner:
         self._check_identity()
         if st["cv_names"] != self.readout.cv_names:
             raise ValueError(f"CV columns {st['cv_names']} differ from this run's {self.readout.cv_names}")
-        with open(os.path.join(self.outdir, st["checkpoint"]), "rb") as fh:
-            self.context.loadCheckpoint(fh.read())
+        self.context.loadCheckpoint(self._verify_files(st))
         if self.context.getStepCount() != st["step"]:
             raise RuntimeError(f"checkpoint step {self.context.getStepCount()} != state step {st['step']}")
+        self._restore_local(st, apply=False)
 
     def _resume(self, st: dict) -> int:
         self._check_identity()
         if st["cv_names"] != self.readout.cv_names:
             raise ValueError(f"{self.p_state}: CV columns {st['cv_names']} differ from this run's {self.readout.cv_names}")
-        with open(os.path.join(self.outdir, st["checkpoint"]), "rb") as fh:
-            self.context.loadCheckpoint(fh.read())
+        self.context.loadCheckpoint(self._verify_files(st))
         if self.context.getStepCount() != st["step"]:
             raise RuntimeError(f"checkpoint step {self.context.getStepCount()} != state.json step {st['step']}")
         current = self.target.parameters(self.context)
         diff = {g: v for g, v in st["parameters"].items() if current.get(g) != v}
         if diff:  # checkpoints carry parameters; only touch them if they disagree
             self.target.set_parameters(self.context, diff)
+        self._restore_local(st, apply=True)  # 2026-12-15: tables are not in the OpenMM checkpoint
         self.version, self.run_id = st["version"], st["run_id"]
         self.start_step = st.get("start_step", 0)
         self._truncate(st["step"], st["version"])
@@ -482,6 +600,9 @@ class SegmentRunner:
             dump_config(self.config, os.path.join(self.outdir, "config.resolved.yaml"))
         with open(self.p_colvar, "w") as fh:
             fh.write("#! FIELDS step time_ps bias_version " + " ".join(self.readout.cv_names) + "\n")
+        if self.p_events is not None:
+            with open(self.p_events, "w") as fh:
+                fh.write("step,event,note\n")
         if self.local_schedule is not None:
             sched = self.local_schedule.values(step)  # schedule value at the first step is part of version 0
             if sched:
@@ -498,6 +619,7 @@ class SegmentRunner:
         self._append(self.p_colvar, self._row(step, self.version))  # version that governed (step - n, step]
         self._traj_frame(step)
         self._commit_schedule(step)
+        self._commit_local_tables(step)
 
     def run(self, total_steps: int) -> None:
         try:
@@ -510,6 +632,8 @@ class SegmentRunner:
         self.integrator.step(n)
 
     def _run(self, total_steps: int) -> None:
+        if self.schedule is not None:
+            return self._run_scheduled(total_steps)
         step = self._start()
         t0, s0, seg = time.time(), step, 0
         while step < total_steps:
@@ -521,10 +645,46 @@ class SegmentRunner:
             seg += 1
             if self.context.getStepCount() != step:
                 raise RuntimeError(f"step count {self.context.getStepCount()} != expected {step}")
-            commit_checks.run()  # 2026-12-08: modules that detect errors asynchronously (jax_mlp edge overflow)
+            if not hasattr(self, "_check_scopes"):  # 2026-12-16 (P1.1): only this Context's module checks
+                self._check_scopes = commit_checks.scopes_of(self.context)
+            commit_checks.run(self._check_scopes)  # 2026-12-08: modules that detect errors asynchronously (jax_mlp edge overflow)
             self._boundary(step)
             if seg % self.checkpoint_every == 0 or step >= total_steps:
                 self._checkpoint(step)
+                rate = (step - s0) / max(time.time() - t0, 1e-9)
+                self.log(f"step {step}/{total_steps}  version {self.version}  {rate:.0f} steps/s")
+        if step == s0 and not os.path.exists(self.p_state):
+            self._checkpoint(step)
+
+    def _run_scheduled(self, total_steps: int) -> None:
+        """schedule given (2026-12-16, P0.3): advance to the next event step (absolute Context steps, the same on a
+        resume), run its events in the order report -> update -> save; the end of this call off the save list saves
+        too (unscheduled)."""
+        step = self._start()
+        t0, s0 = time.time(), step
+        scopes = commit_checks.scopes_of(self.context)
+        while step < total_steps:
+            nxt = self.schedule.next_after(step)
+            target = total_steps if nxt is None else min(nxt, total_steps)
+            self._advance(target - step)
+            step = target
+            if self.context.getStepCount() != step:
+                raise RuntimeError(f"step count {self.context.getStepCount()} != expected {step}")
+            commit_checks.run(scopes)
+            evs = self.schedule.events_at(step)
+            if "report" in evs:
+                self._append(self.p_colvar, self._row(step, self.version))  # version that governed up to this step
+                self._traj_frame(step)
+                self._append(self.p_events, f"{step},report,\n")
+            if "update" in evs:
+                if "report" not in evs:
+                    self._readout()   # local_tables gets the CV values at this step
+                self._commit_schedule(step)
+                self._commit_local_tables(step)
+                self._append(self.p_events, f"{step},update,\n")
+            if "save" in evs or step >= total_steps:
+                self._checkpoint(step, scheduled="save" in evs)
+                self._append(self.p_events, f"{step},save,{'' if 'save' in evs else 'unscheduled(end)'}\n")
                 rate = (step - s0) / max(time.time() - t0, 1e-9)
                 self.log(f"step {step}/{total_steps}  version {self.version}  {rate:.0f} steps/s")
         if step == s0 and not os.path.exists(self.p_state):
