@@ -1,0 +1,28 @@
+16:54:45 mode plain cross blocks [] seeds 31 12
+02:02:05 hrex 32840s md None
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+{
+ "mode": "plain",
+ "hrex_seed": 31,
+ "md_seed": 12,
+ "md_traj": "experiments/2026-12-16_m4/run1/md/traj.dcd",
+ "t_hrex_s": 32839.85261487961,
+ "t_md_s": null,
+ "n_hrex": 10000,
+ "n_md": 40000,
+ "phi": {
+  "ess_hrex": 2013.3960414922203,
+  "ess_md": 4071.38699691903,
+  "ks_d": 0.03512499999999996,
+  "ks_p": 0.07199814678262881
+ },
+ "psi": {
+  "ess_hrex": 1323.5574819654782,
+  "ess_md": 731.4194262556774,
+  "ks_d": 0.021975000000000022,
+  "ks_p": 0.9768059556871602
+ }
+}

@@ -1,0 +1,4 @@
+active ['TORSION[P]', 'ELEC[W,P]', 'ELEC[P]', 'ELEC[P,L]', 'ELEC[P,R]', 'EXC_ELEC[P]', 'EXC_ELEC[P,L]', 'EXC_ELEC[P,R]']
+first phi (builds probes) 4.427s
+phi per call (s): ['0.012', '0.011', '0.011', '0.011', '0.011']
+500 MD steps 0.214s

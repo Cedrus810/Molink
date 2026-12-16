@@ -1,0 +1,56 @@
+Generating SQLite file dhfr_cross.sqlite from dhfr_cross.nsys-rep
+Processing [dhfr_cross.sqlite] with [/opt/nvidia/nsight-systems/2026.3.2/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+13.0,83619150,8004,10447.2,10432.0,10368,10560,27.5,"void regular_fft<(unsigned int)56, EPT<(unsigned int)7, (unsigned int)8>, (unsigned int)16, (unsigned int)7, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+10.2,65387580,2001,32677.5,32672.0,32480,32896,67.0,"<unnamed>::interpolate_kernel(const float *, const double *, const int *, const int *, int, <unnamed>::Box, int, int, int, const double2 *, long long *, bool)"
+9.0,58047918,2001,29009.5,28960.0,27008,33088,1033.9,computeNonbonded
+6.6,42376879,2001,21177.9,21184.0,20960,21344,65.0,"<unnamed>::real_space_kernel(const int *, long long, const int *, const float *, const double *, double, double, double, const long long *, int, long long, <unnamed>::Box, long long *, long long *)"
+6.0,38804266,2001,19392.4,19392.0,19136,19776,103.9,"<unnamed>::spread_kernel(const float *, const double *, const int *, const int *, int, <unnamed>::Box, int, int, int, long long *, long long *)"
+5.1,32503655,4002,8121.9,8128.0,8032,8225,32.6,"void regular_fft<(unsigned int)56, EPT<(unsigned int)7, (unsigned int)8>, (unsigned int)8, (unsigned int)9, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+4.5,28862993,2001,14424.3,576.0,544,74496,27987.1,findBlocksWithInteractions
+3.5,22697016,2001,11342.8,11392.0,10176,12929,450.7,gridSpreadCharge
+3.3,21143087,2000,10571.5,10496.0,10336,11456,267.4,applyShakeToVelocities
+2.8,17908892,2000,8954.4,8928.0,8608,10144,198.6,applyShakeToPositions
+2.7,17604374,2001,8797.8,8736.0,8256,9792,278.2,gridInterpolateForce
+2.7,17191356,2001,8591.4,8608.0,6400,9313,324.0,sortShortList2
+2.4,15203319,2000,7601.7,7584.0,7520,7712,27.4,applySettleToPositions
+2.4,15191924,8004,1898.0,1824.0,1632,4256,273.9,"void regular_fft<(unsigned int)56, EPT<(unsigned int)7, (unsigned int)8>, (unsigned int)16, (unsigned int)12, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, float, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+2.3,14728914,2001,7360.8,6944.0,6592,10656,1052.7,sortBuckets
+1.8,11669677,2001,5831.9,5824.0,5664,6080,51.3,computeBondedForces
+1.7,10973614,2001,5484.1,5472.0,5184,7392,137.7,computeRange
+1.7,10672656,2001,5333.7,5312.0,5088,5600,57.3,findBlockBounds
+1.4,9052112,2001,4523.8,4512.0,4416,4768,29.7,assignElementsToBuckets
+1.3,8137743,2000,4068.9,4064.0,4032,4128,19.0,applySettleToVelocities
+1.1,7362764,2001,3679.5,3680.0,3584,3840,42.3,"<unnamed>::energy_partial_kernel(const long long *, const double2 *, unsigned long, double *)"
+1.0,6644651,2001,3320.7,3296.0,2880,4608,281.0,"<unnamed>::exclusionTilesKernel(const int2 *, int, const unsigned char *, const int *, int, int2 *, unsigned int *, unsigned int, int)"
+1.0,6310092,2001,3153.5,3168.0,3104,3200,16.2,"<unnamed>::excluded_kernel(const int *, int, const float *, const double *, double, double, bool, <unnamed>::Box, long long *, long long *)"
+0.9,6052644,2001,3024.8,2144.0,2080,6240,1222.3,"void <unnamed>::gatherKernel<OpenMM::MolinkFloat4>(const T1 *, const OpenMM::MolinkFloat4 *, const int *, const OpenMM::mm_int4 *, double, double, double, double, double, double, double, double, double, float *, int)"
+0.9,6016360,2001,3006.7,3008.0,2400,4128,224.5,"<unnamed>::interactingTilesKernel(const int *, const int *, const unsigned int *, unsigned int, const unsigned char *, const int *, int, int2 *, unsigned int *, unsigned int, int)"
+0.9,5784391,2000,2892.2,2880.0,2816,2976,23.2,integrateLangevinMiddlePart3
+0.7,4463594,2000,2231.8,2240.0,2176,2304,18.9,integrateLangevinMiddlePart2
+0.7,4275301,2001,2136.6,2336.0,832,4512,930.2,"<unnamed>::rowFlagsKernel(const int *, const signed char *, unsigned char *, int, int)"
+0.7,4218691,2000,2109.3,2112.0,2048,2176,19.5,removeCenterOfMassMomentum
+0.6,4018054,2001,2008.0,2176.0,1472,2656,410.2,"void regular_fft_c2r<(unsigned int)56, EPT<(unsigned int)7, (unsigned int)8>, (unsigned int)8, (unsigned int)32, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, float, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+0.5,3400069,2001,1699.2,1696.0,1664,1792,14.7,"<unnamed>::pack_kernel(const long long *, const long long *, double2 *, unsigned long)"
+0.5,3368679,2001,1683.5,1664.0,1408,2592,206.9,"void regular_fft_r2c<(unsigned int)56, EPT<(unsigned int)7, (unsigned int)8>, (unsigned int)8, (unsigned int)32, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, float, HostConfigPlaceholder>(kernel_arguments_t<T9>)"
+0.5,3292645,2001,1645.5,1632.0,1600,1665,15.9,"<unnamed>::energy_final_kernel(const double *, int, long long *)"
+0.5,3257570,2001,1628.0,1632.0,1312,2144,86.4,reciprocalConvolution
+0.5,3236837,2001,1617.6,1568.0,1280,2528,225.4,"<unnamed>::singlePairsKernel(const int2 *, const unsigned int *, unsigned int, const unsigned char *, const int *, int, int2 *, unsigned int *, unsigned int, int)"
+0.5,3009731,2001,1504.1,1504.0,1472,1568,17.1,"<unnamed>::convolve_kernel(double2 *, const double *, unsigned long)"
+0.5,2928547,2000,1464.3,1472.0,1440,1504,14.8,calcCenterOfMassMomentum
+0.4,2705249,2001,1351.9,1344.0,1312,1376,15.7,clearThreeBuffers
+0.4,2701540,2000,1350.8,1344.0,1280,1408,19.0,integrateLangevinMiddlePart1
+0.4,2628066,2001,1313.4,1312.0,608,1344,19.9,"void <unnamed>::scatterKernel<double>(const int *, const float *, const double *, unsigned long long *, T1 *, bool, bool, int, int, bool)"
+0.4,2282594,2001,1140.7,1152.0,1024,1216,36.7,"<unnamed>::finish_kernel(const long long *, const long long *, double, double, double, float *, double *, int)"
+0.3,2142050,2001,1070.5,1056.0,1024,1120,16.3,computeSortKeys
+0.3,2031107,2001,1015.0,992.0,928,1280,69.5,copyDataToBuckets
+0.3,1947301,2001,973.2,960.0,928,1120,30.4,sortBoxData
+0.3,1913733,2001,956.4,960.0,928,1120,18.6,computeBucketPositions
+0.3,1632260,2001,815.7,800.0,768,992,23.9,findAtomGridIndex
+0.2,1531682,2001,765.5,768.0,640,1504,102.7,"<unnamed>::finalizeKernel(const unsigned int *, const int *, const int *, const int *, int *, int)"
+0.1,697760,500,1395.5,1408.0,1344,1440,16.5,generateRandomNumbers
+0.0,60416,1,60416.0,60416.0,60416,60416,0.0,computeKineticEnergy
+0.0,2304,1,2304.0,2304.0,2304,2304,0.0,reduceEnergy
+0.0,2112,1,2112.0,2112.0,2112,2112,0.0,gridEvaluateEnergy
+0.0,1024,1,1024.0,1024.0,1024,1024,0.0,addEnergy
+

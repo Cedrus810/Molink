@@ -1,0 +1,14 @@
+14:44:47 START
+14:44:47 ala2 load 0.1s groups ('P', 'L', 'W')
+14:44:47 ala2 build evaluator 0.4s
+14:44:50 ala2 evaluate 2.9s channels 39
+14:44:51 ala2 original 0.2s
+14:44:51 ala2 E0=-24654.998251 dE=-4.729e-11 rel(sum|E_ch|)=1.283e-15 max|dF|=4.491e-12 rel(max|F|)=2.496e-15
+14:44:51 ala2 defect(b) grid+4 on ELEC[P,L]: dE=2.850e-04
+14:44:54 dhfr load 3.5s groups ('W', 'P', 'L', 'R')
+14:45:05 dhfr build evaluator 9.8s
+14:48:03 dhfr evaluate 178.0s channels 65
+14:48:07 dhfr original 3.8s
+14:48:07 dhfr E0=-305870.304142 dE=-8.382e-09 rel(sum|E_ch|)=1.521e-14 max|dF|=7.731e-12 rel(max|F|)=1.995e-15
+14:48:14 dhfr defect(b) grid+4 on ELEC[W,P]: dE=4.730e-03
+14:48:14 END 206.7s

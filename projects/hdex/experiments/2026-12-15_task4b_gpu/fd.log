@@ -1,0 +1,4 @@
+h 1e-02: |FD - analytic| max 2.03e-02 (|F.v| ~ 45.8)
+h 3e-03: |FD - analytic| max 6.58e-03 (|F.v| ~ 38.1)
+h 1e-03: |FD - analytic| max 2.12e-02 (|F.v| ~ 86.4)
+h 3e-04: |FD - analytic| max 1.10e-01 (|F.v| ~ 5.5)

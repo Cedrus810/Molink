@@ -1,0 +1,8 @@
+START 2026-12-16T08:39:53+09:00
+Capture range started in the application.
+Capture range ended in the application.
+Generating '/tmp/nsys-cyanus/nsys-report-e66a.qdstrm'
+[1/1] [0%                          ] dhfr_cross.nsys-repProcessing events...
+[1/1] [0%                          ] dhfr_cross.nsys-rep[1/1] [1%                          ] dhfr_cross.nsys-rep[1/1] [2%                          ] dhfr_cross.nsys-rep[1/1] [5%                          ] dhfr_cross.nsys-rep[1/1] [6%                          ] dhfr_cross.nsys-rep[1/1] [7%                          ] dhfr_cross.nsys-rep[1/1] [8%                          ] dhfr_cross.nsys-rep[1/1] [9%                          ] dhfr_cross.nsys-rep[1/1] [10%                         ] dhfr_cross.nsys-rep[1/1] [11%                         ] dhfr_cross.nsys-rep[1/1] [12%                         ] dhfr_cross.nsys-rep[1/1] [13%                         ] dhfr_cross.nsys-rep[1/1] [14%                         ] dhfr_cross.nsys-rep[1/1] [=15%                        ] dhfr_cross.nsys-rep[1/1] [=16%                        ] dhfr_cross.nsys-rep[1/1] [=17%                        ] dhfr_cross.nsys-rep[1/1] [==18%                       ] dhfr_cross.nsys-rep[1/1] [==19%                       ] dhfr_cross.nsys-rep[1/1] [==20%                       ] dhfr_cross.nsys-rep[1/1] [=======================93%  ] dhfr_cross.nsys-rep[1/1] [=======================96%  ] dhfr_cross.nsys-rep[1/1] [========================98% ] dhfr_cross.nsys-rep[1/1] [========================100%] dhfr_cross.nsys-rep[1/1] [========================100%] dhfr_cross.nsys-rep
+Generated:
+	/home/cyanus/hdex_nsys/dhfr_cross.nsys-rep

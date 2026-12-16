@@ -1,0 +1,2 @@
+09:15:41   dhfr: median plain 0.2880 ms/step, cross 0.3995 ms/step, overhead +0.1115 ms/step (+38.7%)
+09:16:08   ptp1b: median plain 0.5664 ms/step, cross 0.7379 ms/step, overhead +0.1715 ms/step (+30.3%)

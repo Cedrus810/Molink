@@ -1,0 +1,70 @@
+15:03:16 START
+15:03:17 active: ANGLE[L], TORSION[P,L], ELEC[P,L], ELEC[L], ELEC[L,W], EXC_ELEC[P,L], EXC_ELEC[L], LJ_REP[P,L], LJ_ATTR[P,L], LJ_ATTR[L,W], EXC_LJ[P,L]
+15:03:17 A_physical step   500 Epot   -26391.674 Ekin  6202.113
+15:03:17 A_physical step  1000 Epot   -27205.491 Ekin  5958.238
+15:03:18 A_physical step  1500 Epot   -27641.268 Ekin  5761.157
+15:03:18 A_physical step  2000 Epot   -28123.087 Ekin  5803.902
+15:03:18 A_physical step  2500 Epot   -28233.486 Ekin  5752.114
+15:03:18 A_physical step  3000 Epot   -28390.080 Ekin  5866.500
+15:03:18 A_physical step  3500 Epot   -28455.356 Ekin  5998.515
+15:03:18 A_physical step  4000 Epot   -28493.334 Ekin  5801.911
+15:03:19 A_physical step  4500 Epot   -28734.855 Ekin  5731.201
+15:03:19 A_physical step  5000 Epot   -29076.668 Ekin  5730.659
+15:03:19 A_physical: 5000 steps in 1.8s (2835 steps/s); Epot last 5 blocks mean -28630.06 sd 251.89
+15:03:22   Phi ANGLE[L]         CUDA      10.736530 Ref      10.736550 diff -1.95e-05
+15:03:22   Phi TORSION[P,L]     CUDA      27.598491 Ref      27.598415 diff  7.56e-05
+15:03:22   Phi ELEC[P,L]        CUDA    -211.995515 Ref    -211.994801 diff -7.14e-04
+15:03:22   Phi ELEC[L]          CUDA    -107.693026 Ref    -107.692907 diff -1.18e-04
+15:03:22   Phi ELEC[L,W]        CUDA     -75.470908 Ref     -75.471532 diff  6.24e-04
+15:03:22   Phi EXC_ELEC[P,L]    CUDA      35.260459 Ref      35.260513 diff -5.36e-05
+15:03:22   Phi EXC_ELEC[L]      CUDA     197.958878 Ref     197.958880 diff -2.38e-06
+15:03:22   Phi LJ_REP[P,L]      CUDA       1.020987 Ref       1.020987 diff  6.21e-10
+15:03:22   Phi LJ_ATTR[P,L]     CUDA      -6.070094 Ref      -6.070093 diff -1.01e-06
+15:03:22   Phi LJ_ATTR[L,W]     CUDA     -35.031446 Ref     -35.031446 diff  6.60e-07
+15:03:22   Phi EXC_LJ[P,L]      CUDA       4.774328 Ref       4.774341 diff -1.22e-05
+15:03:22 B step   500 Epot   -26768.010 Ekin  6263.585
+15:03:23 B step  1000 Epot   -27402.861 Ekin  6027.326
+15:03:23 B step  1500 Epot   -27821.574 Ekin  5983.444
+15:03:23 B step  2000 Epot   -27999.484 Ekin  5827.068
+15:03:23 B step  2500 Epot   -28213.058 Ekin  5634.957
+15:03:23 B step  3000 Epot   -28369.010 Ekin  5803.421
+15:03:23 B step  3500 Epot   -28227.644 Ekin  5796.823
+15:03:23 B step  4000 Epot   -28301.154 Ekin  5860.083
+15:03:23 B step  4500 Epot   -28622.583 Ekin  5666.634
+15:03:23 B step  5000 Epot   -28514.786 Ekin  5583.804
+15:03:23 B: 5000 steps in 0.9s (5605 steps/s); Epot last 5 blocks mean -28407.04 sd 143.46
+15:03:24   Phi ANGLE[L]         CUDA       9.211721 Ref       9.211738 diff -1.68e-05
+15:03:24   Phi TORSION[P,L]     CUDA      31.592217 Ref      31.592172 diff  4.56e-05
+15:03:24   Phi ELEC[P,L]        CUDA    -247.937152 Ref    -247.936887 diff -2.65e-04
+15:03:24   Phi ELEC[L]          CUDA     -83.751287 Ref     -83.750348 diff -9.39e-04
+15:03:24   Phi ELEC[L,W]        CUDA     -64.166646 Ref     -64.165144 diff -1.50e-03
+15:03:24   Phi EXC_ELEC[P,L]    CUDA      65.481008 Ref      65.481054 diff -4.59e-05
+15:03:24   Phi EXC_ELEC[L]      CUDA     178.137561 Ref     178.137613 diff -5.21e-05
+15:03:24   Phi LJ_REP[P,L]      CUDA       0.948838 Ref       0.948835 diff  3.31e-06
+15:03:24   Phi LJ_ATTR[P,L]     CUDA      -6.596217 Ref      -6.596217 diff -7.73e-07
+15:03:24   Phi LJ_ATTR[L,W]     CUDA     -33.647669 Ref     -33.647670 diff  1.34e-06
+15:03:24   Phi EXC_LJ[P,L]      CUDA       5.813076 Ref       5.813064 diff  1.16e-05
+15:03:25 C step   500 Epot   -26528.967 Ekin  6185.076
+15:03:25 C step  1000 Epot   -27305.273 Ekin  5973.485
+15:03:25 C step  1500 Epot   -27517.917 Ekin  5947.388
+15:03:25 C step  2000 Epot   -27615.874 Ekin  5865.473
+15:03:25 C step  2500 Epot   -28002.407 Ekin  5875.889
+15:03:25 C step  3000 Epot   -28259.465 Ekin  5834.844
+15:03:25 C step  3500 Epot   -28397.507 Ekin  5776.614
+15:03:25 C step  4000 Epot   -28606.226 Ekin  5721.315
+15:03:25 C step  4500 Epot   -28375.707 Ekin  5597.534
+15:03:26 C step  5000 Epot   -28676.384 Ekin  5700.845
+15:03:26 C: 5000 steps in 0.8s (6155 steps/s); Epot last 5 blocks mean -28463.06 sd 154.52
+15:03:27   Phi ANGLE[L]         CUDA      16.855197 Ref      16.855158 diff  3.91e-05
+15:03:27   Phi TORSION[P,L]     CUDA      14.633382 Ref      14.633323 diff  5.93e-05
+15:03:27   Phi ELEC[P,L]        CUDA    -244.799607 Ref    -244.800960 diff  1.35e-03
+15:03:27   Phi ELEC[L]          CUDA     -80.641983 Ref     -80.642218 diff  2.35e-04
+15:03:27   Phi ELEC[L,W]        CUDA     -69.131031 Ref     -69.130440 diff -5.92e-04
+15:03:27   Phi EXC_ELEC[P,L]    CUDA      62.681985 Ref      62.682009 diff -2.36e-05
+15:03:27   Phi EXC_ELEC[L]      CUDA     181.779413 Ref     181.779418 diff -4.99e-06
+15:03:27   Phi LJ_REP[P,L]      CUDA       2.550899 Ref       2.550901 diff -1.97e-06
+15:03:27   Phi LJ_ATTR[P,L]     CUDA      -7.246942 Ref      -7.246942 diff  3.25e-07
+15:03:27   Phi LJ_ATTR[L,W]     CUDA     -32.265708 Ref     -32.265709 diff  1.42e-06
+15:03:27   Phi EXC_LJ[P,L]      CUDA      12.370427 Ref      12.370440 diff -1.27e-05
+15:03:27 RESULT no NaN
+15:03:27 END 10.7s

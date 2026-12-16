@@ -1,0 +1,119 @@
+14:35:07 frames hrex 10000, md 40000
+14:35:09 hrex: block 200 frames, tau {'alphaR': 6.565609988925604, 'beta_PII': 6.503081807935964, 'alphaL': 0.5}
+14:35:16 md: block 800 frames, tau {'alphaR': 39.32799411657105, 'beta_PII': 39.000674899611184, 'alphaL': 3.406513304942022}
+/home/ruigengji/molink/projects/hdex/experiments/2026-12-16_m4/analyze_fes.py:91: RuntimeWarning: invalid value encountered in subtract
+  dF = F["hrex"] - F["md"]
+/home/ruigengji/molink/projects/hdex/experiments/2026-12-16_m4/analyze_fes.py:92: RuntimeWarning: invalid value encountered in subtract
+  dFb = Fb["hrex"] - Fb["md"]
+{
+ "n_blocks": 50,
+ "n_boot": 2000,
+ "bins": 36,
+ "kT_kJmol": 2.4943387799999996,
+ "hrex": {
+  "frames": 10000,
+  "block_len_frames": 200,
+  "tau_int_frames": {
+   "alphaR": 6.565609988925604,
+   "beta_PII": 6.503081807935964,
+   "alphaL": 0.5
+  },
+  "populations": {
+   "alphaR": {
+    "p": 0.1227,
+    "ci95": [
+     0.10059749999999999,
+     0.1451025
+    ]
+   },
+   "beta_PII": {
+    "p": 0.8765,
+    "ci95": [
+     0.8538,
+     0.8982125
+    ]
+   },
+   "alphaL": {
+    "p": 0.0008,
+    "ci95": [
+     0.0003,
+     0.0014
+    ]
+   }
+  }
+ },
+ "md": {
+  "frames": 40000,
+  "block_len_frames": 800,
+  "tau_int_frames": {
+   "alphaR": 39.32799411657105,
+   "beta_PII": 39.000674899611184,
+   "alphaL": 3.406513304942022
+  },
+  "populations": {
+   "alphaR": {
+    "p": 0.09615,
+    "ci95": [
+     0.074549375,
+     0.11790187499999999
+    ]
+   },
+   "beta_PII": {
+    "p": 0.902475,
+    "ci95": [
+     0.8807475,
+     0.9243256249999999
+    ]
+   },
+   "alphaL": {
+    "p": 0.001375,
+    "ci95": [
+     0.000624375,
+     0.002425
+    ]
+   }
+  }
+ },
+ "population_diff_hrex_minus_md": {
+  "alphaR": {
+   "diff": 0.026550000000000004,
+   "ci95": [
+    -0.00470000000000001,
+    0.05717999999999996
+   ]
+  },
+  "beta_PII": {
+   "diff": -0.02597500000000008,
+   "ci95": [
+    -0.056929375000000004,
+    0.005826249999999965
+   ]
+  },
+  "alphaL": {
+   "diff": -0.0005749999999999999,
+   "ci95": [
+    -0.0017256250000000002,
+    0.0003756249999999967
+   ]
+  }
+ },
+ "fes_bins_Fmd_below_4kJ": {
+  "n_bins": 52,
+  "max_abs_dF_kJmol": 1.271817902709838,
+  "frac_bins_ci95_excludes_0": 0.09615384615384616,
+  "pop_weight_md": 0.6323
+ },
+ "fes_bins_Fmd_below_8kJ": {
+  "n_bins": 144,
+  "max_abs_dF_kJmol": 1.6559336430417364,
+  "frac_bins_ci95_excludes_0": 0.08333333333333333,
+  "pop_weight_md": 0.8878
+ },
+ "fes_bins_Fmd_below_12kJ": {
+  "n_bins": 183,
+  "max_abs_dF_kJmol": 3.195082965350551,
+  "frac_bins_ci95_excludes_0": 0.07650273224043716,
+  "pop_weight_md": 0.92045
+ }
+}
+14:35:20 END 31.7s

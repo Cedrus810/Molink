@@ -1,0 +1,16 @@
+23:18:13 START
+23:18:13 active ['TORSION[P,L]', 'ELEC[P,L]', 'LJ_ATTR[P,L]'] cross ['ELEC[P,L]'] groups {ChannelKey(kind=<ChannelKind.ELEC: 3>, groups=('P', 'L')): ('hdex_theta_1', 'hdex_xpme_probe_1', 31)}
+23:18:13 state 0 [0. 0. 0.]
+23:18:13 state 1 [ 0.  -0.3  0. ]
+23:18:13 state 2 [-0.4 -0.5  0. ]
+23:18:13 state 3 [-0.6 -0.7 -0.3]
+23:18:33 40 iterations x 4 replicas x 500 steps in 19.0s; Phi evaluations 160
+23:18:33 edge (0, 1): attempts 17 accepted 11 rate 0.65
+23:18:33 edge (1, 2): attempts 23 accepted 14 rate 0.61
+23:18:33 edge (2, 3): attempts 17 accepted 9 rate 0.53
+23:18:33 Phi finite: True
+23:18:34 final coords edge (0,1): Delta direct 1.143110 cached 1.143895 diff 7.84e-04
+23:18:34 final coords edge (1,2): Delta direct -2.844766 cached -2.844782 diff -1.58e-05
+23:18:34 final coords edge (2,3): Delta direct 2.312692 cached 2.312678 diff -1.43e-05
+23:18:34 physical.dcd: 40 frames, coords finite True
+23:18:34 END 21.0s

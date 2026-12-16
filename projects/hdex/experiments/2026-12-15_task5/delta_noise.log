@@ -1,0 +1,7 @@
+(0,1) Delta direct  0.2100624204 cached  0.2100624204 diff -1.92e-12 rel 4.87e-17
+(0,2) Delta direct -0.2273551438 cached -0.2273551438 diff -1.92e-11 rel 4.88e-16
+(0,3) Delta direct  0.6192684524 cached  0.6192684524 diff -1.82e-11 rel 4.63e-16
+(1,2) Delta direct -0.4480691955 cached -0.4480691955 diff  1.36e-11 rel 3.46e-16
+(1,3) Delta direct -0.0183498793 cached -0.0183498793 diff -2.80e-11 rel 7.13e-16
+(2,3) Delta direct  0.4326760864 cached  0.4326760864 diff -2.29e-11 rel 5.83e-16
+worst rel 7.129054968455902e-16

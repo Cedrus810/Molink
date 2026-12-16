@@ -1,0 +1,9 @@
+09:17:50 START
+09:17:50 fft single
+09:17:52 ala2 frame 0: X_ref -219.724228  |dPhi| 2.89e-05 (rel 1.3e-07)  max|dF| 8.73e-05  max|F| 257.97 (rel 3.4e-07)
+09:17:52 ala2 frame 1: X_ref -221.754286  |dPhi| 9.63e-06 (rel 4.3e-08)  max|dF| 1.29e-04  max|F| 258.00 (rel 5.0e-07)
+09:17:53 ala2 frame 2: X_ref -220.478022  |dPhi| 3.06e-05 (rel 1.4e-07)  max|dF| 3.61e-04  max|F| 258.45 (rel 1.4e-06)
+09:18:00 dhfr frame 0: X_ref -656.718939  |dPhi| 1.83e-04 (rel 2.8e-07)  max|dF| 5.51e-04  max|F| 390.92 (rel 1.4e-06)
+09:18:05 dhfr frame 1: X_ref -660.466496  |dPhi| 7.49e-05 (rel 1.1e-07)  max|dF| 6.72e-04  max|F| 413.16 (rel 1.6e-06)
+09:18:10 dhfr frame 2: X_ref -658.201203  |dPhi| 2.29e-04 (rel 3.5e-07)  max|dF| 3.58e-04  max|F| 395.05 (rel 9.1e-07)
+09:18:14 END

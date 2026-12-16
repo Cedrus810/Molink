@@ -1,0 +1,18 @@
+08:59:21 START
+08:59:21 fft double
+08:59:22 ala2 frame 0: X_ref -219.724228  |dPhi| 1.12e-05 (rel 5.1e-08)  max|dF| 1.00e-04  max|F| 257.97 (rel 3.9e-07)
+08:59:23 ala2 frame 1: X_ref -221.754286  |dPhi| 5.48e-06 (rel 2.5e-08)  max|dF| 9.49e-05  max|F| 258.00 (rel 3.7e-07)
+08:59:24 ala2 frame 2: X_ref -220.478022  |dPhi| 1.55e-05 (rel 7.0e-08)  max|dF| 1.55e-04  max|F| 258.45 (rel 6.0e-07)
+08:59:31 dhfr frame 0: X_ref -656.718939  |dPhi| 1.76e-04 (rel 2.7e-07)  max|dF| 5.62e-04  max|F| 390.92 (rel 1.4e-06)
+08:59:35 dhfr frame 1: X_ref -660.466496  |dPhi| 5.50e-05 (rel 8.3e-08)  max|dF| 5.65e-04  max|F| 413.16 (rel 1.4e-06)
+08:59:40 dhfr frame 2: X_ref -658.201203  |dPhi| 1.93e-04 (rel 2.9e-07)  max|dF| 3.60e-04  max|F| 395.05 (rel 9.1e-07)
+08:59:45 END
+08:59:47 START
+08:59:47 fft single
+08:59:48 ala2 frame 0: X_ref -219.724228  |dPhi| 1.16e-05 (rel 5.3e-08)  max|dF| 1.00e-04  max|F| 257.97 (rel 3.9e-07)
+08:59:48 ala2 frame 1: X_ref -221.754286  |dPhi| 5.41e-06 (rel 2.4e-08)  max|dF| 9.49e-05  max|F| 258.00 (rel 3.7e-07)
+08:59:49 ala2 frame 2: X_ref -220.478022  |dPhi| 1.54e-05 (rel 7.0e-08)  max|dF| 1.55e-04  max|F| 258.45 (rel 6.0e-07)
+08:59:57 dhfr frame 0: X_ref -656.718939  |dPhi| 1.79e-04 (rel 2.7e-07)  max|dF| 5.55e-04  max|F| 390.92 (rel 1.4e-06)
+09:00:02 dhfr frame 1: X_ref -660.466496  |dPhi| 5.82e-05 (rel 8.8e-08)  max|dF| 5.95e-04  max|F| 413.16 (rel 1.4e-06)
+09:00:07 dhfr frame 2: X_ref -658.201203  |dPhi| 1.95e-04 (rel 3.0e-07)  max|dF| 3.66e-04  max|F| 395.05 (rel 9.3e-07)
+09:00:12 END

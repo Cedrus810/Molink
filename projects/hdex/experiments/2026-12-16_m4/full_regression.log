@@ -1,0 +1,186 @@
+START 2026-12-16 14:28:16
+.........................................s.................F............ [ 78%]
+......FF............                                                     [100%]
+=================================== FAILURES ===================================
+_________________________ test_theta_zero_adds_nothing _________________________
+
+ala2 = TestSystem(name='ala2', system=<openmm.openmm.System; proxy of <Swig Object of type 'OpenMM::System *' at 0x7f824a7646...3.2852863, 0.       , 0.       ],
+       [0.       , 3.2861648, 0.       ],
+       [0.       , 0.       , 3.1855098]]))
+
+    def test_theta_zero_adds_nothing(ala2):
+        g = groups_for(ala2)
+        aux = build(ala2.system, g)
+        c = gpu_context(aux, ala2.positions, ala2.box)
+        aux.set_state(c, AuxiliaryState(0, [0.0]))
+        st = c.getState(getEnergy=True, getForces=True, groups={aux._cross_info[KEY][2]})
+        assert st.getPotentialEnergy().value_in_unit(u.kilojoule_per_mole) == 0.0
+        assert np.all(st.getForces(asNumpy=True)._value == 0.0)
+        # whole aux System at theta = 0 vs the original with the same (pinned) PME parameters
+        orig = openmm.XmlSerializer.deserialize(openmm.XmlSerializer.serialize(ala2.system))
+        nb = [f for f in orig.getForces() if isinstance(f, openmm.NonbondedForce)][0]
+        nb.setPMEParameters(*aux.pme_params)
+>       c0 = gpu_context(type("A", (), {"system": orig})(), ala2.positions, ala2.box)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/pme/test_cross_pme_gpu.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/pme/test_cross_pme_gpu.py:59: in gpu_context
+    c = openmm.Context(aux.system, openmm.VerletIntegrator(0.001), openmm.Platform.getPlatformByName("CUDA"),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openmm.openmm.Context;  >
+args = (<openmm.openmm.System; proxy of <Swig Object of type 'OpenMM::System *' at 0x7f82493702f0> >, <openmm.openmm.VerletIn...penmm.openmm.Platform; proxy of <Swig Object of type 'OpenMM::Platform *' at 0x7f8249604870> >, {'Precision': 'mixed'})
+
+    def __init__(self, *args):
+        r"""
+        __init__(self, system, integrator) -> Context
+        __init__(self, system, integrator, platform) -> Context
+        __init__(self, system, integrator, platform, properties) -> Context
+        __init__(self, other) -> Context
+        Construct a new Context in which to run a simulation, explicitly specifying what Platform should be used to perform calculations and the values of platform-specific properties.
+    
+        Parameters
+        ----------
+        system : System
+            the System which will be simulated
+        integrator : Integrator
+            the Integrator which will be used to simulate the System
+        platform : Platform
+            the Platform to use for calculations
+        properties : Mapping[str, str]
+            a set of values for platform-specific properties. Keys are the property names.
+        """
+>       _openmm.Context_swiginit(self, _openmm.new_Context(*args))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       openmm.OpenMMException: No compatible CUDA device is available
+
+../../../miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py:6217: OpenMMException
+________ test_cached_delta_equals_four_energies_cross_pme[cuda_double] _________
+
+ala2 = TestSystem(name='ala2', system=<openmm.openmm.System; proxy of <Swig Object of type 'OpenMM::System *' at 0x7f824a7646...3.2852863, 0.       , 0.       ],
+       [0.       , 3.2861648, 0.       ],
+       [0.       , 0.       , 3.1855098]]))
+platform = 'CUDA', precision = 'double', tol = 1e-06
+
+    @pytest.mark.parametrize("platform,precision,tol", [
+        ("Reference", "", 1e-8),   # measured 2.0e-12
+        ("CUDA", "double", 1e-6),  # measured 4.2e-8 vs Reference (2.8e-11 within one CUDA double Context)
+        ("CUDA", "mixed", 1e-3),   # measured 4.1e-6 here, <= 8e-6 on equilibrated coordinates (delta_cuda_noise.log)
+    ], ids=["reference", "cuda_double", "cuda_mixed"])
+    def test_cached_delta_equals_four_energies_cross_pme(ala2, platform, precision, tol):
+>       aux = cross_aux(ala2)
+              ^^^^^^^^^^^^^^^
+
+tests/replica/test_cross_exchange.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/replica/test_cross_exchange.py:43: in cross_aux
+    return build_auxiliary_system(ts.system, d, ACTIVE, FeasibleDomain(np.full(n, -0.9), np.full(n, 1.0)),
+src/hdex/operators/auxiliary.py:243: in build_auxiliary_system
+    return AuxiliarySystem(system, decomposition, tuple(full), tuple(scaled), domain, tuple(free_exc), tuple(cross),
+src/hdex/operators/auxiliary.py:271: in __init__
+    self._build()
+src/hdex/operators/auxiliary.py:323: in _build
+    self.pme_params = pme_parameters_in_context(self.original, self.platform)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/hdex/pme/polarization.py:45: in pme_parameters_in_context
+    ctx = openmm.Context(s, openmm.VerletIntegrator(0.001), openmm.Platform.getPlatformByName(platform))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openmm.openmm.Context;  >
+args = (<openmm.openmm.System; proxy of <Swig Object of type 'OpenMM::System *' at 0x7f8249f1bd70> >, <openmm.openmm.VerletIn...at 0x7f824937ef30> >, <openmm.openmm.Platform; proxy of <Swig Object of type 'OpenMM::Platform *' at 0x7f8249f1afb0> >)
+
+    def __init__(self, *args):
+        r"""
+        __init__(self, system, integrator) -> Context
+        __init__(self, system, integrator, platform) -> Context
+        __init__(self, system, integrator, platform, properties) -> Context
+        __init__(self, other) -> Context
+        Construct a new Context in which to run a simulation, explicitly specifying what Platform should be used to perform calculations and the values of platform-specific properties.
+    
+        Parameters
+        ----------
+        system : System
+            the System which will be simulated
+        integrator : Integrator
+            the Integrator which will be used to simulate the System
+        platform : Platform
+            the Platform to use for calculations
+        properties : Mapping[str, str]
+            a set of values for platform-specific properties. Keys are the property names.
+        """
+>       _openmm.Context_swiginit(self, _openmm.new_Context(*args))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       openmm.OpenMMException: No compatible CUDA device is available
+
+../../../miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py:6217: OpenMMException
+_________ test_cached_delta_equals_four_energies_cross_pme[cuda_mixed] _________
+
+ala2 = TestSystem(name='ala2', system=<openmm.openmm.System; proxy of <Swig Object of type 'OpenMM::System *' at 0x7f824a7646...3.2852863, 0.       , 0.       ],
+       [0.       , 3.2861648, 0.       ],
+       [0.       , 0.       , 3.1855098]]))
+platform = 'CUDA', precision = 'mixed', tol = 0.001
+
+    @pytest.mark.parametrize("platform,precision,tol", [
+        ("Reference", "", 1e-8),   # measured 2.0e-12
+        ("CUDA", "double", 1e-6),  # measured 4.2e-8 vs Reference (2.8e-11 within one CUDA double Context)
+        ("CUDA", "mixed", 1e-3),   # measured 4.1e-6 here, <= 8e-6 on equilibrated coordinates (delta_cuda_noise.log)
+    ], ids=["reference", "cuda_double", "cuda_mixed"])
+    def test_cached_delta_equals_four_energies_cross_pme(ala2, platform, precision, tol):
+>       aux = cross_aux(ala2)
+              ^^^^^^^^^^^^^^^
+
+tests/replica/test_cross_exchange.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/replica/test_cross_exchange.py:43: in cross_aux
+    return build_auxiliary_system(ts.system, d, ACTIVE, FeasibleDomain(np.full(n, -0.9), np.full(n, 1.0)),
+src/hdex/operators/auxiliary.py:243: in build_auxiliary_system
+    return AuxiliarySystem(system, decomposition, tuple(full), tuple(scaled), domain, tuple(free_exc), tuple(cross),
+src/hdex/operators/auxiliary.py:271: in __init__
+    self._build()
+src/hdex/operators/auxiliary.py:323: in _build
+    self.pme_params = pme_parameters_in_context(self.original, self.platform)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/hdex/pme/polarization.py:45: in pme_parameters_in_context
+    ctx = openmm.Context(s, openmm.VerletIntegrator(0.001), openmm.Platform.getPlatformByName(platform))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openmm.openmm.Context;  >
+args = (<openmm.openmm.System; proxy of <Swig Object of type 'OpenMM::System *' at 0x7f82497ef5f0> >, <openmm.openmm.VerletIn...at 0x7f8249c58430> >, <openmm.openmm.Platform; proxy of <Swig Object of type 'OpenMM::Platform *' at 0x7f8246a59830> >)
+
+    def __init__(self, *args):
+        r"""
+        __init__(self, system, integrator) -> Context
+        __init__(self, system, integrator, platform) -> Context
+        __init__(self, system, integrator, platform, properties) -> Context
+        __init__(self, other) -> Context
+        Construct a new Context in which to run a simulation, explicitly specifying what Platform should be used to perform calculations and the values of platform-specific properties.
+    
+        Parameters
+        ----------
+        system : System
+            the System which will be simulated
+        integrator : Integrator
+            the Integrator which will be used to simulate the System
+        platform : Platform
+            the Platform to use for calculations
+        properties : Mapping[str, str]
+            a set of values for platform-specific properties. Keys are the property names.
+        """
+>       _openmm.Context_swiginit(self, _openmm.new_Context(*args))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       openmm.OpenMMException: No compatible CUDA device is available
+
+../../../miniforge3/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py:6217: OpenMMException
+=========================== short test summary info ============================
+FAILED tests/pme/test_cross_pme_gpu.py::test_theta_zero_adds_nothing - openmm...
+FAILED tests/replica/test_cross_exchange.py::test_cached_delta_equals_four_energies_cross_pme[cuda_double]
+FAILED tests/replica/test_cross_exchange.py::test_cached_delta_equals_four_energies_cross_pme[cuda_mixed]
+3 failed, 88 passed, 1 skipped in 274.44s (0:04:34)
+END 2026-12-16 14:32:52
+START rerun 2026-12-16 14:35:06 free=4724 MiB
+....                                                                     [100%]
+4 passed in 16.33s
+END 2026-12-16 14:35:25

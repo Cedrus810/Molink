@@ -1,0 +1,12 @@
+=== 2026-12-16 16:53:41  host yayoi09.cluster.local ===
+NVIDIA GeForce RTX 3090, 24576 MiB
+NVIDIA GeForce RTX 3090, 24576 MiB
+experiments/2026-12-16_m4/run_seeds/cross_s41/compare.json
+experiments/2026-12-16_m4/run_seeds/cross_s42/compare.json
+experiments/2026-12-16_m4/run_seeds/md_s21/compare.json
+experiments/2026-12-16_m4/run_seeds/md_s22/compare.json
+experiments/2026-12-16_m4/run_seeds/md_s23/compare.json
+experiments/2026-12-16_m4/run_seeds/md_s24/compare.json
+experiments/2026-12-16_m4/run_seeds/rank1_s31/compare.json
+experiments/2026-12-16_m4/run_seeds/rank1_s32/compare.json
+=== done 2026-12-17 02:18:39 ===

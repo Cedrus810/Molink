@@ -1,0 +1,9 @@
+15:09:40 START
+moduli n=8 [1.         0.77225404 0.34722222 0.07496818 0.07496818 0.07496818
+ 0.34722222 0.77225404]
+15:09:40 synthetic(excl raw-dist) P-L: grid 25,25,25 excluded 5  X_numpy -378.4768226784  X_ref -387.8443526082  dE 9.37e+00  max|dF| 1.50e+01 (max|F| 1975.3)  numpy 0.1s
+15:09:40 synthetic(excl periodic) P-L: grid 25,25,25 excluded 5  X_numpy -378.4768226784  X_ref -378.4768226784  dE -9.09e-13  max|dF| 9.09e-13 (max|F| 1975.3)  numpy 0.0s
+15:09:41 ala2 P-L: grid 30,30,29 excluded 30  X_numpy -219.7246824366  X_ref -219.7246824366  dE -1.14e-13  max|dF| 1.71e-13 (max|F| 258.0)  numpy 0.0s
+15:09:42 ala2 L-W: grid 30,30,29 excluded 0  X_numpy -26.6806501876  X_ref -26.6806501876  dE 1.13e-11  max|dF| 7.60e-13 (max|F| 265.2)  numpy 0.1s
+15:09:50 dhfr P-L: grid 55,55,55 excluded 0  X_numpy 0.4602262394  X_ref 0.4602262393  dE 4.76e-12  max|dF| 7.44e-13 (max|F| 49.7)  numpy 0.1s
+15:09:50 END

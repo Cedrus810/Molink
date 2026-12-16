@@ -1,0 +1,10 @@
+01:34:56 START
+01:35:24 dhfr: 23558 atoms, |P|=88 |L|=49, PME (2.9202898720871846, 56, 56, 56)
+01:35:30   plain: ms/step 0.1415, 0.1416, 0.1415
+01:35:38   cross: ms/step 0.3006, 0.3006, 0.3005
+01:35:38   dhfr: median plain 0.1415 ms/step, cross 0.3006 ms/step, overhead +0.1591 ms/step (+112.4%)
+01:35:51 ptp1b: 48652 atoms, |P|=53 |L|=89, PME (2.628260884878466, 70, 70, 70)
+01:35:56   plain: ms/step 0.2072, 0.2071, 0.2074
+01:36:02   cross: ms/step 0.4019, 0.4017, 0.4015
+01:36:02   ptp1b: median plain 0.2072 ms/step, cross 0.4017 ms/step, overhead +0.1944 ms/step (+93.8%)
+01:36:02 END 66.7s

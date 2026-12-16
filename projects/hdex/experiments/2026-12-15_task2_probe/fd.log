@@ -1,0 +1,9 @@
+seed 1 margin 2.81e-06 h 4.06e-07 (safe=True) max abs err 7.040e-05 in ELEC[W] (|an|=4.299e+03); median 0.00e+00
+seed 1 margin 2.81e-06 h 1.00e-05 (safe=False) max abs err 5.414e+02 in ELEC[W] (|an|=4.299e+03); median 0.00e+00
+seed 1 margin 2.81e-06 h 1.00e-04 (safe=False) max abs err 5.426e+01 in ELEC[W] (|an|=4.299e+03); median 0.00e+00
+seed 2 margin 1.60e-05 h 2.30e-06 (safe=True) max abs err 1.374e-05 in ELEC[W] (|an|=1.553e+03); median 0.00e+00
+seed 2 margin 1.60e-05 h 1.00e-05 (safe=False) max abs err 2.878e-06 in ELEC[P,W] (|an|=4.439e+01); median 0.00e+00
+seed 2 margin 1.60e-05 h 1.00e-04 (safe=False) max abs err 2.165e+02 in ELEC[W] (|an|=1.553e+03); median 0.00e+00
+seed 3 margin 4.25e-05 h 6.14e-06 (safe=True) max abs err 1.310e-05 in LJ_REP[W] (|an|=6.642e+02); median 0.00e+00
+seed 3 margin 4.25e-05 h 1.00e-05 (safe=False) max abs err 3.495e-05 in LJ_REP[W] (|an|=6.642e+02); median 0.00e+00
+seed 3 margin 4.25e-05 h 1.00e-04 (safe=False) max abs err 2.703e+01 in ELEC[W] (|an|=4.330e+03); median 0.00e+00

@@ -1,0 +1,15 @@
+15:30:26 START
+15:30:26 state 0 {'TORSION[P,L]': np.float64(0.0), 'ELEC[P,L]': np.float64(0.0), 'ELEC[L]': np.float64(0.0), 'ELEC[L,W]': np.float64(0.0), 'EXC_ELEC[P,L]': np.float64(0.0), 'EXC_ELEC[L]': np.float64(0.0), 'LJ_ATTR[P,L]': np.float64(0.0)}
+15:30:26 state 1 {'TORSION[P,L]': np.float64(-0.3), 'ELEC[P,L]': np.float64(0.0), 'ELEC[L]': np.float64(0.0), 'ELEC[L,W]': np.float64(0.0), 'EXC_ELEC[P,L]': np.float64(0.0), 'EXC_ELEC[L]': np.float64(0.0), 'LJ_ATTR[P,L]': np.float64(0.0)}
+15:30:26 state 2 {'TORSION[P,L]': np.float64(-0.5), 'ELEC[P,L]': np.float64(-0.1), 'ELEC[L]': np.float64(-0.19), 'ELEC[L,W]': np.float64(-0.1), 'EXC_ELEC[P,L]': np.float64(-0.1), 'EXC_ELEC[L]': np.float64(-0.19), 'LJ_ATTR[P,L]': np.float64(-0.2)}
+15:30:26 state 3 {'TORSION[P,L]': np.float64(-0.7), 'ELEC[P,L]': np.float64(-0.2), 'ELEC[L]': np.float64(-0.36), 'ELEC[L,W]': np.float64(-0.2), 'EXC_ELEC[P,L]': np.float64(-0.2), 'EXC_ELEC[L]': np.float64(-0.36), 'LJ_ATTR[P,L]': np.float64(-0.4)}
+15:30:47 40 iterations x 4 replicas x 500 steps in 18.9s; Phi evaluations 160
+15:30:47 edge (0, 1): attempts 21 accepted 14 rate 0.67  mean Delta 0.435
+15:30:47 edge (1, 2): attempts 19 accepted 9 rate 0.47  mean Delta 0.579
+15:30:47 edge (2, 3): attempts 21 accepted 8 rate 0.38  mean Delta 1.619
+15:30:47 Phi finite: True  final permutation [np.int64(3), np.int64(1), np.int64(2), np.int64(0)]
+15:30:47 physical.dcd: 40 frames, 2269 atoms, coords finite True
+15:30:47 ala2 phi/psi (deg) first/last frame: [-143.6  173.5] [-140.7  122.4]
+15:30:47 END 21.5s
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)

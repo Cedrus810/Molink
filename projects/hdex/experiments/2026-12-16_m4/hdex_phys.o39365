@@ -1,0 +1,25 @@
+=== 2026-12-16 11:48:57  host yayoi31.cluster.local ===
+NVIDIA GeForce RTX 4080 SUPER, 16376 MiB
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+{
+ "t_hrex_s": 1867.4296147823334,
+ "t_md_s": 1722.3396875858307,
+ "n_hrex": 10000,
+ "n_md": 40000,
+ "phi": {
+  "ess_hrex": 2205.6134145517503,
+  "ess_md": 4071.38699691903,
+  "ks_d": 0.019325000000000037,
+  "ks_p": 0.6593080560453897
+ },
+ "psi": {
+  "ess_hrex": 1015.9028647917538,
+  "ess_md": 731.4194262556774,
+  "ks_d": 0.027675000000000005,
+  "ks_p": 0.9005391847332198
+ }
+}
+=== done 2026-12-16 12:49:03 ===

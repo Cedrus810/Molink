@@ -1,0 +1,7 @@
+15:02:20 START
+15:02:22 theta=0: |dE|/|E0| = 0.000e+00  max|dF|/max|F0| = 0.000e+00
+15:02:24 phi vs reference: max |d| = 1.066e-14, max rel = 5.943e-16
+15:02:24 single channel: |(E1-E0) + 0.5 ref| / |E0| = 1.081e-18
+15:02:25 rank-1 vs scaled charges: |dE|/|E| = 0.000e+00  max|dF|/max|F| = 2.528e-16
+15:02:25 linear family vs scaled charges: |dE|/|E| = 1.476e-16
+15:02:25 END

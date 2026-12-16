@@ -1,0 +1,16 @@
+15:16:16 START
+15:16:17 ala2 frame 0: X_ref -219.724228  |dPhi| 1.12e-05 (rel 5.1e-08)  max|dF| 1.00e-04  max|F| 257.97 (rel 3.9e-07)
+15:16:18 ala2 frame 1: X_ref -221.754286  |dPhi| 5.48e-06 (rel 2.5e-08)  max|dF| 9.49e-05  max|F| 258.00 (rel 3.7e-07)
+15:16:19 ala2 frame 2: X_ref -220.478022  |dPhi| 1.55e-05 (rel 7.0e-08)  max|dF| 1.55e-04  max|F| 258.45 (rel 6.0e-07)
+15:16:20 ala2 defect 1: |dPhi| 1.12e-05  max|dF| 1.14e+02
+15:16:21 ala2 defect 2: |dPhi| 2.99e+01  max|dF| 1.75e+02
+15:16:22 ala2 defect 3: |dPhi| 1.87e+02  max|dF| 1.64e+02
+15:16:23 ala2 defect 4: |dPhi| 1.12e-05  max|dF| 1.00e-04
+15:16:32 dhfr frame 0: X_ref -656.718939  |dPhi| 1.76e-04 (rel 2.7e-07)  max|dF| 5.62e-04  max|F| 390.92 (rel 1.4e-06)
+15:16:38 dhfr frame 1: X_ref -660.466496  |dPhi| 5.50e-05 (rel 8.3e-08)  max|dF| 5.65e-04  max|F| 413.16 (rel 1.4e-06)
+15:16:43 dhfr frame 2: X_ref -658.201203  |dPhi| 1.93e-04 (rel 2.9e-07)  max|dF| 3.60e-04  max|F| 395.05 (rel 9.1e-07)
+15:16:50 dhfr defect 1: |dPhi| 1.76e-04  max|dF| 2.53e+02
+15:16:53 dhfr defect 2: |dPhi| 1.08e+02  max|dF| 2.23e+02
+15:16:55 dhfr defect 3: |dPhi| 5.43e+02  max|dF| 1.88e+02
+15:16:57 dhfr defect 4: |dPhi| 1.76e-04  max|dF| 5.62e-04
+15:16:57 END

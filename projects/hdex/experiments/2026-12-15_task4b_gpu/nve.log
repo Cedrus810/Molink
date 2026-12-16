@@ -1,0 +1,4 @@
+15:20:33 START
+15:20:44 plain: 5000 steps 7.2s (1.445 ms/step incl. 50 energy reads); E_tot start -245628.33 end -245617.08; drift 0.129 kJ/mol/ps = 6.436e-01 K/ns equiv per dof; sd 3.962
+15:20:51 cross_pme_theta-0.5: 5000 steps 5.4s (1.084 ms/step incl. 50 energy reads); E_tot start -245299.44 end -245297.24; drift -0.847 kJ/mol/ps = -4.213e+00 K/ns equiv per dof; sd 4.946
+15:20:51 END 18.0s

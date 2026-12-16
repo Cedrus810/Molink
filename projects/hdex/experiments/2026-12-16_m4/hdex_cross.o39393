@@ -1,0 +1,152 @@
+=== 2026-12-16 14:38:28  host yayoi31.cluster.local ===
+NVIDIA GeForce RTX 4080 SUPER, 16376 MiB
+14:38:35 mode cross cross blocks ['ELEC[P,L]']
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+{
+ "mode": "cross",
+ "md_traj": "experiments/2026-12-16_m4/run1/md/traj.dcd",
+ "t_hrex_s": 3071.650089740753,
+ "t_md_s": null,
+ "n_hrex": 10000,
+ "n_md": 40000,
+ "phi": {
+  "ess_hrex": 1239.4083117874688,
+  "ess_md": 4071.38699691903,
+  "ks_d": 0.008224999999999927,
+  "ks_p": 0.999999954324576
+ },
+ "psi": {
+  "ess_hrex": 261.893522283905,
+  "ess_md": 731.4194262556774,
+  "ks_d": 0.03232500000000002,
+  "ks_p": 0.9877541613638698
+ }
+}
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+15:29:57 frames hrex 10000, md 40000
+15:29:58 hrex: block 200 frames, tau {'alphaR': 24.448211313560634, 'beta_PII': 24.317142802128394, 'alphaL': 0.5}
+15:30:01 md: block 800 frames, tau {'alphaR': 39.32799411657105, 'beta_PII': 39.000674899611184, 'alphaL': 3.406513304942022}
+/home/ruigengji/molink/projects/hdex/experiments/2026-12-16_m4/analyze_fes.py:93: RuntimeWarning: invalid value encountered in subtract
+  dF = F["hrex"] - F["md"]
+/home/ruigengji/molink/projects/hdex/experiments/2026-12-16_m4/analyze_fes.py:94: RuntimeWarning: invalid value encountered in subtract
+  dFb = Fb["hrex"] - Fb["md"]
+{
+ "md_traj": "experiments/2026-12-16_m4/run1/md/traj.dcd",
+ "n_blocks": 50,
+ "n_boot": 2000,
+ "bins": 36,
+ "kT_kJmol": 2.4943387799999996,
+ "hrex": {
+  "frames": 10000,
+  "block_len_frames": 200,
+  "tau_int_frames": {
+   "alphaR": 24.448211313560634,
+   "beta_PII": 24.317142802128394,
+   "alphaL": 0.5
+  },
+  "populations": {
+   "alphaR": {
+    "p": 0.1281,
+    "ci95": [
+     0.08799749999999999,
+     0.17190249999999999
+    ]
+   },
+   "beta_PII": {
+    "p": 0.8711,
+    "ci95": [
+     0.827395,
+     0.9112
+    ]
+   },
+   "alphaL": {
+    "p": 0.0008,
+    "ci95": [
+     0.0003,
+     0.0014
+    ]
+   }
+  }
+ },
+ "md": {
+  "frames": 40000,
+  "block_len_frames": 800,
+  "tau_int_frames": {
+   "alphaR": 39.32799411657105,
+   "beta_PII": 39.000674899611184,
+   "alphaL": 3.406513304942022
+  },
+  "populations": {
+   "alphaR": {
+    "p": 0.09615,
+    "ci95": [
+     0.074549375,
+     0.11790187499999999
+    ]
+   },
+   "beta_PII": {
+    "p": 0.902475,
+    "ci95": [
+     0.8807475,
+     0.9243256249999999
+    ]
+   },
+   "alphaL": {
+    "p": 0.001375,
+    "ci95": [
+     0.000624375,
+     0.002425
+    ]
+   }
+  }
+ },
+ "population_diff_hrex_minus_md": {
+  "alphaR": {
+   "diff": 0.03194999999999999,
+   "ci95": [
+    -0.014979999999999988,
+    0.08138312499999995
+   ]
+  },
+  "beta_PII": {
+   "diff": -0.03137500000000004,
+   "ci95": [
+    -0.08072500000000005,
+    0.015500624999999955
+   ]
+  },
+  "alphaL": {
+   "diff": -0.0005749999999999999,
+   "ci95": [
+    -0.0017506250000000002,
+    0.0004499999999999999
+   ]
+  }
+ },
+ "fes_bins_Fmd_below_4kJ": {
+  "n_bins": 52,
+  "max_abs_dF_kJmol": 1.395871361747579,
+  "frac_bins_ci95_excludes_0": 0.057692307692307696,
+  "pop_weight_md": 0.6323
+ },
+ "fes_bins_Fmd_below_8kJ": {
+  "n_bins": 140,
+  "max_abs_dF_kJmol": 1.8602551986750058,
+  "frac_bins_ci95_excludes_0": 0.04285714285714286,
+  "pop_weight_md": 0.882125
+ },
+ "fes_bins_Fmd_below_12kJ": {
+  "n_bins": 185,
+  "max_abs_dF_kJmol": 2.8563479148537425,
+  "frac_bins_ci95_excludes_0": 0.05405405405405406,
+  "pop_weight_md": 0.9191
+ }
+}
+15:30:04 END 10.3s
+=== done 2026-12-16 15:30:04 ===

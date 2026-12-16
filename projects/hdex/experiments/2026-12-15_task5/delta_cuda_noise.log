@@ -1,0 +1,9 @@
+CUDA      mixed  edge (0,1): direct  2.604739  cached  2.604605  diff -1.34e-04
+CUDA      mixed  edge (1,2): direct  0.443937  cached  0.443941  diff  3.87e-06
+CUDA      mixed  edge (2,3): direct  0.956887  cached  0.956889  diff  2.40e-06
+CUDA      double edge (0,1): direct  2.604605  cached  2.604605  diff  2.80e-11
+CUDA      double edge (1,2): direct  0.443949  cached  0.443949  diff -3.18e-12
+CUDA      double edge (2,3): direct  0.956887  cached  0.956887  diff  1.70e-11
+Reference        edge (0,1): direct  2.604605  cached  2.604605  diff  1.75e-12
+Reference        edge (1,2): direct  0.443949  cached  0.443949  diff -7.24e-13
+Reference        edge (2,3): direct  0.956887  cached  0.956887  diff  2.17e-12

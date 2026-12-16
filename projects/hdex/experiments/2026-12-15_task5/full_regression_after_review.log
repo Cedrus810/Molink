@@ -1,0 +1,8 @@
+START 2026-12-15 23:20:25
+projects/hdex/tests/operators/test_review_2026_12_15.py::test_two_bond_forces_one_channel
+  /home/ruigengji/molink/projects/hdex/src/hdex/operators/reference.py:271: RuntimeWarning: invalid value encountered in scalar divide
+    pref = coefficient / vol / total
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+71 passed, 1 skipped, 1 warning in 258.85s (0:04:18)
+END 2026-12-15 23:24:48

@@ -1,0 +1,11 @@
+15:06:00 START
+15:06:01 QP=+1 QL=-1 tol=5e-04 alpha=2.6283 grid=25,25,25  X_pme=-387.84435261 X_oracle=-387.84233825 dE=-2.01e-03  max|dF|=7.87e-02 (max|F|=1975.20)  no-background dE=2.3382e+00  expected bg=2.3403e+00
+15:06:02 QP=+1 QL=-1 tol=1e-05 alpha=3.2893 grid=66,66,66  X_pme=-387.85507313 X_oracle=-387.85508797 dE=1.48e-05  max|dF|=2.94e-03 (max|F|=1975.28)  no-background dE=1.4941e+00  expected bg=1.4941e+00
+15:06:04 QP=+1 QL=-1 tol=1e-07 alpha=3.9275 grid=198,198,198  X_pme=-387.85523056 X_oracle=-387.85523043 dE=-1.34e-07  max|dF|=5.95e-05 (max|F|=1975.28)  no-background dE=1.0480e+00  expected bg=1.0480e+00
+15:06:05 QP=+0 QL=+0 tol=5e-04 alpha=2.6283 grid=25,25,25  X_pme=-386.98183360 X_oracle=-386.98030057 dE=-1.53e-03  max|dF|=6.98e-02 (max|F|=1765.04)  no-background dE=-1.5330e-03  expected bg=-0.0000e+00
+15:06:06 QP=+0 QL=+0 tol=1e-05 alpha=3.2893 grid=66,66,66  X_pme=-386.99256993 X_oracle=-386.99259237 dE=2.24e-05  max|dF|=2.61e-03 (max|F|=1765.11)  no-background dE=2.2440e-05  expected bg=-0.0000e+00
+15:06:08 QP=+0 QL=+0 tol=1e-07 alpha=3.9275 grid=198,198,198  X_pme=-386.99272462 X_oracle=-386.99272446 dE=-1.57e-07  max|dF|=5.30e-05 (max|F|=1765.11)  no-background dE=-1.5709e-07  expected bg=-0.0000e+00
+15:06:08 QP=+1 QL=+0 tol=5e-04 alpha=2.6283 grid=25,25,25  X_pme=-378.05480266 X_oracle=-378.05304316 dE=-1.76e-03  max|dF|=7.28e-02 (max|F|=1826.87)  no-background dE=-1.7595e-03  expected bg=-0.0000e+00
+15:06:09 QP=+1 QL=+0 tol=1e-05 alpha=3.2893 grid=66,66,66  X_pme=-378.06468091 X_oracle=-378.06469810 dE=1.72e-05  max|dF|=2.69e-03 (max|F|=1826.95)  no-background dE=1.7192e-05  expected bg=-0.0000e+00
+15:06:11 QP=+1 QL=+0 tol=1e-07 alpha=3.9275 grid=198,198,198  X_pme=-378.06482532 X_oracle=-378.06482518 dE=-1.41e-07  max|dF|=5.46e-05 (max|F|=1826.95)  no-background dE=-1.4069e-07  expected bg=-0.0000e+00
+15:06:11 END

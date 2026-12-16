@@ -1,0 +1,8 @@
+15:15:10 START
+15:15:11 pinned PME (2.9202898720871846, 30, 30, 30)
+15:15:11 theta=0: module group energy 0.0, max|F| 0.0
+15:15:12 Phi GPU -219.72423936  NumPy -219.72422815  Reference -219.72422815  GPU-Ref -1.12e-05  NumPy-Ref -1.99e-13
+15:15:12 theta=-0.5: dE_total 109.862139 expected 109.862114  module E 109.862120
+15:15:12 module force vs -0.5*F_ref: max|d| 5.024e-05 (max|F| 128.98)
+15:15:12 total force change vs -0.5*F_ref: max|d| 1.049e-04
+15:15:12 END
