@@ -1,0 +1,65 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.kernelcraft_region:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  1
+ ],
+ "instance": {
+  "base_dir": "/home/ruigengji/molink/experiments/2026-12-16_kc_local_metad",
+  "force_group": 1,
+  "metad": {
+   "bias_factor": 6,
+   "height": 0.8,
+   "pace": 100,
+   "sigma": [
+    0.05,
+    0.1
+   ],
+   "table": "fes",
+   "temperature": 300
+  },
+  "module": "/home/ruigengji/molink/build/kc_module-abi15/libkernelcraft_module.so",
+  "operators": [
+   {
+    "name": "fes",
+    "params": {
+     "atoms": {
+      "indices": [
+       0,
+       7
+      ]
+     },
+     "atoms2": {
+      "indices": [
+       2,
+       3,
+       4
+      ]
+     },
+     "hi": 1.9,
+     "hi2": 3.1,
+     "kind": "distance",
+     "kind2": "angle",
+     "lo": 0.6,
+     "lo2": 1.0,
+     "nx": 25,
+     "ny": 25,
+     "periodic": 0,
+     "table": "fes"
+    },
+    "type": "cv_table_bias"
+   }
+  ]
+ },
+ "local_methods": [
+  "metad.fes"
+ ],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "kernelcraft_region",
+  "version": "0.1.0"
+ }
+}

@@ -250,6 +250,9 @@ class SidecarRunner(SegmentRunner):
     def _resume(self, st: dict) -> int:
         if "sidecar" not in st:
             raise ValueError(f"{self.p_state} was not written by a SidecarRunner (no 'sidecar' block)")
+        # 2026-12-16 (P0.2): read the arrays before super()._resume truncates colvar / versions (a broken
+        # tables_<step>.npz of a state.json without recorded digests used to surface only after the truncation)
+        _load_checkpoint_arrays(self.outdir, copy.deepcopy(st["sidecar"]))
         step = super()._resume(st)
         sc = st["sidecar"]
         _load_checkpoint_arrays(self.outdir, sc)  # 2026-11-27 C2: tables_<step>.npz back into the state (old: no-op)

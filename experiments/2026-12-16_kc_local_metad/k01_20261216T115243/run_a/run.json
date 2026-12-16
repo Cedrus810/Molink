@@ -1,0 +1,70 @@
+{
+ "manifest": "kernelcraft_region",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  1
+ ],
+ "force_group": 1,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed",
+  "DeterministicForces": "true"
+ },
+ "n_particles": 8,
+ "integrator": "LangevinMiddleIntegrator",
+ "step_size_ps": 0.002,
+ "report_interval": 50,
+ "schedule": null,
+ "total_steps": 3000,
+ "started_at_step": 0,
+ "admission": {
+  "status": "not_admitted"
+ },
+ "local_methods": [
+  "metad.fes"
+ ],
+ "loaded": {
+  "platform": "CUDA",
+  "properties": {
+   "DeviceIndex": "0",
+   "DeviceName": "NVIDIA GeForce RTX 2080 Ti",
+   "UseBlockingSync": "false",
+   "Precision": "mixed",
+   "UseCpuPme": "false",
+   "CudaCompiler": "",
+   "TempDirectory": "/tmp",
+   "CudaHostCompiler": "",
+   "DisablePmeStream": "false",
+   "DeterministicForces": "true"
+  },
+  "openmm": "8.5.2.dev-36a30cb",
+  "plugin_dir": "/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/plugins",
+  "forces": [
+   {
+    "index": 1,
+    "type": "MOLINKForce",
+    "backend": "abi.module",
+    "force_group": 1,
+    "modules": [
+     {
+      "library": "/home/ruigengji/molink/build/kc_module-abi15/libkernelcraft_module.so",
+      "size": 4027488,
+      "mtime_ns": 1797389179000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": false,
+       "molink_kc_check_device_error": true,
+       "molink_kc_check_device_error_tag": true,
+       "molink_module_create_error": true
+      }
+     }
+    ]
+   }
+  ],
+  "molinkforce_binding": "/home/ruigengji/molink/projects/openmm-kokkos/build/mb-20261120T163052/cuda/python/molinkforce.py"
+ },
+ "finished_at_step": 3000,
+ "steps_this_call": 3000,
+ "wall_s": 26.053,
+ "ms_per_step": 8.6845
+}

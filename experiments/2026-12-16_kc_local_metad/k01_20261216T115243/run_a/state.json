@@ -1,0 +1,1 @@
+{"step": 3000, "checkpoint": "checkpoint_3000.chk", "written": "2026-12-16T11:53:17", "local": "local_3000.npz", "files": {"local": {"size": 5538, "sha256": "f576309861daeee60206e00e7812477fda4c940b66a7d75b43cfe36888abd24f"}, "checkpoint": {"size": 422683, "sha256": "6a25457485bed441cfd8e702e8f50ef554765808d2108cd356d823fec6be0b39"}}}

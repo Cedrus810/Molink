@@ -1,0 +1,31 @@
+{
+ "manifest": "kernelcraft_region",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  1
+ ],
+ "force_group": 1,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed",
+  "DeterministicForces": "true"
+ },
+ "n_particles": 8,
+ "integrator": "LangevinMiddleIntegrator",
+ "step_size_ps": 0.002,
+ "report_interval": 50,
+ "schedule": null,
+ "total_steps": 3000,
+ "started_at_step": 0,
+ "admission": {
+  "status": "not_admitted"
+ },
+ "local_methods": [
+  "metad.fes"
+ ],
+ "finished_at_step": 3000,
+ "steps_this_call": 3000,
+ "wall_s": 12.975,
+ "ms_per_step": 4.3249
+}

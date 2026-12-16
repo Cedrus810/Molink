@@ -67,7 +67,8 @@ def _steps(d):
 @pytest.mark.parametrize("damage", ["chk_missing", "chk_header_cut", "chk_garbage", "state_step_mismatch"])
 def test_segment_bad_older_checkpoint_changes_nothing(base, tmp_path, damage):
     """"旧 .chk 无法读回"= OpenMM loadCheckpoint 报错的情形。注意:2026-12-07 实测 Reference 的 .chk 截掉后 2/3 时
-    loadCheckpoint 不报错、步数照对(OpenMM 不校验完整性),这种损坏这里查不出(不加校验和)。"""
+    loadCheckpoint 不报错、步数照对(OpenMM 不校验完整性)。2026-12-16 起 state.json 记文件大小与 sha256,截断由
+    test_resume_files.py 覆盖。"""
     d = _copy(base, tmp_path)
     p = os.path.join(d, "checkpoint_100.chk")
     if damage == "chk_missing":
