@@ -74,3 +74,28 @@ def test_cli_force_provider_stops_before_commit(tmp_path, failing_at):
     rows = open(os.path.join(out, "energies.csv")).read().strip().splitlines()[1:]
     assert [int(r.split(",")[0]) for r in rows] == [50]
     assert json.load(open(os.path.join(out, "state.json")))["step"] == 50
+
+
+
+def test_scoped_checks_only_run_for_their_context():
+    """2026-12-16(P1.1):register(..., scope=tag) 的检查只在 run(scopes) 含这个 tag 时跑;不带作用域的总跑;run() 跑全部。"""
+    import pytest
+    from molink.runtime import commit_checks as cc
+    calls = []
+
+    def bad():
+        calls.append("A")
+        raise RuntimeError("A broke")
+    cc.register(("t", "A"), bad, scope="tag-A")
+    cc.register(("t", "B"), lambda: calls.append("B"), scope="tag-B")
+    cc.register(("t", "G"), lambda: calls.append("G"))
+    try:
+        cc.run({"tag-B"})
+        assert calls == ["B", "G"]
+        with pytest.raises(RuntimeError, match="A broke"):
+            cc.run({"tag-A"})
+        with pytest.raises(RuntimeError):
+            cc.run()
+    finally:
+        for k in ("A", "B", "G"):
+            cc.unregister(("t", k))

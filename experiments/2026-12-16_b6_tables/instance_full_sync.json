@@ -1,0 +1,51 @@
+{
+ "base_dir": "/home/ruigengji/molink/experiments/2026-12-16_b6_tables",
+ "module": "/home/ruigengji/molink/build/kc_module-abi15/libkernelcraft_module.so",
+ "force_group": 1,
+ "async_execution": false,
+ "plan_file": "/home/ruigengji/molink/experiments/2026-12-16_b6_tables/plan_full_0.txt",
+ "b6": {
+  "mode": "full"
+ },
+ "operators": [
+  {
+   "name": "a",
+   "type": "cv_table_bias",
+   "params": {
+    "kind": "angle",
+    "atoms": {
+     "indices": [
+      1,
+      2,
+      3
+     ]
+    },
+    "lo": 1.5,
+    "hi": 3.14,
+    "periodic": 0,
+    "nx": 20,
+    "table": "ang",
+    "coeff_file": "ang0.npy"
+   }
+  },
+  {
+   "name": "d",
+   "type": "cv_table_bias",
+   "params": {
+    "kind": "distance",
+    "atoms": {
+     "indices": [
+      0,
+      7
+     ]
+    },
+    "lo": 0.8,
+    "hi": 2.0,
+    "periodic": 0,
+    "nx": 30,
+    "table": "dist",
+    "coeff_file": "dist0.npy"
+   }
+  }
+ ]
+}

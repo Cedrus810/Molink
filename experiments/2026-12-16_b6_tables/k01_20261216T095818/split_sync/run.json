@@ -1,0 +1,35 @@
+{
+ "manifest": "kernelcraft_region_b6",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  1
+ ],
+ "force_group": 1,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed",
+  "DeterministicForces": "true"
+ },
+ "n_particles": 8,
+ "integrator": "LangevinMiddleIntegrator",
+ "step_size_ps": 0.002,
+ "report_interval": 50,
+ "schedule": {
+  "report": 50,
+  "update": 100,
+  "save": 250
+ },
+ "total_steps": 1000,
+ "started_at_step": 400,
+ "admission": {
+  "status": "not_admitted"
+ },
+ "local_methods": [
+  "b6.range_update"
+ ],
+ "finished_at_step": 1000,
+ "steps_this_call": 600,
+ "wall_s": 1.362,
+ "ms_per_step": 2.2692
+}

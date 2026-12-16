@@ -1,0 +1,4 @@
+2026-12-16T09:58:18+09:00
+kasuga01
+ 09:58:18 up 19 days, 19:57, 22 users,  load average: 3.69, 12.14, 12.05
+NVIDIA GeForce RTX 2080 Ti, 0 %, 4 MiB

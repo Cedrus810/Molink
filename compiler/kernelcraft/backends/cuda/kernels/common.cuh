@@ -12,6 +12,8 @@ int kc_set_cuda_error(cudaError_t e, const char* where);
 int kc_set_error(int code, const char* msg);
 int* kc_err_ptr();  // 设备侧守卫标志(int[1]),懒分配
 int* kc_err_host_mapped();  // 同一标志放映射的 pinned 主机内存(MOLINK 模块用;见 kc_runtime.cu)
+int* kc_err_alloc_mapped(int** dev);  // 2026-12-16:每个模块实例一份映射标志(见 kc_runtime.cu)
+void kc_set_err_target(int* dev);    // 2026-12-16:本线程之后的发射写这个标志
 // 发射用的 stream(V1-4,ABI 8):缺省 0 = 旧默认流,与 B1 行为相同;执行器在 CUDA Graph
 // 捕获期间把它换成专用捕获 stream(默认流不能被 stream capture 捕获),捕获完换回 0。
 cudaStream_t kc_stream();
