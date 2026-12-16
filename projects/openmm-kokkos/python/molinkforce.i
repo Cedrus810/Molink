@@ -87,6 +87,8 @@ public:
     bool getAsyncExecution() const;
     void setAsyncStreamHighPriority(bool enable);
     bool getAsyncStreamHighPriority() const;
+    void setConcurrentModules(bool enable);
+    bool getConcurrentModules() const;
     void setVariant(const std::string& name);
     const std::string& getVariant() const;
     void setModuleLibrary(const std::string& path);
@@ -105,6 +107,18 @@ public:
     void setTableValuesRange(int index, int offset, const std::vector<double>& values, int module = 0);
 
     void updateParametersInContext(OpenMM::Context& context);
+
+    // 模块间共享缓冲与依赖图(docs/MODULE_DATAFLOW_DESIGN.md, P3.1 / P3.2)
+    int addSharedBuffer(const std::string& name, const std::string& dtype, long long count);
+    int getNumSharedBuffers() const;
+    const std::string& getSharedBufferName(int index) const;
+    const std::string& getSharedBufferType(int index) const;
+    long long getSharedBufferCount(int index) const;
+    long long getSharedBufferBytes(int index) const;
+    void addModuleOutput(const std::string& name, int module);
+    void addModuleInput(const std::string& name, int module);
+    void setModuleProducesForces(int module, bool produces);
+    bool getModuleProducesForces(int module) const;
 
     %extend {
         // 表(docs/ABI_MODULE_LOADER_DESIGN.md §2.9)。OpenMM 的 typemaps 不带 vector<int>, shape 在这里从序列转换。
@@ -182,6 +196,31 @@ public:
             PyObject* list = PyList_New((Py_ssize_t) p.size());
             for (size_t i = 0; i < p.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(p[i]));
+            return list;
+        }
+
+        PyObject* getModuleOutputs(int module) const {
+            const std::vector<std::string>& v = self->getModuleOutputs(module);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyUnicode_FromString(v[i].c_str()));
+            return list;
+        }
+
+        PyObject* getModuleInputs(int module) const {
+            const std::vector<std::string>& v = self->getModuleInputs(module);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyUnicode_FromString(v[i].c_str()));
+            return list;
+        }
+
+        // 依赖图的执行顺序(模块下标); 不合法抛异常(点名缓冲与模块)。
+        PyObject* getModuleOrder() const {
+            std::vector<int> order = self->getModuleOrder();
+            PyObject* list = PyList_New((Py_ssize_t) order.size());
+            for (size_t i = 0; i < order.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(order[i]));
             return list;
         }
 

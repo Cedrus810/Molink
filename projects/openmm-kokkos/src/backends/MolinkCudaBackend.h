@@ -18,6 +18,7 @@
 #include "openmm/cuda/CudaContext.h"
 #include <Kokkos_Core.hpp>
 #include <cstddef>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -116,7 +117,13 @@ std::unique_ptr<MolinkCudaBackend> createAbiModuleCudaBackend();
 
 // "abi.module" 在 create 时交给模块的 JSON(docs/ABI_MODULE_LOADER_DESIGN.md §2.4); CUDA 后端与 CPU / Reference 平台的
 // 宿主中转实现(HostCalcMOLINKForceKernel)共用。
-std::string molinkModuleCreateJson(const MOLINKForce& force, const System& system, int module = 0);  // 实验, §3.9: 与 Tool S 同一实现, 通用缓冲区名
+std::string molinkModuleCreateJson(const MOLINKForce& force, const System& system, int module = 0);
+
+// 共享缓冲的语义契约(2026-12-16, docs/MODULE_DATAFLOW_DESIGN.md §9, P3.6)。contracts[m][buffer] = 模块 m 对该缓冲自报的
+// 契约(molink_module_buffer_contract 返回的扁平 JSON 对象文本; 没有则不在表里)。对每块被读的缓冲: 消费者给了契约时,
+// 生产者必须也给, 且消费者的每个键在生产者里都有、值相等(数按 1e-12 相对容差比, 字符串 / 布尔逐字比)。不满足抛 OpenMMException,
+// 点名缓冲、模块、键和两边的值。CUDA 后端与宿主中转在全部模块 create 之后调用。
+void molinkCheckBufferContracts(const MOLINKForce& force, const std::vector<std::map<std::string, std::string>>& contracts);  // 实验, §3.9: 与 Tool S 同一实现, 通用缓冲区名
 
 } // namespace OpenMM
 

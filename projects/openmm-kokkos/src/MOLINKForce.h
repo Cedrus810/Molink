@@ -33,6 +33,11 @@
  * module, 缺省 0), 下标在模块内各自从 0 起, 与该模块收到的 create JSON 一致。runtime 共享 gather、box、邻居表转换
  * (组相同的表只转一次)与 scatter; 模块一侧的约定不变。只有模块 0 时行为与之前逐位相同。
  *
+ * 模块间共享缓冲与依赖图(2026-12-16, docs/MODULE_DATAFLOW_DESIGN.md, P3.1 / P3.2): "abi.module" 的 Force 可以声明
+ * runtime 持有的设备缓冲(addSharedBuffer), 模块声明写(addModuleOutput, 每次 enqueue 写满)或读(addModuleInput)。
+ * 模块按依赖图拓扑序执行(生产者在前, 同时就绪按下标), 同一条 stream; 不声明时顺序 = 下标, 行为逐位不变。
+ * setModuleProducesForces(m, false) 的模块只产出中间量: 不绑定 forces / energy, 不进 scatter。
+ *
  * 执行计划(M4, docs/MERGE_KOKKOS_PLAN.md §3.3): 每个后端在后端表里声明自己的任务及其读写的 buffer
  * (getBackendTasks); MOLINK 调度器据此出单 stream 计划, 经 setExecutionOrder 交给插件按计划执行。
  * 不设顺序时走后端手写的执行顺序(M3 及以前的路径)。
@@ -192,6 +197,17 @@ public:
     bool getAsyncStreamHighPriority() const {
         return asyncHighPriority;
     }
+    /**
+     * 仅 "abi.module", CUDA 平台(P3.3, docs/MODULE_DATAFLOW_DESIGN.md §7): true = 每个模块在自己的 stream 上执行,
+     * 按依赖图用 event 同步(等 gather 与各生产者), scatter 之前汇合回主 stream; 互不依赖的模块可以并发。
+     * 力的合并顺序不变(按模块下标做整数加法), 结果与 false 逐位相同。缺省 false(同一条 stream, 拓扑序)。建 Context 之后改无效。
+     */
+    void setConcurrentModules(bool enable) {
+        concurrentModules = enable;
+    }
+    bool getConcurrentModules() const {
+        return concurrentModules;
+    }
 
     /**
      * 选后端的实现变体; 空 = 该平台的默认变体。CUDA 平台: "kokkos.restraint" 默认 "native_cuda"(OpenMM 自己的
@@ -276,6 +292,41 @@ public:
     int getNeighborListInitialCapacity(int index, int module = 0) const;
 
     /**
+     * 仅 "abi.module"(docs/MODULE_DATAFLOW_DESIGN.md §2): 声明一块模块间共享的设备缓冲, runtime 持有, 第一次力评估时
+     * 分配并清零一次。dtype 为 "float32"、"float64"、"int32" 或 "uint8", count >= 1 个元素。名字在 Force 内唯一, 不能与
+     * 标准缓冲区重名。返回下标。须在建 Context 之前调用。
+     */
+    int addSharedBuffer(const std::string& name, const std::string& dtype, long long count);
+    int getNumSharedBuffers() const {
+        return (int) sharedBuffers.size();
+    }
+    const std::string& getSharedBufferName(int index) const;
+    const std::string& getSharedBufferType(int index) const;
+    long long getSharedBufferCount(int index) const;
+    /** 元素字节数 × count。 */
+    long long getSharedBufferBytes(int index) const;
+    /** 模块 module 每次 enqueue 写满共享缓冲 name(生产者; 一块缓冲只能有一个)。 */
+    void addModuleOutput(const std::string& name, int module);
+    /** 模块 module 读共享缓冲 name(同一次力评估里生产者写的值)。 */
+    void addModuleInput(const std::string& name, int module);
+    const std::vector<std::string>& getModuleOutputs(int module) const {
+        return mod(module).outputs;
+    }
+    const std::vector<std::string>& getModuleInputs(int module) const {
+        return mod(module).inputs;
+    }
+    /** false: 模块只产出中间量, 不绑定 forces / energy, 不参加 scatter(缺省 true)。 */
+    void setModuleProducesForces(int module, bool produces);
+    bool getModuleProducesForces(int module) const {
+        return mod(module).producesForces;
+    }
+    /**
+     * 依赖图的合法性检查 + 执行顺序(模块下标): 每块被读的缓冲恰好一个生产者, 无环; Kahn 拓扑序, 同时就绪取下标小的。
+     * 不合法抛 OpenMMException(点名缓冲与模块)。建 Context 时也调用。
+     */
+    std::vector<int> getModuleOrder() const;
+
+    /**
      * 把 setParticleParameters() / setTableValues() 的修改同步进已存在的 Context(不 reinitialize), 下一次力评估生效。
      * 与 CustomExternalForce::updateParametersInContext 同语义: 只更新参数与表的值, 不能增减粒子、不能改表的形状、
      * 不能增减模块。全部模块一起上传。
@@ -305,7 +356,15 @@ private:
         // 第 i 个绑定到后端第 i 个全局槽("abi.module": 模块的 globals 缓冲第 i 个)。
         std::vector<std::string> globalNames;
         std::vector<double> globalDefaults;
+        // 共享缓冲(docs/MODULE_DATAFLOW_DESIGN.md): 本模块写 / 读的缓冲名, 声明顺序
+        std::vector<std::string> outputs, inputs;
+        bool producesForces = true;
     };
+    struct SharedBuffer {
+        std::string name, dtype;
+        long long count;
+    };
+    int findSharedBuffer(const std::string& name) const;
     const ModuleData& mod(int module) const;
     ModuleData& modw(int module);
     void checkIndex(int index, const ModuleData& m) const;
@@ -316,9 +375,11 @@ private:
     bool periodic;
     bool asyncExecution = false;
     bool asyncHighPriority = false;
+    bool concurrentModules = false;
     std::string variant;
     std::vector<std::string> executionOrder;
     std::vector<ModuleData> modules;  // 至少一个(模块 0)
+    std::vector<SharedBuffer> sharedBuffers;
 };
 
 } // namespace OpenMM

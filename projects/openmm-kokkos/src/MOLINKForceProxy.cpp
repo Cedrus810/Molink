@@ -9,6 +9,8 @@
  * 版本 2(2026-11-20, docs/MULTI_MODULE_FORCE_DESIGN.md §3.6): 多模块时才写; 在版本 1 的全部内容(= 模块 0)之后加 <Modules>,
  * 每个 <Module> 存模块 1, 2, … 的库路径、实例配置、每粒子参数名、全局参数、粒子、表、邻居表(格式同模块 0)。
  * 只有模块 0 时照旧写版本 1, 输出逐字不变。读两个版本都行。
+ * 版本 3(2026-12-16, docs/MODULE_DATAFLOW_DESIGN.md §4): 有共享缓冲或有不给力的模块时才写; 在版本 1 / 2 的内容之后加
+ * <SharedBuffers>(名字、dtype、count)与 <ModuleDataflow>(每个模块的 producesForces、Output / Input 名, 声明顺序)。
  */
 
 #include "MOLINKForce.h"
@@ -22,10 +24,27 @@ using namespace OpenMM;
 
 namespace {
 
+// OpenMM 8.5.2 的 XML 读取: 属性值以“转义字符(\" & < > ')+ 一个字符”结尾时(例如 JSON {"a": "b"} 的 &quot;}),读回会丢掉
+// 最后那个字符(OpenMM 自己的 Force 名字同样出错; experiments/2026-12-16_module_dataflow/RESULTS.md §3)。模块 config 常以 "}
+// 结尾, 损坏后模块不一定报错。所以只在这种结尾时存成末尾多一个空格(JSON 空白不改含义), 读时去掉; 其余 config 逐字不变。
+bool riskyTail(const std::string& s) {
+    return s.size() >= 2 && std::string("\"&<>'").find(s[s.size() - 2]) != std::string::npos;
+}
+
+std::string padConfig(const std::string& s) {
+    return riskyTail(s) ? s + " " : s;
+}
+
+std::string unpadConfig(const std::string& s) {
+    if (!s.empty() && s.back() == ' ' && riskyTail(s.substr(0, s.size() - 1)))
+        return s.substr(0, s.size() - 1);
+    return s;
+}
+
 // 模块 m(>= 1)的内容, 格式同模块 0 的各节(docs/MULTI_MODULE_FORCE_DESIGN.md §3.6)。
 void serializeModule(const MOLINKForce& f, int m, SerializationNode& node) {
     node.setStringProperty("library", f.getModuleLibrary(m));
-    node.setStringProperty("config", f.getModuleConfig(m));
+    node.setStringProperty("config", padConfig(f.getModuleConfig(m)));
     SerializationNode& perParticle = node.createChildNode("PerParticleParameters");
     for (int i = 0; i < f.getNumPerParticleParameters(m); ++i)
         perParticle.createChildNode("Parameter").setStringProperty("name", f.getPerParticleParameterName(i, m));
@@ -70,7 +89,7 @@ void serializeModule(const MOLINKForce& f, int m, SerializationNode& node) {
 }
 
 void deserializeModule(MOLINKForce& f, const SerializationNode& node) {
-    const int m = f.addModule(node.getStringProperty("library"), node.getStringProperty("config"));
+    const int m = f.addModule(node.getStringProperty("library"), unpadConfig(node.getStringProperty("config")));
     for (const SerializationNode& n : node.getChildNode("PerParticleParameters").getChildren())
         f.addPerParticleParameter(n.getStringProperty("name"), m);
     for (const SerializationNode& g : node.getChildNode("GlobalParameters").getChildren())
@@ -108,16 +127,21 @@ public:
 
     void serialize(const void* object, SerializationNode& node) const override {
         const MOLINKForce& f = *reinterpret_cast<const MOLINKForce*>(object);
-        node.setIntProperty("version", f.getNumModules() > 1 ? 2 : 1);
+        bool dataflow = f.getNumSharedBuffers() > 0;
+        for (int m = 0; m < f.getNumModules(); ++m)
+            dataflow = dataflow || !f.getModuleProducesForces(m);
+        node.setIntProperty("version", dataflow ? 3 : (f.getNumModules() > 1 ? 2 : 1));
         node.setStringProperty("backend", f.getBackend());
         node.setStringProperty("variant", f.getVariant());
         node.setStringProperty("moduleLibrary", f.getModuleLibrary());
-        node.setStringProperty("moduleConfig", f.getModuleConfig());
+        node.setStringProperty("moduleConfig", padConfig(f.getModuleConfig()));
         node.setBoolProperty("periodic", f.usesPeriodicBoundaryConditions());
         if (f.getAsyncExecution())  // 只有开着才写: 关着时 XML 逐字不变(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md §2)
             node.setBoolProperty("asyncExecution", true);
         if (f.getAsyncStreamHighPriority())
             node.setBoolProperty("asyncHighPriority", true);
+        if (f.getConcurrentModules())  // P3.3: 只有开着才写
+            node.setBoolProperty("concurrentModules", true);
         node.setIntProperty("forceGroup", f.getForceGroup());
         node.setStringProperty("name", f.getName());
         SerializationNode& order = node.createChildNode("ExecutionOrder");
@@ -170,20 +194,37 @@ public:
             for (int m = 1; m < f.getNumModules(); ++m)
                 serializeModule(f, m, mods.createChildNode("Module"));
         }
+        if (dataflow) {  // 版本 3
+            SerializationNode& bufs = node.createChildNode("SharedBuffers");
+            for (int i = 0; i < f.getNumSharedBuffers(); ++i)
+                bufs.createChildNode("Buffer")
+                    .setStringProperty("name", f.getSharedBufferName(i))
+                    .setStringProperty("dtype", f.getSharedBufferType(i))
+                    .setLongProperty("count", f.getSharedBufferCount(i));
+            SerializationNode& flow = node.createChildNode("ModuleDataflow");
+            for (int m = 0; m < f.getNumModules(); ++m) {
+                SerializationNode& mn = flow.createChildNode("Module").setBoolProperty("producesForces", f.getModuleProducesForces(m));
+                for (const std::string& b : f.getModuleOutputs(m))
+                    mn.createChildNode("Output").setStringProperty("name", b);
+                for (const std::string& b : f.getModuleInputs(m))
+                    mn.createChildNode("Input").setStringProperty("name", b);
+            }
+        }
     }
 
     void* deserialize(const SerializationNode& node) const override {
         const int version = node.getIntProperty("version");
-        if (version != 1 && version != 2)
+        if (version < 1 || version > 3)
             throw OpenMMException("MOLINKForce: unsupported serialization version " + std::to_string(version));
         MOLINKForce* f = new MOLINKForce(node.getStringProperty("backend"));
         try {
             f->setVariant(node.getStringProperty("variant"));
             f->setModuleLibrary(node.getStringProperty("moduleLibrary"));
-            f->setModuleConfig(node.getStringProperty("moduleConfig"));
+            f->setModuleConfig(unpadConfig(node.getStringProperty("moduleConfig")));
             f->setUsesPeriodicBoundaryConditions(node.getBoolProperty("periodic"));
             f->setAsyncExecution(node.hasProperty("asyncExecution") && node.getBoolProperty("asyncExecution"));
             f->setAsyncStreamHighPriority(node.hasProperty("asyncHighPriority") && node.getBoolProperty("asyncHighPriority"));
+            f->setConcurrentModules(node.hasProperty("concurrentModules") && node.getBoolProperty("concurrentModules"));
             f->setForceGroup(node.getIntProperty("forceGroup"));
             f->setName(node.getStringProperty("name", f->getName()));
             std::vector<std::string> order;
@@ -227,9 +268,26 @@ public:
                     f->setNeighborListInitialCapacity(l, list.getIntProperty("capacity"));
                 }
             }
-            if (version >= 2)
-                for (const SerializationNode& m : node.getChildNode("Modules").getChildren())
-                    deserializeModule(*f, m);
+            for (const SerializationNode& child : node.getChildren())  // 版本 3 只有模块 0 时没有 <Modules>
+                if (version >= 2 && child.getName() == "Modules")
+                    for (const SerializationNode& m : child.getChildren())
+                        deserializeModule(*f, m);
+            if (version >= 3) {
+                for (const SerializationNode& b : node.getChildNode("SharedBuffers").getChildren())
+                    f->addSharedBuffer(b.getStringProperty("name"), b.getStringProperty("dtype"), b.getLongProperty("count"));
+                const std::vector<SerializationNode>& flow = node.getChildNode("ModuleDataflow").getChildren();
+                if ((int) flow.size() != f->getNumModules())
+                    throw OpenMMException("MOLINKForce: serialized ModuleDataflow has " + std::to_string(flow.size()) +
+                                          " modules, the force has " + std::to_string(f->getNumModules()));
+                for (int m = 0; m < (int) flow.size(); ++m) {
+                    f->setModuleProducesForces(m, flow[m].getBoolProperty("producesForces"));
+                    for (const SerializationNode& io : flow[m].getChildren())
+                        if (io.getName() == "Output")
+                            f->addModuleOutput(io.getStringProperty("name"), m);
+                        else if (io.getName() == "Input")
+                            f->addModuleInput(io.getStringProperty("name"), m);
+                }
+            }
         }
         catch (...) {
             delete f;

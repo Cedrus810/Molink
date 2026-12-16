@@ -30,7 +30,10 @@
 #include "openmm/System.h"
 #include <cuda_runtime.h>
 #include <algorithm>
+#include <map>
 #include <cstdio>
+#include <cstdlib>
+#include <cmath>
 #include <dlfcn.h>
 #include <string>
 #include <vector>
@@ -181,6 +184,12 @@ public:
 
     ~AbiToolSCudaBackend() override {
         // 公共层保证此时 OpenMM context 是当前 context(模块的设备内存属于它)。析构不抛异常。后建的先销毁。
+        for (cudaEvent_t e : moduleEvents)
+            cudaEventDestroy(e);
+        if (startEvent != nullptr)
+            cudaEventDestroy(startEvent);
+        for (cudaStream_t s : moduleStreams)
+            cudaStreamDestroy(s);
         for (auto it = mods.rbegin(); it != mods.rend(); ++it) {
             if (it->module != nullptr && it->destroyFn != nullptr)
                 it->destroyFn(it->module);
@@ -204,9 +213,31 @@ public:
                                   " unwrapped coordinates); do not call setUsesPeriodicBoundaryConditions(true)");
         // 每个模块各自装载、create(docs/MULTI_MODULE_FORCE_DESIGN.md §3.1: 模块各拿自己的 create JSON)。Tool S 只有模块 0。
         const int numModules = generic ? force.getNumModules() : 1;
+        // 共享缓冲与依赖图(docs/MODULE_DATAFLOW_DESIGN.md): 先查合法性(不依赖模块 create), 再按拓扑序执行
+        order.clear();
+        if (generic)
+            order = force.getModuleOrder();
+        else
+            order.push_back(0);
+        if (generic)
+            for (int i = 0; i < force.getNumSharedBuffers(); ++i) {
+                sharedNames.push_back(force.getSharedBufferName(i));
+                sharedBytes.push_back((size_t) force.getSharedBufferBytes(i));
+            }
         mods.resize(numModules);
         for (int m = 0; m < numModules; ++m)
             loadModule(force, system, m);
+        if (generic && force.getNumSharedBuffers() > 0)  // P3.6: 共享缓冲的语义契约(§9)
+            molinkCheckBufferContracts(force, queryContracts(force));
+        // P3.3(docs/MODULE_DATAFLOW_DESIGN.md §7): 每个模块的生产者(按共享缓冲); 并发时按它们放 event 等待
+        concurrent = generic && force.getConcurrentModules() && numModules > 1;
+        producers.assign(numModules, {});
+        for (int c = 0; c < numModules; ++c)
+            for (int i : mods[c].inputs)
+                for (int p = 0; p < numModules; ++p)
+                    if (std::find(mods[p].outputs.begin(), mods[p].outputs.end(), i) != mods[p].outputs.end() &&
+                        std::find(producers[c].begin(), producers[c].end(), p) == producers[c].end())
+                        producers[c].push_back(p);
         numAtoms = system.getNumParticles();
         if (generic)  // 邻居表(docs/NEIGHBOR_LIST_DESIGN.md): 须在 OpenMM 的 NonbondedUtilities::initialize 之前注册, 这里赶得上
             neighbors.initialize(cu, force, system);
@@ -257,6 +288,8 @@ private:
         const char* (*lastErrorFn)(const molink_module*) = nullptr;
         int numLists = 0;  // 本模块声明的邻居表数
         CudaArray forces, energy;
+        bool producesForces = true;          // false: 不绑定 forces / energy, 不进 scatter(docs/MODULE_DATAFLOW_DESIGN.md)
+        std::vector<int> outputs, inputs;    // 共享缓冲下标
     };
 
     // 模块下标(报错用): 只有一个模块时不写, 与以前的报错文字相同。
@@ -283,6 +316,13 @@ private:
         // Tool S 不读 manifest; "abi.module" 交给模块 §2.4 的 create JSON(实例配置 + 参数名 + 原子数), 每个模块只含自己的。
         L.manifest = generic ? molinkModuleCreateJson(force, system, m) : std::string();
         L.numLists = generic ? force.getNumNeighborLists(m) : 0;
+        if (generic) {
+            L.producesForces = force.getModuleProducesForces(m);
+            for (const std::string& b : force.getModuleOutputs(m))
+                L.outputs.push_back(sharedIndex(b));
+            for (const std::string& b : force.getModuleInputs(m))
+                L.inputs.push_back(sharedIndex(b));
+        }
         molink_manifest_desc desc{};
         desc.manifest_json = L.manifest.c_str();
         desc.manifest_len = L.manifest.size();
@@ -302,20 +342,72 @@ private:
         check(m, selectFn(L.module, "native_cuda"), "select_variant(native_cuda)");
     }
 
+    // 每个模块对自己读写的共享缓冲自报的契约(可选符号 molink_module_buffer_contract; 没有该符号或返回 NULL = 不声明)
+    std::vector<std::map<std::string, std::string>> queryContracts(const MOLINKForce& force) const {
+        std::vector<std::map<std::string, std::string>> out(mods.size());
+        for (int m = 0; m < (int) mods.size(); ++m) {
+            auto fn = reinterpret_cast<const char* (*)(const molink_module*, const char*)>(
+                dlsym(mods[m].handle, "molink_module_buffer_contract"));
+            if (fn == nullptr)
+                continue;
+            for (int pass = 0; pass < 2; ++pass)
+                for (const std::string& b : pass == 0 ? force.getModuleOutputs(m) : force.getModuleInputs(m)) {
+                    const char* c = fn(mods[m].module, b.c_str());
+                    if (c != nullptr)
+                        out[m][b] = c;
+                }
+        }
+        return out;
+    }
+
+    int sharedIndex(const std::string& name) const {
+        for (size_t i = 0; i < sharedNames.size(); ++i)
+            if (sharedNames[i] == name)
+                return (int) i;
+        throw OpenMMException("MOLINKForce: shared buffer '" + name + "' not declared (internal error)");
+    }
+
     // 缓冲在第一次力评估时分配(此时 OpenMM context 是当前 context, CudaArray 属于它)。
     void ensureBuffers(CudaContext& cu) {
         if (pos.isInitialized())
             return;
         pos.initialize<float>(cu, 3 * (size_t) numAtoms, "molinkToolSPos");
-        for (Loaded& L : mods) {
+        forceModules.clear();
+        for (int m = 0; m < (int) mods.size(); ++m) {
+            Loaded& L = mods[m];
+            if (!L.producesForces)
+                continue;
             L.forces.initialize<float>(cu, 3 * (size_t) numAtoms, "molinkToolSForces");
             L.energy.initialize<double>(cu, 1, "molinkToolSEnergy");
+            forceModules.push_back(m);  // 下标顺序(与以前相同的能量加法顺序)
         }
-        if (mods.size() > 1) {
+        if (concurrent) {  // P3.3: 每个模块一条 stream + 一个 event(不计时), 在 OpenMM context 里建
+            moduleStreams.assign(mods.size(), nullptr);
+            moduleEvents.assign(mods.size(), nullptr);
+            for (size_t m = 0; m < mods.size(); ++m) {
+                if (cudaStreamCreateWithFlags(&moduleStreams[m], cudaStreamNonBlocking) != cudaSuccess ||
+                    cudaEventCreateWithFlags(&moduleEvents[m], cudaEventDisableTiming) != cudaSuccess)
+                    checkLaunch("module stream / event");
+            }
+            if (cudaEventCreateWithFlags(&startEvent, cudaEventDisableTiming) != cudaSuccess)
+                checkLaunch("start event");
+        }
+        // 共享缓冲: 分配后清零一次; 之后由生产者每次写满(docs/MODULE_DATAFLOW_DESIGN.md §4)
+        shared.resize(sharedNames.size());
+        for (size_t i = 0; i < sharedNames.size(); ++i) {
+            shared[i].initialize<unsigned char>(cu, sharedBytes[i], "molinkShared_" + sharedNames[i]);
+            if (cudaMemset(molinkDevPtr(shared[i]), 0, sharedBytes[i]) != cudaSuccess)
+                checkLaunch("shared buffer clear");
+        }
+        if (mods.size() > 1 || forceModules.empty()) {
             std::vector<unsigned long long> f, e;
-            for (Loaded& L : mods) {
-                f.push_back((unsigned long long) (size_t) molinkDevPtr(L.forces));
-                e.push_back((unsigned long long) (size_t) molinkDevPtr(L.energy));
+            for (int m : forceModules) {
+                f.push_back((unsigned long long) (size_t) molinkDevPtr(mods[m].forces));
+                e.push_back((unsigned long long) (size_t) molinkDevPtr(mods[m].energy));
+            }
+            if (f.empty()) {  // 没有给力的模块: scatter 照样写 0(异步执行的私有缓冲不清零, 要写满)
+                f.push_back(0);
+                e.push_back(0);
             }
             forcePtrs.initialize<unsigned long long>(cu, f.size(), "molinkModuleForcePtrs");
             energyPtrs.initialize<unsigned long long>(cu, e.size(), "molinkModuleEnergyPtrs");
@@ -359,18 +451,35 @@ private:
         // 每次都从 OpenMM 当前的邻居表转换(不缓存, 设计稿 §2.2), 整个 Force 一次, 排在模块之前、同一条 stream。
         if (neighbors.active())
             neighbors.build(b.cu, b.stream);
-        for (int m = 0; m < (int) mods.size(); ++m) {
+        if (concurrent && cudaEventRecord(startEvent, b.stream) != cudaSuccess)  // gather / 邻居表之后
+            checkLaunch("record start event");
+        for (int m : order) {  // 依赖图的拓扑序; 没有共享缓冲时 = 下标顺序
             Loaded& L = mods[m];
+            cudaStream_t stream = b.stream;
+            if (concurrent) {  // P3.3: 自己的 stream, 先等 gather 与各生产者
+                stream = moduleStreams[m];
+                bool ok = cudaStreamWaitEvent(stream, startEvent, 0) == cudaSuccess;
+                for (int p : producers[m])
+                    ok = ok && cudaStreamWaitEvent(stream, moduleEvents[p], 0) == cudaSuccess;
+                if (!ok)
+                    checkLaunch("module stream wait");
+            }
             // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3): positions / forces / energy 总是绑定;
             // globals(host, 本次力评估时的 Context 参数值)、particle_params(device, N x P, system 序)、
             // box(host, 当前盒矢量 a, b, c)、tables(device, 本模块的表首尾相接, §2.9)、邻居表按模块的声明绑定。
             // 多模块时 positions 共用一份, 其余是本模块自己那一段(docs/MULTI_MODULE_FORCE_DESIGN.md §3.3)。
-            molink_buffer_slot slots[9];
+            slots.resize(9 + L.outputs.size() + L.inputs.size());
             size_t n = 0;
             slots[n++] = {"positions", molinkDevPtr(pos), (size_t) pos.getSize() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-            slots[n++] = {"forces", molinkDevPtr(L.forces), (size_t) L.forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE,
-                          MOLINK_ACCESS_WRITE};
-            slots[n++] = {"energy", molinkDevPtr(L.energy), sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            if (L.producesForces) {
+                slots[n++] = {"forces", molinkDevPtr(L.forces), (size_t) L.forces.getSize() * sizeof(float), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_WRITE};
+                slots[n++] = {"energy", molinkDevPtr(L.energy), sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            }
+            for (int i : L.outputs)
+                slots[n++] = {sharedNames[i].c_str(), molinkDevPtr(shared[i]), sharedBytes[i], MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            for (int i : L.inputs)
+                slots[n++] = {sharedNames[i].c_str(), molinkDevPtr(shared[i]), sharedBytes[i], MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
             if (lay.numGlobals[m] > 0)
                 slots[n++] = {"globals", (void*) (b.globals + lay.globalOffset[m]), (size_t) lay.numGlobals[m] * sizeof(double),
                               MOLINK_LOC_HOST, MOLINK_ACCESS_READ};
@@ -388,10 +497,16 @@ private:
                 slots[n++] = {"neighbor_counts", neighbors.countsPointer(m), neighbors.countsBytes(m), MOLINK_LOC_DEVICE,
                               MOLINK_ACCESS_READ};
             }
-            molink_buffer_map map{slots, n};
+            molink_buffer_map map{slots.data(), n};
             check(m, L.bindFn(L.module, &map), "bind_buffers");
-            check(m, L.enqueueFn(L.module, (molink_stream) b.stream, nullptr, 0, nullptr), "enqueue");
+            check(m, L.enqueueFn(L.module, (molink_stream) stream, nullptr, 0, nullptr), "enqueue");
+            if (concurrent && cudaEventRecord(moduleEvents[m], stream) != cudaSuccess)
+                checkLaunch("record module event");
         }
+        if (concurrent)  // 汇合: scatter(主 stream)等全部模块; 下一次 gather 也因此排在这些模块之后
+            for (int m = 0; m < (int) mods.size(); ++m)
+                if (cudaStreamWaitEvent(b.stream, moduleEvents[m], 0) != cudaSuccess)
+                    checkLaunch("join module streams");
     }
 
     template <class F>
@@ -453,7 +568,7 @@ private:
         unsigned long long* forceOut =
             b.forceTarget != nullptr ? b.forceTarget : (unsigned long long*) molinkDevPtr(cu.getLongForceBuffer());
         EnergyT* energyOut = b.energyTarget != nullptr ? (EnergyT*) b.energyTarget : (EnergyT*) molinkDevPtr(cu.getEnergyBuffer());
-        if (mods.size() == 1)  // 只有一个模块: 与以前同一个 kernel
+        if (mods.size() == 1 && mods[0].producesForces)  // 只有一个模块: 与以前同一个 kernel
             scatterKernel<EnergyT><<<blocks(), kThreads, 0, b.stream>>>(
                 (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float*) molinkDevPtr(mods[0].forces),
                 (const double*) molinkDevPtr(mods[0].energy), forceOut, energyOut, includeForces, includeEnergy,
@@ -461,7 +576,7 @@ private:
         else
             scatterMultiKernel<EnergyT><<<blocks(), kThreads, 0, b.stream>>>(
                 (const int*) molinkDevPtr(cu.getAtomIndexArray()), (const float* const*) molinkDevPtr(forcePtrs),
-                (const double* const*) molinkDevPtr(energyPtrs), (int) mods.size(), forceOut, energyOut,
+                (const double* const*) molinkDevPtr(energyPtrs), (int) forceModules.size(), forceOut, energyOut,
                 includeForces, includeEnergy, cu.getPaddedNumAtoms(), numAtoms, b.forceTarget != nullptr);
         checkLaunch("scatter");
     }
@@ -475,6 +590,17 @@ private:
     CudaArray pos, cellOffsets;
     CudaArray forcePtrs, energyPtrs;  // 多模块时: 各模块力 / 能量缓冲的设备指针(scatterMultiKernel 读)
     MolinkNeighborPairs neighbors;  // 只有 "abi.module" 且声明了邻居表时 active
+    std::vector<int> order;                 // 模块执行顺序(依赖图拓扑序, docs/MODULE_DATAFLOW_DESIGN.md §3)
+    std::vector<int> forceModules;          // 给力的模块, 下标顺序(scatter 读它们)
+    std::vector<std::string> sharedNames;   // 共享缓冲(下标 = MOLINKForce 里的下标)
+    std::vector<size_t> sharedBytes;
+    std::vector<CudaArray> shared;
+    std::vector<molink_buffer_slot> slots;  // enqueueModules 的绑定表(复用, 不每次分配)
+    bool concurrent = false;                // P3.3: setConcurrentModules(true) 且多于一个模块
+    std::vector<std::vector<int>> producers;  // 每个模块的生产者模块
+    std::vector<cudaStream_t> moduleStreams;
+    std::vector<cudaEvent_t> moduleEvents;
+    cudaEvent_t startEvent = nullptr;
     std::vector<mm_int4> hostCellOffsets;  // 上次上传的内容
 };
 
@@ -540,11 +666,141 @@ std::string OpenMM::molinkModuleCreateJson(const MOLINKForce& force, const Syste
                  ", \"n_a\": " + std::to_string(force.getNeighborListGroupA(l, module).size()) +
                  ", \"n_b\": " + std::to_string(force.getNeighborListGroupB(l, module).size()) + ", \"d_max\": " + dmax + "}";
     }
+    // 共享缓冲(docs/MODULE_DATAFLOW_DESIGN.md §4): 只有声明了共享缓冲或不给力的模块才加这两个键, 其余模块的 JSON 逐字不变。
+    std::string dataflow;
+    const std::vector<std::string>& outs = force.getModuleOutputs(module);
+    const std::vector<std::string>& ins = force.getModuleInputs(module);
+    if (!outs.empty() || !ins.empty() || !force.getModuleProducesForces(module)) {
+        auto entries = [&](const std::vector<std::string>& names) {
+            std::string s;
+            for (const std::string& name : names)
+                for (int i = 0; i < force.getNumSharedBuffers(); ++i)
+                    if (force.getSharedBufferName(i) == name)
+                        s += (s.empty() ? "" : ", ") + std::string("{\"name\": ") + jsonString(name) + ", \"dtype\": " +
+                             jsonString(force.getSharedBufferType(i)) + ", \"count\": " +
+                             std::to_string(force.getSharedBufferCount(i)) + "}";
+            return s;
+        };
+        dataflow = ", \"shared_buffers\": {\"inputs\": [" + entries(ins) + "], \"outputs\": [" + entries(outs) +
+                   "]}, \"produces_forces\": " + (force.getModuleProducesForces(module) ? "true" : "false");
+    }
     const std::string& config = force.getModuleConfig(module);
     return "{\"molink_abi_module\": 1, \"n_atoms\": " + std::to_string(system.getNumParticles()) +
            ", \"periodic\": " + (system.usesPeriodicBoundaryConditions() ? "true" : "false") +
            ", \"globals\": [" + globals + "], \"per_particle\": [" + perParticle + "], \"tables\": [" + tables +
-           "], \"neighbor_lists\": [" + lists + "], \"config\": " + (config.empty() ? std::string("{}") : config) + "}";
+           "], \"neighbor_lists\": [" + lists + "]" + dataflow + ", \"config\": " +
+           (config.empty() ? std::string("{}") : config) + "}";
+}
+
+// ---- 共享缓冲的语义契约(docs/MODULE_DATAFLOW_DESIGN.md §9)
+namespace {
+
+// 扁平 JSON 对象 {"k": "s" | 数 | true | false, ...} -> {k: 规范化的值}(字符串加 "s:" 前缀, 数 "n:" + %.17g, 布尔 "b:")。
+std::map<std::string, std::string> parseFlatJson(const std::string& text, const std::string& who) {
+    std::map<std::string, std::string> out;
+    size_t p = text.find('{');
+    if (p == std::string::npos)
+        throw OpenMMException("MOLINKForce: buffer contract of " + who + " is not a JSON object: " + text);
+    auto skip = [&]() {
+        while (p < text.size() && (text[p] == ' ' || text[p] == '\n' || text[p] == '\t' || text[p] == '\r' || text[p] == ','))
+            ++p;
+    };
+    auto str = [&]() {
+        if (p >= text.size() || text[p] != '"')
+            throw OpenMMException("MOLINKForce: buffer contract of " + who + ": expected a string at " + std::to_string(p));
+        const size_t e = text.find('"', p + 1);
+        if (e == std::string::npos)
+            throw OpenMMException("MOLINKForce: buffer contract of " + who + ": unterminated string");
+        std::string s = text.substr(p + 1, e - p - 1);
+        p = e + 1;
+        return s;
+    };
+    ++p;
+    for (skip(); p < text.size() && text[p] != '}'; skip()) {
+        const std::string key = str();
+        skip();
+        if (p >= text.size() || text[p] != ':')
+            throw OpenMMException("MOLINKForce: buffer contract of " + who + ": expected ':' after \"" + key + "\"");
+        ++p;
+        while (p < text.size() && text[p] == ' ')
+            ++p;
+        std::string value;
+        if (p < text.size() && text[p] == '"')
+            value = "s:" + str();
+        else if (text.compare(p, 4, "true") == 0) {
+            value = "b:true";
+            p += 4;
+        }
+        else if (text.compare(p, 5, "false") == 0) {
+            value = "b:false";
+            p += 5;
+        }
+        else {
+            char* end = nullptr;
+            const double v = std::strtod(text.c_str() + p, &end);
+            if (end == text.c_str() + p)
+                throw OpenMMException("MOLINKForce: buffer contract of " + who + ": value of \"" + key +
+                                      "\" must be a string, number or boolean");
+            char buf[40];
+            std::snprintf(buf, sizeof(buf), "n:%.17g", v);
+            value = buf;
+            p = end - text.c_str();
+        }
+        out[key] = value;
+    }
+    return out;
+}
+
+// 两个 "n:" 值在 1e-12 相对容差内相等(同 jax_mlp / edge_builder 的 d_max 检查;两边都是配置值,只差十进制往返的末位)
+bool sameNumber(const std::string& a, const std::string& b) {
+    if (a.compare(0, 2, "n:") != 0 || b.compare(0, 2, "n:") != 0)
+        return false;
+    const double x = std::strtod(a.c_str() + 2, nullptr), y = std::strtod(b.c_str() + 2, nullptr);
+    return std::fabs(x - y) <= 1e-12 * std::max(1.0, std::max(std::fabs(x), std::fabs(y)));
+}
+
+std::string shown(const std::string& v) {
+    return v.size() > 2 ? v.substr(2) : v;
+}
+
+} // namespace
+
+void OpenMM::molinkCheckBufferContracts(const MOLINKForce& force,
+                                        const std::vector<std::map<std::string, std::string>>& contracts) {
+    const int K = force.getNumModules();
+    std::string problems;
+    for (int c = 0; c < K; ++c)
+        for (const std::string& b : force.getModuleInputs(c)) {
+            auto cc = contracts[c].find(b);
+            if (cc == contracts[c].end())
+                continue;  // 消费者不要求
+            int p = -1;
+            for (int m = 0; m < K && p < 0; ++m)
+                for (const std::string& o : force.getModuleOutputs(m))
+                    if (o == b)
+                        p = m;
+            auto pc = p >= 0 ? contracts[p].find(b) : contracts[c].end();
+            if (p < 0)
+                continue;  // getModuleOrder 已报
+            if (pc == contracts[p].end()) {
+                problems += "\n  shared buffer '" + b + "': consumer module " + std::to_string(c) + " requires " + cc->second +
+                            ", producer module " + std::to_string(p) + " declares no contract for it";
+                continue;
+            }
+            const auto need = parseFlatJson(cc->second, "module " + std::to_string(c) + " for '" + b + "'");
+            const auto give = parseFlatJson(pc->second, "module " + std::to_string(p) + " for '" + b + "'");
+            for (const auto& kv : need) {
+                auto g = give.find(kv.first);
+                if (g == give.end())
+                    problems += "\n  shared buffer '" + b + "': consumer module " + std::to_string(c) + " requires " + kv.first +
+                                " = " + shown(kv.second) + ", producer module " + std::to_string(p) + " does not state " + kv.first;
+                else if (g->second != kv.second && !sameNumber(g->second, kv.second))
+                    problems += "\n  shared buffer '" + b + "': consumer module " + std::to_string(c) + " requires " + kv.first +
+                                " = " + shown(kv.second) + ", producer module " + std::to_string(p) + " gives " + shown(g->second);
+            }
+        }
+    if (!problems.empty())
+        throw OpenMMException("MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9):" + problems);
 }
 
 std::unique_ptr<MolinkCudaBackend> OpenMM::createAbiToolSCudaBackend() {

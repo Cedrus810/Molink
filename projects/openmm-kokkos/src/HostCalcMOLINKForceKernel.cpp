@@ -4,6 +4,7 @@
 #include "openmm/internal/ContextImpl.h"
 #include "openmm/reference/ReferencePlatform.h"
 #include <cmath>
+#include <map>
 #include <dlfcn.h>
 #include <string>
 
@@ -58,6 +59,9 @@ HostCalcMOLINKForceKernel::~HostCalcMOLINKForceKernel() {
     }
     if (posDevice != nullptr)
         cudaFree(posDevice);
+    for (void* p : sharedDevice)
+        if (p != nullptr)
+            cudaFree(p);
     if (stream != nullptr)
         cudaStreamDestroy(stream);
     for (auto it = mods.rbegin(); it != mods.rend(); ++it)
@@ -81,6 +85,7 @@ void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
     force.resolveExecutionOrder();  // 只做合法性检查: 这里只有一条路径(拷入 -> 模块 -> 拷出)
     if (force.getModuleLibrary().empty())
         throw OpenMMException("MOLINKForce: backend 'abi.module' needs setModuleLibrary(<path to the module .so>)");
+    order = force.getModuleOrder();  // 共享缓冲的合法性与执行顺序(docs/MODULE_DATAFLOW_DESIGN.md §3)
     numAtoms = system.getNumParticles();
     periodic = system.usesPeriodicBoundaryConditions();
 
@@ -92,9 +97,30 @@ void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
     checkRt(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking), "cudaStreamCreateWithFlags");
     checkRt(cudaMalloc(&posDevice, 3 * (size_t) numAtoms * sizeof(float)), "cudaMalloc positions");
     hostPos.resize(3 * (size_t) numAtoms);
+    for (int i = 0; i < force.getNumSharedBuffers(); ++i) {  // 分配后清零一次(§4)
+        sharedNames.push_back(force.getSharedBufferName(i));
+        sharedBytes.push_back((size_t) force.getSharedBufferBytes(i));
+        sharedDevice.push_back(nullptr);
+        checkRt(cudaMalloc(&sharedDevice.back(), sharedBytes.back()), "cudaMalloc shared buffer");
+        checkRt(cudaMemset(sharedDevice.back(), 0, sharedBytes.back()), "clear shared buffer");
+    }
     mods.resize(force.getNumModules());
     for (int m = 0; m < force.getNumModules(); ++m)
         loadModule(system, force, m);
+    if (force.getNumSharedBuffers() > 0) {  // 共享缓冲的语义契约(docs/MODULE_DATAFLOW_DESIGN.md §9)
+        std::vector<std::map<std::string, std::string>> contracts(mods.size());
+        for (int m = 0; m < (int) mods.size(); ++m) {
+            auto fn = reinterpret_cast<const char* (*)(const molink_module*, const char*)>(
+                dlsym(mods[m].handle, "molink_module_buffer_contract"));
+            if (fn == nullptr)
+                continue;
+            for (int pass = 0; pass < 2; ++pass)
+                for (const std::string& b : pass == 0 ? force.getModuleOutputs(m) : force.getModuleInputs(m))
+                    if (const char* c = fn(mods[m].module, b.c_str()))
+                        contracts[m][b] = c;
+        }
+        molinkCheckBufferContracts(force, contracts);
+    }
     uploadParameters(force);
 }
 
@@ -125,6 +151,12 @@ void HostCalcMOLINKForceKernel::loadModule(const System& system, const MOLINKFor
     hm.enqueueFn = symbol<decltype(hm.enqueueFn)>(hm.handle, "molink_module_enqueue");
     hm.lastErrorFn = symbol<decltype(hm.lastErrorFn)>(hm.handle, "molink_module_last_error");
     hm.manifest = molinkModuleCreateJson(force, system, m);
+    hm.producesForces = force.getModuleProducesForces(m);
+    for (int pass = 0; pass < 2; ++pass)
+        for (const std::string& b : pass == 0 ? force.getModuleOutputs(m) : force.getModuleInputs(m))
+            for (size_t i = 0; i < sharedNames.size(); ++i)
+                if (sharedNames[i] == b)
+                    (pass == 0 ? hm.outputs : hm.inputs).push_back((int) i);
     molink_manifest_desc desc{};
     desc.manifest_json = hm.manifest.c_str();
     desc.manifest_len = hm.manifest.size();
@@ -269,14 +301,21 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
         PushContext push(cudaContext);
         checkRt(cudaMemcpyAsync(posDevice, hostPos.data(), hostPos.size() * sizeof(float), cudaMemcpyHostToDevice, stream),
                 "upload positions");
-        for (size_t m = 0; m < mods.size(); ++m) {
+        for (int m : order) {  // 依赖图的拓扑序(没有共享缓冲时 = 下标顺序)
             HostModule& hm = mods[m];
-            // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3), 与 CUDA 后端绑定同一组名字。
-            molink_buffer_slot slots[9];
+            // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3), 与 CUDA 后端绑定同一组名字; 再加共享缓冲。
+            std::vector<molink_buffer_slot> slots(9 + hm.outputs.size() + hm.inputs.size());
             size_t n = 0;
             slots[n++] = {"positions", posDevice, hostPos.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
-            slots[n++] = {"forces", hm.forcesDevice, hm.hostForces.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
-            slots[n++] = {"energy", hm.energyDevice, sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            if (hm.producesForces) {
+                slots[n++] = {"forces", hm.forcesDevice, hm.hostForces.size() * sizeof(float), MOLINK_LOC_DEVICE,
+                              MOLINK_ACCESS_WRITE};
+                slots[n++] = {"energy", hm.energyDevice, sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            }
+            for (int i : hm.outputs)
+                slots[n++] = {sharedNames[i].c_str(), sharedDevice[i], sharedBytes[i], MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+            for (int i : hm.inputs)
+                slots[n++] = {sharedNames[i].c_str(), sharedDevice[i], sharedBytes[i], MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
             if (!hm.globalValues.empty())
                 slots[n++] = {"globals", hm.globalValues.data(), hm.globalValues.size() * sizeof(double), MOLINK_LOC_HOST,
                               MOLINK_ACCESS_READ};
@@ -299,16 +338,18 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
                 slots[n++] = {"neighbor_counts", hm.countsDevice, hm.hostCounts.size() * sizeof(int), MOLINK_LOC_DEVICE,
                               MOLINK_ACCESS_READ};
             }
-            molink_buffer_map map{slots, n};
+            molink_buffer_map map{slots.data(), n};
             check(hm, hm.bindFn(hm.module, &map), "bind_buffers");
             check(hm, hm.enqueueFn(hm.module, (molink_stream) stream, nullptr, 0, nullptr), "enqueue");
-            checkRt(cudaMemcpyAsync(hm.hostForces.data(), hm.forcesDevice, hm.hostForces.size() * sizeof(float),
-                                    cudaMemcpyDeviceToHost, stream), "download forces");
-            checkRt(cudaMemcpyAsync(&energies[m], hm.energyDevice, sizeof(double), cudaMemcpyDeviceToHost, stream),
-                    "download energy");
+            if (hm.producesForces) {
+                checkRt(cudaMemcpyAsync(hm.hostForces.data(), hm.forcesDevice, hm.hostForces.size() * sizeof(float),
+                                        cudaMemcpyDeviceToHost, stream), "download forces");
+                checkRt(cudaMemcpyAsync(&energies[m], hm.energyDevice, sizeof(double), cudaMemcpyDeviceToHost, stream),
+                        "download energy");
+            }
             // 宿主的 hostPairs 可能被下一个模块的 buildNeighborPairs 改写: 每个模块的拷贝要在下一个模块之前完成。
             checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
-            if (includeForces) {
+            if (includeForces && hm.producesForces) {
                 std::vector<Vec3>& forces = *data.forces;
                 for (int i = 0; i < numAtoms; ++i)
                     forces[i] += Vec3(hm.hostForces[3 * i], hm.hostForces[3 * i + 1], hm.hostForces[3 * i + 2]);

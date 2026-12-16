@@ -1,0 +1,22 @@
+# 几个 C ABI 模块组成的计算图作为一个 force_provider(docs/MODULE_DATAFLOW_DESIGN.md,P3.1 / P3.2;2026-12-16,
+# 用户:"同意吧 继续往下干")。实例写模块列表、共享缓冲与各模块的读写,builder 建一个 MOLINKForce("abi.module"),
+# 模块按依赖图拓扑序执行。实例格式见 molink/forces/entries/module_graph.py。
+abi_version: "0.2"
+name: module_graph
+version: "0.1.0"
+kind: force_provider
+timing: {policy: same_step}
+physics:
+  result: [energy, forces]
+  force_semantics: conservative_gradient
+  energy_units: kJ/mol
+  force_units: kJ/mol/nm
+  position_units: nm
+process: {model: in_process}
+resources:
+  gpu: {device: same_as_md, critical_path: true, memory: {framework_prealloc: false}}
+adapter:
+  type: openmm_force
+  framework: cuda
+  options: {builder: "molink.forces.entries.module_graph:build"}
+startup: {reuse: resident}

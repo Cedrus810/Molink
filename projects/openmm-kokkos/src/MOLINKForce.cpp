@@ -326,6 +326,152 @@ int MOLINKForce::getNeighborListInitialCapacity(int index, int module) const {
     return m.neighborCapacities[index];
 }
 
+// ---- 模块间共享缓冲与依赖图(2026-12-16, docs/MODULE_DATAFLOW_DESIGN.md, P3.1 / P3.2)
+
+static long long sharedElementBytes(const std::string& dtype) {
+    if (dtype == "float32" || dtype == "int32")
+        return 4;
+    if (dtype == "float64")
+        return 8;
+    if (dtype == "uint8")
+        return 1;
+    return 0;
+}
+
+int MOLINKForce::findSharedBuffer(const std::string& name) const {
+    for (size_t i = 0; i < sharedBuffers.size(); ++i)
+        if (sharedBuffers[i].name == name)
+            return (int) i;
+    return -1;
+}
+
+int MOLINKForce::addSharedBuffer(const std::string& name, const std::string& dtype, long long count) {
+    if (!backendInfo(backend).instanceParameters)
+        throw OpenMMException("MOLINKForce: addSharedBuffer is only for 'abi.module'");
+    static const char* standard[] = {"positions", "forces", "energy", "globals", "particle_params", "box", "tables",
+                                     "neighbor_pairs", "neighbor_counts"};
+    if (name.empty())
+        throw OpenMMException("MOLINKForce: a shared buffer needs a name");
+    for (const char* s : standard)
+        if (name == s)
+            throw OpenMMException("MOLINKForce: shared buffer '" + name + "' has the name of a standard buffer");
+    if (findSharedBuffer(name) >= 0)
+        throw OpenMMException("MOLINKForce: shared buffer '" + name + "' is declared twice");
+    if (sharedElementBytes(dtype) == 0)
+        throw OpenMMException("MOLINKForce: shared buffer '" + name + "': dtype '" + dtype +
+                              "' is not one of float32, float64, int32, uint8");
+    if (count < 1)
+        throw OpenMMException("MOLINKForce: shared buffer '" + name + "' needs count >= 1");
+    sharedBuffers.push_back({name, dtype, count});
+    return (int) sharedBuffers.size() - 1;
+}
+
+static void checkSharedIndex(int index, int n) {
+    if (index < 0 || index >= n)
+        throw OpenMMException("MOLINKForce: shared buffer index out of range");
+}
+
+const std::string& MOLINKForce::getSharedBufferName(int index) const {
+    checkSharedIndex(index, (int) sharedBuffers.size());
+    return sharedBuffers[index].name;
+}
+
+const std::string& MOLINKForce::getSharedBufferType(int index) const {
+    checkSharedIndex(index, (int) sharedBuffers.size());
+    return sharedBuffers[index].dtype;
+}
+
+long long MOLINKForce::getSharedBufferCount(int index) const {
+    checkSharedIndex(index, (int) sharedBuffers.size());
+    return sharedBuffers[index].count;
+}
+
+long long MOLINKForce::getSharedBufferBytes(int index) const {
+    checkSharedIndex(index, (int) sharedBuffers.size());
+    return sharedElementBytes(sharedBuffers[index].dtype) * sharedBuffers[index].count;
+}
+
+void MOLINKForce::addModuleOutput(const std::string& name, int module) {
+    ModuleData& m = modw(module);
+    if (findSharedBuffer(name) < 0)
+        throw OpenMMException("MOLINKForce: module " + std::to_string(module) + " output '" + name +
+                              "' is not a declared shared buffer (addSharedBuffer first)");
+    for (const std::vector<std::string>* v : {&m.outputs, &m.inputs})
+        if (std::find(v->begin(), v->end(), name) != v->end())
+            throw OpenMMException("MOLINKForce: module " + std::to_string(module) + " already " +
+                                  (v == &m.outputs ? "writes" : "reads") + " shared buffer '" + name + "'");
+    m.outputs.push_back(name);
+}
+
+void MOLINKForce::addModuleInput(const std::string& name, int module) {
+    ModuleData& m = modw(module);
+    if (findSharedBuffer(name) < 0)
+        throw OpenMMException("MOLINKForce: module " + std::to_string(module) + " input '" + name +
+                              "' is not a declared shared buffer (addSharedBuffer first)");
+    for (const std::vector<std::string>* v : {&m.outputs, &m.inputs})
+        if (std::find(v->begin(), v->end(), name) != v->end())
+            throw OpenMMException("MOLINKForce: module " + std::to_string(module) + " already " +
+                                  (v == &m.outputs ? "writes" : "reads") + " shared buffer '" + name + "'");
+    m.inputs.push_back(name);
+}
+
+void MOLINKForce::setModuleProducesForces(int module, bool produces) {
+    if (!backendInfo(backend).instanceParameters && !produces)
+        throw OpenMMException("MOLINKForce: setModuleProducesForces is only for 'abi.module'");
+    modw(module).producesForces = produces;
+}
+
+std::vector<int> MOLINKForce::getModuleOrder() const {
+    const int K = (int) modules.size();
+    std::map<std::string, int> producer;
+    for (int m = 0; m < K; ++m)
+        for (const std::string& b : modules[m].outputs) {
+            auto it = producer.find(b);
+            if (it != producer.end())
+                throw OpenMMException("MOLINKForce: shared buffer '" + b + "' has two producers (modules " +
+                                      std::to_string(it->second) + " and " + std::to_string(m) + ")");
+            producer[b] = m;
+        }
+    std::vector<std::vector<int>> next(K);
+    std::vector<int> indegree(K, 0);
+    for (int m = 0; m < K; ++m)
+        for (const std::string& b : modules[m].inputs) {
+            auto it = producer.find(b);
+            if (it == producer.end())
+                throw OpenMMException("MOLINKForce: module " + std::to_string(m) + " reads shared buffer '" + b +
+                                      "', which no module writes (addModuleOutput)");
+            if (std::find(next[it->second].begin(), next[it->second].end(), m) == next[it->second].end()) {
+                next[it->second].push_back(m);
+                ++indegree[m];
+            }
+        }
+    std::vector<int> order, ready;
+    for (int m = 0; m < K; ++m)
+        if (indegree[m] == 0)
+            ready.push_back(m);
+    while (!ready.empty()) {
+        auto lowest = std::min_element(ready.begin(), ready.end());
+        const int m = *lowest;
+        ready.erase(lowest);
+        order.push_back(m);
+        for (int c : next[m])
+            if (--indegree[c] == 0)
+                ready.push_back(c);
+    }
+    if ((int) order.size() != K) {
+        std::string cycle;
+        for (int m = 0; m < K; ++m)
+            if (indegree[m] > 0) {
+                cycle += (cycle.empty() ? "" : ", ") + std::to_string(m) + " (reads";
+                for (const std::string& b : modules[m].inputs)
+                    cycle += " '" + b + "'";
+                cycle += ")";
+            }
+        throw OpenMMException("MOLINKForce: the shared buffers form a cycle among modules " + cycle);
+    }
+    return order;
+}
+
 void MOLINKForce::checkIndex(int index, const ModuleData& m) const {
     if (index < 0 || m.numParams == 0 || index >= (int) (m.values.size() / m.numParams))
         throw OpenMMException("MOLINKForce: particle index out of range");

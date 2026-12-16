@@ -1,6 +1,6 @@
 # MOLINK 文档索引（2026-12-07 整理）
 
-> **项目状态一页总览：[STATE.md](STATE.md)**（2026-12-07）。
+> **[项目状态](STATE.md) · [分工与施工顺序](PLAN_2026-12-03_MOLINK_REMAINING_WORK.md)（2026-12-16）**　增强采样全部归 openmm-ES，MOLINK 负责通用底座。
 > **最新交接：[12 月 4 日](HANDOFF_2026-12-04.md)**（cuEquivariance 路线 B 正式接入、MACE-OFF24 移植与 fulda 计时、首次启动加速）。12-07 做的续跑修复、H2 力模块准入、pair_radial 只写在 STATE 和各自实验里。当前施工顺序见 [12 月 3 日后续施工清单](PLAN_2026-12-03_MOLINK_REMAINING_WORK.md)。生产构建口径见 [11 月 30 日交接](HANDOFF_2026-11-30.md)。
 > **运行 cuEquivariance 模型必设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**（写在运行脚本里；用户 2026-12-04："写脚本但是务必文档提示之后所有人"；证据与适用范围见 [`experiments/2026-12-04_cueq_cache/RESULTS.md`](../experiments/2026-12-04_cueq_cache/RESULTS.md)）。
 > **`docs/archive/` 已封存：不读、不扫、不当现状**（用户 2026-11-16："你直接锁上 再也不读  好多历史玩意儿"；2026-12-07："就是 你挪到 存档文件夹里  然后 你 工作的时候别扫。。。"）。递归搜索文档时排除它。2026-12-07 存入：论文草稿 v2–v4、11-18～11-27 的 6 份交接、`CODE_GAPS_2026-11-20.md`、本索引移出的历史段落 `INDEX_LOG_2026-11.md`。
@@ -23,6 +23,7 @@
 | `docs/ABI_MODULE_LOADER_DESIGN.md` | 通用 C ABI 装载器 `abi.module` | `projects/openmm-kokkos/src/` |
 | `docs/NEIGHBOR_LIST_DESIGN.md` | 借 OpenMM 邻居表给 C ABI 模块 | `projects/openmm-kokkos/src/backends/NeighborPairsCuda.h` |
 | `docs/MULTI_MODULE_FORCE_DESIGN.md` | M-B（含 M-C）：一个 MOLINKForce 挂多个 abi 模块 | 已实施；真实双模块对拍 `experiments/2026-11-22_mb_real_multimodule/` |
+| `docs/MODULE_DATAFLOW_DESIGN.md` | P3.1 / P3.2：模块间共享 GPU buffer、模块依赖图（拓扑序）、`module_graph` 入口（2026-12-16） | 已实施；验收 `experiments/2026-12-16_module_dataflow/RESULTS.md` |
 | `docs/MOLINK_ASYNC_EXECUTION_DESIGN.md` | MOLINKForce 异步执行（`setAsyncExecution`，默认关） | 已实施；5090 DHFR 每步省 31.4 µs `experiments/2026-11-24_molink_async/` |
 | `docs/JAXPBSA_OBSERVER_DESIGN.md` | JAXPBSA observer + sidecar | `molink/observer/` |
 | `docs/RUNTIME_DESIGN.md` | 通用作业 runtime（段循环、联合 checkpoint） | R1/R2/R4 已做；R3 推迟；R5 在 openmm-ES 侧。**改 `molink/runtime/` 的行为前先通知 openmm-ES**（他们的 SegmentRunner / SidecarRunner 是我们的子类） |

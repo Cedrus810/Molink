@@ -60,6 +60,9 @@ private:
         int* pairsDevice = nullptr;
         int* countsDevice = nullptr;
         size_t pairsDeviceCapacity = 0;  // int 个数
+        // 共享缓冲(docs/MODULE_DATAFLOW_DESIGN.md): 本模块写 / 读的缓冲下标; false = 不给力
+        std::vector<int> outputs, inputs;
+        bool producesForces = true;
     };
     void loadModule(const System& system, const MOLINKForce& force, int m);
     void uploadParameters(const MOLINKForce& force);
@@ -74,6 +77,11 @@ private:
     float* posDevice = nullptr;
     std::vector<float> hostPos;
     double hostBox[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+    // 共享缓冲与执行顺序(docs/MODULE_DATAFLOW_DESIGN.md §3、§4)
+    std::vector<int> order;
+    std::vector<std::string> sharedNames;
+    std::vector<size_t> sharedBytes;
+    std::vector<void*> sharedDevice;
 };
 
 } // namespace OpenMM
