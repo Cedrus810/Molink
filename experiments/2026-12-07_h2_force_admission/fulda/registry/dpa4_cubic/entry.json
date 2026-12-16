@@ -1,5 +1,5 @@
 {
- "admitted_at": "2026-12-07T21:14:04+0900",
+ "admitted_at": "2026-12-16T11:45:25+0900",
  "declaration": {
   "builder": "molink.forces.entries.dpa4_deepmd:build",
   "config": {
@@ -90,7 +90,7 @@
     "name": "md_system",
     "terms": []
    },
-   "tolerance_policy_id": "force_provider_gpu_v3"
+   "tolerance_policy_id": "force_provider_gpu_v4"
   },
   "recorded": {
    "config_mtime_ns": {
@@ -100,9 +100,9 @@
     "config.system_xml": 1796631826000000000
    },
    "entry_module": {
-    "mtime_ns": 1796631547000000000,
+    "mtime_ns": 1797387546000000000,
     "path": "/home/ruigengji/molink/molink/forces/admission.py",
-    "size": 7908
+    "size": 8443
    },
    "environment": {
     "jax": "0.10.2",
@@ -192,12 +192,28 @@
     "status": "pass"
    },
    {
+    "check": "determinism_energy_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
     "check": "force_gradient_consistency",
     "code": null,
     "message": "",
     "metrics": {
-     "max_scaled_force_residual": 0.00027581789070100246
+     "max_scaled_force_residual": 0.0002849626860844845
     },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "translation_invariance_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
     "stage": "oracle",
     "status": "pass"
    },
@@ -206,8 +222,16 @@
     "code": null,
     "message": "",
     "metrics": {
-     "translation_relative_shift": 1.0377613891752704e-11
+     "translation_relative_shift": 1.495201193378579e-11
     },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "minimum_image_invariance_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
     "stage": "oracle",
     "status": "pass"
    },
@@ -216,27 +240,49 @@
     "code": null,
     "message": "",
     "metrics": {
-     "minimum_image_relative_shift": 1.029426102509733e-11
+     "minimum_image_relative_shift": 4.4070371335540055e-11
     },
     "stage": "oracle",
     "status": "pass"
    }
   ],
   "measured": {
-   "determinism_energy_rel": 1.4499758934862359e-11,
-   "determinism_force_scaled": 5.040871168386201e-07,
-   "energy": -20469397.45635675,
+   "determinism_energy_offset_free": 1.4475797193946663e-05,
+   "determinism_energy_rel": 2.1080449557582942e-11,
+   "determinism_force_scaled": 4.0842519295609653e-07,
+   "energy": -20469397.456750333,
    "fd_atoms": 16,
-   "max_abs_force": 14904.335975694703,
-   "max_scaled_force_residual": 0.00027581789070100246,
-   "minimum_image_relative_shift": 1.029426102509733e-11,
-   "policy_id": "force_provider_gpu_v3",
-   "translation_relative_shift": 1.0377613891752704e-11
+   "loaded": {
+    "forces": [],
+    "openmm": "8.5.2.dev-36a30cb",
+    "platform": "CUDA",
+    "plugin_dir": null,
+    "properties": {
+     "CudaCompiler": "",
+     "CudaHostCompiler": "",
+     "DeterministicForces": "false",
+     "DeviceIndex": "0",
+     "DeviceName": "NVIDIA GeForce RTX 5090",
+     "DisablePmeStream": "false",
+     "Precision": "mixed",
+     "TempDirectory": "/tmp",
+     "UseBlockingSync": "false",
+     "UseCpuPme": "false"
+    }
+   },
+   "max_abs_force": 14904.329439679626,
+   "max_scaled_force_residual": 0.0002849626860844845,
+   "minimum_image_offset_free": 3.026281559947648e-05,
+   "minimum_image_relative_shift": 4.4070371335540055e-11,
+   "offset_free_energy_scale": 29.808658879359253,
+   "policy_id": "force_provider_gpu_v4",
+   "translation_offset_free": 1.0267441963404235e-05,
+   "translation_relative_shift": 1.495201193378579e-11
   },
   "plugin_name": "dpa4_cubic",
   "stage_reached": "oracle",
   "system_hash": "99c69e72329b7e5bb5f98a208a4181b49a1c3662c6d0585227ef163e103ade8d",
-  "tolerance_policy_id": "force_provider_gpu_v3",
+  "tolerance_policy_id": "force_provider_gpu_v4",
   "verdict": "admitted"
  },
  "status": "admitted"

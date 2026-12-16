@@ -1,5 +1,5 @@
 {
- "admitted_at": "2026-12-07T21:14:03+0900",
+ "admitted_at": "2026-12-16T11:16:34+0900",
  "declaration": {
   "builder": "molink.forces.entries.dpa4_deepmd:build",
   "config": {
@@ -90,7 +90,7 @@
     "name": "md_system",
     "terms": []
    },
-   "tolerance_policy_id": "force_provider_gpu_v3"
+   "tolerance_policy_id": "force_provider_gpu_v4"
   },
   "recorded": {
    "config_mtime_ns": {
@@ -192,12 +192,28 @@
     "status": "pass"
    },
    {
+    "check": "determinism_energy_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
     "check": "force_gradient_consistency",
     "code": null,
     "message": "",
     "metrics": {
-     "max_scaled_force_residual": 0.0002951941204681866
+     "max_scaled_force_residual": 0.00035213305734609193
     },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "translation_invariance_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
     "stage": "oracle",
     "status": "pass"
    },
@@ -206,8 +222,16 @@
     "code": null,
     "message": "",
     "metrics": {
-     "translation_relative_shift": 6.479502427019575e-12
+     "translation_relative_shift": 4.564206425503169e-12
     },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "minimum_image_invariance_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
     "stage": "oracle",
     "status": "pass"
    },
@@ -216,27 +240,31 @@
     "code": null,
     "message": "",
     "metrics": {
-     "minimum_image_relative_shift": 1.9902771828746476e-11
+     "minimum_image_relative_shift": 2.25147376415267e-11
     },
     "stage": "oracle",
     "status": "pass"
    }
   ],
   "measured": {
-   "determinism_energy_rel": 1.1588232383171207e-11,
-   "determinism_force_scaled": 6.304101991729424e-07,
-   "energy": -20469397.456055436,
+   "determinism_energy_offset_free": 1.3726830068265386e-05,
+   "determinism_energy_rel": 1.99897645585716e-11,
+   "determinism_force_scaled": 4.3542115971568703e-07,
+   "energy": -20469397.456059795,
    "fd_atoms": 16,
-   "max_abs_force": 14904.324615625665,
-   "max_scaled_force_residual": 0.0002951941204681866,
-   "minimum_image_relative_shift": 1.9902771828746476e-11,
-   "policy_id": "force_provider_gpu_v3",
-   "translation_relative_shift": 6.479502427019575e-12
+   "max_abs_force": 14904.330925915157,
+   "max_scaled_force_residual": 0.00035213305734609193,
+   "minimum_image_offset_free": 1.5460711242058736e-05,
+   "minimum_image_relative_shift": 2.25147376415267e-11,
+   "offset_free_energy_scale": 29.808661851830312,
+   "policy_id": "force_provider_gpu_v4",
+   "translation_offset_free": 3.1342083002424264e-06,
+   "translation_relative_shift": 4.564206425503169e-12
   },
   "plugin_name": "dpa4_cubic",
   "stage_reached": "oracle",
   "system_hash": "99c69e72329b7e5bb5f98a208a4181b49a1c3662c6d0585227ef163e103ade8d",
-  "tolerance_policy_id": "force_provider_gpu_v3",
+  "tolerance_policy_id": "force_provider_gpu_v4",
   "verdict": "admitted"
  },
  "status": "admitted"

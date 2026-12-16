@@ -1,5 +1,5 @@
 {
- "admitted_at": "2026-12-07T21:14:00+0900",
+ "admitted_at": "2026-12-16T11:48:41+0900",
  "declaration": {
   "builder": "molink.forces.entries.jax_mlp:build",
   "config": {
@@ -17,7 +17,7 @@
    ],
    "instance": {
     "model_dir": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/fulda/models/pair",
-    "module": "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/build/libmolink_jax_mlp.so",
+    "module": "/home/ruigengji/molink/build/jax_mlp-20261216/libmolink_jax_mlp.so",
     "periodic": true,
     "pjrt_plugin": "/home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so"
    },
@@ -69,8 +69,8 @@
     "instance": {
      "model_dir": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/fulda/models/pair",
      "module": {
-      "path": "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/build/libmolink_jax_mlp.so",
-      "size": 1305416
+      "path": "/home/ruigengji/molink/build/jax_mlp-20261216/libmolink_jax_mlp.so",
+      "size": 1450472
      },
      "periodic": true,
      "pjrt_plugin": {
@@ -110,7 +110,7 @@
     "name": "md_system",
     "terms": []
    },
-   "tolerance_policy_id": "force_provider_gpu_v3"
+   "tolerance_policy_id": "force_provider_gpu_v4"
   },
   "recorded": {
    "config_mtime_ns": {
@@ -118,15 +118,15 @@
     "config.files[1]": 1796645430000000000,
     "config.files[2]": 1796645418000000000,
     "config.files[3]": 1796645430000000000,
-    "config.instance.module": 1796339157000000000,
+    "config.instance.module": 1797389055000000000,
     "config.instance.pjrt_plugin": 1796247030000000000,
     "config.manifest": 1795570972000000000,
     "config.system_xml": 1796631826000000000
    },
    "entry_module": {
-    "mtime_ns": 1796631547000000000,
+    "mtime_ns": 1797387546000000000,
     "path": "/home/ruigengji/molink/molink/forces/admission.py",
-    "size": 7908
+    "size": 8443
    },
    "environment": {
     "jax": "0.10.2",
@@ -141,7 +141,7 @@
  },
  "name": "pair_mlp_cubic",
  "report": {
-  "declaration_hash": "7b031d91ba2a8878e5dc3dd01e3bfd7393e16ba09a3ea4c48acf8a962791dcd5",
+  "declaration_hash": "46c63ee67a1b8a9974618a698f9a9819d70340327e667fd3aed52a59be28385f",
   "findings": [
    {
     "check": "name_not_taken",
@@ -216,12 +216,28 @@
     "status": "pass"
    },
    {
+    "check": "determinism_energy_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
     "check": "force_gradient_consistency",
     "code": null,
     "message": "",
     "metrics": {
-     "max_scaled_force_residual": 7.12682405992658e-05
+     "max_scaled_force_residual": 7.126824100170225e-05
     },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "translation_invariance_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
     "stage": "oracle",
     "status": "pass"
    },
@@ -230,8 +246,16 @@
     "code": null,
     "message": "",
     "metrics": {
-     "translation_relative_shift": 7.947293139661521e-09
+     "translation_relative_shift": 7.947293139661523e-09
     },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "minimum_image_invariance_offset_free",
+    "code": null,
+    "message": "",
+    "metrics": {},
     "stage": "oracle",
     "status": "pass"
    },
@@ -240,27 +264,70 @@
     "code": null,
     "message": "",
     "metrics": {
-     "minimum_image_relative_shift": 2.4246012044173107e-08
+     "minimum_image_relative_shift": 2.4246012431716366e-08
     },
     "stage": "oracle",
     "status": "pass"
    }
   ],
   "measured": {
-   "determinism_energy_rel": 1.6626555501574587e-08,
-   "determinism_force_scaled": 2.0928712528391393e-06,
-   "energy": 586.7052841142802,
+   "determinism_energy_offset_free": 2.9086191774176443e-05,
+   "determinism_energy_rel": 1.662655569534622e-08,
+   "determinism_force_scaled": 2.1383682594082744e-06,
+   "energy": 586.7052841142801,
    "fd_atoms": 16,
-   "max_abs_force": 167.68931579589844,
-   "max_scaled_force_residual": 7.12682405992658e-05,
-   "minimum_image_relative_shift": 2.4246012044173107e-08,
-   "policy_id": "force_provider_gpu_v3",
-   "translation_relative_shift": 7.947293139661521e-09
+   "loaded": {
+    "forces": [
+     {
+      "backend": "abi.module",
+      "force_group": 0,
+      "index": 1,
+      "modules": [
+       {
+        "exports": {
+         "molink_jax_mlp_check_overflow": true,
+         "molink_kc_check_device_error": false,
+         "molink_kc_check_device_error_tag": false,
+         "molink_module_create_error": true
+        },
+        "library": "/home/ruigengji/molink/build/jax_mlp-20261216/libmolink_jax_mlp.so",
+        "mtime_ns": 1797389055000000000,
+        "size": 1450472
+       }
+      ],
+      "type": "MOLINKForce"
+     }
+    ],
+    "molinkforce_binding": "/home/ruigengji/molink/projects/openmm-kokkos/build/async-20261124T204854/cuda/python/molinkforce.py",
+    "openmm": "8.5.2.dev-36a30cb",
+    "platform": "CUDA",
+    "plugin_dir": "/home/ruigengji/molink/projects/openmm-kokkos/build/async-20261124T204854/cuda/plugins",
+    "properties": {
+     "CudaCompiler": "",
+     "CudaHostCompiler": "",
+     "DeterministicForces": "false",
+     "DeviceIndex": "0",
+     "DeviceName": "NVIDIA GeForce RTX 5090",
+     "DisablePmeStream": "false",
+     "Precision": "mixed",
+     "TempDirectory": "/tmp",
+     "UseBlockingSync": "false",
+     "UseCpuPme": "false"
+    }
+   },
+   "max_abs_force": 167.6893310546875,
+   "max_scaled_force_residual": 7.126824100170225e-05,
+   "minimum_image_offset_free": 4.2415529726662566e-05,
+   "minimum_image_relative_shift": 2.4246012431716366e-08,
+   "offset_free_energy_scale": 0.335378662109375,
+   "policy_id": "force_provider_gpu_v4",
+   "translation_offset_free": 1.3902848947271305e-05,
+   "translation_relative_shift": 7.947293139661523e-09
   },
   "plugin_name": "pair_mlp_cubic",
   "stage_reached": "oracle",
   "system_hash": "99c69e72329b7e5bb5f98a208a4181b49a1c3662c6d0585227ef163e103ade8d",
-  "tolerance_policy_id": "force_provider_gpu_v3",
+  "tolerance_policy_id": "force_provider_gpu_v4",
   "verdict": "admitted"
  },
  "status": "admitted"

@@ -2,7 +2,8 @@
  * kc_molink_module.cu — 把 KERNELCRAFT 的"力区域计划"包成 MOLINK C ABI 模块(abi.module)
  * (M-D 第一段第 2 步;docs/KERNELCRAFT_OPENMM_SEAM_DESIGN.md §3.2)。
  *
- * 实例配置(create JSON 的 "config"):{"plan_file": "<runtime/force_region.write_module_plan 写的文本计划>"}
+ * 实例配置(create JSON 的 "config"):{"plan_file": "<runtime/force_region.write_module_plan 写的文本计划>"(, "tag": "<字符串>")}
+ *   tag(2026-12-16,可选):molink_kc_check_device_error_tag 按它只查某个 Context 的实例
  * create JSON 里核对:n_atoms、periodic 与计划一致;计划里每个全局参数名都在 "globals" 里(按名字找下标)。
  * 绑定(标准缓冲区表,docs/ABI_MODULE_LOADER_DESIGN.md §2.3):
  *   positions  读  device float[3N]   system 序,未折回
@@ -10,6 +11,10 @@
  *   energy     写  device double[1]
  *   globals    读  host   double[G]   有全局参数绑定时必需
  *   box        读  host   double[9]   周期体系必需;OpenMM 约化三斜盒(2026-12-09 起;a_y、a_z、b_z 必须为 0)
+ *   tables     读  device double[T]   计划里有 table:<名字> 槽、且 create JSON 的 "tables" 里有同名表时必需
+ *                                     (KERNELCRAFT ABI 15,2026-12-15)。该槽每次 enqueue 改指那张表(MOLINKForce.addTable /
+ *                                     setTableValues / updateParametersInContext,下一次力评估生效);表的元素数必须等于
+ *                                     槽的系数个数。没有同名表时该槽用计划里的初值(同静态槽)。
  * enqueue(全程不同步 host):
  *   1. 全局参数变了:单算子的参数直接改宿主侧发射记录;融合组静态表里的参数用一个按值写入的小 kernel 改
  *   2. 坐标 float -> double,同一个 kernel 顺带把盒子(按值)写进设备 box[6] = {ax,by,cz,bx,cx,cy}(KERNELCRAFT ABI 14)
@@ -41,7 +46,8 @@
 
 void kc_set_stream(cudaStream_t s);  // kernels/common.cuh(C++ 链接,不在 extern "C" ABI 里)
 cudaStream_t kc_stream();
-int* kc_err_host_mapped();  // KERNELCRAFT 守卫标志放映射的 pinned 主机内存(kernels/kc_runtime.cu;kernel 源码直接编进本模块)
+int* kc_err_alloc_mapped(int** dev);  // 每个实例一份守卫标志(映射 pinned 主机内存;kernels/kc_runtime.cu,2026-12-16)
+void kc_set_err_target(int* dev);    // 本线程之后的 KERNELCRAFT 发射写这个标志
 
 namespace {
 
@@ -68,6 +74,15 @@ struct View {
     bool seen = false;
 };
 
+struct TableBind {      // 计划的 table:<名字> 槽(ABI 15)
+    int slot = -1;
+    std::string name;
+    size_t count = 0;   // 系数个数(double)
+    bool runtime = false;  // create JSON 里有同名表:每次 enqueue 改指 tables 缓冲 + offset
+    size_t offset = 0;     // 在 tables 缓冲里的起点(double)
+    void* own = nullptr;   // 计划初值所在的模块自有内存
+};
+
 }  // namespace
 
 struct molink_module {
@@ -85,9 +100,12 @@ struct molink_module {
     std::string json;
     std::string lastError;
     std::vector<std::string> explain;  // 计划末尾可选的 explain 段(D5:后端选择与自跑 benchmark 的说明),create 时打印
-    View pos, forces, energy, globals, box;
+    View pos, forces, energy, globals, box, tables;
+    std::vector<TableBind> tableBinds;
     void* boxBuf = nullptr;       // 计划里的 box 槽不足 48 字节(ABI 13 及以前写的计划)时另配的 double[6]
-    int* hErr = nullptr;          // 守卫标志(映射的 pinned 主机内存,进程里一份,kernel 直接写)
+    int* hErr = nullptr;          // 守卫标志(映射的 pinned 主机内存,每个实例一份(2026-12-16,P1.1),kernel 直接写)
+    int* dErr = nullptr;          // 同一标志的设备指针;每次发射前 kc_set_err_target(dErr)
+    std::string tag;              // config.tag(可选):提交前检查按 tag 只查某个 Context 的实例
     cudaEvent_t evErr = nullptr;  // 每次 enqueue 记在力块之后
     long enqueues = 0;
 };
@@ -152,8 +170,63 @@ bool readStringList(const std::string& s, const std::string& key, std::vector<st
     return true;
 }
 
+struct JsonTable {
+    std::string name;
+    size_t size = 1, offset = 0;
+};
+
+// create JSON 的 "tables": [{"name": "...", "shape": [n, ...], "offset": k}, ...](docs/ABI_MODULE_LOADER_DESIGN.md §2.9;
+// MOLINKForce 生成,格式固定)。没有这个键 = 没有表。
+bool readTables(const std::string& s, std::vector<JsonTable>& out) {
+    out.clear();
+    size_t p = findKey(s, "tables");
+    if (p == std::string::npos) return true;
+    p = s.find('[', p);
+    if (p == std::string::npos) return false;
+    size_t q = p + 1;
+    int depth = 1;
+    size_t end = q;
+    for (; end < s.size() && depth > 0; ++end) {
+        if (s[end] == '[') depth++;
+        else if (s[end] == ']') depth--;
+    }
+    if (depth != 0) return false;
+    const std::string arr = s.substr(q, end - 1 - q);
+    size_t o = 0;
+    while ((o = arr.find('{', o)) != std::string::npos) {
+        const size_t c = arr.find('}', o);
+        if (c == std::string::npos) return false;
+        const std::string obj = arr.substr(o, c - o + 1);
+        JsonTable t;
+        const size_t pn = findKey(obj, "name");
+        const size_t ps = findKey(obj, "shape");
+        const size_t po = findKey(obj, "offset");
+        if (pn == std::string::npos || ps == std::string::npos || po == std::string::npos || !readString(obj, pn, t.name))
+            return false;
+        const size_t sb = obj.find('[', ps), se = obj.find(']', ps);
+        if (sb == std::string::npos || se == std::string::npos) return false;
+        std::stringstream ss(obj.substr(sb + 1, se - sb - 1));
+        std::string tok;
+        while (std::getline(ss, tok, ',')) t.size *= (size_t) std::strtol(tok.c_str(), nullptr, 10);
+        t.offset = (size_t) std::strtol(obj.c_str() + po, nullptr, 10);
+        out.push_back(t);
+        o = c + 1;
+    }
+    return true;
+}
+
 molink_status fail(molink_status code, const std::string& why) {
     g_create_error = why;
+    return code;
+}
+
+// 2026-12-16:create 失败时先记下原因再释放实例。原来写成 delete m; return fail(..., "..." + m 的字段):说明里引用了
+// 已释放的 m(全局参数名、n、pbc),宿主拿到的是乱码(实测 'utf-8' codec can't decode byte 0x9f)。
+// 参数在调用前求值,所以 why 里可以用 m 的字段。
+molink_status failDel(molink_module* m, molink_status code, const std::string& why) {
+    g_create_error = why;
+    if (m->hErr) cudaFreeHost(m->hErr);  // 每实例的守卫标志(已分配时)
+    delete m;
     return code;
 }
 
@@ -203,6 +276,13 @@ bool readPlan(const std::string& path, molink_module& m, std::string& err) {
         for (int& v : L.ints) in >> v;
         for (double& v : L.dbls) in >> v;
     }
+    for (size_t k = 0; k < m.launches.size(); ++k)  // 2026-12-16:计划比模块新时在 create 就说清楚
+        if (in && !kc_op_supported(m.launches[k].op)) {
+            err = "plan_file launch " + std::to_string(k) + " uses KERNELCRAFT op " + std::to_string(m.launches[k].op) +
+                  ", which this module build does not know (module KERNELCRAFT ABI " + std::to_string(kc_abi_version()) +
+                  "); rebuild libkernelcraft_module.so from the current compiler/kernelcraft";
+            return false;
+        }
     int ng = 0;
     in >> tag >> ng;
     m.planGlobals.resize(ng);
@@ -299,24 +379,24 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
     const size_t pc = findKey(m->json, "config");
     const size_t pp = pc == std::string::npos ? pc : m->json.find("\"plan_file\"", pc);
     std::string planFile, err;
+    {
+        const size_t pt = pc == std::string::npos ? pc : m->json.find("\"tag\"", pc);
+        if (pt != std::string::npos) readString(m->json, m->json.find(':', pt) + 1, m->tag);
+    }
     if (!readInt(m->json, "n_atoms", natoms) || !readBool(m->json, "periodic", periodic) ||
         !readStringList(m->json, "globals", globals) || pp == std::string::npos ||
         !readString(m->json, m->json.find(':', pp) + 1, planFile)) {
-        delete m;
-        return fail(MOLINK_ERR_INVALID_ARG, "create JSON needs n_atoms, periodic, globals and config.plan_file");
+        return failDel(m, MOLINK_ERR_INVALID_ARG, "create JSON needs n_atoms, periodic, globals and config.plan_file");
     }
     if (!readPlan(planFile, *m, err)) {
-        delete m;
-        return fail(MOLINK_ERR_INVALID_ARG, err);
+        return failDel(m, MOLINK_ERR_INVALID_ARG, err);
     }
     if (m->n != natoms) {
-        delete m;
-        return fail(MOLINK_ERR_INVALID_ARG, "plan has " + std::to_string(m->n) + " atoms, System has " +
+        return failDel(m, MOLINK_ERR_INVALID_ARG, "plan has " + std::to_string(m->n) + " atoms, System has " +
                                                 std::to_string(natoms));
     }
     if (m->pbc != periodic) {
-        delete m;
-        return fail(MOLINK_ERR_INVALID_ARG, std::string("plan pbc = ") + (m->pbc ? "true" : "false") +
+        return failDel(m, MOLINK_ERR_INVALID_ARG, std::string("plan pbc = ") + (m->pbc ? "true" : "false") +
                                                 " but the System is " + (periodic ? "periodic" : "not periodic"));
     }
     for (const std::string& g : m->planGlobals) {
@@ -324,8 +404,7 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         for (size_t k = 0; k < globals.size(); ++k)
             if (globals[k] == g) idx = (int) k;
         if (idx < 0) {
-            delete m;
-            return fail(MOLINK_ERR_INVALID_ARG, "plan binds global parameter '" + g +
+            return failDel(m, MOLINK_ERR_INVALID_ARG, "plan binds global parameter '" + g +
                                                     "', which this Force does not declare (addGlobalParameter)");
         }
         m->globalIndex.push_back(idx);
@@ -338,8 +417,7 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         void* p = nullptr;
         if (cudaMalloc(&p, d.nbytes > 8 ? d.nbytes : 8) != cudaSuccess) {
             for (void* q : m->owned) cudaFree(q);
-            delete m;
-            return fail(MOLINK_ERR_OOM, "cudaMalloc failed for plan slot " + std::to_string(k));
+            return failDel(m, MOLINK_ERR_OOM, "cudaMalloc failed for plan slot " + std::to_string(k));
         }
         m->owned.push_back(p);
         m->ptr[k] = p;
@@ -350,8 +428,7 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
             e = cudaMemcpy(p, d.i32.data(), d.i32.size() * sizeof(int), cudaMemcpyHostToDevice);
         if (e != cudaSuccess) {
             for (void* q : m->owned) cudaFree(q);
-            delete m;
-            return fail(MOLINK_ERR_DEVICE, std::string("upload of plan slot failed: ") + cudaGetErrorString(e));
+            return failDel(m, MOLINK_ERR_DEVICE, std::string("upload of plan slot failed: ") + cudaGetErrorString(e));
         }
     }
     for (size_t k = 0; k < m->slots.size(); ++k) {
@@ -359,10 +436,38 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         if (d.role == "view") {
             if (d.parent < 0 || d.parent >= (int) m->slots.size() || m->ptr[d.parent] == nullptr) {
                 for (void* q : m->owned) cudaFree(q);
-                delete m;
-                return fail(MOLINK_ERR_INVALID_ARG, "plan_file: bad view parent");
+                return failDel(m, MOLINK_ERR_INVALID_ARG, "plan_file: bad view parent");
             }
             m->ptr[k] = static_cast<char*>(m->ptr[d.parent]) + d.offset;
+        }
+    }
+    // 系数表(ABI 15):计划的 table:<名字> 槽;create JSON 有同名表就每次 enqueue 改指 tables 缓冲,否则用计划初值。
+    {
+        std::vector<JsonTable> jt;
+        if (!readTables(m->json, jt)) {
+            for (void* q : m->owned) cudaFree(q);
+            return failDel(m, MOLINK_ERR_INVALID_ARG, "create JSON: cannot parse \"tables\"");
+        }
+        for (size_t k = 0; k < m->slots.size(); ++k) {
+            const SlotDesc& d = m->slots[k];
+            if (d.role.compare(0, 6, "table:") != 0) continue;
+            TableBind b;
+            b.slot = (int) k;
+            b.name = d.role.substr(6);
+            b.count = d.nbytes / sizeof(double);
+            b.own = m->ptr[k];
+            for (const JsonTable& t : jt) {
+                if (t.name != b.name) continue;
+                if (t.size != b.count) {
+                    for (void* q : m->owned) cudaFree(q);
+                    return failDel(m, MOLINK_ERR_INVALID_ARG, "table '" + b.name + "' has " + std::to_string(t.size) +
+                                                            " values but the plan's operator needs " +
+                                                            std::to_string(b.count) + " spline coefficients");
+                }
+                b.runtime = true;
+                b.offset = t.offset;
+            }
+            m->tableBinds.push_back(b);
         }
     }
     // 设备 box 是 double[6](KERNELCRAFT ABI 14)。ABI 13 及以前写的计划里 box 槽只有 24 字节(或是视图):
@@ -370,16 +475,14 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
     if (m->pbc) {
         if (m->rBox < 0 || m->rBox >= (int) m->slots.size()) {
             for (void* q : m->owned) cudaFree(q);
-            delete m;
-            return fail(MOLINK_ERR_INVALID_ARG, "plan_file: periodic plan without a box slot");
+            return failDel(m, MOLINK_ERR_INVALID_ARG, "plan_file: periodic plan without a box slot");
         }
         const SlotDesc& d = m->slots[m->rBox];
         if (d.role == "view" || d.nbytes < 6 * sizeof(double)) {
             if (cudaMalloc(&m->boxBuf, 6 * sizeof(double)) != cudaSuccess ||
                 cudaMemset(m->boxBuf, 0, 6 * sizeof(double)) != cudaSuccess) {
                 for (void* q : m->owned) cudaFree(q);
-                delete m;
-                return fail(MOLINK_ERR_OOM, "cudaMalloc failed for the box buffer");
+                return failDel(m, MOLINK_ERR_OOM, "cudaMalloc failed for the box buffer");
             }
             m->owned.push_back(m->boxBuf);
             m->ptr[m->rBox] = m->boxBuf;
@@ -389,24 +492,22 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
     for (const Param& p : m->params)
         m->lastValue.push_back(p.launch ? m->launches[p.where].dbls[p.index] : m->slots[p.where].f64[p.index]);
     // 守卫标志放映射的 pinned 主机内存(2026-12-09):必须在任何 KERNELCRAFT 发射之前(第一次发射会按设备内存懒分配)
-    m->hErr = kc_err_host_mapped();
+    m->hErr = kc_err_alloc_mapped(&m->dErr);
     if (m->hErr == nullptr || cudaEventCreateWithFlags(&m->evErr, cudaEventDisableTiming) != cudaSuccess) {
         for (void* q : m->owned) cudaFree(q);
-        delete m;
-        return fail(MOLINK_ERR_DEVICE, "cannot allocate the KERNELCRAFT guard flag (mapped pinned int) or its event");
+        return failDel(m, MOLINK_ERR_DEVICE, "cannot allocate the KERNELCRAFT guard flag (mapped pinned int) or its event");
     }
     // 先跑一次清零(之后 enqueue 不再有分配)
+    kc_set_err_target(m->dErr);
     if (kc_force_zero(static_cast<double*>(m->ptr[m->rForces]), m->n) != 0 || cudaDeviceSynchronize() != cudaSuccess) {
         cudaEventDestroy(m->evErr);
         for (void* q : m->owned) cudaFree(q);
-        delete m;
-        return fail(MOLINK_ERR_DEVICE, std::string("first KERNELCRAFT launch failed: ") + kc_last_error());
+        return failDel(m, MOLINK_ERR_DEVICE, std::string("first KERNELCRAFT launch failed: ") + kc_last_error());
     }
     {
-        // 守卫标志是进程级的(本 .so 一份):没有别的活实例时清零,免得已销毁的、出过错的实例留下的标志让新实例报错。
-        // 有别的活实例时不清(可能是它们还没报出的错);这时任何一个实例出错,所有实例都会报错(标志分不出是谁)。
+        // 2026-12-16(P1.1):每个实例自己的标志,新建时已清零;一个实例出错不影响别的实例
+        // (以前标志是进程级的,任何一个实例出错,同进程的所有实例都报错)。
         std::lock_guard<std::mutex> lk(g_live_mu);
-        if (g_live.empty()) *static_cast<volatile int*>(m->hErr) = 0;
         g_live.insert(m);
     }
     for (const std::string& line : m->explain) std::fprintf(stderr, "[kernelcraft module] %s\n", line.c_str());
@@ -422,7 +523,8 @@ molink_status molink_module_destroy(molink_module* m) {
         g_live.erase(m);
     }
     if (m->evErr) cudaEventSynchronize(m->evErr), cudaEventDestroy(m->evErr);
-    for (void* p : m->owned) cudaFree(p);  // 守卫标志是进程级的,不释放
+    for (void* p : m->owned) cudaFree(p);
+    if (m->hErr) cudaFreeHost(m->hErr);  // 2026-12-16:每个实例自己的标志
     delete m;
     return MOLINK_OK;
 }
@@ -442,7 +544,7 @@ molink_status molink_module_select_variant(molink_module* m, const char* variant
 
 molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_map* map) {
     if (m == nullptr || map == nullptr) return MOLINK_ERR_INVALID_ARG;
-    m->pos = m->forces = m->energy = m->globals = m->box = View{};
+    m->pos = m->forces = m->energy = m->globals = m->box = m->tables = View{};
     for (size_t k = 0; k < map->n_slots; ++k) {
         const molink_buffer_slot& s = map->slots[k];
         View* v = nullptr;
@@ -451,6 +553,7 @@ molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_m
         else if (std::strcmp(s.name, "energy") == 0) v = &m->energy;
         else if (std::strcmp(s.name, "globals") == 0) v = &m->globals;
         else if (std::strcmp(s.name, "box") == 0) v = &m->box;
+        else if (std::strcmp(s.name, "tables") == 0) v = &m->tables;
         if (v) *v = View{s.ptr, s.nbytes, true};
     }
     const size_t n3f = 3 * (size_t) m->n * sizeof(float);
@@ -465,6 +568,14 @@ molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_m
     if (m->pbc && (!m->box.seen || m->box.nbytes < 9 * sizeof(double))) {
         m->lastError = "box buffer missing (periodic plan)";
         return MOLINK_ERR_INVALID_ARG;
+    }
+    for (const TableBind& b : m->tableBinds) {
+        if (!b.runtime) continue;
+        if (!m->tables.seen || m->tables.nbytes < (b.offset + b.count) * sizeof(double)) {
+            m->lastError = "tables buffer missing or too small for table '" + b.name + "'";
+            return MOLINK_ERR_INVALID_ARG;
+        }
+        m->ptr[b.slot] = static_cast<double*>(m->tables.ptr) + b.offset;  // 下一次 enqueue 起读运行期表
     }
     return MOLINK_OK;
 }
@@ -508,7 +619,8 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
     toDouble<<<blocks, 256, 0, st>>>(static_cast<const float*>(m->pos.ptr), static_cast<double*>(m->ptr[m->rPos]), n3,
                                      m->pbc ? static_cast<double*>(m->ptr[m->rBox]) : nullptr, bv);
     if (!cudaOk(cudaGetLastError(), m, "toDouble")) return MOLINK_ERR_DEVICE;
-    // 3. 力块 + energy_reduce
+    // 3. 力块 + energy_reduce(先把本线程的守卫标志指向本实例,P1.1)
+    kc_set_err_target(m->dErr);
     if (kc_exec_forces(m->ptr.data(), (int) m->ptr.size(), m->launches.data(), (int) m->launches.size(), st) != 0) {
         m->lastError = std::string("kc_exec_forces: ") + kc_last_error();
         return MOLINK_ERR_DEVICE;
@@ -541,12 +653,20 @@ const char* molink_module_last_error(const molink_module* m) {
 // 提交前检查(2026-12-09;同 jax_mlp 的 molink_jax_mlp_check_overflow):同步每个实例最近一次守卫标志拷贝的 event,
 // 返回标志置位的实例数(出错返回 -1),说明写进 msg。不清零标志(调用方据此停止,不提交)。
 // 不与 enqueue 并发调用(runtime 在两段之间、同一线程里调)。
+int molink_kc_check_device_error_tag(const char* tag, char* msg, size_t n);
+
 int molink_kc_check_device_error(char* msg, size_t n) {
+    return molink_kc_check_device_error_tag(nullptr, msg, n);
+}
+
+// 2026-12-16(P1.1):只查 config.tag == tag 的实例(tag 为空指针 = 全部)。
+int molink_kc_check_device_error_tag(const char* tag, char* msg, size_t n) {
     std::lock_guard<std::mutex> lk(g_live_mu);
     int bad = 0;
     std::string text;
     for (molink_module* m : g_live) {
         if (m->enqueues == 0) continue;
+        if (tag != nullptr && m->tag != tag) continue;
         if (cudaEventSynchronize(m->evErr) != cudaSuccess) {
             if (msg && n) std::snprintf(msg, n, "cudaEventSynchronize failed on the guard-flag event");
             return -1;

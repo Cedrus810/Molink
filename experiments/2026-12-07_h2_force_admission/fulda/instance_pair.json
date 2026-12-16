@@ -1,7 +1,7 @@
 {
  "model_dir": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/fulda/models/pair",
  "periodic": true,
- "module": "/home/ruigengji/molink/experiments/2026-12-04_mace_fulda/build/libmolink_jax_mlp.so",
+ "module": "/home/ruigengji/molink/build/jax_mlp-20261216/libmolink_jax_mlp.so",
  "pjrt_plugin": "/home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
  "admission": {
   "registry": "/home/ruigengji/molink/experiments/2026-12-07_h2_force_admission/fulda/registry",
