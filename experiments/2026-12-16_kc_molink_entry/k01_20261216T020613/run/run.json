@@ -1,0 +1,24 @@
+{
+ "manifest": "kernelcraft_region",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  1
+ ],
+ "force_group": 1,
+ "platform": "CUDA",
+ "properties": {},
+ "n_particles": 8,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.002,
+ "report_interval": 50,
+ "total_steps": 2000,
+ "started_at_step": 1000,
+ "admission": {
+  "status": "not_admitted"
+ },
+ "finished_at_step": 2000,
+ "steps_this_call": 1000,
+ "wall_s": 2.606,
+ "ms_per_step": 2.6065
+}

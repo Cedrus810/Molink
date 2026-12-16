@@ -1,0 +1,22 @@
+# KERNELCRAFT 力区域(compiler/kernelcraft;cv_* 偏置算子编成一份计划)作为 force_provider,adapter = openmm_force
+# (CONTRACT v0.2 §3.7)。2026-12-16(用户:"我们今天和明天主要工作是增加功能")。实例配置写算子列表,见
+# molink/forces/entries/kernelcraft_region.py。运行期是 MOLINKForce("abi.module") + libkernelcraft_module.so,不 import jax / torch。
+abi_version: "0.2"
+name: kernelcraft_region
+version: "0.1.0"
+kind: force_provider
+timing: {policy: same_step}
+physics:
+  result: [energy, forces]
+  force_semantics: conservative_gradient
+  energy_units: kJ/mol
+  force_units: kJ/mol/nm
+  position_units: nm
+process: {model: in_process}
+resources:
+  gpu: {device: same_as_md, critical_path: true, memory: {framework_prealloc: false}}
+adapter:
+  type: openmm_force
+  framework: cuda
+  options: {builder: "molink.forces.entries.kernelcraft_region:build"}
+startup: {reuse: resident}
