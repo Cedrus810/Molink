@@ -1,4 +1,6 @@
-# MOLINK 项目状态（STATE）— 2026-12-09
+# MOLINK 项目状态（STATE）— 2026-12-16
+
+> **当前分工（12-16）**　所有增强采样问题交给 openmm-ES，包括 CV、偏置、MetaD 时序、应用接入和科学验证。MOLINK 负责通用编译、模块执行、调度、恢复与部署。已有采样实现保留兼容，历史实验不形成新的采样开发任务。详见[当前施工顺序](PLAN_2026-12-03_MOLINK_REMAINING_WORK.md)。
 
 > 用户原话（2026-12-09）："你先写state"（上一版 2026-12-05，用户原话"写state"）。本文件一页总览项目到哪了。施工细节与证据看各行给出的 `experiments/…/RESULTS.md`、最新交接 [`HANDOFF_2026-12-04.md`](HANDOFF_2026-12-04.md) 和 [`INDEX.md`](INDEX.md)；与用户最新原话冲突时以原话为准。
 > 接手阅读顺序：项目根 `CLAUDE.md`（环境表、硬规矩）→ 本文件 → 要接的那一行的 RESULTS.md。`docs/archive/` 已封存，不读。
@@ -7,11 +9,12 @@
 
 ## 0. 重要
 
-- **12-07 ～ 12-09 的改动都没提交**，全程没跑会写入的 git 命令。12-09 的 KERNELCRAFT 宿主边界（§3 最后一行）还没写提交草稿，等用户确认后再写。提交草稿共 6 个，必须按顺序执行，见 `.commit_drafts/2026-12-08_2245_0_ORDER.md`。原因：`molink/cli.py`、`molink/runtime/segment.py` 跨了几个提交，前面的提交要用 `.commit_drafts/stage/` 里的中间快照暂存。各处 `*.bak_2026120*` 是改动前的备份，不提交。
+- **提交草稿（2026-12-16 核对；用户："你慢慢写 commit 草稿"）**：草稿 1–5 已于 2026-12-12 提交（见 `.git/logs/HEAD`）。剩下的 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 都没执行，顺序与说明见 `.commit_drafts/2026-12-08_2245_0_ORDER.md`。跨提交的文件用 `.commit_drafts/stage/`、`stage/1216/` 下的快照暂存。每个提交时刻的 Python 代码树都在 `stage/verify/S9…S15` 里搭出来跑过测试。`*.bak_2026121*` 和 `registry_v3_20261216/` 是备份，不提交。
+- **kasuga01 上 fulda 写的文件可能读到旧内容**：kasuga01 挂 `/home/ruigengji` 用的是 `nocto` 加 6 小时属性缓存。12-16 实测 `fulda/registry/` 普通读取读到的还是 12-07 的 v3 内容，直接读取（`dd iflag=direct`）后才刷新。执行草稿 16 前先跑 `md5sum --quiet -c .commit_drafts/stage/verify/nfs/fulda.md5`。
 - **路线 B 的正式代码已经提交**（`cd0648a`、`e4c7e39`、`0bb5cb4`）。上一版 STATE 写的"未提交"已过时。
 - **运行 cuEquivariance 模型必设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**，写在运行脚本里，不写进代码（用户 2026-12-04："写脚本但是务必文档提示之后所有人"）。这是 cue 0.10.0 未公开的变量，升级 cue、换模型或换架构后要重新验证（`experiments/2026-12-04_cueq_cache/RESULTS.md`）。
 - **fulda 跑 cueq 要用本地盘副本** `/home/cyanus/molink_rt/`，环境设置照 `experiments/2026-12-04_cueq_cache/fulda_local.sh`。给 fulda 的二进制要用 conda 编译器编：kasuga01 系统 g++ 编出的产物要求 AVX-512，fulda 跑不了。
-- **工作区里还有别的窗口没提交的改动**：`docs/archive/` 迁移、README、`docs/INDEX.md`、`PAPER_DRAFT_v5.md` 等。不在上面 6 个提交里，留给对应窗口。
+- **工作区里有不是本窗口改的文件**：`sdk/examples/tool_s/reference.py`（12-16 12:20 修改），没有放进任何草稿。
 
 ## 1. 一句话
 
@@ -30,7 +33,7 @@
 |---|---|---|---|
 | **MOLINK 通用 runtime** | 🟡 | 段循环、联合 checkpoint、`molink run`；C1–C3 二进制帧；openmm-ES 生产作业已用共享 runtime。**12-07**：`resume_from` 先校验后切换；`molink run` 的 checkpoint 按步编号。**12-08**：提交前检查登记表 `molink.runtime.commit_checks`（见 §3） | R5 收尾在 openmm-ES 侧【未核实】。已知边界（没修）：截断的 Reference `.chk` 能被 OpenMM 正常加载，查不出；`state.json` 指名的 `.chk` 缺失时 `molink run` 会从头开始（原有行为） |
 | **MOLINKForce / abi.module** | ✅ | 多模块 `addModule`、邻居表共享、异步执行、primary-context shim | B6 表分段更新：独立构建已测，完整作业成本待测（`PLAN_2026-12-03` §5）【未核实】 |
-| **KERNELCRAFT** | 🟡 | V0、V1；宿主内力区域、融合、三方选择；二面角与 sin/cos 算子。**12-08**：二面角共享模板（ABI 13，`torsion_cse`，**默认关**）。**12-09**：ABI 14，模块支持 OpenMM 约化三斜盒；设备守卫标志传回（下一次评估报错 + 提交前检查）；测试 374 passed | 共享模板接 cost model 自动选择（要用户定）；实际作业接入可更新表偏置；现有作业的模块还是 abi12/abi13（没换）；spec 层与自带 VV 执行器仍只认正交盒；论文 `TODO[2c]` 完整采样作业三臂对照（`PLAN_2026-12-03` §2、§5） |
+| **KERNELCRAFT** | 🟡 | V0、V1；宿主内力区域、融合、三方选择；二面角与 sin/cos 算子。**12-08**：二面角共享模板（ABI 13，`torsion_cse`，**默认关**）。**12-09**：ABI 14，模块支持 OpenMM 约化三斜盒；设备守卫标志传回（下一次评估报错 + 提交前检查）；测试 374 passed。12-15 已完成可更新表与完整作业对照，12-16 已接入模块入口（§6） | 通用共享计算、融合选择、构建兼容性与执行器边界 |
 | **HamiltonianIR** | ✅ H1、H2 | observer 准入 H1。**12-07**：力模块准入 H2（ADR-008，已接受）；容差策略 `force_provider_gpu_v3`；测试 292 passed | 能量类检查用的是相对总能量的比例，DPA4 这种含参考能的模型（\|E\| 约 2e7 kJ/mol）换成绝对值偏松（约 100 kJ/mol），要收紧得改度量；`energy_zero` 只声明、不验证；运行前核对用登记的 System 文件，不比对 driver 现场建的 System |
 | **JAX 力模块底座** | ✅ | 导出、`jax_mlp` 模块、`JaxForce`；pair_mlp、DPA4、MACE。**12-08**：边容量溢出的提交前检查 | 新模块库只编在 `experiments/2026-12-08_jax_overflow/build/`，现有作业引用的旧库没换，fulda 要另用 conda 编译器编；2080 Ti 上 DPA4 的性能差距没拆；A3 判据、A4 融合净开销【未核实】 |
 | **路线 B：cuEquivariance** | ✅ B0–B3 | MACE-OFF24 medium，5090 A4 计时：cueq 1.914 / 纯 JAX 6.575 / openmm-ml + mace-torch 26.80 ms/步。**12-07**：`pair_radial="index"` 后为 1.785 ms/步 | 每步削减第 2 项（收紧边容量 C2）、第 3 项（skip_tp 按元素取权重）；torch_cueq 对照臂；MACE 适配器转进 `molink/jaxmlp/models/`；多卡（用户："这个真的测不了"） |
@@ -72,3 +75,8 @@
 - openmm-ES 的 `experiments/2026-11-22_ptp1b_cv/layer_C2.yaml` 已经不在（12-08 查）。PTP1B C2 的 20 个 CV 定义可用 `experiments/2026-11-23_md2_torsion/ptp1b_20261123T175232/cvs.json`。
 - 环境（都按生产对待，只读）：`openmm_dev`、`openmm_8.6_dev`（KERNELCRAFT 测试用）、`openmm_dpa4c`（DPA4）、`openmm_dev_cueq`、180 的 `openmm_dev` 副本（fulda 挂载；里面没有 PJRT 插件）、fulda 的运行库本地副本。详见项目 `CLAUDE.md` 环境表。
 - 仓库在 NFS 上，git 报 dubious ownership 时用 `git -c safe.directory=/home/ruigengji/molink`。
+
+## 6. 2026-12-15（本窗口，未提交）
+- 2026-12-16 下午：用户转来复核意见，说“同意吧 继续往下干 我负责 之后的 git问题”。①续跑漏洞已修：事件调度写进运行身份，改了调度就拒绝续跑；②SegmentRunner 已接入事件调度（`schedule=`），SidecarRunner 没接；MOLINK 301 passed（`experiments/2026-12-16_schedule_protocol/RESULTS.md`）。③P3.1 / P3.2 已做：MOLINKForce 的共享缓冲与依赖图（构建 `df-20261216T140326`），以及 `module_graph` 入口；180 验收 53 PASS，C++ 回归与旧构建相同（`experiments/2026-12-16_module_dataflow/RESULTS.md`）。顺带发现 OpenMM 8.5.2 的 XML 读取对以 `&quot;}` 结尾的属性有 bug。④P3.3 已做：`setConcurrentModules(true)` 让每个模块在自己的 stream 上执行，按依赖图用 event 同步，结果与单 stream 逐位相同；构建 `df-20261216T142058`，180 验收 66 PASS（同一份 RESULTS §2b）。⑤P4 的一项已做（用户：“然后继续往下做 吧。。。”）：edge_builder 生产边表，jax_mlp 新增 `shared_edges` 形式，多个模型共用一份边表；180 验收 ALL PASS，冒烟计时两个模型每步 −28%，开并发 −38%（`experiments/2026-12-16_shared_edges/RESULTS.md`；jax_mlp 新构建在 `build/jax_mlp-20261216df`，已登记的那份没动）。⑥复核（用户贴来）指出 3 个问题，已修并做完第一批 P3.6–P3.10：共享缓冲语义契约（插件比对，生产者 cutoff 0.4 / 模型 0.5 时拒绝建 Context）、module_graph 入口补齐（assert 副作用、concurrent_modules、邻居表、自动登记提交前检查），并修了 config 经 XML 存读后不报错地损坏（OpenMM 读取 bug，在序列化里绕开）。180 验收 ALL PASS，MOLINK 317 passed（`experiments/2026-12-16_shared_edges/RESULTS.md` §5）；插件 `df-20261216T152533`。⑦fulda 作业已完成（16:25–16:33，exit=0；用户：“你做一下  fulda 空的就测”）：DPA4、MACE 已接入共享边表（P4.4）。四个模型对在 5090 上的正确性都在同一模型自身波动的 2 倍以内；收益拆分：重模型上共享边只省 1–2.5%，主要收益来自并发；轻模型加大体系（pair_mlp 2448 原子、40 万候选对）时，共享边省 0.22 ms/步（`experiments/2026-12-16_shared_edges/RESULTS.md` §6）。补测各自挑边 + 并发（X2c，16:50–16:55，用户：“开干”）：并发的收益与共享无关；开并发后 DPA4 / MACE 上共享不再有收益（X2c ≈ Y2c），pair_mlp 2448 原子时开并发后共享仍省 0.34 ms/步（−26%）（同一份文档 §7）。P4.1 / P4.3 跨模块梯度传播已做（用户：“开干”）：edge_builder 写边向量，模型只对边向量求导，反向用定点加法汇总成力；180 验收 ALL PASS，开并发前后力逐位相同；5090 上 pair_mlp 2448 原子两个模型开并发 0.677 ms/步，各自筛边为 1.315（−49%），只共享边表为 0.989（同一份文档 §8）。MOLINK 318 passed。DPA4 / MACE 边向量路径已做（用户 2026-12-16：“开干 fulda 拿着”）：fulda 5090 上 vcheck ALL PASS；两个模型开并发时 DPA4 9.616 → 9.474 ms/步（−1.5%），MACE 3.415 → 3.305（−3.2%）；单模型 −1.5% / −5.1%（RESULTS §8.1）。下一步候选：P4.2 共享径向基（预计收益比边向量更小）；第三批：自动决定共享还是各自算、串行还是并发。
+
+**P2.1–P2.5（KERNELCRAFT 编译器层，用户 2026-12-16：“开干”“继续干干完”）已做**，结果与边界见 `experiments/2026-12-16_kc_p2/RESULTS.md`。构建 `build/kernelcraft-abi16/sm_{75,120}`、`build/kc_module-abi16`；KERNELCRAFT 468 passed、MOLINK 318 passed；真 OpenMM 两台 ALL PASS。下一步候选：组 CV 计算量的 microbench（让 cost model 的绝对预测可用）；`cv_torsion_table_bias` 进 cv_group；现有作业是否换 ABI 16 模块（选项默认关，换了计划不变）。
