@@ -1,0 +1,10 @@
+X1   ms/step: 1.9036 1.9134 1.8953 1.9123 1.8981   median 1.9036
+Y1   ms/step: 1.8839 1.8854 1.8818 1.8892 1.8949   median 1.8854
+X2   ms/step: 3.7647 3.7482 3.7691 3.7688 3.7661   median 3.7661
+Y2   ms/step: 3.7064 3.6912 3.7119 3.7092 3.7263   median 3.7092
+Y2c  ms/step: 3.4106 3.3943 3.4030 3.4121 3.4094   median 3.4094
+{
+ "selection_implementation_X1_minus_Y1": 0.018134599551558495,
+ "sharing_second_model_(X2-X1)-(Y2-Y1)": 0.03882161434739828,
+ "concurrency_Y2_minus_Y2c": 0.29976349882781506
+}

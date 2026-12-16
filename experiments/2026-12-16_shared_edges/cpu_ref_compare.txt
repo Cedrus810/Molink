@@ -1,0 +1,2 @@
+cubic E equal True F bitwise True max|dF| 0.0
+md E equal True F bitwise True max|dF| 0.0

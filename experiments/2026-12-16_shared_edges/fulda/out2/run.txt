@@ -1,0 +1,14 @@
+2026-12-16T16:51:02+09:00
+fulda
+ 16:51:02 up 70 days,  1:20,  1 user,  load average: 0.00, 0.22, 1.57
+NVIDIA GeForce RTX 5090, 12.0, 0 %, 2 MiB
+0c4ea8d4cbe254608f68aaf4e7b2c020  /home/ruigengji/molink/experiments/2026-12-16_shared_edges/fulda/fcheck.py
+98cd13115927fb93dde969b33463c110  /home/ruigengji/molink/experiments/2026-12-16_shared_edges/fulda/fbench.py
+7a876acb991934dd55babdb9dae01007  /home/ruigengji/molink/build/jax_mlp-20261216df/libmolink_jax_mlp.so
+893fd4cbeaa9a917eba758eb54498fe4  /home/ruigengji/molink/build/edge_builder-20261216/libmolink_edge_builder.so
+/home/cyanus/molink_rt/models/mace_off24m_cueq_sm120
+[2026-12-16T16:51:12+09:00] bench pair rc=0
+[2026-12-16T16:51:47+09:00] bench big rc=0
+[2026-12-16T16:53:15+09:00] bench dpa4 rc=0
+[2026-12-16T16:54:57+09:00] bench mace rc=0
+[2026-12-16T16:54:57+09:00] done

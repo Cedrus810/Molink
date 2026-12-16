@@ -12,6 +12,17 @@
 // meta.form = "edges":   MOLINKForce 侧 addNeighborList(<name>, 全部原子, [], d_max >= meta.rcut_nm),只能有这一张表;
 //                        System 需要一个带 cutoff 的 NonbondedForce(OpenMM 才建邻居表;参数可全为 0)。
 // meta.form = "positions": 不要邻居表。
+// meta.form = "shared_edges"(2026-12-16,docs/MODULE_DATAFLOW_DESIGN.md §8):边表由同一 MOLINKForce 里的生产者模块
+//                        (sdk/modules/edge_builder)经共享缓冲给出;create JSON 的 shared_buffers.inputs 恰好两块 int32:
+//                        边表 count = 2·E(E = meta.pair_capacity)与边数 count = 2((边数, 溢出标记));不要邻居表。
+//                        每次 enqueue 把两块拷进模块自己的输入缓冲(同按边形式的 pairs / counts),溢出标记经 flag 读回报错。
+//                        契约(molink_module_buffer_contract,docs/MODULE_DATAFLOW_DESIGN.md §9):边表要求 kind molink.edges/1、
+//                        rcut_nm = meta.rcut_nm、periodic、n_atoms、atoms all、direction unordered_ij、capacity E;边数要求
+//                        kind molink.edges.count/1、capacity E。生产者(edge_builder)给的不一致时建 Context 就报错。
+// meta.form = "shared_vec"(2026-12-16,docs/MODULE_DATAFLOW_DESIGN.md §10):共享输入 = 边表(int32 2E)、边数(int32 2)、边向量
+//                        (float64 3E,edge_builder 的 "vectors");共享输出 = gvec(float64 3E,∂E/∂vec,交给 edge_builder 的反向
+//                        实例汇总成力)。forces 写 0,能量照常。契约:vec 要求 kind molink.edge_vectors/1(units nm、x_j-x_i、
+//                        minimum_image、n_atoms、capacity);gvec 给出 kind molink.edge_vectors.grad/1、capacity。
 // meta.globals 非空:MOLINKForce 按同样的名字、顺序 addGlobalParameter(create 时核对)。
 // 缓冲区: positions / forces / energy(标准);按边另要 neighbor_pairs / neighbor_counts;周期时 box(host);
 //         有全局参数时 globals(host double[G])。
@@ -47,8 +58,12 @@ thread_local std::string g_create_error;
 const char* kTail = "forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2";
 
 // 与 molink/jaxmlp/export.py 的 signature() 同一个字符串
-std::string expected_signature(bool edges, bool globals) {
-    std::string s = edges ? "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], " : "pos f32[N,3], box f64[3,3], ";
+std::string expected_signature(bool edges, bool globals, bool shared = false, bool vec = false) {
+    if (vec)
+        return std::string("edges i32[E,2], ecount i32[2], vec f64[E,3], ") + (globals ? "globals f64[G], " : "") + kTail +
+               ", gvec f64[E,3]->3";
+    std::string s = shared ? "pos f32[N,3], edges i32[E,2], ecount i32[2], box f64[3,3], "
+                           : edges ? "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], " : "pos f32[N,3], box f64[3,3], ";
     if (globals) s += "globals f64[G], ";
     return s + kTail;
 }
@@ -148,6 +163,14 @@ struct molink_module {
     PJRT_Device* dev = nullptr;
     PJRT_LoadedExecutable* exe = nullptr;
     bool edges = true;
+    bool shared = false;                      // form shared_edges(edges 也为 true:同一套 pairs / counts 输入缓冲)
+    std::string edges_buf, count_buf;         // 共享缓冲名(shared_edges)
+    std::string edges_contract, count_contract;  // 对它们的要求(molink_module_buffer_contract)
+    bool vec = false;                            // form shared_vec(shared 也为 true)
+    std::string vec_buf, gvec_buf, vec_contract, gvec_contract;
+    CUdeviceptr d_vec = 0;
+    void* vec_in = nullptr;                      // 本次绑定:共享的边向量(读)、梯度输出(写)
+    void* gvec = nullptr;
     int n_atoms = 0, cap = 0, pair_cap = 0, n_glob = 0;
     bool periodic = false;
     CUcontext create_ctx = nullptr, primary = nullptr;
@@ -171,6 +194,7 @@ struct molink_module {
     long enqueues = 0;
     int max_count = -1;  // 只在 MOLINK_JAX_MLP_COUNTS 时记录(每步同步读回,测容量用)
     std::string last_error;
+    std::string tag;  // config.tag(2026-12-16,可选):molink_jax_mlp_check_overflow_tag 只查某个 Context 的实例
 };
 
 // 本进程里活着的模块实例（2026-12-08，docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md §4 边容量溢出）
@@ -180,6 +204,16 @@ std::set<molink_module*> g_live;
 extern "C" {
 
 const char* molink_module_create_error(void) { return g_create_error.empty() ? nullptr : g_create_error.c_str(); }
+
+// 对共享缓冲的要求(docs/MODULE_DATAFLOW_DESIGN.md §9);不是 shared_edges 形式或不认识的缓冲返回 NULL
+const char* molink_module_buffer_contract(const molink_module* m, const char* buffer) {
+    if (!m || !buffer || !m->shared) return nullptr;
+    if (m->edges_buf == buffer) return m->edges_contract.c_str();
+    if (m->count_buf == buffer) return m->count_contract.c_str();
+    if (m->vec && m->vec_buf == buffer) return m->vec_contract.c_str();
+    if (m->vec && m->gvec_buf == buffer) return m->gvec_contract.c_str();
+    return nullptr;
+}
 
 molink_status molink_module_create(const molink_manifest_desc* desc, molink_module** out) {
     g_create_error.clear();
@@ -193,6 +227,7 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         const std::string json(desc->manifest_json, desc->manifest_len);
         const size_t pc = json.find("\"config\"");
         if (pc == std::string::npos) throw std::runtime_error("create JSON has no \"config\"");
+        if (json.find("\"tag\"", pc) != std::string::npos) m->tag = str_value(json, "tag", pc);
         const std::string plugin = str_value(json, "plugin", pc);
         const std::string exe_path = str_value(json, "executable", pc);
         const std::string meta_path = str_value(json, "meta", pc);
@@ -212,12 +247,15 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
                                                                                        : meta_path.substr(0, slash + 1) + rel;
         }
         const std::string form = str_value(meta, "form");
-        if (form != "edges" && form != "positions") throw std::runtime_error("meta form must be edges or positions");
-        m->edges = form == "edges";
+        if (form != "edges" && form != "positions" && form != "shared_edges" && form != "shared_vec")
+            throw std::runtime_error("meta form must be edges, shared_edges, shared_vec or positions");
+        m->vec = form == "shared_vec";
+        m->shared = form == "shared_edges" || m->vec;
+        m->edges = form == "edges" || m->shared;
         const std::vector<std::string> gmeta = string_list(meta, "globals");
         m->n_glob = (int) gmeta.size();
         const std::string sig = str_value(meta, "signature");
-        if (sig != expected_signature(m->edges, m->n_glob > 0))
+        if (sig != expected_signature(m->edges, m->n_glob > 0, m->shared, m->vec))
             throw std::runtime_error("executable exported with a different signature (" + sig +
                                      "); re-export with molink.jaxmlp.export");
         m->n_atoms = (int) num_value(meta, "n_atoms");
@@ -234,7 +272,57 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
             throw std::runtime_error("global parameters " + join(gforce) + " on the MOLINKForce module differ from the export " +
                                      join(gmeta) + " (same names, same order)");
         double rcut = 0, dmax = 0;
-        if (m->edges) {
+        if (m->shared) {  // 两块共享输入:按 count 认(2·E 是边表,2 是边数)
+            m->pair_cap = m->cap = (int) num_value(meta, "pair_capacity");
+            rcut = num_value(meta, "rcut_nm");
+            const size_t ps = json.find("\"shared_buffers\"");
+            if (ps == std::string::npos || m->cap < 2)
+                throw std::runtime_error("shared_edges model needs two shared int32 inputs (edge list 2*E, edge count 2) "
+                                         "from an edge_builder module (addModuleInput)");
+            const size_t pi = json.find("\"inputs\"", ps), lb = json.find('[', pi), rb = json.find(']', lb);
+            const std::string ins = json.substr(lb, rb - lb + 1);
+            size_t q = 0;
+            int found = 0;
+            while ((q = ins.find('{', q)) != std::string::npos) {
+                const std::string e = ins.substr(q, ins.find('}', q) - q + 1);
+                ++found;
+                const long long cnt = (long long) num_value(e, "count");
+                const std::string dt = str_value(e, "dtype");
+                if (m->vec && dt == "float64" && cnt == 3LL * m->cap) m->vec_buf = str_value(e, "name");
+                else if (dt != "int32") throw std::runtime_error("shared inputs must be int32 (and the float64 vectors for shared_vec)");
+                else if (cnt == 2LL * m->cap) m->edges_buf = str_value(e, "name");
+                else if (cnt == 2) m->count_buf = str_value(e, "name");
+                ++q;
+            }
+            if (m->vec) {  // 三块输入 + 一块输出(gvec)
+                if (found != 3 || m->vec_buf.empty())
+                    throw std::runtime_error("shared_vec model needs three shared inputs: the edge list (int32 " +
+                                             std::to_string(2LL * m->cap) + "), the edge count (int32 2) and the edge vectors (float64 " +
+                                             std::to_string(3LL * m->cap) + ")");
+                const size_t po = json.find("\"outputs\"", ps), ob = json.find('[', po), oe = json.find(']', ob);
+                const std::string outs = json.substr(ob, oe - ob + 1);
+                if (std::count(outs.begin(), outs.end(), '{') != 1 || str_value(outs, "dtype") != "float64" ||
+                    (long long) num_value(outs, "count") != 3LL * m->cap)
+                    throw std::runtime_error("shared_vec model needs exactly one shared output: the gradient (float64 " +
+                                             std::to_string(3LL * m->cap) + ")");
+                m->gvec_buf = str_value(outs, "name");
+                --found;
+            }
+            if (found != 2 || m->edges_buf.empty() || m->count_buf.empty())
+                throw std::runtime_error("shared_edges model needs exactly two shared int32 inputs: the edge list (count " +
+                                         std::to_string(2LL * m->cap) + ") and the edge count (count 2)");
+            char rc[40];
+            std::snprintf(rc, sizeof(rc), "%.17g", rcut);
+            const bool per = bool_value(meta, "periodic");
+            m->edges_contract = std::string("{\"kind\": \"molink.edges/1\", \"rcut_nm\": ") + rc + ", \"periodic\": " +
+                                (per ? "true" : "false") + ", \"n_atoms\": " + std::to_string((long) num_value(meta, "n_atoms")) +
+                                ", \"atoms\": \"all\", \"direction\": \"unordered_ij\", \"capacity\": " + std::to_string(m->cap) + "}";
+            m->count_contract = "{\"kind\": \"molink.edges.count/1\", \"capacity\": " + std::to_string(m->cap) + "}";
+            m->vec_contract = "{\"kind\": \"molink.edge_vectors/1\", \"units\": \"nm\", \"definition\": \"x_j-x_i\", "
+                              "\"pbc\": \"minimum_image\", \"n_atoms\": " + std::to_string((long) num_value(meta, "n_atoms")) +
+                              ", \"capacity\": " + std::to_string(m->cap) + "}";
+            m->gvec_contract = "{\"kind\": \"molink.edge_vectors.grad/1\", \"capacity\": " + std::to_string(m->cap) + "}";
+        } else if (m->edges) {
             m->cap = (int) num_value(meta, "capacity");
             m->pair_cap = has_key(meta, "pair_capacity") ? (int) num_value(meta, "pair_capacity") : m->cap;
             rcut = num_value(meta, "rcut_nm");
@@ -264,11 +352,15 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
                                          " (recompile with jaxc on this GPU)");
         }
         cu(cuDevicePrimaryCtxRetain(&m->primary, m->cudev), "cuDevicePrimaryCtxRetain");
-        if (m->edges) {
+        if (m->edges) {  // shared_edges:pairs = 边表 E×2,counts 只用前 2 个
             cu(cuMemAlloc(&m->d_pairs, (size_t) m->cap * 8), "cuMemAlloc pairs");
             cu(cuMemsetD32(m->d_pairs, 0, (size_t) m->cap * 2), "memset pairs");
             cu(cuMemAlloc(&m->d_counts, 12), "cuMemAlloc counts");
             cu(cuMemsetD32(m->d_counts, 0, 3), "memset counts");
+        }
+        if (m->vec) {
+            cu(cuMemAlloc(&m->d_vec, (size_t) m->cap * 24), "cuMemAlloc vec");
+            cu(cuMemsetD32(m->d_vec, 0, (size_t) m->cap * 6), "memset vec");
         }
         cu(cuMemAlloc(&m->d_box, 72), "cuMemAlloc box");
         const double eye[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
@@ -363,7 +455,7 @@ molink_status molink_module_destroy(molink_module* m) {
     if (m->ev_out) cuEventDestroy(m->ev_out);
     if (m->ev_flag) cuEventDestroy(m->ev_flag);
     if (m->relay) cuStreamDestroy(m->relay);
-    for (CUdeviceptr p : {m->d_pairs, m->d_counts, m->d_box, m->d_flag, m->d_glob})
+    for (CUdeviceptr p : {m->d_pairs, m->d_counts, m->d_box, m->d_flag, m->d_glob, m->d_vec})
         if (p) cuMemFree(p);
     if (m->h_flag) cuMemFreeHost(m->h_flag);
     if (m->primary) cuDevicePrimaryCtxRelease(m->cudev);
@@ -387,6 +479,7 @@ molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_m
     if (!m || !map) return MOLINK_ERR_INVALID_ARG;
     m->pos = m->forces = m->energy = m->nb_pairs = m->nb_counts = nullptr;
     m->box = m->globals = nullptr;
+    m->vec_in = m->gvec = nullptr;
     const size_t fb = (size_t) m->n_atoms * 3 * sizeof(float);
     for (size_t i = 0; i < map->n_slots; i++) {
         const molink_buffer_slot& s = map->slots[i];
@@ -395,17 +488,24 @@ molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_m
         if (dev && !std::strcmp(s.name, "positions") && s.nbytes == fb) m->pos = s.ptr;
         else if (dev && !std::strcmp(s.name, "forces") && s.nbytes == fb) m->forces = s.ptr;
         else if (dev && !std::strcmp(s.name, "energy") && s.nbytes == sizeof(double)) m->energy = s.ptr;
-        else if (dev && !std::strcmp(s.name, "neighbor_pairs")) {
+        else if (dev && m->vec && m->vec_buf == s.name && s.nbytes == (size_t) m->cap * 24) m->vec_in = s.ptr;
+        else if (dev && m->vec && m->gvec_buf == s.name && s.nbytes == (size_t) m->cap * 24 &&
+                 (s.access == MOLINK_ACCESS_WRITE || s.access == MOLINK_ACCESS_READWRITE)) m->gvec = s.ptr;
+        else if (dev && m->shared && m->edges_buf == s.name && s.nbytes == (size_t) m->cap * 8) m->nb_pairs = s.ptr;
+        else if (dev && m->shared && m->count_buf == s.name && s.nbytes == 8) m->nb_counts = s.ptr;
+        else if (dev && !m->shared && !std::strcmp(s.name, "neighbor_pairs")) {
             m->nb_pairs = s.ptr;
             m->bind_cap = (int) (s.nbytes / 8);
-        } else if (dev && !std::strcmp(s.name, "neighbor_counts") && s.nbytes >= 8) m->nb_counts = s.ptr;
+        } else if (dev && !m->shared && !std::strcmp(s.name, "neighbor_counts") && s.nbytes >= 8) m->nb_counts = s.ptr;
         else if (!dev && !std::strcmp(s.name, "box") && s.nbytes == 72) m->box = static_cast<const double*>(s.ptr);
         else if (!dev && !std::strcmp(s.name, "globals") && s.nbytes == (size_t) m->n_glob * sizeof(double))
             m->globals = static_cast<const double*>(s.ptr);
     }
-    if (!m->pos || !m->forces || !m->energy || (m->edges && (!m->nb_pairs || !m->nb_counts)) || (m->periodic && !m->box) ||
-        (m->n_glob > 0 && !m->globals)) {
-        m->last_error = "need positions/forces/energy, neighbor_pairs/neighbor_counts (edges), box (periodic), globals (G > 0)";
+    if (!m->pos || !m->forces || !m->energy || (m->edges && (!m->nb_pairs || !m->nb_counts)) ||
+        (m->periodic && !m->box && !m->vec) || (m->n_glob > 0 && !m->globals) || (m->vec && (!m->vec_in || !m->gvec))) {
+        m->last_error = m->shared ? "need positions/forces/energy, the shared buffers " + m->edges_buf + " / " + m->count_buf +
+                                        " (shared_edges), box (periodic), globals (G > 0)"
+                                  : "need positions/forces/energy, neighbor_pairs/neighbor_counts (edges), box (periodic), globals (G > 0)";
         return MOLINK_ERR_INVALID_ARG;
     }
     return MOLINK_OK;
@@ -417,42 +517,54 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
     const PJRT_Api* api = m->A.api;
     CUstream s = reinterpret_cast<CUstream>(stream);
     std::vector<PJRT_Buffer*> v;
-    PJRT_Buffer* out[3] = {nullptr, nullptr, nullptr};
+    PJRT_Buffer* out[4] = {nullptr, nullptr, nullptr, nullptr};
     try {
         if (*m->h_flag != 0)
             throw std::runtime_error("neighbor pairs exceeded the exported capacity (candidate pairs " + std::to_string(m->cap) +
                                      " or pairs within the cutoff " + std::to_string(m->pair_cap) +
                                      "); the last 1-2 steps used truncated edges; re-export with larger --capacity / "
                                      "--pair-capacity");
-        if (m->edges) {
+        if (m->shared) {  // 生产者在同一条 stream 上先写完(依赖图拓扑序 / 并发时的 event)
+            cu(cuMemcpyDtoDAsync(m->d_pairs, (CUdeviceptr) m->nb_pairs, (size_t) m->cap * 8, s), "copy edges");
+            cu(cuMemcpyDtoDAsync(m->d_counts, (CUdeviceptr) m->nb_counts, 8, s), "copy edge count");
+            if (m->vec) cu(cuMemcpyDtoDAsync(m->d_vec, (CUdeviceptr) m->vec_in, (size_t) m->cap * 24, s), "copy edge vectors");
+        } else if (m->edges) {
             const size_t ncopy = (size_t) std::min(m->bind_cap, m->cap);
             cu(cuMemcpyDtoDAsync(m->d_pairs, (CUdeviceptr) m->nb_pairs, ncopy * 8, s), "copy pairs");
             cu(cuMemcpyDtoDAsync(m->d_counts, (CUdeviceptr) m->nb_counts, 8, s), "copy counts");
             cu(cuMemsetD32Async(m->d_counts + 8, (unsigned) m->bind_cap, 1, s), "set bind cap");
         }
-        if (m->periodic) cu(cuMemcpyHtoDAsync(m->d_box, m->box, 72, s), "copy box");  // 可分页源:立即拷入暂存
+        if (m->periodic && !m->vec) cu(cuMemcpyHtoDAsync(m->d_box, m->box, 72, s), "copy box");  // 可分页源:立即拷入暂存
         if (m->n_glob > 0) cu(cuMemcpyHtoDAsync(m->d_glob, m->globals, (size_t) m->n_glob * 8, s), "copy globals");
         cu(cuEventRecord(m->ev, s), "cuEventRecord");
         cu(cuStreamWaitEvent(m->ext, m->ev, 0), "cuStreamWaitEvent");
         const int64_t n = m->n_atoms, c = m->cap, g = m->n_glob;
-        v.push_back(pjrtu::view(api, m->client, m->dev, m->pos, PJRT_Buffer_Type_F32, {n, 3}, (intptr_t) m->ext));
-        if (m->edges) {
-            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_pairs, PJRT_Buffer_Type_S32, {c, 2}, 0));
-            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_counts, PJRT_Buffer_Type_S32, {3}, 0));
+        if (m->vec) {  // shared_vec:(edges, ecount, vec, [globals], forces, energy, flag, gvec);首个输入挂外部就绪 stream
+            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_pairs, PJRT_Buffer_Type_S32, {c, 2}, (intptr_t) m->ext));
+            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_counts, PJRT_Buffer_Type_S32, {2}, 0));
+            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_vec, PJRT_Buffer_Type_F64, {c, 3}, 0));
+        } else {
+            v.push_back(pjrtu::view(api, m->client, m->dev, m->pos, PJRT_Buffer_Type_F32, {n, 3}, (intptr_t) m->ext));
+            if (m->edges) {
+                v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_pairs, PJRT_Buffer_Type_S32, {c, 2}, 0));
+                v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_counts, PJRT_Buffer_Type_S32, {m->shared ? 2 : 3}, 0));
+            }
+            v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_box, PJRT_Buffer_Type_F64, {3, 3}, 0));
         }
-        v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_box, PJRT_Buffer_Type_F64, {3, 3}, 0));
         if (g > 0) v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_glob, PJRT_Buffer_Type_F64, {g}, 0));
         v.push_back(pjrtu::view(api, m->client, m->dev, m->forces, PJRT_Buffer_Type_F32, {n, 3}, 0));
         v.push_back(pjrtu::view(api, m->client, m->dev, m->energy, PJRT_Buffer_Type_F64, {1}, 0));
         v.push_back(pjrtu::view(api, m->client, m->dev, (void*) m->d_flag, PJRT_Buffer_Type_S32, {1}, 0));
+        if (m->vec) v.push_back(pjrtu::view(api, m->client, m->dev, m->gvec, PJRT_Buffer_Type_F64, {c, 3}, 0));
         pjrtu::ok(api, pjrtu::execute(api, m->exe, v.data(), v.size(), out), "execute");
         if (pjrtu::buffer_ptr(api, out[0]) != m->forces || pjrtu::buffer_ptr(api, out[1]) != m->energy ||
-            pjrtu::buffer_ptr(api, out[2]) != (void*) m->d_flag)
-            throw std::runtime_error("PJRT outputs are not aliased to forces/energy/flag");
+            pjrtu::buffer_ptr(api, out[2]) != (void*) m->d_flag || (m->vec && pjrtu::buffer_ptr(api, out[3]) != m->gvec))
+            throw std::runtime_error("PJRT outputs are not aliased to forces/energy/flag(/gvec)");
         PJRT_Wait_Until_Buffer_Ready_On_Stream_Args w{};
         w.struct_size = PJRT_Wait_Until_Buffer_Ready_On_Stream_Args_STRUCT_SIZE;
         w.stream = reinterpret_cast<intptr_t>(m->relay);
         for (PJRT_Buffer* b : out) {
+            if (!b) continue;
             w.buffer = b;
             pjrtu::ok(api, m->A.stream->wait_stream(&w), "wait_stream");
         }
@@ -489,13 +601,19 @@ const char* molink_module_last_error(const molink_module* m) { return m ? m->las
 // 说明写进 msg。enqueue 只在下一次调用时看上一次的标志（异步，不同步主机），所以溢出那一步与之后一两步的结果
 // 可能已经被积分、写出；runtime 在写输出行 / checkpoint 前调用本函数（molink.runtime.commit_checks），
 // 防止它们被提交为有效结果。不与 enqueue 并发调用（runtime 在两段之间、同一线程里调）。
-int molink_jax_mlp_check_overflow(char* msg, size_t n) {
+int molink_jax_mlp_check_overflow_tag(const char* tag, char* msg, size_t n);
+
+int molink_jax_mlp_check_overflow(char* msg, size_t n) { return molink_jax_mlp_check_overflow_tag(nullptr, msg, n); }
+
+// 2026-12-16(MOLINK PLAN 底座 TODO P1.1 补):只查 config.tag == tag 的实例(tag 为空指针 = 全部)。
+int molink_jax_mlp_check_overflow_tag(const char* tag, char* msg, size_t n) {
     std::lock_guard<std::mutex> lk(g_live_mu);
     int bad = 0;
     std::string text;
     CtxGuard guard;
     for (molink_module* m : g_live) {
         if (m->enqueues == 0) continue;
+        if (tag != nullptr && m->tag != tag) continue;
         cuCtxSetCurrent(m->create_ctx);
         if (cuEventSynchronize(m->ev_flag) != CUDA_SUCCESS) {
             if (msg && n) std::snprintf(msg, n, "cuEventSynchronize failed on the overflow-flag event");

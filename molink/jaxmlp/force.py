@@ -93,7 +93,9 @@ def JaxForce(model_dir: str, module: str | None = None, pjrt_plugin: str | None 
     import molinkforce
     f = molinkforce.MOLINKForce("abi.module")
     f.setModuleLibrary(module)
-    f.setModuleConfig(json.dumps({"plugin": pjrt_plugin, "executable": os.path.join(model_dir, "model.pjrt"),
+    import uuid
+    tag = f"jax-{uuid.uuid4().hex[:12]}"  # 2026-12-16: this instance's own overflow check (commit_checks scope)
+    f.setModuleConfig(json.dumps({"tag": tag, "plugin": pjrt_plugin, "executable": os.path.join(model_dir, "model.pjrt"),
                                   "meta": os.path.join(model_dir, "meta.json")}))
     for name, default in zip(meta.get("globals", []), meta.get("globals_default", [])):
         f.addGlobalParameter(name, float(default))
@@ -101,11 +103,11 @@ def JaxForce(model_dir: str, module: str | None = None, pjrt_plugin: str | None 
         f.addNeighborList(list_name, list(range(int(meta["n_atoms"]))), [], float(meta["rcut_nm"]))
     if force_group is not None:
         f.setForceGroup(int(force_group))
-    register_overflow_check(module)
+    register_overflow_check(module, tag=tag)
     return f
 
 
-def register_overflow_check(module: str) -> None:
+def register_overflow_check(module: str, tag: str | None = None) -> None:
     """把模块 .so 的 molink_jax_mlp_check_overflow 登记为提交前检查（2026-12-08，molink.runtime.commit_checks）。
     同一路径的 .so 在进程里只装一次，这里 ctypes 打开的就是 MOLINKForce 插件用的那一份。旧版 .so 没有这个函数：
     只提示一次，照旧运行（溢出仍在下一次力评估时报错）。"""
@@ -113,11 +115,26 @@ def register_overflow_check(module: str) -> None:
 
     from molink.runtime import commit_checks
     path = os.path.abspath(module)
-    key = ("jax_mlp_overflow", path)
+    key = ("jax_mlp_overflow", path) + ((tag,) if tag else ())
     if key in commit_checks.registered():
         return
     lib = ctypes.CDLL(path)
     fn = getattr(lib, "molink_jax_mlp_check_overflow", None)
+    # 2026-12-16:tag = 模块 config 的 "tag";库有 _tag 版本时只查这个实例,检查只属于带这个 tag 的 Context
+    ft = getattr(lib, "molink_jax_mlp_check_overflow_tag", None) if tag else None
+    if ft is not None:
+        ft.argtypes, ft.restype = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_size_t], ctypes.c_int
+        tb = tag.encode()
+
+        def check_tag():
+            buf = ctypes.create_string_buffer(1024)
+            bad = ft(tb, buf, len(buf))
+            if bad != 0:
+                raise RuntimeError(f"jax_mlp ({path}, tag {tag}): {buf.value.decode(errors='replace')}; the results "
+                                   "since the last checkpoint are not committed")
+
+        commit_checks.register(key, check_tag, scope=tag)
+        return
     if fn is None:
         print(f"NOTE: {path} has no molink_jax_mlp_check_overflow (built before 2026-12-08): edge-capacity "
               "overflow is reported at the next force evaluation only, not checked before checkpoints", flush=True)

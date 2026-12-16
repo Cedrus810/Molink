@@ -1,0 +1,9 @@
+module order of V2: [0, 1, 2, 3]
+  X vs CPU reference 0.00e+00 (none); X2 vs X 2.17e-07; X repeat 2.72e-07
+  [PASS] V1 (one model, gradient through the shared vectors) vs X: force 1.63e-07, energy 0.00e+00 (limits 5.43e-07 / 7.03e-12)
+  [PASS] V2 (two models, gradients summed) vs 2·X: force 1.49e-07, energy 0.00e+00
+  [PASS] V2 concurrent vs V2: force 1.81e-07
+  [PASS] after 200 steps: V1 vs X force 2.88e-07 (limit 6.91e-07), energy -20483651.333371 vs -20483651.333371
+  [PASS] backward instance wired to one of two gradients: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/build/edge_builder-20261216/libmolink_edge_builder.so module 3: backward role: inputs must be exactly edges, count and the grads
+  [PASS] models read 'vec' but the forward edge_builder writes none: module_graph: MOLINKForce: module 1 reads shared buffer 'vec', which no module writes (addModuleOutput)
+ALL PASS

@@ -1,0 +1,3 @@
+E1216 16:17:10.801472  153983 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[jax_mlp] create: edges, host ctx == primary; N 2448 capacity 600000 periodic 1 globals 0 rcut 0.500 d_max 0.500
+[jax_mlp] destroy after 1005 enqueues; max neighbor pairs seen 399768 (capacity 600000)

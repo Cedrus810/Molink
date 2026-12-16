@@ -1,0 +1,27 @@
+P1: matching contracts, two shared_edges models, concurrent_modules, commit checks (module_graph entry)
+  [PASS] getConcurrentModules() = True (instance concurrent_modules: true)
+  [PASS] module tags [None, 'mg-29ca0279360d', 'mg-337b57879c84']
+  [PASS] overflow checks registered by tag: 4 jax key(s)
+  [PASS] scopes_of(context) contains the graph's tags (4 tag(s))
+  [PASS] two shared models vs 2·X: force 1.82e-07 (limit 3.91e-06), energy 1173.410568 vs 1173.410568
+  [PASS] commit checks pass on a good step
+X1: XML round trip of the graph and a Context from the read-back System
+  [FAIL] serialize -> deserialize -> serialize identical
+  [PASS] XML has version 3 and concurrentModules
+  [PASS] read-back System: force vs original 1.36e-07 (limit 3.91e-06)
+N1: producer cutoff 0.4 nm, model cutoff 0.5 nm (the review's counterexample)
+  [PASS] module_graph entry: MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9): / shared buffer 'edges': consumer module 1 requires rcut_nm = 0.5, producer module 0 gives 0.40000000000000002
+  [PASS] MOLINKForce directly: MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9): / shared buffer 'edges': consumer module 1 requires rcut_nm = 0.5, producer module 0 gives 0.40000000000000002
+N2: neighbor list of the producer covers 300 of 306 atoms
+  [PASS] atom set: MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9): / shared buffer 'edges': consumer module 1 requires atoms = all, producer module 0 gives group
+N3: producer E = 9000, model E = 5000
+  [PASS] edge list length: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/build/jax_mlp-20261216df/libmolink_jax_mlp.so module 1: shared_edges model needs exactly two shared int32 inputs: the edge list (count 10000) and the edge count (count 2)
+N4: generic contracts (dataflow_probe)
+  [PASS] producer library without contracts: MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9): / shared buffer 'g': consumer module 1 requires {"kind": "dataflow_probe.geometry/1", "layout": "r,ux,uy,uz", "origin": "0,0,0", "n_atoms": 16}, producer module 0 declares no contract for it
+  [PASS] origin label differs (CUDA): MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9): / shared buffer 'g': consumer module 1 requires origin = 1,0,0, producer module 0 gives 0,0,0
+  [PASS] origin label differs (Reference, host staging): MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9): / shared buffer 'g': consumer module 1 requires origin = 1,0,0, producer module 0 gives 0,0,0
+  [PASS] matching dataflow_probe contracts: Context runs
+E1: edge overflow stopped by the commit check (E = 5000 < 7113 edges)
+  [PASS] commit check: jax_mlp (/home/ruigengji/molink/build/jax_mlp-20261216df/libmolink_jax_mlp.so, tag mg-98fe62fbb26a): neighbor pairs exceeded the exported capacity (candidate pairs 5000 or pairs within the cutoff 5000
+1 FAIL
+contract_check exit=1

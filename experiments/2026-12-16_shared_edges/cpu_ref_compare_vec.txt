@@ -1,0 +1,3 @@
+cubic E equal True F rel 2.1072339446779539e-07
+md E equal True F rel 2.65209562678282e-07
+big E equal True F rel 2.3725492723513686e-07

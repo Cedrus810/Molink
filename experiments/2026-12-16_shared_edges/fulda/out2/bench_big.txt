@@ -1,0 +1,14 @@
+check {"X2c_vs_X2": 2.2748566419467094e-07, "X2_vs_2X1": 2.729827846136711e-07, "limit": 5.459655692273422e-07, "pass": true}
+X1   ms/step: 0.7424 0.7370 0.7291 0.7436 0.7349   median 0.7370
+Y1   ms/step: 0.5865 0.5827 0.5805 0.5819 0.5733   median 0.5819
+X2   ms/step: 1.4176 1.4119 1.3971 1.4187 1.4111   median 1.4119
+X2c  ms/step: 1.3207 1.3249 1.3112 1.2847 1.3260   median 1.3207
+Y2   ms/step: 1.0753 1.1031 1.0858 1.0937 1.0594   median 1.0858
+Y2c  ms/step: 0.9937 0.9988 0.9826 0.9550 0.9795   median 0.9826
+{
+ "selection_implementation_X1_minus_Y1": 0.15509528014808893,
+ "sharing_second_model_(X2-X1)-(Y2-Y1)": 0.17103995103389025,
+ "concurrency_Y2_minus_Y2c": 0.10316587425768375,
+ "concurrency_without_sharing_X2_minus_X2c": 0.0912138344720006,
+ "sharing_with_concurrency_X2c_minus_Y2c": 0.33808727096766233
+}

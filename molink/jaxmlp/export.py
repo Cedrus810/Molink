@@ -22,6 +22,15 @@ docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md 任务 1。由 sdk/examples/jax_dpa4/
          forces_in f32[N,3]→0, energy_in f64[1]→1, flag_in i32[1]→2) -> (forces, energy, flag)
   基本  (pos f32[N,3], box f64[3,3], [globals f64[G]], forces_in, energy_in, flag_in) -> (forces, energy, flag)
   flag(按边)= 候选对数 > C 或截断内对数 > C2(粘滞;对数 > 绑定容量时 OpenMM 会整次重算,那一次不算);基本形式原样传回。
+  共享边(--shared-edges,2026-12-16,docs/MODULE_DATAFLOW_DESIGN.md §8):边表由同一 MOLINKForce 里的生产者模块
+        (sdk/modules/edge_builder)从邻居表挑出、压实后经共享缓冲给出,几个模型共用,各自不再筛候选对:
+        (pos f32[N,3], edges i32[E,2] = 截断内的无序对 (i, j), ecount i32[2] = (边数, 溢出标记), box f64[3,3], [globals f64[G]],
+         forces_in, energy_in, flag_in) -> (forces, energy, flag);E = --pair-capacity;能量函数与按边压实路径相同;
+        flag = max(flag_in, ecount[1])。
+  共享边向量(--shared-vec,2026-12-16,docs/MODULE_DATAFLOW_DESIGN.md §10):边向量 vec = x_j − x_i 也由 edge_builder 给出,
+        模型只对 vec 求导,梯度经共享缓冲交给 edge_builder 的反向实例汇总成力:
+        (edges i32[E,2], ecount i32[2], vec f64[E,3], [globals f64[G]], forces_in, energy_in, flag_in, gvec_in f64[E,3])
+        -> (forces = 0, energy, flag, gvec = ∂E/∂vec);能量函数同按边路径的 edges()。
 用法:
   python -m molink.jaxmlp.export --model molink.jaxmlp.models.dpa4:load --model-config cfg.json
          (--symbols O,H,H,... | --cfg cfg.npz --case cubic) [--periodic] [--capacity C [--pair-capacity C2]] --out DIR
@@ -57,12 +66,19 @@ _TAIL = "forces f32[N,3]->{0}, energy f64[1]->{1}, flag i32[1]->{2}"
 
 def signature(form, n_glob):
     """meta 的 signature 字段;运行期模块按 (form, G > 0) 核对。按边、G = 0 时与旧 jax_dpa4 逐字相同。"""
+    if form == "shared_vec":
+        head = "edges i32[E,2], ecount i32[2], vec f64[E,3], "
+        if n_glob:
+            head += "globals f64[G], "
+        return head + _TAIL.format(0, 1, 2) + ", gvec f64[E,3]->3"
     if form == "edges":
         head = "pos f32[N,3], pairs i32[C,2], counts i32[3], box f64[3,3], "
+    elif form == "shared_edges":
+        head = "pos f32[N,3], edges i32[E,2], ecount i32[2], box f64[3,3], "
     elif form == "positions":
         head = "pos f32[N,3], box f64[3,3], "
     else:
-        raise ValueError(f"form must be 'edges' or 'positions', got {form!r}")
+        raise ValueError(f"form must be 'edges', 'shared_edges' or 'positions', got {form!r}")
     if n_glob:
         head += "globals f64[G], "
     return head + _TAIL.format(0, 1, 2)
@@ -82,8 +98,9 @@ def form_of(model):
     raise ValueError("model adapter has neither edge_energy(src, dst, vec_nm, mask, g) nor energy(pos_nm, box, g)")
 
 
-def make_fn(model, n, cap, periodic, cap2=None, n_glob=0):
-    """按边形式。cap = 候选对容量(neighbor_pairs 的前 cap 对);cap2 = 截断内对的容量(给了才压实,模型只算 2·cap2 条边)。"""
+def make_fn(model, n, cap, periodic, cap2=None, n_glob=0, shared=False, vec_in=False):
+    """按边形式。cap = 候选对容量(neighbor_pairs 的前 cap 对);cap2 = 截断内对的容量(给了才压实,模型只算 2·cap2 条边)。
+    shared = True:共享边形式(边表由生产者模块给出,cap 不用,cap2 = E;2026-12-16)。"""
     import jax
     import jax.numpy as jnp
     compact = cap2 is not None
@@ -149,6 +166,52 @@ def make_fn(model, n, cap, periodic, cap2=None, n_glob=0):
             e, grad = jax.value_and_grad(energy_direct)(pos, pairs, counts, box, g)
         return ((-grad).astype(jnp.float32), jnp.reshape(e, (1,)).astype(jnp.float64),
                 jnp.maximum(flag_in, over.astype(jnp.int32)))
+
+    if vec_in:  # 共享边向量(§10):能量只是 vec 的函数,对 vec 求导;力由 edge_builder 的反向实例汇总
+        def body_vec(edg, ecount, vec, g, flag_in):
+            ci = jnp.clip(edg[:, 0], 0, n - 1)
+            cj = jnp.clip(edg[:, 1], 0, n - 1)
+            cmask = (jnp.arange(cap2, dtype=jnp.int32) < jnp.minimum(ecount[0], cap2)) & (ci != cj)
+            e, gv = jax.value_and_grad(lambda v: edges(ci, cj, cmask, v, g))(vec)
+            return (jnp.zeros((n, 3), jnp.float32), jnp.reshape(e, (1,)).astype(jnp.float64),
+                    jnp.maximum(flag_in, (ecount[1] > 0).astype(jnp.int32)), gv.astype(jnp.float64))
+
+        if n_glob:
+            def fn(edges_in, ecount, vec, globals_in, forces_in, energy_in, flag_in, gvec_in):
+                return body_vec(edges_in, ecount, vec, globals_in, flag_in)
+        else:
+            def fn(edges_in, ecount, vec, forces_in, energy_in, flag_in, gvec_in):
+                return body_vec(edges_in, ecount, vec, None, flag_in)
+        spec = [jax.ShapeDtypeStruct((cap2, 2), jnp.int32), jax.ShapeDtypeStruct((2,), jnp.int32),
+                jax.ShapeDtypeStruct((cap2, 3), jnp.float64)]
+        if n_glob:
+            spec.append(jax.ShapeDtypeStruct((n_glob,), jnp.float64))
+        spec += [jax.ShapeDtypeStruct((n, 3), jnp.float32), jax.ShapeDtypeStruct((1,), jnp.float64),
+                 jax.ShapeDtypeStruct((1,), jnp.int32), jax.ShapeDtypeStruct((cap2, 3), jnp.float64)]
+        return fn, tuple(spec)
+
+    if shared:  # 共享边:edges / ecount 来自生产者模块(压实顺序同 select:候选对的原顺序)
+        def body_shared(pos, edg, ecount, box, g, flag_in):
+            ci = jnp.clip(edg[:, 0], 0, n - 1)
+            cj = jnp.clip(edg[:, 1], 0, n - 1)
+            cmask = (jnp.arange(cap2, dtype=jnp.int32) < jnp.minimum(ecount[0], cap2)) & (ci != cj)
+            e, grad = jax.value_and_grad(energy)(pos, ci, cj, cmask, box, g)
+            return ((-grad).astype(jnp.float32), jnp.reshape(e, (1,)).astype(jnp.float64),
+                    jnp.maximum(flag_in, (ecount[1] > 0).astype(jnp.int32)))
+
+        if n_glob:
+            def fn(pos, edges_in, ecount, box, globals_in, forces_in, energy_in, flag_in):
+                return body_shared(pos, edges_in, ecount, box, globals_in, flag_in)
+        else:
+            def fn(pos, edges_in, ecount, box, forces_in, energy_in, flag_in):
+                return body_shared(pos, edges_in, ecount, box, None, flag_in)
+        spec = [jax.ShapeDtypeStruct((n, 3), jnp.float32), jax.ShapeDtypeStruct((cap2, 2), jnp.int32),
+                jax.ShapeDtypeStruct((2,), jnp.int32), jax.ShapeDtypeStruct((3, 3), jnp.float64)]
+        if n_glob:
+            spec.append(jax.ShapeDtypeStruct((n_glob,), jnp.float64))
+        spec += [jax.ShapeDtypeStruct((n, 3), jnp.float32), jax.ShapeDtypeStruct((1,), jnp.float64),
+                 jax.ShapeDtypeStruct((1,), jnp.int32)]
+        return fn, tuple(spec)
 
     # 参数名会写进 MLIR(jax.arg_info):无全局参数时与旧 export_dpa4.py 的 fn 同名,HLO 才能逐字相同
     if n_glob:
@@ -234,6 +297,12 @@ def main(argv=None):
     ap.add_argument("--capacity", type=int, default=None, help="edges form: candidate pair capacity")
     ap.add_argument("--pair-capacity", type=int, default=None,
                     help="edges form: compact pairs within the cutoff into this many slots (default: no compaction)")
+    ap.add_argument("--shared-edges", action="store_true",
+                    help="shared_edges form: the edge list comes from an edge_builder module through shared buffers "
+                         "(needs --pair-capacity; docs/MODULE_DATAFLOW_DESIGN.md §8)")
+    ap.add_argument("--shared-vec", action="store_true",
+                    help="shared_vec form: edge list and edge vectors from edge_builder, the model returns dE/dvec "
+                         "(needs --pair-capacity; docs/MODULE_DATAFLOW_DESIGN.md §10)")
     ap.add_argument("--matmul-precision", default="highest",
                     help="jax default_matmul_precision at lowering; 'highest' = full fp32 dots (no TF32 on Ampere+)")
     ap.add_argument("--out", required=True)
@@ -274,7 +343,19 @@ def main(argv=None):
     if len(gdef) != len(gnames):
         raise SystemExit(f"export: globals_default has {len(gdef)} values for {len(gnames)} globals")
     ng = len(gnames)
-    if form == "edges":
+    if a.shared_vec:
+        if form != "edges" or not a.pair_capacity:
+            raise SystemExit("export: --shared-vec needs an edge_energy model and --pair-capacity")
+        form = "shared_vec"
+        fn, spec = make_fn(model, n, None, periodic, a.pair_capacity, ng, vec_in=True)
+        donate = tuple(range(3 + ng, 7 + ng))
+    elif a.shared_edges:
+        if form != "edges" or not a.pair_capacity:
+            raise SystemExit("export: --shared-edges needs an edge_energy model and --pair-capacity")
+        form = "shared_edges"
+        fn, spec = make_fn(model, n, None, periodic, a.pair_capacity, ng, shared=True)
+        donate = tuple(range(4 + ng, 7 + ng))
+    elif form == "edges":
         if a.capacity is None:
             raise SystemExit("export: edges form needs --capacity")
         fn, spec = make_fn(model, n, a.capacity, periodic, a.pair_capacity, ng)
@@ -293,8 +374,8 @@ def main(argv=None):
             low = jax.jit(fn, donate_argnums=donate, keep_unused=True).lower(*spec)
     text = low.as_text()
     nalias = text.count("tf.aliasing_output")
-    if nalias != 3:
-        raise SystemExit(f"export: expected 3 aliased inputs, got {nalias}")
+    if nalias != len(donate):
+        raise SystemExit(f"export: expected {len(donate)} aliased inputs, got {nalias}")
     if not use_cueq and "custom_call" in text:
         raise SystemExit("export: lowered module contains custom_call (PJRT plugin alone may not provide it)")
     if use_cueq:
@@ -324,6 +405,8 @@ def main(argv=None):
         meta.update({"rcut_nm": float(model.rcut_nm), "capacity": a.capacity,
                      "pair_capacity": a.pair_capacity if a.pair_capacity else a.capacity,
                      "compact": bool(a.pair_capacity)})
+    elif form in ("shared_edges", "shared_vec"):
+        meta.update({"rcut_nm": float(model.rcut_nm), "pair_capacity": a.pair_capacity})
     if use_cueq:
         preload, ops_jax = cueq.library_paths()
         cueq.write_plans(os.path.join(a.out, cueq.PLANS_FILE), preload, ops_jax, plans)
@@ -347,6 +430,10 @@ def main(argv=None):
         ref_model = model.reference_adapter()
         if form == "edges":
             fn, _ = make_fn(ref_model, n, a.capacity, periodic, a.pair_capacity, ng)
+        elif form == "shared_edges":
+            fn, _ = make_fn(ref_model, n, None, periodic, a.pair_capacity, ng, shared=True)
+        elif form == "shared_vec":
+            fn, _ = make_fn(ref_model, n, None, periodic, a.pair_capacity, ng, vec_in=True)
         else:
             fn, _ = make_fn_positions(ref_model, n, ng)
         eval_device = jax.devices("cpu")[0]
@@ -369,11 +456,38 @@ def main(argv=None):
             counts = np.array([0, len(pairs), a.capacity], np.int32)
             args = [pos.astype(np.float32), buf, counts, b] + gl + tail
             npairs = len(pairs)
+        elif form == "shared_edges":
+            pairs = brute_pairs(pos, box if periodic else None, float(model.rcut_nm))
+            buf = np.zeros((a.pair_capacity, 2), np.int32)
+            k = min(len(pairs), a.pair_capacity)
+            buf[:k] = pairs[:k]
+            args = [pos.astype(np.float32), buf, np.array([k, int(len(pairs) > a.pair_capacity)], np.int32), b] + gl + tail
+            npairs = len(pairs)
+        elif form == "shared_vec":  # 参照:按导出函数的约定在 CPU 上算 vec(float32 坐标相减后转 double,最小镜像),力 = 汇总梯度
+            pairs = brute_pairs(pos, box if periodic else None, float(model.rcut_nm))
+            k = min(len(pairs), a.pair_capacity)
+            buf = np.zeros((a.pair_capacity, 2), np.int32)
+            buf[:k] = pairs[:k]
+            p32 = pos.astype(np.float32)
+            d = (p32[buf[:, 1]] - p32[buf[:, 0]]).astype(np.float64)
+            if periodic:
+                f = d @ np.linalg.inv(b)
+                d = (f - np.round(f)) @ b
+            d[k:] = 0.0
+            args = [buf, np.array([k, int(len(pairs) > a.pair_capacity)], np.int32), d] + gl + tail + \
+                [np.zeros((a.pair_capacity, 3))]
+            npairs = len(pairs)
         else:
             args = [pos.astype(np.float32), b] + gl + tail
         with jax.default_matmul_precision(a.matmul_precision), \
                 (jax.default_device(eval_device) if eval_device is not None else _nullcontext()):
-            f, e, flag = jax.jit(fn)(*args)
+            outs = jax.jit(fn)(*args)
+        f, e, flag = outs[0], outs[1], outs[2]
+        if form == "shared_vec":  # 力 = 反向汇总:F_i += g, F_j -= g
+            gv = np.asarray(outs[3])
+            f = np.zeros((n, 3))
+            np.add.at(f, buf[:k, 0], gv[:k])
+            np.add.at(f, buf[:k, 1], -gv[:k])
         np.savez(os.path.join(a.out, f"cpu_ref_{tag}.npz"), E=float(np.asarray(e)[0]), F=np.asarray(f, np.float64),
                  pairs=-1 if npairs is None else npairs)
         print(f"cpu float32 reference [{tag}]: E={float(np.asarray(e)[0]):.6f} kJ/mol, pairs {npairs}, "

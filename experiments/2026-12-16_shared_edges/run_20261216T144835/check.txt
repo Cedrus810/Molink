@@ -1,0 +1,21 @@
+a/b: shared edges vs per-model selection (CUDA mixed)
+  module order of Y2: [0, 1, 2]
+  cubic: X vs CPU reference 1.96e-06 (energy 1.66e-08); X2 vs X 1.82e-07 (energy 1.94e-16)
+  [PASS] cubic: Y vs X force 1.82e-07, energy 1.94e-16 (limits 3.91e-06 / 3.33e-08)
+  [PASS] cubic: Y2 (two models, one edge list) vs 2·X force 2.27e-07, energy 1.94e-16
+  [PASS] cubic: Y2 concurrent vs Y2 force 1.82e-07, energy 1.94e-16
+  [PASS] cubic: group 1 repeat: bitwise False, force 1.82e-07
+  [PASS] cubic: group 2 repeat: bitwise False, force 2.73e-07
+  md: X vs CPU reference 3.32e-07 (energy 0.00e+00); X2 vs X 2.21e-07 (energy 0.00e+00)
+  [PASS] md: Y vs X force 2.21e-07, energy 0.00e+00 (limits 6.64e-07 / 0.00e+00)
+  [FAIL] md: Y2 (two models, one edge list) vs 2·X force 1.94e-07, energy 1.96e-16
+  [FAIL] md: Y2 concurrent vs Y2 force 2.21e-07, energy 1.96e-16
+  [PASS] md: group 1 repeat: bitwise False, force 2.21e-07
+  [PASS] md: group 2 repeat: bitwise False, force 2.21e-07
+  [PASS] after 200 steps: Y vs X force 7.85e-08 (limit 3.91e-06), energy 74.056401 vs 74.056401
+c: edge overflow (E = 5000 < 7113 edges)
+  [PASS] overflow reported: MOLINKForce: abi.module module 1 enqueue failed (status 3): neighbor pairs exceeded the exported capacity (candidate pairs 5000 or pairs within the cutoff 5000)
+d: edge_builder without setModuleProducesForces(false)
+  [PASS] MOLINKForce: molink_module_create failed for /home/ruigengji/molink/build/edge_builder-20261216/libmolink_edge_builder.so module 0: edge_builder gives no forces: setModuleProducesForces(m, false)
+2 FAIL
+check exit=1

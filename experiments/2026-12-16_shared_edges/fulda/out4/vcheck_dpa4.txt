@@ -1,0 +1,9 @@
+module order of V2: [0, 1, 2, 3]
+  X vs CPU reference 3.86e-06 (/home/ruigengji/molink/experiments/2026-12-16_shared_edges/fulda/models/dpa4_x/cpu_ref_cubic.npz); X2 vs X 4.59e-07; X repeat 4.26e-07
+  [PASS] V1 (one model, gradient through the shared vectors) vs X: force 2.62e-07, energy 4.39e-12 (limits 7.71e-06 / 1.45e-10)
+  [PASS] V2 (two models, gradients summed) vs 2·X: force 2.78e-07, energy 3.46e-12
+  [PASS] V2 concurrent vs V2: force 2.95e-07
+  [PASS] after 200 steps: V1 vs X force 6.71e-07 (limit 7.71e-06), energy -20471079.528569 vs -20471079.528957
+  [PASS] backward instance wired to one of two gradients: MOLINKForce: molink_module_create failed for /home/ruigengji/molink/build/edge_builder-20261216/libmolink_edge_builder.so module 3: backward role: inputs must be exactly edges, count and the grads
+  [PASS] models read 'vec' but the forward edge_builder writes none: module_graph: MOLINKForce: module 1 reads shared buffer 'vec', which no module writes (addModuleOutput)
+ALL PASS

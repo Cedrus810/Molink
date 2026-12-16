@@ -1,0 +1,2 @@
+dpa4 cubic E equal True F bitwise True 0.0
+dpa4 md E equal True F bitwise True 0.0

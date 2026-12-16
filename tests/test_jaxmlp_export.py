@@ -127,3 +127,58 @@ def test_signatures():
                                             "forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2")
     sigs = {export.signature(f, g) for f in ("edges", "positions") for g in (0, 2)}
     assert len(sigs) == 4
+
+
+def test_shared_edges_match_compact():
+    """共享边形式(2026-12-16,docs/MODULE_DATAFLOW_DESIGN.md §8):边表与边数从输入来(edge_builder 产出,顺序同 select),
+    能量函数同按边压实路径,所以同一组边下力、能量与压实形式逐位相同;边数超出 E 的标记进 flag。"""
+    rng = np.random.default_rng(1)
+    box = np.eye(3) * 1.0
+    pos = rng.uniform(0, 1.0, (6, 3))
+    m = Harmonic()
+    pairs = export.brute_pairs(pos, box, m.rcut_nm)
+    cap2 = 15
+    fc, ec, _ = _run_edges(export.make_fn(m, 6, 15, True, cap2)[0], pos, pairs, 15, box)
+    fn, spec = export.make_fn(m, 6, None, True, cap2, shared=True)
+    assert len(spec) == 7 and spec[1].shape == (cap2, 2) and spec[2].shape == (2,)
+    edges = np.zeros((cap2, 2), np.int32)
+    edges[:len(pairs)] = pairs
+    run = jax.jit(fn)
+    fs, es, flag = run(pos.astype(np.float32), edges, np.array([len(pairs), 0], np.int32), box,
+                       np.zeros((6, 3), np.float32), np.zeros(1), np.zeros(1, np.int32))
+    assert np.array_equal(np.asarray(fs), np.asarray(fc)) and float(es[0]) == float(ec[0]) and int(flag[0]) == 0
+    _f, _e, flag = run(pos.astype(np.float32), edges, np.array([len(pairs), 1], np.int32), box,
+                       np.zeros((6, 3), np.float32), np.zeros(1), np.zeros(1, np.int32))
+    assert int(flag[0]) == 1
+    assert export.signature("shared_edges", 0) == ("pos f32[N,3], edges i32[E,2], ecount i32[2], box f64[3,3], "
+                                                   "forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2")
+
+
+def test_shared_vec_gradient_matches_compact():
+    """共享边向量形式(2026-12-16,docs/MODULE_DATAFLOW_DESIGN.md §10):模型只输出 ∂E/∂vec;按 F_i += g、F_j −= g 汇总后,
+    与按边压实形式(JAX 对坐标求导)的力在 float64 舍入内相同,能量逐位相同。"""
+    rng = np.random.default_rng(2)
+    box = np.eye(3) * 1.0
+    pos = rng.uniform(0, 1.0, (6, 3))
+    m = Harmonic()
+    pairs = export.brute_pairs(pos, box, m.rcut_nm)
+    cap2 = 15
+    fc, ec, _ = _run_edges(export.make_fn(m, 6, 15, True, cap2)[0], pos, pairs, 15, box)
+    fn, spec = export.make_fn(m, 6, None, True, cap2, vec_in=True)
+    assert len(spec) == 7 and spec[2].shape == (cap2, 3)
+    k = len(pairs)
+    buf = np.zeros((cap2, 2), np.int32)
+    buf[:k] = pairs
+    p32 = pos.astype(np.float32)
+    d = (p32[buf[:, 1]] - p32[buf[:, 0]]).astype(np.float64)
+    d -= np.round(d / np.diag(box)) * np.diag(box)
+    d[k:] = 0.0
+    f0, e, flag, gv = jax.jit(fn)(buf, np.array([k, 0], np.int32), d, np.zeros((6, 3), np.float32), np.zeros(1),
+                                  np.zeros(1, np.int32), np.zeros((cap2, 3)))
+    assert np.all(np.asarray(f0) == 0) and int(flag[0]) == 0
+    f = np.zeros((6, 3))
+    np.add.at(f, pairs[:, 0], np.asarray(gv)[:k])
+    np.add.at(f, pairs[:, 1], -np.asarray(gv)[:k])
+    assert float(e[0]) == float(ec[0])
+    assert np.abs(f - np.asarray(fc, np.float64)).max() <= 2.0 ** -23 * max(1.0, np.abs(f).max())
+    assert export.signature("shared_vec", 0).endswith("gvec f64[E,3]->3")

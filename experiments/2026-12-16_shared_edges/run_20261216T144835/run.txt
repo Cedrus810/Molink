@@ -1,0 +1,6 @@
+2026-12-16T14:48:36+09:00
+kasuga
+ 14:48:36 up 20 days, 55 min,  2 users,  load average: 0.21, 0.15, 0.09
+NVIDIA GeForce RTX 2080 Ti, 620.70.06, 7.5, 1 %, 567 MiB
+ebb60cbc3087de42c8ae3fc89712a688  /home/ruigengji/molink/experiments/2026-12-16_shared_edges/check.py
+5fa2ca24bb0843468606ecff15afcf6e  /home/ruigengji/molink/experiments/2026-12-16_shared_edges/bench.py

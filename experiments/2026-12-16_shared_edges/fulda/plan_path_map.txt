@@ -1,0 +1,5 @@
+PRELOAD /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib/libnvrtc.so.12|PRELOAD /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/nvrtc/libnvrtc.so.12
+PRELOAD /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cublas/lib/libcublasLt.so.12|PRELOAD /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublasLt.so.12
+PRELOAD /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cublas/lib/libcublas.so.12|PRELOAD /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cublas/libcublas.so.12
+PRELOAD /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so|PRELOAD /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops.so
+OPS_JAX /home/ruigengji/miniforge3/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so|OPS_JAX /home/cyanus/molink_rt/cueq-ops-0.10.0_cuda12.9/cue/libcue_ops_jax.so
