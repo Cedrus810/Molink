@@ -282,3 +282,97 @@ def test_shared_kernel_info(lib):
     out, sm = (C.c_int * 4)(), (C.c_int * 1)()
     lib.call("kc_kernel_info", 10, out, sm)
     assert out[0] > 0 and out[1] == 0 and out[3] > 0  # 无 spill(cost model 的可行性条件)
+
+
+
+# ---------------------------------------------------------------- torsion_cse="auto"(2026-12-16,P1.3)
+def _consts(tors_pts, tsh_pts):
+    k = lambda pts: {"points": pts, "local_bytes": 0, "blocks_per_sm": 4}  # noqa: E731
+    kern = {"kick_drift": k([[1, 3.0], [1000, 4.0]]), "kick": k([[1, 2.5], [1000, 3.0]])}  # VV 链(select 也评估)
+    if tors_pts:
+        kern["tors"] = k(tors_pts)
+    if tsh_pts:
+        kern["tsh"] = k(tsh_pts)
+    return {"model": "piecewise_linear", "n_sm": 68, "t_launch_us": 2.0, "kernels": kern}
+
+
+def test_auto_choice_follows_cost_model():
+    """合成常数表:共享模板预测更慢时 auto = batch 计划,更快时 auto = 共享计划;选择、两种预测、理由写进 explain.cse.choice。"""
+    spec, _ = _spec(_ops_c2_like())
+    slow = _consts([[1, 5.0], [32, 7.0]], [[1, 8.0], [64, 9.0]])
+    fast = _consts([[1, 5.0], [32, 7.0]], [[1, 3.0], [64, 4.0]])
+    ra = _export(spec, torsion_cse="auto", cost_consts=slow)
+    assert ra["launches"] == _export(spec, torsion_cse=False, cost_consts=slow)["launches"]
+    (c,) = ra["explain"]["cse"]["choice"]
+    assert (c["requested"], c["unique"], c["warps"], c["chosen"]) == (20, 8, 8, "kc_tpl_torsion_batch")
+    assert c["options_us"]["kc_tpl_torsion_shared"] > c["options_us"]["kc_tpl_torsion_batch"] and "batch" in c["why"]
+    assert "lowered" not in ra["explain"]["cse"]
+    rf = _export(spec, torsion_cse="auto", cost_consts=fast)
+    assert rf["launches"] == _export(spec, torsion_cse=True, cost_consts=fast)["launches"]
+    assert rf["explain"]["cse"]["choice"][0]["chosen"] == "kc_tpl_torsion_shared"
+    assert list(rf["explain"]["cse"]["lowered"].values()) == [{"kind": "torsion", "requested": 20, "unique": 8}]
+
+
+def test_auto_without_calibration_falls_back_to_batch():
+    spec, _ = _spec(_ops_c2_like())
+    for consts in (None, _consts([[1, 5.0], [32, 7.0]], None)):
+        r = _export(spec, torsion_cse="auto", cost_consts=consts)
+        assert r["launches"] == _export(spec, torsion_cse=False, cost_consts=consts)["launches"]
+        (c,) = r["explain"]["cse"]["choice"]
+        assert c["chosen"] == "kc_tpl_torsion_batch" and c["options_us"] is None and "回退" in c["why"]
+
+
+def test_shared_microbench(lib):
+    import ctypes as C
+    ms = C.c_double()
+    lib.call("kc_microbench", 10, 8, 20, C.byref(ms))
+    assert 0 < ms.value < 1.0
+
+
+def test_uniform_partition_matches_original_search():
+    """2026-12-16(P1.3):等规模成员的划分改按子组大小搜索后,与原来逐成员组合的搜索给出相同总预测与相同子组大小
+    (随机常数表、2–14 个成员;原版在这个规模还算得动)。"""
+    import random
+    from kernelcraft.analysis import cost
+    rnd = random.Random(20261216)
+    for trial in range(40):
+        tors = [[w, 5.0 + rnd.random() * w * rnd.choice([0.01, 0.1, 0.5])] for w in (1, 4, 16, 64)]
+        consts = {"model": "piecewise_linear", "n_sm": 68, "t_launch_us": rnd.choice([0.5, 2.0, 5.0]),
+                  "kernels": {"tors": {"points": tors, "local_bytes": 0, "blocks_per_sm": 4}}}
+        model = cost.Model(consts)
+        k = rnd.randint(3, 14)
+        members = [f"op{j:02d}" for j in range(k)]
+        sizes = {m: 1 for m in members}
+        pu, tu, iu = cost._partition_uniform(model, "cv_torsion_bias", members, 1, 4)
+        part, total, info = _original_partition(cost, model, members, sizes)
+        assert abs(tu - total) <= 1e-12 * max(abs(total), 1.0), (trial, tu, total)
+        assert sorted(len(g) for g in pu) == sorted(len(g) for g in part), (trial, pu, part)
+        assert sorted(m for g in pu for m in g) == members
+
+
+def _original_partition(cost, model, members, sizes, beam=4):
+    """2026-12-16 之前 _partition 的逐成员组合搜索(逐字搬来,做对照)。"""
+    typ = "cv_torsion_bias"
+
+    def c(part):
+        return sum(cost._best(cost._options(model, typ, [sizes[m] for m in g]))[1] for g in part)
+
+    start = tuple(sorted((m,) for m in members))
+    beam_states = [(c(start), start)]
+    best = beam_states[0]
+    while True:
+        cand = {}
+        for _c, part in beam_states:
+            for i in range(len(part)):
+                for j in range(i + 1, len(part)):
+                    merged = tuple(sorted(part[:i] + part[i + 1:j] + part[j + 1:] + (tuple(sorted(part[i] + part[j])),)))
+                    if merged not in cand:
+                        cand[merged] = c(merged)
+        if not cand:
+            break
+        nxt = sorted((cc, p) for p, cc in cand.items())[:beam]
+        if nxt[0][0] >= best[0]:
+            break
+        best = nxt[0]
+        beam_states = nxt
+    return best[1], best[0], {}

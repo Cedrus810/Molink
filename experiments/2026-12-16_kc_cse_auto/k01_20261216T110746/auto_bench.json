@@ -1,0 +1,187 @@
+{
+ "ok": false,
+ "rows": [
+  {
+   "M": 0,
+   "requested": 20,
+   "unique": 8,
+   "warps": 8,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 5.500799976289272,
+    "kc_tpl_torsion_shared": 6.172799970954657
+   },
+   "auto_chose": "batch",
+   "why": "batch \u9884\u6d4b 5.50 \u00b5s \u2264 \u5171\u4eab\u6a21\u677f 6.17 \u00b5s",
+   "lowered": {},
+   "measured_median_us": {
+    "batch": 10.483084246516228,
+    "shared": 12.48632901115343
+   },
+   "measured_faster": "batch",
+   "auto_matches_measured": true,
+   "E_rel_shared_vs_batch": 0.0,
+   "max_dF_shared_vs_batch": 4.547473508864641e-13,
+   "auto_plan_equals_choice": true,
+   "auto_results_bitwise_equal_choice": true,
+   "runs_us": {
+    "batch": [
+     10.487322928383946,
+     10.48511650878936,
+     10.484573082067072,
+     10.481595410965383,
+     10.44746651314199,
+     10.413833428174257
+    ],
+    "shared": [
+     12.490405468270183,
+     12.492540990933776,
+     12.427221052348614,
+     12.487396015785635,
+     12.485262006521225,
+     12.403885484673083
+    ]
+   }
+  },
+  {
+   "M": 64,
+   "requested": 192,
+   "unique": 64,
+   "warps": 64,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 8.546560071408749,
+    "kc_tpl_torsion_shared": 6.420480087399483
+   },
+   "auto_chose": "shared",
+   "why": "\u5171\u4eab\u6a21\u677f\u9884\u6d4b 6.42 \u00b5s < batch 8.55 \u00b5s",
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 192,
+     "unique": 64
+    }
+   },
+   "measured_median_us": {
+    "batch": 18.184798245783895,
+    "shared": 17.453097505494952
+   },
+   "measured_faster": "shared",
+   "auto_matches_measured": true,
+   "E_rel_shared_vs_batch": 0.0,
+   "max_dF_shared_vs_batch": 1.1368683772161603e-13,
+   "auto_plan_equals_choice": true,
+   "auto_results_bitwise_equal_choice": false,
+   "runs_us": {
+    "batch": [
+     18.18644255399704,
+     18.18078348878771,
+     18.18315393757075,
+     18.182108993642032,
+     18.20026000496,
+     18.187161535024643
+    ],
+    "shared": [
+     17.453107982873917,
+     17.453087028115988,
+     17.448469065129757,
+     17.971270019188523,
+     17.451090505346656,
+     17.461490933783352
+    ]
+   }
+  },
+  {
+   "M": 512,
+   "requested": 1536,
+   "unique": 512,
+   "warps": 512,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 45.24032026529312,
+    "kc_tpl_torsion_shared": 17.723145584265392
+   },
+   "auto_chose": "shared",
+   "why": "\u5171\u4eab\u6a21\u677f\u9884\u6d4b 17.72 \u00b5s < batch 45.24 \u00b5s",
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 1536,
+     "unique": 512
+    }
+   },
+   "measured_median_us": {
+    "batch": 113.76337724504992,
+    "shared": 75.15609206166118
+   },
+   "measured_faster": "shared",
+   "auto_matches_measured": true,
+   "E_rel_shared_vs_batch": 0.0,
+   "max_dF_shared_vs_batch": 1.3642420526593924e-12,
+   "auto_plan_equals_choice": true,
+   "auto_results_bitwise_equal_choice": false,
+   "runs_us": {
+    "batch": [
+     109.3955155229196,
+     109.39374845474958,
+     117.04731895588338,
+     110.47943553421646,
+     118.91815147828311,
+     118.92203649040312
+    ],
+    "shared": [
+     74.0536660887301,
+     74.0498979575932,
+     74.04780003707856,
+     76.25851803459227,
+     77.54281244706362,
+     79.46601649746299
+    ]
+   }
+  },
+  {
+   "M": 4096,
+   "requested": 12288,
+   "unique": 4096,
+   "warps": 4096,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 334.04049277305603,
+    "kc_tpl_torsion_shared": 118.45966801047325
+   },
+   "auto_chose": "shared",
+   "why": "\u5171\u4eab\u6a21\u677f\u9884\u6d4b 118.46 \u00b5s < batch 334.04 \u00b5s",
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 12288,
+     "unique": 4096
+    }
+   },
+   "measured_median_us": {
+    "batch": 819.0487349638715,
+    "shared": 554.3973892345093
+   },
+   "measured_faster": "shared",
+   "auto_matches_measured": true,
+   "E_rel_shared_vs_batch": 1.6633111518775169e-16,
+   "max_dF_shared_vs_batch": 9.094947017729282e-12,
+   "auto_plan_equals_choice": true,
+   "auto_results_bitwise_equal_choice": false,
+   "runs_us": {
+    "batch": [
+     819.0228795865551,
+     819.4007005076855,
+     819.0458869794384,
+     819.0313924569637,
+     819.0683604916558,
+     819.0515829483047
+    ],
+    "shared": [
+     554.6542335068807,
+     554.3959805509076,
+     554.3987979181111,
+     554.416207014583,
+     554.3812635587528,
+     554.3700959533453
+    ]
+   }
+  }
+ ]
+}

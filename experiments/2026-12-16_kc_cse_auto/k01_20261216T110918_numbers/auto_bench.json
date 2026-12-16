@@ -1,0 +1,123 @@
+{
+ "ok": true,
+ "rows": [
+  {
+   "M": 0,
+   "requested": 20,
+   "unique": 8,
+   "warps": 8,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 5.500799976289272,
+    "kc_tpl_torsion_shared": 6.172799970954657
+   },
+   "auto_chose": "batch",
+   "why": "batch \u9884\u6d4b 5.50 \u00b5s \u2264 \u5171\u4eab\u6a21\u677f 6.17 \u00b5s",
+   "lowered": {},
+   "E_rel_shared_vs_batch": 0.0,
+   "max_dF_shared_vs_batch": 4.547473508864641e-13,
+   "auto_plan_equals_choice": true,
+   "auto_vs_choice_E_rel_dF": [
+    0.0,
+    0.0
+   ],
+   "repeat_same_plan_E_rel_dF": [
+    0.0,
+    0.0
+   ],
+   "numbers_ok": true
+  },
+  {
+   "M": 64,
+   "requested": 192,
+   "unique": 64,
+   "warps": 64,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 8.546560071408749,
+    "kc_tpl_torsion_shared": 6.420480087399483
+   },
+   "auto_chose": "shared",
+   "why": "\u5171\u4eab\u6a21\u677f\u9884\u6d4b 6.42 \u00b5s < batch 8.55 \u00b5s",
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 192,
+     "unique": 64
+    }
+   },
+   "E_rel_shared_vs_batch": 0.0,
+   "max_dF_shared_vs_batch": 5.684341886080802e-14,
+   "auto_plan_equals_choice": true,
+   "auto_vs_choice_E_rel_dF": [
+    0.0,
+    2.842170943040401e-14
+   ],
+   "repeat_same_plan_E_rel_dF": [
+    0.0,
+    2.842170943040401e-14
+   ],
+   "numbers_ok": true
+  },
+  {
+   "M": 512,
+   "requested": 1536,
+   "unique": 512,
+   "warps": 512,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 45.24032026529312,
+    "kc_tpl_torsion_shared": 17.723145584265392
+   },
+   "auto_chose": "shared",
+   "why": "\u5171\u4eab\u6a21\u677f\u9884\u6d4b 17.72 \u00b5s < batch 45.24 \u00b5s",
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 1536,
+     "unique": 512
+    }
+   },
+   "E_rel_shared_vs_batch": 0.0,
+   "max_dF_shared_vs_batch": 2.0463630789890885e-12,
+   "auto_plan_equals_choice": true,
+   "auto_vs_choice_E_rel_dF": [
+    0.0,
+    9.094947017729282e-13
+   ],
+   "repeat_same_plan_E_rel_dF": [
+    0.0,
+    9.094947017729282e-13
+   ],
+   "numbers_ok": true
+  },
+  {
+   "M": 4096,
+   "requested": 12288,
+   "unique": 4096,
+   "warps": 4096,
+   "pred_us": {
+    "kc_tpl_torsion_batch": 334.04049277305603,
+    "kc_tpl_torsion_shared": 118.45966801047325
+   },
+   "auto_chose": "shared",
+   "why": "\u5171\u4eab\u6a21\u677f\u9884\u6d4b 118.46 \u00b5s < batch 334.04 \u00b5s",
+   "lowered": {
+    "fg-000.0": {
+     "kind": "torsion",
+     "requested": 12288,
+     "unique": 4096
+    }
+   },
+   "E_rel_shared_vs_batch": 1.6633111518775169e-16,
+   "max_dF_shared_vs_batch": 7.275957614183426e-12,
+   "auto_plan_equals_choice": true,
+   "auto_vs_choice_E_rel_dF": [
+    0.0,
+    2.7284841053187847e-12
+   ],
+   "repeat_same_plan_E_rel_dF": [
+    0.0,
+    2.7284841053187847e-12
+   ],
+   "numbers_ok": true
+  }
+ ]
+}
