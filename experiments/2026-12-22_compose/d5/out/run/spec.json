@@ -1,0 +1,134 @@
+{
+ "molink_compose": 1,
+ "execution": {
+  "cache_dir": "<repo>/experiments/2026-12-22_compose/d5/out/cache_run"
+ },
+ "components": [
+  {
+   "id": "m0",
+   "manifest": "jax_mlp",
+   "instance": {
+    "periodic": true,
+    "model_dirs": [
+     "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x",
+     "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y",
+     "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v"
+    ],
+    "force_group": 1
+   }
+  },
+  {
+   "id": "m1",
+   "manifest": "jax_mlp",
+   "instance": {
+    "periodic": true,
+    "model_dirs": [
+     "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x",
+     "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y",
+     "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v"
+    ],
+    "force_group": 1
+   }
+  },
+  {
+   "id": "bias",
+   "manifest": "kernelcraft_region",
+   "instance": {
+    "base_dir": "<repo>/experiments/2026-12-22_compose/d5/out/run",
+    "force_group": 2,
+    "cse": "auto",
+    "operators": [
+     {
+      "name": "rg",
+      "type": "cv_bias",
+      "params": {
+       "kind": "gyration",
+       "atoms": {
+        "indices": [
+         0,
+         3,
+         6,
+         9,
+         12,
+         15,
+         18,
+         21,
+         24,
+         27,
+         30,
+         33,
+         36,
+         39,
+         42,
+         45,
+         48,
+         51,
+         54,
+         57
+        ]
+       },
+       "func": "harmonic",
+       "k": 50.0,
+       "at": 0.6
+      }
+     },
+     {
+      "name": "rw",
+      "type": "cv_bias",
+      "params": {
+       "kind": "gyration",
+       "atoms": {
+        "indices": [
+         0,
+         3,
+         6,
+         9,
+         12,
+         15,
+         18,
+         21,
+         24,
+         27,
+         30,
+         33,
+         36,
+         39,
+         42,
+         45,
+         48,
+         51,
+         54,
+         57
+        ]
+       },
+       "func": "upper_wall",
+       "k": 80.0,
+       "at": 0.5
+      }
+     },
+     {
+      "name": "d",
+      "type": "cv_bias",
+      "params": {
+       "kind": "distance",
+       "atoms": {
+        "indices": [
+         0,
+         30
+        ]
+       },
+       "func": "harmonic",
+       "k": 100.0,
+       "at": 0.5
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "schedule": {
+  "report": 10,
+  "update": 30,
+  "save": 20
+ }
+}

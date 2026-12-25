@@ -1,0 +1,6 @@
+== 2026-12-24T03:09:11+09:00 kasuga02
+03:09:40 sdk rc=0 27s PASS=18 FAIL=0 | 18 of 18 checks passed; <repo>/experiments/2026-12-23_regions_stats/out/183/site/check.json
+03:09:50 region_static rc=0 37s PASS=4 FAIL=0 | static ALL PASS
+03:09:57 reduction rc=0 44s PASS=45 FAIL=0 | ALL PASS
+03:09:58 virial_pair rc=0 45s PASS=10 FAIL=0 | pair ALL PASS
+03:12:57 reserve rc=0 179s PASS=7 FAIL=0 | reserve ALL PASS

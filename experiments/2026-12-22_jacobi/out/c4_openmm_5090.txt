@@ -1,0 +1,13 @@
+[kernelcraft calib] 重新标定:没有这台机器的缓存
+[kernelcraft calib] 标定 2.8 s,写入 <repo>/experiments/2026-12-22_jacobi/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json
+检验点 预测/实测: pbc0:rmsd(32,1)s=1.00 pbc0:rmsd(32,1)g=1.00 pbc0:rmsd(512,1)s=1.01 pbc0:rmsd(512,1)g=1.02 pbc0:gyration(32,1)s=1.01 pbc0:gyration(32,1)g=1.01 pbc0:gyration(512,1)s=1.00 pbc0:gyration(512,1)g=1.00 pbc0:com_distance(32,1)s=1.00 pbc0:com_distance(32,1)g=1.00 pbc0:com_distance(512,1)s=1.02 pbc0:com_distance(512,1)g=1.03 pbc0:path(32,5)s=0.96 pbc0:path(32,5)g=0.96 pbc0:path(200,16)s=1.08 pbc0:path(200,16)g=1.08 pbc0:coordination(1024,8)s=1.01 pbc0:coordination(1024,8)g=0.99 pbc0:coordination(32768,6)s=1.02 pbc0:coordination(32768,6)g=1.02 pbc1:rmsd(32,1)s=0.88 pbc1:rmsd(32,1)g=0.87 pbc1:rmsd(512,1)s=1.00 pbc1:rmsd(512,1)g=1.00 pbc1:gyration(32,1)s=1.00 pbc1:gyration(32,1)g=1.00 pbc1:gyration(512,1)s=1.00 pbc1:gyration(512,1)g=1.00 pbc1:com_distance(32,1)s=1.00 pbc1:com_distance(32,1)g=1.00 pbc1:com_distance(512,1)s=1.00 pbc1:com_distance(512,1)g=1.00 pbc1:path(32,5)s=0.90 pbc1:path(32,5)g=0.90 pbc1:path(200,16)s=0.99 pbc1:path(200,16)g=0.99 pbc1:coordination(1024,8)s=1.01 pbc1:coordination(1024,8)g=1.00 pbc1:coordination(32768,6)s=1.00 pbc1:coordination(32768,6)g=1.00
+mixed18: cv_group 预测 405.8 / 实测 421.6 µs = 0.96  unfused 预测 939.5 / 实测 942.8 µs = 1.00 | 选 kc_tpl_cv_group PASS
+rmsd150_path120x24_pbc0: cv_group 预测 1397.3 / 实测 1380.0 µs = 1.01  unfused 预测 2810.5 / 实测 2768.0 µs = 1.02 | 选 kc_tpl_cv_group PASS
+coord3000p6_com90_gyr300_pbc0: cv_group 预测 74.3 / 实测 75.5 µs = 0.98  unfused 预测 157.0 / 实测 155.0 µs = 1.01 | 选 kc_tpl_cv_group PASS
+rmsd150_path120x24_pbc1: cv_group 预测 1656.2 / 实测 1464.2 µs = 1.13  unfused 预测 3332.5 / 实测 2955.5 µs = 1.13 | 选 kc_tpl_cv_group PASS
+coord3000p6_com90_gyr300_pbc1: cv_group 预测 441.8 / 实测 429.2 µs = 1.03  unfused 预测 894.9 / 实测 887.8 µs = 1.01 | 选 kc_tpl_cv_group PASS
+C4 PASS
+[kernelcraft calib] 读缓存 <repo>/experiments/2026-12-22_jacobi/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json(身份逐字段一致)
+[kernelcraft calib] 读缓存 <repo>/experiments/2026-12-22_jacobi/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json(身份逐字段一致)
+E 629.497239 / 629.497239, relative 1.8e-16; force 0.0e+00; ms/step old 3.9526, new 0.6064
+OPENMM PASS

@@ -1,0 +1,1 @@
+{"step": 80, "checkpoint": "checkpoint_80.chk", "written": "2026-12-23T11:58:01", "modules": "modules_80.npz", "files": {"modules": {"size": 7894, "sha256": "2eb69549c23bf18d3c1d876623211435c89ee988958355fa3babcfe38da13e34"}, "checkpoint": {"size": 27027, "sha256": "8549418d59f0ada49049e538ee57f06209a46b691bc42b9dfb5aa506a8228e67"}}}

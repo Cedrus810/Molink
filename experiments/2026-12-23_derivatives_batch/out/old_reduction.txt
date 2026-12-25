@@ -1,0 +1,52 @@
+== probes (FP64 pair potentials, triclinic box)
+[PASS] CUDA: observe-only module does not run in a normal evaluation; weight-0 module runs (E = inf)
+[PASS] CUDA: F = sum w F_m to 1.0 ULP, E to 0.0e+00; the non-finite weight-0 module does not enter
+[PASS] CUDA: statistics without observe: MOLINKForce: statistics are computed by observe(context); the last force evaluation was not one
+[PASS] CUDA: deviation / mean force vs numpy 1.9e-16 / 0.0e+00; max 38.148 at atom 167
+[PASS] CUDA: observe runs module 3; forces of the next evaluation unchanged
+[PASS] CUDA: energy matrix, row 1 = energy of the driving Hamiltonian
+[PASS] CUDA: lam = 0.75 takes effect at the next evaluation, 1.0 ULP
+[PASS] CUDA: lam = -0.25 takes effect at the next evaluation, 1.5 ULP
+[PASS] CUDA: dE/dlam 4951.135965 = difference 4951.135965
+[PASS] Reference: observe-only module does not run in a normal evaluation; weight-0 module runs (E = inf)
+[PASS] Reference: F = sum w F_m to 0.0 ULP, E to 0.0e+00; the non-finite weight-0 module does not enter
+[PASS] Reference: statistics without observe: MOLINKForce: statistics are computed by observe(context); the last force evaluation was not one
+[PASS] Reference: deviation / mean force vs numpy 1.9e-16 / 0.0e+00; max 38.148 at atom 167
+[PASS] Reference: observe runs module 3; forces of the next evaluation unchanged
+[PASS] Reference: energy matrix, row 1 = energy of the driving Hamiltonian
+[PASS] Reference: lam = 0.75 takes effect at the next evaluation, 0.0 ULP
+[PASS] Reference: lam = -0.25 takes effect at the next evaluation, 0.0 ULP
+[PASS] Reference: dE/dlam 4951.135966 = difference 4951.135966
+[PASS] Reference vs CUDA (float32 module inputs folded differently): 1.2e-07
+[PASS] concurrent_modules: forces bitwise the same as the single stream, before and after changing lam
+[PASS] async_execution: forces bitwise the same as the single stream, before and after changing lam
+[PASS] concurrent_modules+async_execution: forces bitwise the same as the single stream, before and after changing lam
+== trajectories with observe() in between (Verlet, 400 steps)
+[PASS] probes: observe = getState(groups) bitwise; largest difference to no call at all 0.0e+00 nm
+E1223 11:26:09.954014 2450666 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[PASS] jax vectors: observe = getState(groups) bitwise; largest difference to no call at all 0.0e+00 nm
+== pair_mlp, two models
+[PASS] none: weighted force 2e-07, energy 0e+00, deviation 3e-07 (max 64.45 at 38), mean force 2e-07
+[PASS]   mix = -0.5: force 5e-07; weighted atom energies sum to E, weighted virial
+[PASS] none concurrent: weighted force 1e-07, energy 0e+00, deviation 3e-07 (max 64.45 at 38), mean force 1e-07
+[PASS]   mix = -0.5: force 5e-07; weighted atom energies sum to E, weighted virial
+[PASS] edges: weighted force 2e-07, energy 1e-16, deviation 3e-07 (max 64.45 at 38), mean force 1e-07
+[PASS]   mix = -0.5: force 4e-07; weighted atom energies sum to E, weighted virial
+[PASS] edges concurrent: weighted force 2e-07, energy 1e-16, deviation 4e-07 (max 64.45 at 38), mean force 1e-07
+[PASS]   mix = -0.5: force 4e-07; weighted atom energies sum to E, weighted virial
+[PASS] vectors: weighted force 2e-07, energy 0e+00, deviation 3e-07 (max 64.45 at 38), mean force 2e-07
+[PASS]   mix = -0.5: force 4e-07; weighted atom energies sum to E, weighted virial
+[PASS] vectors concurrent: weighted force 2e-07, energy 0e+00, deviation 3e-07 (max 64.45 at 38), mean force 2e-07
+[PASS]   mix = -0.5: force 4e-07; weighted atom energies sum to E, weighted virial
+[PASS] model a drives, model b only observed: force 2e-07, E_b 38.4729
+== refused configurations
+[PASS] backward reduction with other weights than the models: MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9, §11): / shared buffer 'gvec_0': consumer module 3 reduces it with weight 1, but producer module 1 has weight 0.69999999999999996
+[PASS] same found by HamiltonianIR without a Context
+[PASS] driving modules reading an observe-only producer: module_graph: MOLINKForce: module 1 runs in every force evaluation, but reads shared buffer 'edges' of module 0, which is observe-only
+[PASS] weight on the reducing module: MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9, §11): / module 3 reduces shared buffer 'gvec_0' into forces and has a module weight of its own: weight the producers instead / module 3 reduces 
+[PASS] statistics with one term: module_graph: MOLINKForce: statistics 's' needs at least 2 terms, it has 1
+[PASS] weight on an observe-only module: module_graph: MOLINKForce: module 0 has a weight, but it is observe-only
+== XML and molink.compose
+[PASS] XML round trip: same text, same forces, statistics kept
+[PASS] compose, two models of weight 0.5: driving force = mean force 2e-07
+ALL PASS

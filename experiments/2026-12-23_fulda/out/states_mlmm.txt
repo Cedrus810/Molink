@@ -1,0 +1,10 @@
+12 states, parameters ['lam', 'lam_b']: 7 evaluations per frame
+  groups [0] HarmonicBondForce, HarmonicAngleForce, PeriodicTorsionForce, NonbondedForce: 1 x, the same in every state
+  groups [7] CustomBondForce: 5 x, re-evaluated for ['lam_b']; d/dlam_b: difference
+  groups [5] MOLINKForce: 1 x, module weights combined afterwards; d/dlam: weight
+[PASS] 12 states vs one full evaluation each: at most 6.6e-04 kJ/mol (repeating the full evaluation: 6.6e-04; span 1302754)
+[PASS] dU/dlam -1302753.381 = U(1) - U(0) to 4.7e-10
+[PASS] dU/dlam_b 1.4832 vs 1.4832
+[PASS] 100 Verlet steps with 10 evaluations of 12 states in between: positions differ by 1.8e-07 nm; two runs without any differ by 1.9e-07
+   7 evaluations 1.15 ms (with derivatives), one per state 6.27 ms (energies only)
+mlmm ALL PASS

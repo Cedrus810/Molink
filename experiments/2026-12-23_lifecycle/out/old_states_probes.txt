@@ -1,0 +1,13 @@
+E1223 11:59:34.073594  115067 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[PASS] two jax models with shared edge vectors, 400 Verlet steps, 40 evaluations in between: bitwise the same (without: 0.0e+00, with: 0.0e+00 nm)
+[PASS] CUDA weights, force group 1: 9 states, 2 evaluations, energies 0e+00, dU/dlam 4e-16
+[PASS] CUDA weights, force group 0: 9 states, 19 evaluations, energies 0e+00, dU/dlam 7e-16
+[PASS] CUDA weight = own parameter, force group 1: 9 states, 20 evaluations, energies 0e+00, dU/dlam 2e-15
+[PASS] CUDA weight = own parameter, force group 0: 9 states, 19 evaluations, energies 0e+00, dU/dlam 2e-15
+[PASS] CUDA: states: dU/dlam of ['MOLINKForce'] (force groups [1]) is not available in closed form (no addEnergyParameterDerivative o
+[PASS] Reference weights, force group 1: 9 states, 2 evaluations, energies 0e+00, dU/dlam 6e-16
+[PASS] Reference weights, force group 0: 9 states, 19 evaluations, energies 0e+00, dU/dlam 1e-15
+[PASS] Reference weight = own parameter, force group 1: 9 states, 20 evaluations, energies 0e+00, dU/dlam 1e-15
+[PASS] Reference weight = own parameter, force group 0: 9 states, 19 evaluations, energies 0e+00, dU/dlam 1e-15
+[PASS] Reference: states: dU/dlam of ['MOLINKForce'] (force groups [1]) is not available in closed form (no addEnergyParameterDerivative o
+probes ALL PASS

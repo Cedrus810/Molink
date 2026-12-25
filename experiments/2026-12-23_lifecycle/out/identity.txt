@@ -1,0 +1,7 @@
+[PASS] CUDA: replaced in one of two Contexts of a System: each reports what it runs (the Force itself says eps 8 for both)
+[PASS] CUDA: a failed replacement in the other one goes back to its own module, bitwise
+[PASS] CUDA: loaded_identity reads the Context
+[PASS] Reference: replaced in one of two Contexts of a System: each reports what it runs (the Force itself says eps 8 for both)
+[PASS] Reference: a failed replacement in the other one goes back to its own module, bitwise
+[PASS] Reference: loaded_identity reads the Context
+identity ALL PASS

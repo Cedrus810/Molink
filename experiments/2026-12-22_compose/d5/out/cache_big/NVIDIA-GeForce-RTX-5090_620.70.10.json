@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "entries": [
+  {
+   "key": {
+    "device": {
+     "gpu_name": "NVIDIA GeForce RTX 5090",
+     "driver_version": "620.70.10"
+    },
+    "platform": "CUDA",
+    "precision": "mixed",
+    "n_atoms": 2448,
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "base_forces": [
+     "NonbondedForce"
+    ],
+    "extra": {},
+    "libraries": [
+     [
+      "<repo>/build/jax_mlp-20261222d3/libmolink_jax_mlp.so",
+      1550584,
+      1797897673
+     ],
+     [
+      "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      489555272,
+      1796247030
+     ],
+     [
+      "<repo>/build/edge_builder-20261222d3/libmolink_edge_builder.so",
+      948976,
+      1797897693
+     ]
+    ],
+    "models": [
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/big_v/meta.json",
+      5504,
+      1797409598
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/big_v/model.pjrt",
+      62928,
+      1797409597
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/big_x/meta.json",
+      5534,
+      1797405977
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/big_x/model.pjrt",
+      115196,
+      1797405977
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/big_y/meta.json",
+      5502,
+      1797405982
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/big_y/model.pjrt",
+      85933,
+      1797405981
+     ]
+    ],
+    "groups": [
+     "m0",
+     "m1"
+    ]
+   },
+   "decision": {
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      1.3934146496467292,
+      1.3997221001773141,
+      1.3966908496513497,
+      1.4044891999219544,
+      1.3993040003697388
+     ],
+     "edges+concurrent": [
+      1.0930884498520754,
+      1.1008485496859066,
+      1.0889306497119833,
+      1.086348999524489,
+      1.0837622503458988
+     ],
+     "vectors+concurrent": [
+      0.705622600071365,
+      0.7035575501504354,
+      0.7031770001049154,
+      0.7067709004331846,
+      0.702098899637349
+     ],
+     "vectors": [
+      0.7598662996315397,
+      0.759777949861018,
+      0.7588357497297693,
+      0.7570803500129841,
+      0.7570192494313233
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 0.7036 ms/step"
+   },
+   "created": "2026-12-22T09:21:58+09:00"
+  }
+ ]
+}

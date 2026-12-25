@@ -1,0 +1,16 @@
+2026-12-24T03:33:45+09:00
+host-a
+plugin 20261223d edge_builder 20261223d jax_mlp 20261224a
+NVIDIA GeForce RTX 2080 Ti, 0 %, 1 MiB
+region_static rc=0 26s PASS=4 FAIL=0 | static ALL PASS
+region_run rc=0 13s PASS=1 FAIL=0 | run ALL PASS
+tyk2_static rc=0 14s PASS=2 FAIL=0 | static OK
+reduction rc=0 58s PASS=45 FAIL=0 | ALL PASS
+virial_pair rc=0 4s PASS=10 FAIL=0 | pair ALL PASS
+virial_dpa4 rc=0 10s PASS=4 FAIL=0 | dpa4 ALL PASS
+virial_mace rc=0 23s PASS=4 FAIL=0 | mace ALL PASS
+substrate rc=0 117s PASS=6 FAIL=0 | e2e: ALL PASS
+committee_pair rc=0 185s PASS=4 FAIL=0 | pair ALL PASS
+committee_heavy rc=1 176s PASS=0 FAIL=0 |    watch to step 60: rc 1, 13 s
+kernelcraft rc=0 302s PASS=0 FAIL=0 | 471 passed, 2 skipped in 291.83s (0:04:51)
+2026-12-24T03:41:40+09:00

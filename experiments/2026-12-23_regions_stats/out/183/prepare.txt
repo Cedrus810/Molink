@@ -1,0 +1,30 @@
+a 52
+b 45
+a_b 15
+exported shared_vec N=2269 C=None C2=1326 G=0 precision=highest periodic=True: 131637 bytes, load 111.0s, lower 6.0s
+cpu float32 reference [a]: E=92.163501 kJ/mol, pairs 458, flag=0
+exported edges N=2269 C=1326 C2=1326 G=0 precision=highest periodic=True: 139654 bytes, load 111.0s, lower 6.4s
+cpu float32 reference [a]: E=92.163501 kJ/mol, pairs 458, flag=0
+exported shared_edges N=2269 C=None C2=1326 G=0 precision=highest periodic=True: 139851 bytes, load 111.0s, lower 6.6s
+cpu float32 reference [a]: E=92.163501 kJ/mol, pairs 458, flag=0
+exported shared_vec N=2269 C=None C2=990 G=0 precision=highest periodic=True: 131552 bytes, load 0.2s, lower 1.7s
+cpu float32 reference [a]: E=42.216598 kJ/mol, pairs 184, flag=0
+exported shared_edges N=2269 C=None C2=990 G=0 precision=highest periodic=True: 139731 bytes, load 0.2s, lower 1.8s
+cpu float32 reference [a]: E=42.216598 kJ/mol, pairs 184, flag=0
+exported edges N=2269 C=990 C2=990 G=0 precision=highest periodic=True: 139384 bytes, load 0.3s, lower 1.9s
+cpu float32 reference [a]: E=42.216598 kJ/mol, pairs 184, flag=0
+exported shared_vec N=2269 C=None C2=105 G=0 precision=highest periodic=True: 130891 bytes, load 0.3s, lower 5.0s
+cpu float32 reference [a]: E=17.012727 kJ/mol, pairs 36, flag=0
+exported shared_edges N=2269 C=None C2=105 G=0 precision=highest periodic=True: 139070 bytes, load 0.2s, lower 4.7s
+cpu float32 reference [a]: E=17.012727 kJ/mol, pairs 36, flag=0
+exported edges N=2269 C=105 C2=105 G=0 precision=highest periodic=True: 138723 bytes, load 0.2s, lower 4.9s
+cpu float32 reference [a]: E=17.012727 kJ/mol, pairs 36, flag=0
+models/a_x_sm_75 ok
+models/a_y_sm_75 ok
+models/a_v_sm_75 ok
+models/b_x_sm_75 ok
+models/b_y_sm_75 ok
+models/b_v_sm_75 ok
+models/a_b_x_sm_75 ok
+models/a_b_y_sm_75 ok
+models/a_b_v_sm_75 ok

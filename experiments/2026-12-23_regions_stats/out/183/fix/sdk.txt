@@ -1,0 +1,21 @@
+[PASS] library: runs on this machine, exports the ABI
+[PASS] no box: energy 529.607, off by 1.1e-13 (tolerance 2.4e-03); force off by 1.1e-09 at atom 2 (tolerance 4.7e-03, largest 528)
+[PASS] no box, globals {'site_scale': 0.5}: energy 264.804, off by 5.7e-14 (tolerance 1.2e-03); force off by 6.8e-10 at atom 2 (tolerance 2.3e-03, largest 264)
+[PASS] no box, after 300 steps (atoms reordered): energy 529.602, off by 0.0e+00 (tolerance 2.4e-03); force off by 7.0e-10 at atom 15 (tolerance 4.7e-03, largest 528)
+[PASS] no box: atom energies sum to the energy to 1.1e-13
+[PASS] no box: dE/dsite_scale off by 1.6e-11 (tolerance 2.6e-03, value 530)
+[PASS] rectangular: energy 629.528, off by 2.3e-13 (tolerance 3.3e-03); force off by 9.2e-06 at atom 11 (tolerance 6.7e-03, largest 475)
+[PASS] rectangular, globals {'site_scale': -0.5}: energy -314.764, off by 1.1e-13 (tolerance 1.7e-03); force off by 4.6e-06 at atom 11 (tolerance 3.4e-03, largest 237)
+[PASS] rectangular, after 300 steps (atoms reordered): energy 629.52, off by 3.4e-13 (tolerance 3.3e-03); force off by 9.2e-06 at atom 11 (tolerance 6.7e-03, largest 475)
+[skip] rectangular, virial: not provided (MOLINKForce: setReportVirial(true), but module 0 (<repo>/experiments/2026-12-23_regions_stats/out/183/site/build/libmolink_s)
+[PASS] rectangular: atom energies sum to the energy to 0.0e+00
+[PASS] rectangular: dE/dsite_scale off by 2.5e-11 (tolerance 3.6e-03, value 630)
+[PASS] triclinic, across images: energy 951.98, off by 3.4e-13 (tolerance 2.9e-03); force off by 3.8e-05 at atom 27 (tolerance 8.5e-03, largest 727)
+[PASS] triclinic, across images, globals {'site_scale': -1.5}: energy -1427.97, off by 4.5e-13 (tolerance 4.4e-03); force off by 5.7e-05 at atom 27 (tolerance 1.3e-02, largest 1.09e+03)
+[PASS] triclinic, across images, after 300 steps (atoms reordered): energy 951.965, off by 1.1e-13 (tolerance 2.9e-03); force off by 3.8e-05 at atom 27 (tolerance 8.5e-03, largest 727)
+[skip] triclinic, across images, virial: not provided (MOLINKForce: setReportVirial(true), but module 0 (<repo>/experiments/2026-12-23_regions_stats/out/183/site/build/libmolink_s)
+[PASS] triclinic, across images: atom energies sum to the energy to 2.3e-13
+[PASS] triclinic, across images: dE/dsite_scale off by 7.8e-11 (tolerance 3.4e-03, value 952)
+[PASS] 3 Contexts alive at once, evaluated in turn: each repeats its own result
+[PASS] System XML round trip: same energy and forces
+18 of 18 checks passed; <repo>/experiments/2026-12-23_regions_stats/out/183/site/check.json

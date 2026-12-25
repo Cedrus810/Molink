@@ -1,0 +1,164 @@
+{
+ "ms": {
+  "(False, False)": [
+   0.7312346075195819,
+   0.7290064874905511,
+   0.7381401025122614,
+   0.7352057950265589,
+   0.7373966999875847
+  ],
+  "(False, True)": [
+   0.7392402150071575,
+   0.7382470199809177,
+   0.7436620799853699,
+   0.7421083000008366,
+   0.7427609825026593
+  ],
+  "(True, False)": [
+   0.6795434574814863,
+   0.6785346299875528,
+   0.6818023174855625,
+   0.6814426774872118,
+   0.6808630900195567
+  ],
+  "(True, True)": [
+   0.6971713975144667,
+   0.6962273200042546,
+   0.7002699200165807,
+   0.6992425975113292,
+   0.6994804774876684
+  ]
+ },
+ "timings": {
+  "False": {
+   "force": 1,
+   "force_group": 1,
+   "samples": 2006,
+   "skipped": 0,
+   "total_us": {
+    "mean": 703.8655,
+    "median": 704.32,
+    "p95": 708.416
+   },
+   "before_modules_us": {
+    "mean": 25.2268,
+    "median": 24.576,
+    "p95": 26.624
+   },
+   "modules_us": {
+    "mean": 673.342,
+    "median": 673.056,
+    "p95": 677.856
+   },
+   "after_modules_us": {
+    "mean": 5.2968,
+    "median": 5.152,
+    "p95": 5.728
+   },
+   "overlap": 0.9944,
+   "modules": [
+    {
+     "module": 0,
+     "library": "<repo>/build/edge_builder-20261222f/libmolink_edge_builder.so",
+     "time_us": {
+      "mean": 36.3798,
+      "median": 35.84,
+      "p95": 37.312
+     }
+    },
+    {
+     "module": 1,
+     "library": "<repo>/build/jax_mlp-20261222f/libmolink_jax_mlp.so",
+     "time_us": {
+      "mean": 309.0898,
+      "median": 309.088,
+      "p95": 312.768
+     }
+    },
+    {
+     "module": 2,
+     "library": "<repo>/build/jax_mlp-20261222f/libmolink_jax_mlp.so",
+     "time_us": {
+      "mean": 307.864,
+      "median": 308.32,
+      "p95": 310.016
+     }
+    },
+    {
+     "module": 3,
+     "library": "<repo>/build/edge_builder-20261222f/libmolink_edge_builder.so",
+     "time_us": {
+      "mean": 16.2703,
+      "median": 15.904,
+      "p95": 16.832
+     }
+    }
+   ]
+  },
+  "True": {
+   "force": 1,
+   "force_group": 1,
+   "samples": 2006,
+   "skipped": 0,
+   "total_us": {
+    "mean": 658.9947,
+    "median": 658.816,
+    "p95": 672.1281
+   },
+   "before_modules_us": {
+    "mean": 26.5369,
+    "median": 26.592,
+    "p95": 26.624
+   },
+   "modules_us": {
+    "mean": 624.4956,
+    "median": 624.416,
+    "p95": 636.896
+   },
+   "after_modules_us": {
+    "mean": 7.9621,
+    "median": 7.68,
+    "p95": 8.672
+   },
+   "overlap": 1.8193,
+   "modules": [
+    {
+     "module": 0,
+     "library": "<repo>/build/edge_builder-20261222f/libmolink_edge_builder.so",
+     "time_us": {
+      "mean": 33.8361,
+      "median": 33.76,
+      "p95": 34.144
+     }
+    },
+    {
+     "module": 1,
+     "library": "<repo>/build/jax_mlp-20261222f/libmolink_jax_mlp.so",
+     "time_us": {
+      "mean": 543.6171,
+      "median": 535.84,
+      "p95": 567.84
+     }
+    },
+    {
+     "module": 2,
+     "library": "<repo>/build/jax_mlp-20261222f/libmolink_jax_mlp.so",
+     "time_us": {
+      "mean": 544.8352,
+      "median": 547.872,
+      "p95": 567.584
+     }
+    },
+    {
+     "module": 3,
+     "library": "<repo>/build/edge_builder-20261222f/libmolink_edge_builder.so",
+     "time_us": {
+      "mean": 13.8276,
+      "median": 13.76,
+      "p95": 15.424
+     }
+    }
+   ]
+  }
+ }
+}

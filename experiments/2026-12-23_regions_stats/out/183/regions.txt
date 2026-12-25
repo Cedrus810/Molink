@@ -1,0 +1,13 @@
+   terms [('a', 1, 52), ('b', 1, 45), ('a_b', -1, 15)]; 810 pairs in the union, 606 inside a region
+[FAIL] edge sharing none: every pair counted once: energy off by 1.2e+01 of 117.4 kJ/mol, force 9.9e+01 of 126
+[PASS] edge sharing none: 20 steps run
+[PASS] edge sharing edges: every pair counted once: energy off by 5.7e-14 of 117.4 kJ/mol, force 1.6e-05 of 126
+[PASS] edge sharing edges: 20 steps run
+[PASS] edge sharing vectors: every pair counted once: energy off by 5.7e-14 of 117.4 kJ/mol, force 3.8e-06 of 126
+[PASS] edge sharing vectors: 20 steps run
+   regions of a, b, a_b overlap in 15 atoms; total model weight there: 1 on 15 atoms
+[PASS] report: total weight 1 on the shared atoms
+[PASS] the shared edge list covers the 82 atoms of the regions, not all 2269
+[PASS] CUDA: an edge list without atom 0 is refused: "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9, §11):\n  shared buffer 'edges': consumer module 1 requires atoms = 0-21,289"
+[PASS] Reference: an edge list without atom 0 is refused: "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9, §11):\n  shared buffer 'edges': consumer module 1 requires atoms = 0-21,289"
+regions 1 FAIL

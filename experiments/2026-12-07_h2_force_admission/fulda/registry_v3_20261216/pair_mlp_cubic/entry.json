@@ -1,0 +1,267 @@
+{
+ "admitted_at": "2026-12-07T21:14:00+0900",
+ "declaration": {
+  "builder": "molink.forces.entries.jax_mlp:build",
+  "config": {
+   "evaluate_on": {
+    "platform": "CUDA",
+    "properties": {
+     "Precision": "mixed"
+    }
+   },
+   "files": [
+    "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/compile_options.pb",
+    "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/meta.json",
+    "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/model.mlir",
+    "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/model.pjrt"
+   ],
+   "instance": {
+    "model_dir": "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair",
+    "module": "<repo>/experiments/2026-12-04_mace_fulda/build/libmolink_jax_mlp.so",
+    "periodic": true,
+    "pjrt_plugin": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so"
+   },
+   "manifest": "<repo>/molink/forces/manifests/jax_mlp.yaml",
+   "system_xml": "<repo>/experiments/2026-12-07_h2_force_admission/md_system.xml"
+  },
+  "displaces_terms": [],
+  "energy_channel": "custom",
+  "energy_unit": "kJ/mol",
+  "energy_zero": "interaction_only",
+  "energy_zero_note": "pair_mlp: sum over pairs, every pair term vanishes at r >= 0.5 nm (no atomic reference energies); jax_mlp ABI: positions and forces float32, energy float64",
+  "entry_point": "molink.forces.admission:evaluator",
+  "force_unit": "kJ/mol/nm",
+  "kind": "force_provider",
+  "name": "pair_mlp_cubic",
+  "periodic": true,
+  "position_unit": "nm",
+  "precision": "mixed",
+  "role_in_hamiltonian": "dynamics",
+  "schema_version": "0.3"
+ },
+ "identity": {
+  "blocking": {
+   "config": {
+    "evaluate_on": {
+     "platform": "CUDA",
+     "properties": {
+      "Precision": "mixed"
+     }
+    },
+    "files": [
+     {
+      "path": "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/compile_options.pb",
+      "size": 963
+     },
+     {
+      "path": "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/meta.json",
+      "size": 1249
+     },
+     {
+      "path": "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/model.mlir",
+      "size": 53665
+     },
+     {
+      "path": "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair/model.pjrt",
+      "size": 92205
+     }
+    ],
+    "instance": {
+     "model_dir": "<repo>/experiments/2026-12-07_h2_force_admission/fulda/models/pair",
+     "module": {
+      "path": "<repo>/experiments/2026-12-04_mace_fulda/build/libmolink_jax_mlp.so",
+      "size": 1305416
+     },
+     "periodic": true,
+     "pjrt_plugin": {
+      "path": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      "size": 489555272
+     }
+    },
+    "manifest": {
+     "path": "<repo>/molink/forces/manifests/jax_mlp.yaml",
+     "size": 1015
+    },
+    "system_xml": {
+     "path": "<repo>/experiments/2026-12-07_h2_force_admission/md_system.xml",
+     "size": 8634
+    }
+   },
+   "declaration": {
+    "builder": "molink.forces.entries.jax_mlp:build",
+    "displaces_terms": [],
+    "energy_channel": "custom",
+    "energy_unit": "kJ/mol",
+    "energy_zero": "interaction_only",
+    "energy_zero_note": "pair_mlp: sum over pairs, every pair term vanishes at r >= 0.5 nm (no atomic reference energies); jax_mlp ABI: positions and forces float32, energy float64",
+    "entry_point": "molink.forces.admission:evaluator",
+    "force_unit": "kJ/mol/nm",
+    "kind": "force_provider",
+    "name": "pair_mlp_cubic",
+    "periodic": true,
+    "position_unit": "nm",
+    "precision": "mixed",
+    "role_in_hamiltonian": "dynamics",
+    "schema_version": "0.3"
+   },
+   "system": {
+    "boundary": "periodic",
+    "n_particles": 306,
+    "name": "md_system",
+    "terms": []
+   },
+   "tolerance_policy_id": "force_provider_gpu_v3"
+  },
+  "recorded": {
+   "config_mtime_ns": {
+    "config.files[0]": 1796645418000000000,
+    "config.files[1]": 1796645430000000000,
+    "config.files[2]": 1796645418000000000,
+    "config.files[3]": 1796645430000000000,
+    "config.instance.module": 1796339157000000000,
+    "config.instance.pjrt_plugin": 1796247030000000000,
+    "config.manifest": 1795570972000000000,
+    "config.system_xml": 1796631826000000000
+   },
+   "entry_module": {
+    "mtime_ns": 1796631547000000000,
+    "path": "<repo>/molink/forces/admission.py",
+    "size": 7908
+   },
+   "environment": {
+    "jax": "0.10.2",
+    "jaxlib": "0.10.2",
+    "numpy": "2.4.3",
+    "openmm": "8.5.2",
+    "pint": "0.25.3",
+    "pydantic": "2.13.5",
+    "python": "3.12.13"
+   }
+  }
+ },
+ "name": "pair_mlp_cubic",
+ "report": {
+  "declaration_hash": "7b031d91ba2a8878e5dc3dd01e3bfd7393e16ba09a3ea4c48acf8a962791dcd5",
+  "findings": [
+   {
+    "check": "name_not_taken",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "periodicity_matches_system",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "displaced_terms_exist",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "electrostatics_single_count",
+    "code": null,
+    "message": "energy_channel='custom'",
+    "metrics": {},
+    "stage": "static",
+    "status": "not_applicable"
+   },
+   {
+    "check": "molink_manifest_builder",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "molink_manifest_units",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "static",
+    "status": "pass"
+   },
+   {
+    "check": "determinism_energy",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "determinism_forces",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "outputs_finite",
+    "code": null,
+    "message": "",
+    "metrics": {},
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "force_gradient_consistency",
+    "code": null,
+    "message": "",
+    "metrics": {
+     "max_scaled_force_residual": 7.12682405992658e-05
+    },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "translation_invariance",
+    "code": null,
+    "message": "",
+    "metrics": {
+     "translation_relative_shift": 7.947293139661521e-09
+    },
+    "stage": "oracle",
+    "status": "pass"
+   },
+   {
+    "check": "minimum_image_invariance",
+    "code": null,
+    "message": "",
+    "metrics": {
+     "minimum_image_relative_shift": 2.4246012044173107e-08
+    },
+    "stage": "oracle",
+    "status": "pass"
+   }
+  ],
+  "measured": {
+   "determinism_energy_rel": 1.6626555501574587e-08,
+   "determinism_force_scaled": 2.0928712528391393e-06,
+   "energy": 586.7052841142802,
+   "fd_atoms": 16,
+   "max_abs_force": 167.68931579589844,
+   "max_scaled_force_residual": 7.12682405992658e-05,
+   "minimum_image_relative_shift": 2.4246012044173107e-08,
+   "policy_id": "force_provider_gpu_v3",
+   "translation_relative_shift": 7.947293139661521e-09
+  },
+  "plugin_name": "pair_mlp_cubic",
+  "stage_reached": "oracle",
+  "system_hash": "99c69e72329b7e5bb5f98a208a4181b49a1c3662c6d0585227ef163e103ade8d",
+  "tolerance_policy_id": "force_provider_gpu_v3",
+  "verdict": "admitted"
+ },
+ "status": "admitted"
+}

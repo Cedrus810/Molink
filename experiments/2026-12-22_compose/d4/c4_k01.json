@@ -1,0 +1,387 @@
+{
+ "info": {
+  "path": "<repo>/experiments/2026-12-22_compose/d4/calib_dev/NVIDIA-GeForce-RTX-2080-Ti_68_7.5_580.196.11_16.json",
+  "action": "calibrated",
+  "reason": "\u6ca1\u6709\u8fd9\u53f0\u673a\u5668\u7684\u7f13\u5b58",
+  "seconds": 2.845929661001719
+ },
+ "cases": {
+  "mixed18": {
+   "predicted_us": {
+    "cv_group": 3656.9212094060836,
+    "unfused": 8060.828628769435
+   },
+   "measured_us": {
+    "cv_group": 3971.7676900181687,
+    "unfused": 8636.038659897167
+   },
+   "chosen": "kc_tpl_cv_group"
+  },
+  "rmsd150_path120x24_pbc0": {
+   "predicted_us": {
+    "cv_group": 13534.713714993308,
+    "unfused": 33937.627950308524
+   },
+   "measured_us": {
+    "cv_group": 13206.374070068705,
+    "unfused": 26469.329350002226
+   },
+   "chosen": "kc_tpl_cv_group"
+  },
+  "coord3000p6_com90_gyr300_pbc0": {
+   "predicted_us": {
+    "cv_group": 109.90050002383049,
+    "unfused": 226.97449938241877
+   },
+   "measured_us": {
+    "cv_group": 112.30807001993526,
+    "unfused": 226.52669002127368
+   },
+   "chosen": "kc_tpl_cv_group"
+  },
+  "rmsd150_path120x24_pbc1": {
+   "predicted_us": {
+    "cv_group": 13754.13702990727,
+    "unfused": 27385.019748730127
+   },
+   "measured_us": {
+    "cv_group": 14233.48778997024,
+    "unfused": 28526.737510037492
+   },
+   "chosen": "kc_tpl_cv_group"
+  },
+  "coord3000p6_com90_gyr300_pbc1": {
+   "predicted_us": {
+    "cv_group": 551.6039118604654,
+    "unfused": 1143.103266530798
+   },
+   "measured_us": {
+    "cv_group": 554.0595600177767,
+    "unfused": 1113.6576099670492
+   },
+   "chosen": "kc_tpl_cv_group"
+  }
+ },
+ "checks": [
+  [
+   "pbc0",
+   "rmsd",
+   "single",
+   32,
+   1,
+   0.9992929964912641
+  ],
+  [
+   "pbc0",
+   "rmsd",
+   "group",
+   32,
+   1,
+   0.9997808639118219
+  ],
+  [
+   "pbc0",
+   "rmsd",
+   "single",
+   512,
+   1,
+   0.7352550831075916
+  ],
+  [
+   "pbc0",
+   "rmsd",
+   "group",
+   512,
+   1,
+   0.7343799523652399
+  ],
+  [
+   "pbc0",
+   "gyration",
+   "single",
+   32,
+   1,
+   1.0047941190553589
+  ],
+  [
+   "pbc0",
+   "gyration",
+   "group",
+   32,
+   1,
+   1.0022550232329608
+  ],
+  [
+   "pbc0",
+   "gyration",
+   "single",
+   512,
+   1,
+   1.0015191988582584
+  ],
+  [
+   "pbc0",
+   "gyration",
+   "group",
+   512,
+   1,
+   1.0061455591793458
+  ],
+  [
+   "pbc0",
+   "com_distance",
+   "single",
+   32,
+   1,
+   0.9952918497522885
+  ],
+  [
+   "pbc0",
+   "com_distance",
+   "group",
+   32,
+   1,
+   0.9995802279762566
+  ],
+  [
+   "pbc0",
+   "com_distance",
+   "single",
+   512,
+   1,
+   1.0119242991958317
+  ],
+  [
+   "pbc0",
+   "com_distance",
+   "group",
+   512,
+   1,
+   1.0261925427071614
+  ],
+  [
+   "pbc0",
+   "path",
+   "single",
+   32,
+   5,
+   0.688916893385294
+  ],
+  [
+   "pbc0",
+   "path",
+   "group",
+   32,
+   5,
+   0.6213658350768244
+  ],
+  [
+   "pbc0",
+   "path",
+   "single",
+   200,
+   16,
+   1.4330470047763044
+  ],
+  [
+   "pbc0",
+   "path",
+   "group",
+   200,
+   16,
+   1.1690924928954105
+  ],
+  [
+   "pbc0",
+   "coordination",
+   "single",
+   1024,
+   8,
+   0.990395765085354
+  ],
+  [
+   "pbc0",
+   "coordination",
+   "group",
+   1024,
+   8,
+   0.9809849186005714
+  ],
+  [
+   "pbc0",
+   "coordination",
+   "single",
+   32768,
+   6,
+   1.0128378541443634
+  ],
+  [
+   "pbc0",
+   "coordination",
+   "group",
+   32768,
+   6,
+   1.0116487790445796
+  ],
+  [
+   "pbc1",
+   "rmsd",
+   "single",
+   32,
+   1,
+   0.7644717273492048
+  ],
+  [
+   "pbc1",
+   "rmsd",
+   "group",
+   32,
+   1,
+   0.7631592943281051
+  ],
+  [
+   "pbc1",
+   "rmsd",
+   "single",
+   512,
+   1,
+   0.9948676935431945
+  ],
+  [
+   "pbc1",
+   "rmsd",
+   "group",
+   512,
+   1,
+   0.9949295090288157
+  ],
+  [
+   "pbc1",
+   "gyration",
+   "single",
+   32,
+   1,
+   1.0008055356525671
+  ],
+  [
+   "pbc1",
+   "gyration",
+   "group",
+   32,
+   1,
+   1.0018064743479502
+  ],
+  [
+   "pbc1",
+   "gyration",
+   "single",
+   512,
+   1,
+   1.0022573118625768
+  ],
+  [
+   "pbc1",
+   "gyration",
+   "group",
+   512,
+   1,
+   1.0022628957157136
+  ],
+  [
+   "pbc1",
+   "com_distance",
+   "single",
+   32,
+   1,
+   0.9918574445627285
+  ],
+  [
+   "pbc1",
+   "com_distance",
+   "group",
+   32,
+   1,
+   0.9930427387752103
+  ],
+  [
+   "pbc1",
+   "com_distance",
+   "single",
+   512,
+   1,
+   0.9989014140216215
+  ],
+  [
+   "pbc1",
+   "com_distance",
+   "group",
+   512,
+   1,
+   1.006118025117017
+  ],
+  [
+   "pbc1",
+   "path",
+   "single",
+   32,
+   5,
+   0.9248361132095981
+  ],
+  [
+   "pbc1",
+   "path",
+   "group",
+   32,
+   5,
+   0.9246176523986118
+  ],
+  [
+   "pbc1",
+   "path",
+   "single",
+   200,
+   16,
+   0.9764256595430678
+  ],
+  [
+   "pbc1",
+   "path",
+   "group",
+   200,
+   16,
+   0.9920333351368473
+  ],
+  [
+   "pbc1",
+   "coordination",
+   "single",
+   1024,
+   8,
+   1.0874774319492335
+  ],
+  [
+   "pbc1",
+   "coordination",
+   "group",
+   1024,
+   8,
+   1.0210550583979299
+  ],
+  [
+   "pbc1",
+   "coordination",
+   "single",
+   32768,
+   6,
+   1.0069422527513439
+  ],
+  [
+   "pbc1",
+   "coordination",
+   "group",
+   32768,
+   6,
+   1.0049831773425095
+  ]
+ ]
+}

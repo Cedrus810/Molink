@@ -1,0 +1,15 @@
+E1223 09:11:14.918378   87948 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+pair            plain     #0: max |dx| vs plain #0 at step 10, 50, 100: 0.0e+00, 0.0e+00, 0.0e+00
+pair            getState  #0: max |dx| vs plain #0 at step 10, 50, 100: 1.4e-10, 1.2e-09, 3.7e-09
+pair            states    #0: max |dx| vs plain #0 at step 10, 50, 100: 1.6e-10, 1.6e-09, 3.2e-09
+pair            plain     #1: max |dx| vs plain #0 at step 10, 50, 100: 1.3e-10, 1.3e-09, 3.3e-09
+pair            getState  #1: max |dx| vs plain #0 at step 10, 50, 100: 1.2e-10, 1.4e-09, 3.2e-09
+pair            states    #1: max |dx| vs plain #0 at step 10, 50, 100: 1.7e-10, 2.3e-09, 4.5e-09
+pair            same coordinates evaluated again: force difference 3.8e-05 kJ/mol/nm (largest force 168)
+dipeptide MACE  plain     #0: max |dx| vs plain #0 at step 10, 50, 100: 0.0e+00, 0.0e+00, 0.0e+00
+dipeptide MACE  getState  #0: max |dx| vs plain #0 at step 10, 50, 100: 1.4e-09, 6.2e-08, 1.6e-07
+dipeptide MACE  states    #0: max |dx| vs plain #0 at step 10, 50, 100: 1.9e-09, 7.5e-08, 1.9e-07
+dipeptide MACE  plain     #1: max |dx| vs plain #0 at step 10, 50, 100: 1.1e-09, 1.1e-07, 1.6e-07
+dipeptide MACE  getState  #1: max |dx| vs plain #0 at step 10, 50, 100: 2.3e-08, 8.9e-08, 2.1e-07
+dipeptide MACE  states    #1: max |dx| vs plain #0 at step 10, 50, 100: 1.4e-09, 4.6e-08, 1.3e-07
+dipeptide MACE  same coordinates evaluated again: force difference 1.1e-03 kJ/mol/nm (largest force 2034)

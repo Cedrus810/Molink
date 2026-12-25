@@ -1,0 +1,4 @@
+[PASS] 32 of 34078 atoms vs the model on 32 atoms: energy 1.5e-03 kJ/mol, force 1e-04; vs CPU 1e-04; outside exactly 0
+   mace acts on 32 atoms; MM terms left inside them: none
+[PASS] hybrid = MM(all) - MM(ligand) + ML: energy 3.2e-04 kJ/mol (MM inside -767.715), force 4.2e-01 of max 2252 kJ/mol/nm
+static OK

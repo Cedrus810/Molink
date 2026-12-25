@@ -1,0 +1,3 @@
+mace_regcueq sm_120: 0.4416 ms/step (0.4406-0.4430); 196 ns/day at 1 fs; E -5101932
+mace_reg sm_120: 0.7183 ms/step (0.7167-0.7187); 120 ns/day at 1 fs; E -5100732
+mace_regcueq sm_120: 0.4586 ms/step (0.4582-0.4594); 377 ns/day at 2 fs; E -5100923

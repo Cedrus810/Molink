@@ -1,0 +1,13 @@
+e9f87ec0f1a9f89865e999c560de9f3b  experiments/2026-12-22_virial/export_cueq_180.sh
+1d626948f182d9033e1f083cd2482335  experiments/2026-12-22_virial/run_gpu.sh
+a2ba29e2f2c5e4e6d80b4e0702068578  experiments/2026-12-22_virial/check.py
+bcad88f866e9cc19677e5b693119f635  experiments/2026-12-22_virial/time.py
+d38b90ed33bc653ccd3d80e7974eb8f4  experiments/2026-12-22_virial/run_fulda.sh
+d40d5d7d15a40e1d25d0e225d6df1999  experiments/2026-12-22_virial/compile.sh
+913f89f1d1c3490fc388250d202808a9  experiments/2026-12-22_compose/d5/common.py
+44e92cc9729a998374d9da69a0dcb3a4  molink/jaxmlp/export.py
+35fafaae557a2d7a69881310e926eb52  molink/jaxmlp/models/mace.py
+996b6a446a134668f359598b829d71f4  molink/compose/__init__.py
+f1da294793c69a14530ca554e0600d8f  molink/forces/quantities.py
+0cf04ca418d53a6e9131a9ad1f2d808c  molink/forces/entries/jax_mlp.py
+4c3245a6c64dae606dd97a5496e701cc  molink/doctor.py

@@ -1,0 +1,28 @@
+== case deverr
+  B before A: E 20.179013285958 oracle 20.179013285958 |dE| 0 max|dF| 6.15e-06  PASS; B checks: ok
+  corrupting A launch cv_bias ints [8, 1, 2, 0]: n 8 -> 5 (atom 7 is then outside)
+  A context created
+  A step block 0: raised MOLINKForce: abi.module enqueue failed (status 4): KERNELCRAFT device guard flag set (code 4, an ope; A checks: RAISED force 1: MOLINKForce: module status check failed:
+  module 0 (<repo>/build
+  B block 0: E 18.248648767533 oracle 18.248648767533 |dE| 0 max|dF| 4.56e-07  PASS; B checks: ok
+  A step block 1: raised MOLINKForce: abi.module enqueue failed (status 4): KERNELCRAFT device guard flag set (code 4, an ope; A checks: RAISED force 1: MOLINKForce: module status check failed:
+  module 0 (<repo>/build
+  B block 1: E 1.657120603587 oracle 1.657120603587 |dE| 0 max|dF| 7.21e-07  PASS; B checks: ok
+  A step block 2: raised MOLINKForce: abi.module enqueue failed (status 4): KERNELCRAFT device guard flag set (code 4, an ope; A checks: RAISED force 1: MOLINKForce: module status check failed:
+  module 0 (<repo>/build
+  B block 2: E 2.926433814699 oracle 2.926433814699 |dE| 0 max|dF| 1.27e-06  PASS; B checks: ok
+== case initfail
+  B before A: E 20.179013285958 oracle 20.179013285958 |dE| 0 max|dF| 6.15e-06  PASS; B checks: ok
+  A context creation raised: MOLINKForce: molink_module_create failed for <repo>/build/kc_module-abi16-20261222v1/libkernelcraft_modu
+  B block 0: E 18.248648767533 oracle 18.248648767533 |dE| 0 max|dF| 4.56e-07  PASS; B checks: ok
+  B block 1: E 1.657120603587 oracle 1.657120603587 |dE| 0 max|dF| 7.21e-07  PASS; B checks: ok
+  B block 2: E 2.926433814699 oracle 2.926433814699 |dE| 0 max|dF| 1.27e-06  PASS; B checks: ok
+== case destroy
+  B before A: E 20.179013285958 oracle 20.179013285958 |dE| 0 max|dF| 6.15e-06  PASS; B checks: ok
+  A context created
+  A step block 0: ok; A checks: ok
+  B block 0: E 18.248648767533 oracle 18.248648767533 |dE| 0 max|dF| 4.56e-07  PASS; B checks: ok
+  A destroyed
+  B block 1: E 1.657120603587 oracle 1.657120603587 |dE| 0 max|dF| 7.21e-07  PASS; B checks: ok
+  B block 2: E 2.926433814699 oracle 2.926433814699 |dE| 0 max|dF| 1.27e-06  PASS; B checks: ok
+two_contexts PASS {'deverr': True, 'initfail': True, 'destroy': True}

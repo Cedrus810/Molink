@@ -1,0 +1,131 @@
+{
+ "manifest": "compose",
+ "version": "0.1.0",
+ "adapter": "openmm_force",
+ "force_indices": [
+  1
+ ],
+ "force_group": null,
+ "platform": "CUDA",
+ "properties": {
+  "Precision": "mixed",
+  "DeterministicForces": "true"
+ },
+ "n_particles": 306,
+ "integrator": "VerletIntegrator",
+ "step_size_ps": 0.0005,
+ "report_interval": 100,
+ "schedule": {
+  "report": 10,
+  "save": 20
+ },
+ "total_steps": 60,
+ "started_at_step": 0,
+ "admission": {
+  "status": "not_admitted"
+ },
+ "local_methods": [],
+ "loaded": {
+  "platform": "CUDA",
+  "properties": {
+   "DeviceIndex": "0",
+   "DeviceName": "NVIDIA GeForce RTX 2080 Ti",
+   "UseBlockingSync": "false",
+   "Precision": "mixed",
+   "UseCpuPme": "false",
+   "CudaCompiler": "",
+   "TempDirectory": "/tmp",
+   "CudaHostCompiler": "",
+   "DisablePmeStream": "false",
+   "DeterministicForces": "true"
+  },
+  "openmm": "8.5.2.dev-36a30cb",
+  "plugin_dir": "<repo>/projects/openmm-kokkos/build/df-20261223d/cuda/plugins",
+  "forces": [
+   {
+    "index": 1,
+    "type": "MOLINKForce",
+    "backend": "abi.module",
+    "force_group": 1,
+    "modules": [
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "size": 945840,
+      "mtime_ns": 1798030184000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": false,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261224a/libmolink_jax_mlp.so",
+      "size": 1636856,
+      "mtime_ns": 1798049024000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": true,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261224a/libmolink_jax_mlp.so",
+      "size": 1636856,
+      "mtime_ns": 1798049024000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": true,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "size": 945840,
+      "mtime_ns": 1798030184000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": false,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "size": 945840,
+      "mtime_ns": 1798030184000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": false,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "size": 945840,
+      "mtime_ns": 1798030184000000000,
+      "exports": {
+       "molink_jax_mlp_check_overflow": false,
+       "molink_kc_check_device_error": false,
+       "molink_kc_check_device_error_tag": false,
+       "molink_module_create_error": true
+      }
+     }
+    ]
+   }
+  ],
+  "molinkforce_binding": "<repo>/projects/openmm-kokkos/build/df-20261223d/cuda/python/molinkforce.py"
+ },
+ "finished_at_step": 60,
+ "steps_this_call": 60,
+ "wall_s": 13.153,
+ "ms_per_step": 219.2245,
+ "gpu_memory": {
+  "total_mb": 11264,
+  "free_mb": 7243,
+  "process_mb": 3574
+ }
+}

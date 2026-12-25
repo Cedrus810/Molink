@@ -1,0 +1,60 @@
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [fixed] only one option
+  none not run: m0 has no export of form edges (it has: shared_vec)
+  edges not run: m0 has no export of form shared_edges (it has: shared_vec)
+schedule: {"report": 10, "save": 20}
+force 1: 1602.1 us per evaluation (90 samples), modules 1506.6 us, overlap 1.24
+  module 0 libmolink_edge_builder.so: 58.6 us (p95 68.3)
+  module 1 libmolink_jax_mlp.so: 1020.2 us (p95 818.5)
+  module 2 libmolink_jax_mlp.so: 762.5 us (p95 860.0)
+  module 3 libmolink_edge_builder.so: 27.3 us (p95 34.4)
+done: compose force(s) [1] on CUDA, step 80, 26.5804 ms/step this call; outputs in <repo>/experiments/2026-12-22_virial/out/run_75/a/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [fixed] only one option
+  none not run: m0 has no export of form edges (it has: shared_vec)
+  edges not run: m0 has no export of form shared_edges (it has: shared_vec)
+schedule: {"report": 10, "save": 20}
+force 1: 1453.6 us per evaluation (46 samples), modules 1366.5 us, overlap 1.23
+  module 0 libmolink_edge_builder.so: 48.7 us (p95 67.6)
+  module 1 libmolink_jax_mlp.so: 782.6 us (p95 802.3)
+  module 2 libmolink_jax_mlp.so: 829.7 us (p95 776.3)
+  module 3 libmolink_edge_builder.so: 26.5 us (p95 34.0)
+done: compose force(s) [1] on CUDA, step 40, 25.9793 ms/step this call; outputs in <repo>/experiments/2026-12-22_virial/out/run_75/b/ (energies.csv, run.json, state.json, checkpoint_40.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [fixed] only one option
+  none not run: m0 has no export of form edges (it has: shared_vec)
+  edges not run: m0 has no export of form shared_edges (it has: shared_vec)
+schedule: {"report": 10, "save": 20}
+resuming from <repo>/experiments/2026-12-22_virial/out/run_75/b/state.json at step 40 (a run always continues from the last checkpoint)
+force 1: 1368.1 us per evaluation (45 samples), modules 1283.5 us, overlap 1.31
+  module 0 libmolink_edge_builder.so: 48.7 us (p95 67.6)
+  module 1 libmolink_jax_mlp.so: 788.9 us (p95 815.8)
+  module 2 libmolink_jax_mlp.so: 821.6 us (p95 766.4)
+  module 3 libmolink_edge_builder.so: 27.5 us (p95 43.9)
+done: compose force(s) [1] on CUDA, step 80, 49.934 ms/step this call; outputs in <repo>/experiments/2026-12-22_virial/out/run_75/b/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+interrupted vs continuous 4.8e-16; last row vs a new Context 1.2e-16; sum of atom energies 256.565528 = 256.565528; timings.json True
+run PASS

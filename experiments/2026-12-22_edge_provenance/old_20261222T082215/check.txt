@@ -1,0 +1,11 @@
+reference X: E = 586.705284, max|F| = 167.69, force limit 4.00e-06
+  [PASS] P1 one model: force vs 1·X 2.27e-07 (limit 4.00e-06), E 586.705284 vs 586.705284
+  [PASS] P2 two edge sets, each with its own model and backward: force vs 2·X 2.27e-07 (limit 4.00e-06), E 1173.410568 vs 1173.410568
+  [----] C1 edges_A count_A vec_B: ACCEPTED, no error; E 204829.427253 (X 586.705284), force differs from X by 1.28e+07 of max|F|
+  [----] C2 edges_A count_B vec_A: ACCEPTED, no error; E 381.027729 (X 586.705284), force differs from X by 7.94e-01 of max|F|
+  [----] C3 gradient over A reduced on edges_B: ACCEPTED, no error; E 586.705284 (X 586.705284), force differs from X by 1.64e+00 of max|F|
+  [----] C4 gradient not reduced: ACCEPTED, no error; E 586.705284 (X 586.705284), force differs from X by 1.00e+00 of max|F|
+  [----] C5 gradient reduced twice: ACCEPTED, no error; E 586.705284 (X 586.705284), force differs from X by 1.00e+00 of max|F|
+  [----] C6 shared_edges model, edges_A count_B: ACCEPTED, no error; E 376.794876 (X 586.705284), force differs from X by 6.94e-01 of max|F|
+ALL PASS
+exit=0

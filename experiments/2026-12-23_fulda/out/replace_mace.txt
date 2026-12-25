@@ -1,0 +1,2 @@
+[PASS] MACE replaced by itself 5 times: force off by 0.0e+00 (5 repeats without: 0.0e+00; largest 0), energy 0.0e+00; 167 ms each; GPU memory 532 -> 588 MB
+mace ALL PASS

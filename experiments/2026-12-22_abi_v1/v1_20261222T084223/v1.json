@@ -1,0 +1,57 @@
+{
+ "CUDA/f32": {
+  "force_abs": 1.8634342495715828e-06,
+  "force_rel": 3.736257535214618e-08,
+  "energy_rel": 0.0,
+  "virial_rel": 3.1219425216386297e-15,
+  "atom_rel": 4.2884062082578026e-16,
+  "sum_rel": 0.0,
+  "force_buffer": "forces"
+ },
+ "CUDA/f64": {
+  "force_abs": 2.3248603042702598e-10,
+  "force_rel": 4.66143457014818e-12,
+  "energy_rel": 0.0,
+  "virial_rel": 3.1219425216386297e-15,
+  "atom_rel": 4.2884062082578026e-16,
+  "sum_rel": 0.0,
+  "force_buffer": "forces_f64"
+ },
+ "CUDA/fixed64": {
+  "force_abs": 2.3248603042702598e-10,
+  "force_rel": 4.66143457014818e-12,
+  "energy_rel": 0.0,
+  "virial_rel": 3.1219425216386297e-15,
+  "atom_rel": 4.2884062082578026e-16,
+  "sum_rel": 0.0,
+  "force_buffer": "forces_fixed64"
+ },
+ "Reference/f32": {
+  "force_abs": 1.8634342495715828e-06,
+  "force_rel": 3.736257535214618e-08,
+  "energy_rel": 1.4695531823053964e-16,
+  "virial_rel": 2.9382988438122865e-15,
+  "atom_rel": 4.2884062082578026e-16,
+  "sum_rel": 1.4695531823053964e-16,
+  "force_buffer": "forces"
+ },
+ "Reference/f64": {
+  "force_abs": 3.375077994860476e-14,
+  "force_rel": 6.76716154226191e-16,
+  "energy_rel": 1.4695531823053964e-16,
+  "virial_rel": 2.9382988438122865e-15,
+  "atom_rel": 4.2884062082578026e-16,
+  "sum_rel": 1.4695531823053964e-16,
+  "force_buffer": "forces_f64"
+ },
+ "Reference/fixed64": {
+  "force_abs": 2.3248070135650778e-10,
+  "force_rel": 4.661327720229093e-12,
+  "energy_rel": 1.4695531823053964e-16,
+  "virial_rel": 2.9382988438122865e-15,
+  "atom_rel": 4.2884062082578026e-16,
+  "sum_rel": 1.4695531823053964e-16,
+  "force_buffer": "forces_fixed64"
+ },
+ "pass": true
+}

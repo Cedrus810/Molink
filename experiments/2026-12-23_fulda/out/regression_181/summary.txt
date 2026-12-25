@@ -1,0 +1,17 @@
+2026-12-23T12:29:49+09:00
+host-a
+plugin 20261223c jax_mlp 20261223b
+NVIDIA GeForce RTX 2080 Ti, 0 %, 1 MiB
+reduction rc=0 27s PASS=45 FAIL=0 | ALL PASS
+virial_pair rc=0 78s PASS=10 FAIL=0 | pair ALL PASS
+virial_dpa4 rc=0 12s PASS=4 FAIL=0 | dpa4 ALL PASS
+virial_mace rc=0 28s PASS=4 FAIL=0 | mace ALL PASS
+committee_pair rc=0 36s PASS=4 FAIL=0 | pair ALL PASS
+committee_heavy rc=0 58s PASS=4 FAIL=0 | heavy ALL PASS
+region_static rc=0 14s PASS=4 FAIL=0 | static ALL PASS
+region_run rc=0 9s PASS=1 FAIL=0 | run ALL PASS
+tyk2_compile rc=0 55s PASS=0 FAIL=0 | models/mace_alone_sm_75 jaxc=0
+tyk2_static rc=0 19s PASS=2 FAIL=0 | static OK
+substrate rc=0 32s PASS=6 FAIL=0 | e2e: ALL PASS
+kernelcraft rc=0 69s PASS=0 FAIL=0 | 471 passed, 2 skipped in 58.78s
+2026-12-23T12:37:10+09:00

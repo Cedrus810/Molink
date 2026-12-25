@@ -1,0 +1,9 @@
+[PASS] group 0, sizes [40]: energy off by 3.5e-04 of 2507485, force 2.4e-03 of 8089; 94.40 s (a new MixedBatch: 15.8 s)
+[PASS] group 1, sizes [22, 24]: energy off by 2.1e-04 of 1606389, force 1.7e-03 of 7640; 0.10 s (a new MixedBatch: 12.9 s)
+[PASS] group 2, sizes [36]: energy off by 4.1e-04 of 2409600, force 1.5e-03 of 11069; 0.10 s (a new MixedBatch: 10.6 s)
+[PASS] group 3, sizes [28, 12, 3]: energy off by 2.8e-04 of 1704284, force 2.0e-03 of 9221; 0.10 s (a new MixedBatch: 11.2 s)
+[PASS] group 4, sizes [3, 3, 3, 3]: energy off by 9.2e-05 of 200797, force 1.7e-03 of 6363; 0.10 s (a new MixedBatch: 9.6 s)
+[PASS] group 5, sizes [22, 22, 6]: energy off by 3.2e-04 of 1302705, force 2.4e-03 of 8885; 0.10 s (a new MixedBatch: 11.8 s)
+   compiled versions: {(True, ('energy', 'forces'), 'all', 3000, 0, 937): 1}
+[PASS] compiled once for all 6 groups; first group 94.4 s, the others [0.1, 0.1, 0.1, 0.1, 0.1] s
+reserve ALL PASS

@@ -1,0 +1,11 @@
+tests/observer/test_observer_resident.py
+tests/runtime/test_ensemble_checkpoint.py
+tests/runtime/test_resume_from.py
+tests/runtime/test_runtime_sidecar.py
+tests/runtime/test_transport.py
+tests/test_committee.py
+tests/test_forces_jax_mlp.py
+tests/test_ir.py
+tests/test_jaxmlp_vendor.py
+tests/test_manifest_v02.py
+tests/test_run.py

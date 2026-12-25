@@ -1,0 +1,29 @@
+abi_version: '0.2'
+adapter:
+  framework: cuda
+  options:
+    builder: hir_builder:build
+  type: openmm_force
+kind: force_provider
+name: module_graph
+physics:
+  energy_units: kJ/mol
+  force_semantics: conservative_gradient
+  force_units: kJ/mol/nm
+  position_units: nm
+  result:
+  - energy
+  - forces
+process:
+  model: in_process
+resources:
+  gpu:
+    critical_path: true
+    device: same_as_md
+    memory:
+      framework_prealloc: false
+startup:
+  reuse: resident
+timing:
+  policy: same_step
+version: 0.1.0

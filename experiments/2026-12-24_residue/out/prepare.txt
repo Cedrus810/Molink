@@ -1,0 +1,7 @@
+ala: ALA39, 14 atoms + 2 link H; MM charge of the region -0.114 e; constraints 31648 -> 31642; extent 0.570 nm, shortest distance 0.101 nm
+   cut VAL38.C | VAL38.CA, H at 0.109 nm
+   cut VAL40.N | VAL40.CA, H at 0.101 nm
+vallig: VAL92, 51 atoms + 3 link H; MM charge of the region -0.225 e; constraints 31648 -> 31628; extent 1.537 nm, shortest distance 0.101 nm
+   cut TYR91.C | TYR91.CA, H at 0.109 nm
+   cut PRO93.N | PRO93.CA, H at 0.101 nm
+   cut PRO93.N | PRO93.CD, H at 0.101 nm

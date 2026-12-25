@@ -1,0 +1,55 @@
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 2269 atoms, a (jax_mlp, group 5, not_admitted), b (jax_mlp, group 5, not_admitted), a_b (jax_mlp, group 5, not_admitted)
+a acts on 52 atoms; MM terms left inside them: 21 HarmonicBondForce, 36 HarmonicAngleForce, 32 PeriodicTorsionForce, 1239 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 30 constraints
+b acts on 45 atoms; MM terms left inside them: 945 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 45 constraints
+a_b acts on 15 atoms; MM terms left inside them: 90 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 15 constraints
+buffer statistics every 20: edge_lengths, edge_gradients_a
+regions of a, b, a_b overlap in 15 atoms; total model weight there: 1 on 15 atoms
+models a + b + a_b: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+done: compose force(s) [4] on CUDA, step 120, 51.6607 ms/step this call; outputs in <repo>/experiments/2026-12-23_regions_stats/out/run_sm_75/a/ (energies.csv, run.json, state.json, checkpoint_120.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 2269 atoms, a (jax_mlp, group 5, not_admitted), b (jax_mlp, group 5, not_admitted), a_b (jax_mlp, group 5, not_admitted)
+a acts on 52 atoms; MM terms left inside them: 21 HarmonicBondForce, 36 HarmonicAngleForce, 32 PeriodicTorsionForce, 1239 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 30 constraints
+b acts on 45 atoms; MM terms left inside them: 945 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 45 constraints
+a_b acts on 15 atoms; MM terms left inside them: 90 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 15 constraints
+buffer statistics every 20: edge_lengths, edge_gradients_a
+regions of a, b, a_b overlap in 15 atoms; total model weight there: 1 on 15 atoms
+models a + b + a_b: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+done: compose force(s) [4] on CUDA, step 40, 97.4748 ms/step this call; outputs in <repo>/experiments/2026-12-23_regions_stats/out/run_sm_75/b/ (energies.csv, run.json, state.json, checkpoint_40.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 2269 atoms, a (jax_mlp, group 5, not_admitted), b (jax_mlp, group 5, not_admitted), a_b (jax_mlp, group 5, not_admitted)
+a acts on 52 atoms; MM terms left inside them: 21 HarmonicBondForce, 36 HarmonicAngleForce, 32 PeriodicTorsionForce, 1239 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 30 constraints
+b acts on 45 atoms; MM terms left inside them: 945 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 45 constraints
+a_b acts on 15 atoms; MM terms left inside them: 90 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement); 15 constraints
+buffer statistics every 20: edge_lengths, edge_gradients_a
+regions of a, b, a_b overlap in 15 atoms; total model weight there: 1 on 15 atoms
+models a + b + a_b: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+resuming from <repo>/experiments/2026-12-23_regions_stats/out/run_sm_75/b/state.json at step 40 (a run always continues from the last checkpoint)
+done: compose force(s) [4] on CUDA, step 120, 65.2435 ms/step this call; outputs in <repo>/experiments/2026-12-23_regions_stats/out/run_sm_75/b/ (energies.csv, run.json, state.json, checkpoint_120.chk)
+[PASS] molink run: 6 samples in 120 steps, also when interrupted at step 40
+[PASS] interrupted = continuous: mean edge length 0.357012 nm, off by 7.4e-10
+run ALL PASS

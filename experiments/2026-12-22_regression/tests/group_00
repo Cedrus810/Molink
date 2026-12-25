@@ -1,0 +1,12 @@
+tests/observer/test_admission_run.py
+tests/observer/test_observer_runtime.py
+tests/runtime/test_local_tables.py
+tests/runtime/test_runtime_multiwalker.py
+tests/runtime/test_segment_schedule.py
+tests/test_abi_ctypes.py
+tests/test_compose.py
+tests/test_forces_kernelcraft.py
+tests/test_jaxmlp_cueq.py
+tests/test_jaxmlp_vendor.py
+tests/test_manifest_v02.py
+tests/test_run.py

@@ -1,0 +1,11 @@
+tests/observer/test_observer_manifest.py
+tests/runtime/test_commit_checks.py
+tests/runtime/test_resume_files.py
+tests/runtime/test_runtime_restart.py
+tests/runtime/test_state_store.py
+tests/test_cli.py
+tests/test_forces_admission.py
+tests/test_forces_openmm_force.py
+tests/test_jaxmlp_pair_mlp.py
+tests/test_manifest.py
+tests/test_reduction.py

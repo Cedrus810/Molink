@@ -1,0 +1,1 @@
+{"n_system": 34078, "atoms": [600, 601, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 631], "symbols": ["C", "O", "N", "C", "C", "O", "C", "H", "H", "H", "H", "H", "N", "H"], "links": [{"inside": 600, "outside": 599, "distance_nm": 0.109}, {"inside": 624, "outside": 625, "distance_nm": 0.101}]}

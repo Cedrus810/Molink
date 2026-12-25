@@ -1,0 +1,233 @@
+{
+ "schema": 1,
+ "entries": [
+  {
+   "key": {
+    "device": {
+     "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+     "driver_version": "580.196.11"
+    },
+    "platform": "CUDA",
+    "precision": "mixed",
+    "n_atoms": 306,
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "base_forces": [
+     "HarmonicBondForce",
+     "NonbondedForce"
+    ],
+    "extra": {},
+    "libraries": [
+     [
+      "<repo>/build/jax_mlp-20261223b/libmolink_jax_mlp.so",
+      1612712,
+      1797991862
+     ],
+     [
+      "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      489555272,
+      1791133248
+     ],
+     [
+      "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      945704,
+      1797925833
+     ]
+    ],
+    "models": [
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/v_shared/meta.json",
+      1217,
+      1797409541
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/v_shared/model.pjrt",
+      45711,
+      1797409541
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/x_compact/meta.json",
+      1246,
+      1797400117
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/x_compact/model.pjrt",
+      81977,
+      1797399976
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/y_shared/meta.json",
+      1215,
+      1797400117
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/y_shared/model.pjrt",
+      59239,
+      1797399978
+     ]
+    ],
+    "groups": [
+     "m0",
+     "m1"
+    ]
+   },
+   "decision": {
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      1.041032699868083,
+      1.0387742004240863,
+      1.0384540000814013,
+      1.0462160003953613,
+      0.9695476503111422
+     ],
+     "edges+concurrent": [
+      0.6239811511477455,
+      0.6321360502624884,
+      0.6258745503146201,
+      0.625358649995178,
+      0.6256230000872165
+     ],
+     "vectors+concurrent": [
+      0.4925960500258952,
+      0.49362170102540404,
+      0.4928089998429641,
+      0.49302715051453555,
+      0.49292025069007656
+     ],
+     "vectors": [
+      0.5242036495474167,
+      0.524540149490349,
+      0.5235961507423781,
+      0.5244770494755358,
+      0.5262774488073774
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 0.4929 ms/step"
+   },
+   "created": "2026-12-23T12:35:43+09:00"
+  },
+  {
+   "key": {
+    "device": {
+     "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+     "driver_version": "580.196.11"
+    },
+    "platform": "CUDA",
+    "precision": "mixed",
+    "n_atoms": 306,
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "base_forces": [
+     "HarmonicBondForce",
+     "NonbondedForce"
+    ],
+    "extra": {},
+    "libraries": [
+     [
+      "<repo>/build/jax_mlp-20261224a/libmolink_jax_mlp.so",
+      1636856,
+      1798049024
+     ],
+     [
+      "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      489555272,
+      1791133248
+     ],
+     [
+      "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      945840,
+      1798030184
+     ]
+    ],
+    "models": [
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/v_shared/meta.json",
+      1217,
+      1797409541
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/v_shared/model.pjrt",
+      45711,
+      1797409541
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/x_compact/meta.json",
+      1246,
+      1797400117
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/x_compact/model.pjrt",
+      81977,
+      1797399976
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/y_shared/meta.json",
+      1215,
+      1797400117
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/y_shared/model.pjrt",
+      59239,
+      1797399978
+     ]
+    ],
+    "groups": [
+     "m0",
+     "m1"
+    ]
+   },
+   "decision": {
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      0.9397438494488597,
+      0.8821465991786681,
+      0.8926143491407856,
+      0.8551264007110149,
+      0.8371379997697659
+     ],
+     "edges+concurrent": [
+      0.6235070497496054,
+      0.6225802499102429,
+      0.6343883986119181,
+      0.6274539497098885,
+      0.6285808500251733
+     ],
+     "vectors+concurrent": [
+      0.486615949193947,
+      0.4872839999734424,
+      0.4881766508333385,
+      0.48794619942782447,
+      0.48846735007828107
+     ],
+     "vectors": [
+      0.5218967999098822,
+      0.5197749502258375,
+      0.5212184492847882,
+      0.5205513502005488,
+      0.5181401502341032
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 0.4879 ms/step"
+   },
+   "created": "2026-12-24T03:35:09+09:00"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+2026-12-22T08:26:20+09:00
+host-a
+NVIDIA GeForce RTX 2080 Ti, 1 %, 567 MiB
+plugin=<repo>/projects/openmm-kokkos/build/df-20261222T082301/cuda
+05761c7b98d8488ca04224ed58908bde  <repo>/experiments/2026-12-22_edge_provenance/provenance_check.py
+014b314b54830cc013e2af916995ea73  <repo>/build/jax_mlp-20261222/libmolink_jax_mlp.so
+ed161a088c99c68d56f51c4f086e73ba  <repo>/build/edge_builder-20261222/libmolink_edge_builder.so

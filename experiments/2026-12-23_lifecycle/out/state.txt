@@ -1,0 +1,17 @@
+[PASS] CUDA: state saved after 5 evaluations and loaded into a new Context (5350 bytes): the next 4 energies are bitwise the same (without it off by 1.7)
+[PASS] CUDA: replaced there and back: the history went along and the trial evaluations left no trace
+[PASS] CUDA: state="fresh" = a new module
+[PASS] CUDA: an older state format is converted by the new module
+[PASS] CUDA: refused: module 1: the new one does not take the state 'ema/2' of the old one, the old one is back (state="fresh" starts the new one without it): MOLINKForce: 
+[PASS] CUDA: refused: module 1: the new one failed on the current coordinates, the old one is back: energy or forces are not finite
+[PASS] CUDA: after two refusals the old module goes on with its own history
+[PASS] CUDA: States.evaluate / evaluate_frames leave no trace in the history
+[PASS] Reference: state saved after 5 evaluations and loaded into a new Context (5350 bytes): the next 4 energies are bitwise the same (without it off by 1.7)
+[PASS] Reference: replaced there and back: the history went along and the trial evaluations left no trace
+[PASS] Reference: state="fresh" = a new module
+[PASS] Reference: an older state format is converted by the new module
+[PASS] Reference: refused: module 1: the new one does not take the state 'ema/2' of the old one, the old one is back (state="fresh" starts the new one without it): MOLINKForce: 
+[PASS] Reference: refused: module 1: the new one failed on the current coordinates, the old one is back: energy or forces are not finite
+[PASS] Reference: after two refusals the old module goes on with its own history
+[PASS] Reference: States.evaluate / evaluate_frames leave no trace in the history
+state ALL PASS

@@ -1,0 +1,20 @@
+[PASS] pair_mlp, vectors: model a -> b, force off a fresh Context by 0.0e+00 (repeat of the fresh one 0.0e+00), energy 0.0e+00; 63 ms with the trial evaluation
+[PASS] pair_mlp, vectors: back to a: force off the first result by 0.0e+00
+[PASS] pair_mlp, vectors, export of another form: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | <repo>/experiments/2026-12-22_reduction/models/pair_x_sm_120 does not fit where module 1 is used: form 'shared_vec' -> 'edges'
+[PASS] pair_mlp, vectors, edge builder with a shorter cutoff: refused; old forces off by 0e+00, energy 1e-13 (5 repeats without any replacement: 1e-13) | module 0 was not replaced (the old one keeps running): MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9, §11): /   shared buffer 'edges': consumer module 1 requires
+[PASS] pair_mlp, vectors: replacing by the same model at step 100 of 200: trajectory bitwise the same
+[PASS] pair_mlp, vectors: 100 more steps with b: forces = a Context of b at the same coordinates to 0.0e+00 (largest 332)
+[PASS] pair_mlp, vectors: 20 more replacements: GPU memory in use 1018 -> 1018 MB
+[PASS] pair_mlp, vectors, concurrent: model a -> b, force off a fresh Context by 0.0e+00 (repeat of the fresh one 0.0e+00), energy 2.8e-14; 109 ms with the trial evaluation
+[PASS] pair_mlp, vectors, concurrent: back to a: force off the first result by 0.0e+00
+[PASS] pair_mlp, vectors, concurrent, export of another form: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | <repo>/experiments/2026-12-22_reduction/models/pair_x_sm_120 does not fit where module 1 is used: form 'shared_vec' -> 'edges'
+[PASS] pair_mlp, vectors, concurrent, edge builder with a shorter cutoff: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 1e-13) | module 0 was not replaced (the old one keeps running): MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md §9, §11): /   shared buffer 'edges': consumer module 1 requires
+[PASS] pair_mlp, vectors, concurrent: replacing by the same model at step 100 of 200: trajectory bitwise the same
+[PASS] pair_mlp, vectors, concurrent: 100 more steps with b: forces = a Context of b at the same coordinates to 0.0e+00 (largest 332)
+[PASS] pair_mlp, edges: model a -> b, force off a fresh Context by 5.3e-05 (repeat of the fresh one 6.9e-05), energy 1.4e-14; 46 ms with the trial evaluation
+[PASS] pair_mlp, edges: back to a: force off the first result by 3.8e-05
+[PASS] pair_mlp, edges, export of another form: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | <repo>/experiments/2026-12-22_reduction/models/pair_x_sm_120 does not fit where module 1 is used: form 'shared_edges' -> 'edges'
+[PASS] pair_mlp, none: model a -> b, force off a fresh Context by 4.6e-05 (repeat of the fresh one 5.3e-05), energy 1.4e-14; 115 ms with the trial evaluation
+[PASS] pair_mlp, none: back to a: force off the first result by 3.8e-05
+[PASS] pair_mlp, none, export of another form: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | <repo>/experiments/2026-12-22_reduction/models/pair_y_sm_120 does not fit where module 0 is used: form 'edges' -> 'shared_edges'
+jax ALL PASS

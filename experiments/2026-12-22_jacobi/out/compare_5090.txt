@@ -1,0 +1,12 @@
+39 例,能量最大差 8.3e-17(限 1e-12),力最大差 1.3e-01(限 1e-10;判据同 test_cv_group)
+  超限: ('rmsd line noisy', 0.0, np.float64(0.0013732946166392264))
+  超限: ('rmsd line far', 0.0, np.float64(0.12698326780703414))
+  超限: ('rmsd cube mirror', 0.0, np.float64(0.0010362792964991464))
+  超限: ('rmsd octahedron mirror', 0.0, np.float64(0.0004936397406779807))
+  rmsd random20 noisy: 旧 491.7 → 新 64.6 µs(7.6 倍)
+  rmsd random200 noisy: 旧 502.5 → 新 75.9 µs(6.6 倍)
+  path_s 20x5: 旧 2059.1 → 新 292.0 µs(7.1 倍)
+  path_z 20x5: 旧 2059.3 → 新 292.2 µs(7.0 倍)
+  path_s 200x24: 旧 10009.5 → 新 1400.8 µs(7.1 倍)
+  path_z 200x24: 旧 10009.7 → 新 1400.7 µs(7.1 倍)
+FAIL

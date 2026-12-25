@@ -1,0 +1,15 @@
+jax 0.10.2 [CpuDevice(id=0)] mace_reg_sm_75
+[PASS] MACE float64, direction 0: Hv against the difference of its forces: off by 1.3e-05 of 571224 kJ/mol/nm^2 (difference error 8.3e-02)   (247 s)
+[PASS] MACE float64, direction 1: Hv against the difference of its forces: off by 2.0e-05 of 802490 kJ/mol/nm^2 (difference error 1.5e-01)   (250 s)
+[PASS] MACE float64, direction 2: Hv against the difference of its forces: off by 1.4e-05 of 546831 kJ/mol/nm^2 (difference error 8.1e-02)   (252 s)
+   float32 model against float64: forces 2.7e-06, Hv 3.9e-07 (relative to the largest element)
+[PASS] rows outside the region are zero   (252 s)
+   66 x 66 matrix, float32: asymmetry 6.8e-08, rigid translation 9.0e-08 of the largest element (762968)
+   66 x 66 matrix, float64: asymmetry 3.1e-16, rigid translation 3.7e-16 of the largest element (762968)
+   the plugin's model forces against float64: 2.8e-03 of 1843 kJ/mol/nm
+   whole Context (mixed), all atoms move: off by (largest / median over atoms) 1e+03 / 96 (step 1e-05), 1.1e+02 / 10 (step 0.0001), 32 / 3.2 (step 0.0003), 22 / 1.1 (step 0.001); largest element 471581; two steps of the reference differ by 4.6
+[PASS]    at 3e-4 nm: 6.9e-05 of the largest element   (501 s)
+   whole Context (mixed), only the peptide moves: off by (largest / median over atoms) 35 / 4.5 (step 1e-05), 6.3 / 0.44 (step 0.0001), 2.1 / 0.15 (step 0.0003), 0.7 / 0.047 (step 0.001); largest element 571562; two steps of the reference differ by 0.49
+[PASS]    at 3e-4 nm: 3.7e-06 of the largest element   (508 s)
+   groups [5]: 1 jax_mlp module(s), differentiated by JAX
+   groups [0]: HarmonicAngleForce, HarmonicBondForce, NonbondedForce, PeriodicTorsionForce, central difference of the forces, step 0.0003 nm

@@ -1,0 +1,10 @@
+[PASS] none: energies off by 7.1e-15 (repeat 2.1e-14); derivative - finite difference: soft 6.4e-06 of 406 (step error 8.2e-02), alpha 5.9e-04 of 197 (step error 4.9e-01), mu 1.8e-12 of 136 (step error 1.1e-12); 5 evaluations
+[PASS] none: Context.getState(getParameterDerivatives=True) after an XML round trip, async asked for: relative difference 4.2e-16
+   none: 4 states with d/dsoft, d/dalpha: module 6.99 ms (5 evaluations); difference 29.70 ms (21 evaluations)
+[PASS] edges: energies off by 2.1e-14 (repeat 1.4e-14); derivative - finite difference: soft 6.4e-06 of 406 (step error 8.2e-02), alpha 5.9e-04 of 197 (step error 4.9e-01), mu 1.1e-12 of 136 (step error 1.4e-12); 5 evaluations
+[PASS] vectors: energies off by 2.8e-14 (repeat 2.1e-14); derivative - finite difference: soft 6.4e-06 of 406 (step error 8.2e-02), alpha 5.9e-04 of 197 (step error 4.9e-01), mu 8.8e-13 of 136 (step error 3.7e-13); 5 evaluations
+[PASS] vectors, concurrent: energies off by 7.1e-15 (repeat 1.4e-14); derivative - finite difference: soft 6.4e-06 of 406 (step error 8.2e-02), alpha 5.9e-04 of 197 (step error 4.9e-01), mu 8.5e-13 of 136 (step error 3.7e-13); 5 evaluations
+[PASS] vectors, concurrent: Context.getState(getParameterDerivatives=True) after an XML round trip, async asked for: relative difference 3.0e-16
+   vectors, concurrent: 4 states with d/dsoft, d/dalpha: module 4.82 ms (5 evaluations); difference 17.61 ms (21 evaluations)
+[PASS] module without parameter_derivatives is refused: d/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so), but it does not list "parameter_derivatives" in its capabilities outputs
+deriv ALL PASS

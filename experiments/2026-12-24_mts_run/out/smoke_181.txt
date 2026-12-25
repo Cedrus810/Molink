@@ -1,0 +1,84 @@
+2026年 12月 24日 星期四 14:24:34 JST
+20 outer steps, every 2: slow 20, fast 40
+E1224 14:24:52.237869  609569 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 1 applied (subtract_region_mm)
+composition: 34078 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 32 atoms; MM terms left inside them: none; 11 constraints
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 50, "save": 200}
+mts: 1 step = 2 inner steps of 2 fs = 4 fs (MTSIntegrator); group 5 x1: subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce; group 0 x2: HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce
+done: compose force(s) [8] on CUDA, step 300, 33.9949 ms/step this call (1 step = 2 inner steps); outputs in out/smoke/run/ (energies.csv, run.json, state.json, checkpoint_300.chk)
+E1224 14:25:46.752796  610189 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 1 applied (subtract_region_mm)
+composition: 34078 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 32 atoms; MM terms left inside them: none; 11 constraints
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 50, "save": 200}
+mts: 1 step = 2 inner steps of 2 fs = 4 fs (MTSIntegrator); group 5 x1: subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce; group 0 x2: HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce
+resuming from out/smoke/run/state.json at step 300 (a run always continues from the last checkpoint)
+done: compose force(s) [8] on CUDA, step 600, 33.6851 ms/step this call (1 step = 2 inner steps); outputs in out/smoke/run/ (energies.csv, run.json, state.json, checkpoint_600.chk)
+E1224 14:26:04.847146  610374 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+cannot resume out/smoke/run: the run identity (module or event schedule) changed since this output was written:
+  instance.mts.every: 2 -> 3
+  integrator.every: 2 -> 3
+  integrator.groups: [{'evaluations_per_step': 1, 'forces': ['subtracted_mm:bonds', 'subtracted_mm:torsions', 'subtracted_mm:angles', 'subtracted_mm:nonbonded', 'MOLINKForce'], 'group': 5}, {'evaluations_per_step': 2, 'forces': ['HarmonicBondForce', 'PeriodicTorsionForce', 'HarmonicAngleForce', 'NonbondedForce'], 'group': 0}] -> [{'group': 5, 'evaluations_per_step': 1, 'forces': ['subtracted_mm:bonds', 'subtracted_mm:torsions', 'subtracted_mm:angles', 'subtracted_mm:nonbonded', 'MOLINKForce']}, {'group': 0, 'evaluations_per_step': 3, 'forces': ['HarmonicBondForce', 'PeriodicTorsionForce', 'HarmonicAngleForce', 'NonbondedForce']}]
+  integrator.outer_step_ps: 0.004 -> 0.006 (nothing in out/smoke/run was changed)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 1 applied (subtract_region_mm)
+composition: 34078 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 32 atoms; MM terms left inside them: none; 11 constraints
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 50, "save": 200}
+mts: 1 step = 3 inner steps of 2 fs = 6 fs (MTSIntegrator); group 5 x1: subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce; group 0 x3: HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce
+refused rc=1
+step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol,inner_step
+50,0.200000,-5101696.377444558,87566.00103614508,-5014130.376408413,,100
+100,0.400000,-5102026.2669746615,87894.79600542858,-5014131.470969233,,200
+150,0.600000,-5100454.790124989,86333.47542917266,-5014121.3146958165,,300
+200,0.800000,-5100907.13600987,86779.76026890796,-5014127.375740962,,400
+250,1.000000,-5101007.56755567,86890.99707386811,-5014116.570481801,,500
+300,1.200000,-5101379.656354556,87252.69883129303,-5014126.957523263,,600
+350,1.400000,-5101148.737350391,87024.4436039897,-5014124.293746402,,700
+400,1.600000,-5100958.939322326,86846.83840246208,-5014112.100919864,,800
+450,1.800000,-5101158.739222022,87023.97614288572,-5014134.763079136,,900
+500,2.000000,-5101095.983737998,86970.46032495689,-5014125.523413041,,1000
+550,2.200000,-5101243.802673008,87125.39598467803,-5014118.406688331,,1100
+600,2.400000,-5101346.880866637,87211.88110145375,-5014134.999765184,,1200
+-- script
+E1224 14:26:11.432737  610553 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+50 -5014130.328761379
+100 -5014131.704704665
+150 -5014121.011722236
+200 -5014130.0429275315
+250 -5014119.1193720335
+300 -5014125.863023402
+350 -5014138.323736728
+400 -5014115.66442276
+450 -5014124.274170778
+500 -5014141.718410375
+550 -5014117.491961356
+600 -5014125.394892047
+2026年 12月 24日 星期四 14:26:15 JST

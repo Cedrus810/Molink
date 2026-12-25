@@ -1,0 +1,158 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  1,
+  2
+ ],
+ "instance": {
+  "components": [
+   {
+    "id": "m0",
+    "instance": {
+     "force_group": 1,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x",
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y",
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   },
+   {
+    "id": "m1",
+    "instance": {
+     "force_group": 1,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x",
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y",
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   },
+   {
+    "id": "bias",
+    "instance": {
+     "base_dir": "<repo>/experiments/2026-12-22_compose/d5/out/run",
+     "cse": "auto",
+     "force_group": 2,
+     "operators": [
+      {
+       "name": "rg",
+       "params": {
+        "at": 0.6,
+        "atoms": {
+         "indices": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24,
+          27,
+          30,
+          33,
+          36,
+          39,
+          42,
+          45,
+          48,
+          51,
+          54,
+          57
+         ]
+        },
+        "func": "harmonic",
+        "k": 50.0,
+        "kind": "gyration"
+       },
+       "type": "cv_bias"
+      },
+      {
+       "name": "rw",
+       "params": {
+        "at": 0.5,
+        "atoms": {
+         "indices": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24,
+          27,
+          30,
+          33,
+          36,
+          39,
+          42,
+          45,
+          48,
+          51,
+          54,
+          57
+         ]
+        },
+        "func": "upper_wall",
+        "k": 80.0,
+        "kind": "gyration"
+       },
+       "type": "cv_bias"
+      },
+      {
+       "name": "d",
+       "params": {
+        "at": 0.5,
+        "atoms": {
+         "indices": [
+          0,
+          30
+         ]
+        },
+        "func": "harmonic",
+        "k": 100.0,
+        "kind": "distance"
+       },
+       "type": "cv_bias"
+      }
+     ]
+    },
+    "manifest": "kernelcraft_region"
+   }
+  ],
+  "execution": {
+   "cache_dir": "<repo>/experiments/2026-12-22_compose/d5/out/cache_run"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 10,
+   "save": 20,
+   "update": 30
+  }
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "report": 10,
+   "save": 20,
+   "update": 30
+  }
+ }
+}

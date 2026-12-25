@@ -1,0 +1,16 @@
+{
+ "schema_version": "0.3",
+ "name": "abi_v1_probe",
+ "kind": "force_provider",
+ "entry_point": "molink.forces.admission:evaluator",
+ "builder": "hir_builder:build",
+ "energy_unit": "kJ/mol",
+ "force_unit": "kJ/mol/nm",
+ "position_unit": "nm",
+ "periodic": true,
+ "precision": "mixed",
+ "role_in_hamiltonian": "dynamics",
+ "energy_channel": "custom",
+ "energy_zero": "interaction_only",
+ "energy_zero_note": "analytic pair potential, zero at r >= rc"
+}

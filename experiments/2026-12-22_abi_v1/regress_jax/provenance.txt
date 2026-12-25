@@ -1,0 +1,10 @@
+reference X: E = 586.705284, max|F| = 167.69, force limit 4.00e-06
+  [PASS] P1 one model: force vs 1·X 2.27e-07 (limit 4.00e-06), E 586.705284 vs 586.705284
+  [PASS] P2 two edge sets, each with its own model and backward: force vs 2·X 2.27e-07 (limit 4.00e-06), E 1173.410568 vs 1173.410568
+  [PASS] C1 edges_A count_A vec_B: refused: shared buffer 'vecB': consumer module 2 requires edge_set = edgesA, producer module 1 gives edgesB
+  [PASS] C2 edges_A count_B vec_A: refused: shared buffer 'countB': consumer module 2 requires edge_set = edgesA, producer module 1 gives edgesB
+  [PASS] C3 gradient over A reduced on edges_B: refused: shared buffer 'g': consumer module 3 requires edge_set = edgesB, producer module 2 gives edgesA
+  [PASS] C4 gradient not reduced: refused: shared buffer 'g' of producer module 1 must be reduced into forces exactly once (reduce = once), it is reduced by 0 modules
+  [PASS] C5 gradient reduced twice: refused: shared buffer 'g' of producer module 1 must be reduced into forces exactly once (reduce = once), it is reduced by 2 modules
+  [PASS] C6 shared_edges model, edges_A count_B: refused: shared buffer 'countB': consumer module 2 requires edge_set = edgesA, producer module 1 gives edgesB
+ALL PASS

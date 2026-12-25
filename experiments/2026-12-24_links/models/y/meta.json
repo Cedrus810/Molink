@@ -1,0 +1,46 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "shared_edges",
+ "model": "mace_cueq:off24m",
+ "model_adapter": "molink.jaxmlp.models.mace:load",
+ "model_config": {
+  "dir": "<repo>/experiments/2026-12-03_mace_jax/off24m",
+  "dtype": "float32",
+  "conv": "naive",
+  "sc": "naive"
+ },
+ "n_atoms": 2269,
+ "periodic": true,
+ "symbols": "C,H,H,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.11.1",
+ "units": "nm, kJ/mol",
+ "signature": "pos f32[N,3], edges i32[E,2], ecount i32[2], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2, virial f64[9]->3, atom_energies f64[N]->4",
+ "arch": null,
+ "quantities": [
+  "virial",
+  "atom_energies"
+ ],
+ "region": {
+  "atoms": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "links": [
+   {
+    "inside": 10,
+    "outside": 8,
+    "distance_nm": 0.109
+   }
+  ]
+ },
+ "rcut_nm": 0.6,
+ "pair_capacity": 6,
+ "accepts_superset": true,
+ "model_pair_capacity": 6,
+ "region_atoms": "10-13"
+}

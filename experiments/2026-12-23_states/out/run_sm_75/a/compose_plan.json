@@ -1,0 +1,107 @@
+{
+ "molink_compose": 1,
+ "n_atoms": 2269,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "none"
+ },
+ "schedule": {
+  "report": 20,
+  "save": 40
+ },
+ "components": [
+  {
+   "id": "mace",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted",
+   "region": {
+    "n_atoms": 22,
+    "mm_terms_inside": {
+     "bonded": {},
+     "nonbonded_pairs": 0,
+     "constraints": 0
+    }
+   }
+  }
+ ],
+ "model_groups": [
+  {
+   "force_group": 5,
+   "models": [
+    "mace"
+   ],
+   "unavailable": {},
+   "reduction": {
+    "mace": {
+     "weight": {
+      "parameter": "lam",
+      "default": 1.0
+     }
+    }
+   },
+   "options": [
+    "none"
+   ],
+   "sharing": "none",
+   "concurrent": false,
+   "source": "fixed",
+   "why": "only one option",
+   "module_graph": {
+    "modules": [
+     {
+      "library": "<repo>/build/jax_mlp-20261223b/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-22_region/models/mace_reg_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-22_region/models/mace_reg_sm_75/meta.json"
+      },
+      "neighbor_lists": [
+       {
+        "name": "nl",
+        "group_a": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21
+        ],
+        "d_max": 0.6
+       }
+      ],
+      "weight": {
+       "parameter": "lam",
+       "default": 1.0
+      }
+     }
+    ],
+    "concurrent_modules": false
+   }
+  }
+ ],
+ "system": {
+  "force_groups_in_use": [
+   0,
+   7
+  ]
+ }
+}

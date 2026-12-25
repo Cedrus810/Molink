@@ -1,0 +1,110 @@
+{
+ "molink_compose": 1,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "none"
+ },
+ "schedule": {
+  "report": 1000,
+  "save": 25000
+ },
+ "system_patches": [
+  {
+   "op": "switch_region_mm",
+   "atoms": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "parameter": "lam",
+   "default": 0.5
+  }
+ ],
+ "components": [
+  {
+   "id": "mace",
+   "manifest": "<home>/molink_rt/tyk2_fe/code/molink/forces/manifests/jax_mlp.yaml",
+   "weight": {
+    "parameter": "lam",
+    "default": 0.5
+   },
+   "instance": {
+    "periodic": true,
+    "model_dir": "<home>/molink_rt/tyk2_fe/code/experiments/2026-12-23_tyk2_fe/models/solvent_cueq_sm_120",
+    "force_group": 5
+   }
+  }
+ ],
+ "states": {
+  "every": 250,
+  "states": [
+   {
+    "lam": 0.0
+   },
+   {
+    "lam": 0.1
+   },
+   {
+    "lam": 0.2
+   },
+   {
+    "lam": 0.3
+   },
+   {
+    "lam": 0.4
+   },
+   {
+    "lam": 0.5
+   },
+   {
+    "lam": 0.6
+   },
+   {
+    "lam": 0.7
+   },
+   {
+    "lam": 0.8
+   },
+   {
+    "lam": 0.9
+   },
+   {
+    "lam": 1.0
+   }
+  ],
+  "derivatives": {
+   "lam": null
+  }
+ }
+}

@@ -1,0 +1,10 @@
+openmm 8.5.2.dev-36a30cb MOLINK loaded: False
+dt 0.0005 ps, checkpoint at 30: identical for 200 steps
+dt 0.0005 ps, checkpoint at 60: identical for 200 steps
+dt 0.0005 ps, checkpoint at 100: identical for 200 steps
+dt 0.002 ps, checkpoint at 30: identical for 200 steps
+dt 0.002 ps, checkpoint at 60: identical for 200 steps
+dt 0.002 ps, checkpoint at 100: identical for 200 steps
+dt 0.004 ps, checkpoint at 30: identical for 200 steps
+dt 0.004 ps, checkpoint at 60: identical for 200 steps
+dt 0.004 ps, checkpoint at 100: identical for 200 steps

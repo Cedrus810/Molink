@@ -1,0 +1,29 @@
+models/ala_x_sm_75 ok
+models/ala_y_sm_75 ok
+models/ala_alone_sm_75 ok
+models/vallig_x_sm_75 ok
+models/vallig_alone_sm_75 ok
+E1224 19:40:28.266702 1207554 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+ala: 14 atoms, 2 link H; E -1096151.733 kJ/mol, largest force 2375; force passed on to the atoms outside 99, 69
+[PASS] ala none: = the model on the region + explicit H: energy 0.0e+00 (allowed 1.3e-02) kJ/mol, force 8.9e-05
+[PASS] ala none: other atoms exactly 0, net force 5.5e-04 kJ/mol/nm, atom energies sum to E within 4.6e-05
+[PASS] ala none: virial vs explicit H 4.4e-03, vs CPU 4.3e-03 (allowed 1.8e-01) of 43 kJ/mol/nm
+[PASS] ala none: cut bond 600-599 across the box face (7.9 nm apart): energy 7.4e-04 kJ/mol, force 1.2e-04
+[PASS] ala none: cut bond 624-625 across the box face (7.9 nm apart): energy 0.0e+00 kJ/mol, force 1.7e-04
+[PASS] ala edges: = the model on the region + explicit H: energy 0.0e+00 (allowed 1.3e-02) kJ/mol, force 8.9e-05
+[PASS] ala edges: other atoms exactly 0, net force 2.4e-04 kJ/mol/nm, atom energies sum to E within 2.3e-05
+[PASS] ala edges: virial vs explicit H 4.4e-03, vs CPU 4.3e-03 (allowed 1.8e-01) of 43 kJ/mol/nm
+[PASS] ala edges: cut bond 600-599 across the box face (7.9 nm apart): energy 7.4e-04 kJ/mol, force 1.2e-04
+[PASS] ala edges: cut bond 624-625 across the box face (7.9 nm apart): energy 0.0e+00 kJ/mol, force 1.7e-04
+[PASS] ala: MM terms left inside the region: {'bonded': {}, 'nonbonded_pairs': 0, 'constraints': 0}
+[PASS] ala: hybrid = MM(all) - MM(region) + ML: energy 6.1e-04 kJ/mol (MM inside -0.92), force 1.5e-01 of 4361 kJ/mol/nm
+vallig: 51 atoms, 3 link H; E -5965492.765 kJ/mol, largest force 3337; force passed on to the atoms outside 417, 412, 651
+[PASS] vallig none: = the model on the region + explicit H: energy 0.0e+00 (allowed 4.5e-02) kJ/mol, force 7.6e-05
+[PASS] vallig none: other atoms exactly 0, net force 7.8e-04 kJ/mol/nm, atom energies sum to E within 6.6e-04
+[PASS] vallig none: virial vs explicit H 3.6e-03, vs CPU 3.3e-03 (allowed 1.1e+00) of 128 kJ/mol/nm
+[PASS] vallig none: cut bond 1453-1452 across the box face (8.0 nm apart): energy 0.0e+00 kJ/mol, force 4.7e-05
+[PASS] vallig none: cut bond 1488-1489 across the box face (7.9 nm apart): energy 0.0e+00 kJ/mol, force 9.1e-05
+[PASS] vallig none: cut bond 1488-1494 across the box face (7.9 nm apart): energy 1.5e-03 kJ/mol, force 6.8e-05
+[PASS] vallig: MM terms left inside the region: {'bonded': {}, 'nonbonded_pairs': 0, 'constraints': 0}
+[PASS] vallig: hybrid = MM(all) - MM(region) + ML: energy 1.9e-03 kJ/mol (MM inside -713.18), force 6.8e-01 of 4361 kJ/mol/nm
+static ALL PASS

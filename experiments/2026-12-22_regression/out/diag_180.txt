@@ -1,0 +1,4 @@
+quantities True: 12 Contexts, energies ['0x1.255a46bff69c5p+9', '0x1.255a46bff69c6p+9']; forces all equal True
+quantities False: 12 Contexts, energies ['0x1.255a46bff69c5p+9', '0x1.255a46bff69c6p+9']; forces all equal True
+spread over all 24: 1.1368683772161603e-13 kJ/mol; forces on/off equal True
+MACE region, CPU reference: sum of atom energies - E = -2.760e-04 kJ/mol; 2^-16 eV = 1.472e-03 kJ/mol (float32 step for 128-256 eV); old limit 1e-9 |E| = 1.303e-03

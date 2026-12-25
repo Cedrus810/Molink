@@ -1,0 +1,6 @@
+mace_reg_sm_120 jaxc=0
+mace_alone_sm_120 jaxc=0
+mm: 0.0529 ms/step (0.0529-0.0530); 816 ns/day at 0.5 fs; E -31170.5
+mace_reg_sm_120: 0.4595 ms/step (0.4581-0.4595); 94 ns/day at 0.5 fs; E -1333743.6
+mm: 0.0531 ms/step (0.0530-0.0531); 814 ns/day at 0.5 fs; E -31195.2
+mace_reg_sm_120: 0.4587 ms/step (0.4580-0.4595); 94 ns/day at 0.5 fs; E -1333692.1

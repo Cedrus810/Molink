@@ -1,0 +1,16 @@
+MM, 1 fs, 5 ps: total energy drift -1.26 kJ/mol/ps, fluctuation 5.27 kJ/mol; cut bonds (nm) ala 600-599 0.1530+-0.0025, ala 624-625 0.1475+-0.0027, vallig 1453-1452 0.1539+-0.0024, vallig 1488-1489 0.1470+-0.0026, vallig 1488-1494 0.1462+-0.0030
+[PASS] MM: finite
+E1224 20:05:47.196299 1260311 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+ala, 1 fs, 5 ps: total energy drift -1.89 kJ/mol/ps, fluctuation 4.70 kJ/mol; cut bonds (nm) ala 600-599 0.1531+-0.0030, ala 624-625 0.1475+-0.0029
+[PASS] ala: finite
+vallig, 1 fs, 5 ps: total energy drift -1.74 kJ/mol/ps, fluctuation 4.73 kJ/mol; cut bonds (nm) vallig 1453-1452 0.1546+-0.0025, vallig 1488-1489 0.1467+-0.0029, vallig 1488-1494 0.1453+-0.0026
+[PASS] vallig: finite
+nve ALL PASS
+MM, 2 fs, 5 ps: total energy drift -1.79 kJ/mol/ps, fluctuation 7.08 kJ/mol; cut bonds (nm) ala 600-599 0.1532+-0.0026, ala 624-625 0.1474+-0.0029, vallig 1453-1452 0.1548+-0.0030, vallig 1488-1489 0.1471+-0.0026, vallig 1488-1494 0.1455+-0.0032
+[PASS] MM: finite
+E1224 20:13:40.088132 1275338 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+ala, 2 fs, 5 ps: total energy drift -1.20 kJ/mol/ps, fluctuation 8.58 kJ/mol; cut bonds (nm) ala 600-599 0.1541+-0.0030, ala 624-625 0.1480+-0.0030
+[PASS] ala: finite
+vallig, 2 fs, 5 ps: total energy drift -1.22 kJ/mol/ps, fluctuation 7.19 kJ/mol; cut bonds (nm) vallig 1453-1452 0.1540+-0.0027, vallig 1488-1489 0.1467+-0.0026, vallig 1488-1494 0.1456+-0.0023
+[PASS] vallig: finite
+nve ALL PASS

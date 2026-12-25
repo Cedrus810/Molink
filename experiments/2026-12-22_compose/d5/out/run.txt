@@ -1,0 +1,60 @@
+1
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+[kernelcraft calib] 读缓存 <repo>/experiments/2026-12-22_compose/d5/out/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json(身份逐字段一致)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted), bias (kernelcraft_region, group 2, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [cache <repo>/experiments/2026-12-22_compose/d5/out/cache_run/NVIDIA-GeForce-RTX-5090_620.70.10.json] fastest vectors+concurrent 0.1916 ms/step
+  none+concurrent: 0.2550 0.2552 0.2552 0.2563 0.2583 ms/step
+  edges+concurrent: 0.2288 0.2283 0.2261 0.2276 0.2261 ms/step
+  vectors+concurrent: 0.1924 0.1907 0.1916 0.1909 0.1918 ms/step
+  vectors: 0.2119 0.2142 0.2151 0.2127 0.2136 ms/step
+schedule: {"report": 10, "update": 30, "save": 20}
+done: compose force(s) [1, 2] on CUDA, step 120, 10.9941 ms/step this call; outputs in <repo>/experiments/2026-12-22_compose/d5/out/run/a/ (energies.csv, run.json, state.json, checkpoint_120.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+[kernelcraft calib] 读缓存 <repo>/experiments/2026-12-22_compose/d5/out/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json(身份逐字段一致)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted), bias (kernelcraft_region, group 2, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [cache <repo>/experiments/2026-12-22_compose/d5/out/cache_run/NVIDIA-GeForce-RTX-5090_620.70.10.json] fastest vectors+concurrent 0.1916 ms/step
+  none+concurrent: 0.2550 0.2552 0.2552 0.2563 0.2583 ms/step
+  edges+concurrent: 0.2288 0.2283 0.2261 0.2276 0.2261 ms/step
+  vectors+concurrent: 0.1924 0.1907 0.1916 0.1909 0.1918 ms/step
+  vectors: 0.2119 0.2142 0.2151 0.2127 0.2136 ms/step
+schedule: {"report": 10, "update": 30, "save": 20}
+done: compose force(s) [1, 2] on CUDA, step 60, 15.6702 ms/step this call; outputs in <repo>/experiments/2026-12-22_compose/d5/out/run/b/ (energies.csv, run.json, state.json, checkpoint_60.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+[kernelcraft calib] 读缓存 <repo>/experiments/2026-12-22_compose/d5/out/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json(身份逐字段一致)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted), bias (kernelcraft_region, group 2, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [cache <repo>/experiments/2026-12-22_compose/d5/out/run/b/compose_decisions.json] fastest vectors+concurrent 0.1916 ms/step
+  none+concurrent: 0.2550 0.2552 0.2552 0.2563 0.2583 ms/step
+  edges+concurrent: 0.2288 0.2283 0.2261 0.2276 0.2261 ms/step
+  vectors+concurrent: 0.1924 0.1907 0.1916 0.1909 0.1918 ms/step
+  vectors: 0.2119 0.2142 0.2151 0.2127 0.2136 ms/step
+schedule: {"report": 10, "update": 30, "save": 20}
+resuming from <repo>/experiments/2026-12-22_compose/d5/out/run/b/state.json at step 60 (a run always continues from the last checkpoint)
+done: compose force(s) [1, 2] on CUDA, step 120, 15.2022 ms/step this call; outputs in <repo>/experiments/2026-12-22_compose/d5/out/run/b/ (energies.csv, run.json, state.json, checkpoint_120.chk)
+2
+cse auto: cost model constants loaded: <repo>/experiments/2026-12-22_compose/d5/out/calib/NVIDIA-GeForce-RTX-5090_170_12.0_620.70.10_16.json
+cse auto: cvgroup [rg rw d] -> kc_tpl_cv_group (kc_tpl_cv_group 24.2 us, unfused 51.2 us)
+
+120,0.060000,425.5355404763187,1777.3882031919688,2202.9237436682874,
+molink run: PASS
+kinetic energies identical: True; largest relative potential difference 1.3e-16

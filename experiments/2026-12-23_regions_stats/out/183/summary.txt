@@ -1,0 +1,9 @@
+== 2026-12-23T21:59:09+09:00 kasuga02
+22:03:49 prepare rc=0 280s PASS=0 FAIL=0 | models/a_b_v_sm_75 ok
+22:06:53 regions rc=1 184s PASS=9 FAIL=1 | regions 1 FAIL
+22:07:30 stats rc=0 36s PASS=6 FAIL=0 | stats ALL PASS
+22:08:15 run rc=0 45s PASS=2 FAIL=0 | run ALL PASS
+22:08:20 sdk rc=1 4s PASS=0 FAIL=0 | next: molink sdk build <repo>/experiments/2026-12-23_regions_stats/out/183/site && molink sdk check <repo>/e
+22:37:38 reserve rc=0 1758s PASS=7 FAIL=0 | reserve ALL PASS
+22:38:32 cells rc=0 51s PASS=5 FAIL=0 | cells ALL PASS
+== 2026-12-23T22:38:33+09:00 end

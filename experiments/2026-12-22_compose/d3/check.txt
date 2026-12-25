@@ -1,0 +1,12 @@
+  [PASS] rcut 0.4 model alone vs CPU reference: force 2.90e-06, E 345.042229 (0.5 model: 586.705284)
+  [PASS] initial: one edge list for both, force 4.01e-08 (limit 5.80e-06), energy 1.2e-16 (limit 8.9e-08)
+  [PASS] initial: concurrent bitwise equal
+  [PASS] initial: shared_edges form, force 1.74e-07
+  [PASS] after 200 steps: one edge list for both, force 2.73e-08 (limit 5.80e-06), energy 0.0e+00 (limit 8.9e-08)
+  [PASS] after 200 steps: concurrent bitwise equal
+  [PASS] after 200 steps: shared_edges form, force 1.29e-07
+  [PASS] producer 0.35, model 0.4: shared buffer 'ea': consumer module 1 requires rcut_nm = 0.40000000000000002, producer module 0 gives 0.34999999999999998
+  [PASS] model that does not select, producer 0.5: shared buffer 'ea': consumer module 1 requires rcut_nm = 0.40000000000000002, producer module 0 gives 0.5
+  [PASS] producer 0.4, model 0.5: shared buffer 'ea': consumer module 1 requires rcut_nm = 0.5, producer module 0 gives 0.40000000000000002
+  ms/step (5 x 1000 steps): {'two edge lists': [0.6573, 0.6567, 0.6576, 0.6584, 0.6558], 'one edge list': [0.627, 0.6272, 0.6264, 0.628, 0.6278]}
+ALL PASS

@@ -1,0 +1,30 @@
+[PASS] CUDA: after the replacement = a Context built with the new module, bitwise (E 4022.798 -> 5879.474)
+[PASS] CUDA: System XML has the new module; another Context keeps the old one
+[PASS] CUDA: weight parameters still act
+[PASS] CUDA, missing library: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: cannot load module: /nope/libx.so: cannot open shared object file: No such file or directory
+[PASS] CUDA, create fails: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: molink_module_create failed for <repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so module 0: config 
+[PASS] CUDA, other force format: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: replaceModule: <repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f32.so writes another force buffer type t
+[PASS] CUDA, infinite energy: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0: the new one failed on the current coordinates, the old one is back: energy or forces are not finite
+[PASS] CUDA: back to the first module: bitwise the first result
+[PASS] CUDA: a failed module is replaced and its error reported: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so, status 3): injected failur
+[PASS] CUDA, module without triclinic support: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_ortho.so) states "triclinic": false, but the p
+[PASS] CUDA concurrent + async: after the replacement = a Context built with the new module, bitwise (E 4022.798 -> 5879.474)
+[PASS] CUDA concurrent + async: System XML has the new module; another Context keeps the old one
+[PASS] CUDA concurrent + async: weight parameters still act
+[PASS] CUDA concurrent + async, missing library: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: cannot load module: /nope/libx.so: cannot open shared object file: No such file or directory
+[PASS] CUDA concurrent + async, create fails: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: molink_module_create failed for <repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so module 0: config 
+[PASS] CUDA concurrent + async, other force format: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: replaceModule: <repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f32.so writes another force buffer type t
+[PASS] CUDA concurrent + async, infinite energy: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0: the new one failed on the current coordinates, the old one is back: energy or forces are not finite
+[PASS] CUDA concurrent + async: back to the first module: bitwise the first result
+[PASS] CUDA concurrent + async: a failed module is replaced and its error reported: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so, status 3): injected failur
+[PASS] CUDA concurrent + async, module without triclinic support: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_ortho.so) states "triclinic": false, but the p
+[PASS] Reference: after the replacement = a Context built with the new module, bitwise (E 4022.798 -> 5879.474)
+[PASS] Reference: System XML has the new module; another Context keeps the old one
+[PASS] Reference: weight parameters still act
+[PASS] Reference, missing library: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: cannot load module: /nope/libx.so: cannot open shared object file: No such file or directory
+[PASS] Reference, create fails: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: molink_module_create failed for <repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so module 0: config 
+[PASS] Reference, other force format: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0 was not replaced (the old one keeps running): MOLINKForce: replaceModule: <repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f32.so writes another force buffer type t
+[PASS] Reference, infinite energy: refused; old forces off by 0e+00, energy 0e+00 (5 repeats without any replacement: 0e+00) | module 0: the new one failed on the current coordinates, the old one is back: energy or forces are not finite
+[PASS] Reference: back to the first module: bitwise the first result
+[PASS] Reference: a failed module is replaced and its error reported: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so, status 3): injected failur
+probes ALL PASS

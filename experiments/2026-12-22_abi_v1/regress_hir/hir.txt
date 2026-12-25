@@ -1,0 +1,4 @@
+  [PASS] f64 quantities True (6 box components): admitted force_provider_gpu_v4, force residual 6.048931653122544e-06, virial residual 1.772261984222982e-07, asymmetry 1.4003214873526793e-18, sum 2.457378119500142e-16 []
+  [PASS] ortho quantities True (3 box components): admitted force_provider_gpu_v4, force residual 6.047975115010282e-06, virial residual 1.041304814948762e-07, asymmetry 1.4003214873526793e-18, sum 2.457378119500142e-16 []
+  [PASS] f64 quantities False (None box components): admitted force_provider_gpu_v4, force residual 6.048931653122544e-06, virial residual None, asymmetry None, sum None []
+ALL PASS

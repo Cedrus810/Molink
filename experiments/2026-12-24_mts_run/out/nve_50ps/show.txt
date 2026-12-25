@@ -1,0 +1,3 @@
+s0_mlmm  : 50 ps, drift -1.180 kJ/mol/ps (-0.00670 mkT/ps/dof), rms 7.83 kJ/mol; 5 blocks -6.6 -12.0 -28.2 -42.1 -50.4; T 296.7 K; max force 4326 kJ/mol/nm; max bond off 0.0125 nm 
+s0_mm    : 50 ps, drift -1.571 kJ/mol/ps (-0.00892 mkT/ps/dof), rms 7.82 kJ/mol; 5 blocks -2.4 -16.0 -28.5 -49.2 -64.1; T 296.6 K; max force 4502 kJ/mol/nm; max bond off 0.0123 nm 
+s0_mts2  : 50 ps, drift -1.613 kJ/mol/ps (-0.00916 mkT/ps/dof), rms 8.80 kJ/mol; 5 blocks -6.9 -24.0 -39.5 -56.5 -71.4; T 297.8 K; max force 5632 kJ/mol/nm; max bond off 0.0126 nm 

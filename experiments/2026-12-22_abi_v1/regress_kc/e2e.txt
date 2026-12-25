@@ -1,0 +1,10 @@
+[kernelcraft plan cache] 重新导出:没有缓存
+B plan launches: ['launches'] cv_group op 23 in plan: True
+           initial: E_A 70.651886091736 E_B 70.651886091736 |dE| 0  max|dF| 0 (max|F| 116)  PASS
+  after table swap: E_A 72.535815022955 E_B 72.535815022955 |dE| 0  max|dF| 0 (max|F| 65.4)  PASS
+   after 200 steps: E_A 64.978493399072 E_B 64.978493399072 |dE| 0  max|dF| 0 (max|F| 125)  PASS
+[kernelcraft plan cache] 读缓存 <repo>/experiments/2026-12-22_abi_v1/regress_kc/plan_B.txt.cache.json(键逐字段一致)
+plan cache hit on second attach: True
+A ms/step: 15.3404 15.0662 14.7456 14.6865 14.6940  median 14.7456
+B ms/step: 7.0845 6.9895 6.8004 6.7459 6.7514  median 6.8004
+ALL PASS

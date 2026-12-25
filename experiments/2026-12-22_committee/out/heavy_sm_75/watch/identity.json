@@ -1,0 +1,61 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  1
+ ],
+ "instance": {
+  "committee": {
+   "every": 10
+  },
+  "components": [
+   {
+    "id": "dpa4",
+    "instance": {
+     "force_group": 1,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-22_virial/models/dpa4_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   },
+   {
+    "id": "mace",
+    "instance": {
+     "force_group": 1,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-22_virial/models/mace_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   }
+  ],
+  "execution": {
+   "concurrency": true,
+   "edge_sharing": "vectors"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 10,
+   "save": 20
+  }
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "observe": 10,
+   "report": 10,
+   "save": 20
+  }
+ }
+}

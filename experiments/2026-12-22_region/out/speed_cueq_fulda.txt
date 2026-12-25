@@ -1,0 +1,3 @@
+models/mace_regcueq_sm_120 jaxc=0
+mace_regcueq_sm_120: 0.3179 ms/step (0.3175-0.3185); 136 ns/day at 0.5 fs; E -1333694.5
+mace_regcueq_sm_120: 0.3182 ms/step (0.3180-0.3185); 136 ns/day at 0.5 fs; E -1333739.4

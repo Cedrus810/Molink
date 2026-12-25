@@ -1,0 +1,17 @@
+step,event,note
+10,report,
+10,observe,selected
+20,report,
+20,observe,selected
+20,save,
+30,report,
+30,observe,
+30,save,unscheduled(end)
+40,report,
+40,observe,
+40,save,
+50,report,
+50,observe,
+60,report,
+60,observe,selected
+60,save,

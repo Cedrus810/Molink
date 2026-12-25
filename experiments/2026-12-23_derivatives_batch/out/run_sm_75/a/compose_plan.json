@@ -1,0 +1,198 @@
+{
+ "molink_compose": 1,
+ "n_atoms": 306,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "vectors"
+ },
+ "schedule": {
+  "report": 20,
+  "save": 20
+ },
+ "components": [
+  {
+   "id": "soft",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted"
+  },
+  {
+   "id": "b",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted"
+  }
+ ],
+ "model_groups": [
+  {
+   "force_group": 5,
+   "models": [
+    "soft",
+    "b"
+   ],
+   "unavailable": {},
+   "reduction": {
+    "soft": {
+     "weight": {
+      "parameter": "mu",
+      "default": 0.7
+     }
+    },
+    "b": {
+     "weight": {
+      "parameter": "soft",
+      "default": 1.0
+     }
+    }
+   },
+   "options": [
+    "vectors"
+   ],
+   "sharing": "vectors",
+   "concurrent": false,
+   "source": "fixed",
+   "why": "only one option",
+   "module_graph": {
+    "modules": [
+     {
+      "library": "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      "config": {
+       "rcut_nm": 0.5,
+       "capacity": 9000,
+       "edges": "edges",
+       "count": "ecount",
+       "vectors": "evec"
+      },
+      "outputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "produces_forces": false,
+      "neighbor_lists": [
+       {
+        "name": "nl",
+        "group_a": "all",
+        "d_max": 0.5
+       }
+      ]
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261223b/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-23_derivatives_batch/models/soft_v_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-23_derivatives_batch/models/soft_v_sm_75/meta.json"
+      },
+      "globals": {
+       "soft": 1.0,
+       "alpha": 0.2
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_0"
+      ],
+      "weight": {
+       "parameter": "mu",
+       "default": 0.7
+      }
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261223b/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-22_reduction/models/pair_v_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-22_reduction/models/pair_v_sm_75/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_1"
+      ],
+      "weight": {
+       "parameter": "soft",
+       "default": 1.0
+      }
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      "inputs": [
+       "edges",
+       "ecount",
+       "gvec_0",
+       "gvec_1"
+      ],
+      "config": {
+       "role": "backward",
+       "capacity": 9000,
+       "edges": "edges",
+       "count": "ecount",
+       "grads": [
+        "gvec_0",
+        "gvec_1"
+       ],
+       "grad_weights": [
+        1.0,
+        1.0
+       ],
+       "grad_weight_globals": [
+        0,
+        1
+       ]
+      },
+      "globals": {
+       "mu": 0.7,
+       "soft": 1.0
+      }
+     }
+    ],
+    "concurrent_modules": false,
+    "derivatives": [
+     "soft",
+     "alpha"
+    ],
+    "shared_buffers": [
+     {
+      "name": "edges",
+      "dtype": "int32",
+      "count": 18000
+     },
+     {
+      "name": "ecount",
+      "dtype": "int32",
+      "count": 2
+     },
+     {
+      "name": "evec",
+      "dtype": "float64",
+      "count": 27000
+     },
+     {
+      "name": "gvec_0",
+      "dtype": "float64",
+      "count": 27000
+     },
+     {
+      "name": "gvec_1",
+      "dtype": "float64",
+      "count": 27000
+     }
+    ]
+   }
+  }
+ ],
+ "system": {
+  "force_groups_in_use": [
+   0
+  ]
+ }
+}

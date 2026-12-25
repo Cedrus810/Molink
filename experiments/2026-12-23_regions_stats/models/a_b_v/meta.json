@@ -1,0 +1,47 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "shared_vec",
+ "model": "pair_mlp",
+ "model_adapter": "molink.jaxmlp.models.pair_mlp:load",
+ "model_config": {
+  "params": "<repo>/experiments/2026-12-23_regions_stats/models/pair.npz"
+ },
+ "n_atoms": 2269,
+ "periodic": true,
+ "symbols": "O,H,H,O,H,H,O,H,H,O,H,H,O,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.10.2",
+ "units": "nm, kJ/mol",
+ "signature": "edges i32[E,2], ecount i32[2], vec f64[E,3], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2, gvec f64[E,3]->3, virial f64[9]->4, atom_energies f64[N]->5",
+ "arch": null,
+ "quantities": [
+  "virial",
+  "atom_energies"
+ ],
+ "region": {
+  "atoms": [
+   847,
+   848,
+   849,
+   1657,
+   1658,
+   1659,
+   1843,
+   1844,
+   1845,
+   2179,
+   2180,
+   2181,
+   2251,
+   2252,
+   2253
+  ]
+ },
+ "rcut_nm": 0.5,
+ "pair_capacity": 3321,
+ "accepts_superset": true,
+ "model_pair_capacity": 105,
+ "region_atoms": "847-849,1657-1659,1843-1845,2179-2181,2251-2253"
+}

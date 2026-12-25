@@ -1,0 +1,3 @@
+  [PASS] good: rc 0, state.json step 300, last energies row 300 []
+  [PASS] failing: rc 1, state.json step 150, last energies row 150 ["run failed at step 200: RuntimeError('force 0: MOLINKForce: module status check failed:\\n  module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_fixed64.so, status 3): injected failure at enqueue 170; the results since the last checkpoint are not committed') (the last checkpoint in <repo>/experiments/2026-12-22_abi_v1/regress_cli/failing is intact; rerun the same command to resume)"]
+ALL PASS

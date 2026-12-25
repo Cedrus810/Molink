@@ -1,0 +1,1 @@
+200 rows: open per row 37691 ms (188.46 ms/row), one open file 629.0 ms (3.145 ms/row)

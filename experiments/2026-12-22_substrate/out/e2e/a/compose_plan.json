@@ -1,0 +1,208 @@
+{
+ "molink_compose": 1,
+ "n_atoms": 306,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": "auto",
+  "edge_sharing": "auto",
+  "cache_dir": "<repo>/experiments/2026-12-22_substrate/out/cache",
+  "profiling": true,
+  "gpu_memory": {
+   "expected_mb": 2000,
+   "replicas": 1,
+   "min_free_mb": 500,
+   "on_shortage": "warn"
+  }
+ },
+ "schedule": {
+  "report": 20,
+  "save": 40
+ },
+ "components": [
+  {
+   "id": "m0",
+   "manifest": "jax_mlp",
+   "force_group": 1,
+   "admission": "not_admitted"
+  },
+  {
+   "id": "m1",
+   "manifest": "jax_mlp",
+   "force_group": 1,
+   "admission": "not_admitted"
+  }
+ ],
+ "model_groups": [
+  {
+   "force_group": 1,
+   "models": [
+    "m0",
+    "m1"
+   ],
+   "unavailable": {},
+   "options": [
+    "none",
+    "none+concurrent",
+    "edges",
+    "edges+concurrent",
+    "vectors",
+    "vectors+concurrent"
+   ],
+   "sharing": "vectors",
+   "concurrent": true,
+   "ms_per_step": {
+    "none+concurrent": [
+     0.9397438494488597,
+     0.8821465991786681,
+     0.8926143491407856,
+     0.8551264007110149,
+     0.8371379997697659
+    ],
+    "edges+concurrent": [
+     0.6235070497496054,
+     0.6225802499102429,
+     0.6343883986119181,
+     0.6274539497098885,
+     0.6285808500251733
+    ],
+    "vectors+concurrent": [
+     0.486615949193947,
+     0.4872839999734424,
+     0.4881766508333385,
+     0.48794619942782447,
+     0.48846735007828107
+    ],
+    "vectors": [
+     0.5218967999098822,
+     0.5197749502258375,
+     0.5212184492847882,
+     0.5205513502005488,
+     0.5181401502341032
+    ]
+   },
+   "failed": {},
+   "why": "fastest vectors+concurrent 0.4879 ms/step",
+   "source": "measured",
+   "module_graph": {
+    "modules": [
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "config": {
+       "rcut_nm": 0.5,
+       "capacity": 9000,
+       "edges": "edges",
+       "count": "ecount",
+       "vectors": "evec"
+      },
+      "outputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "produces_forces": false,
+      "neighbor_lists": [
+       {
+        "name": "nl",
+        "group_a": "all",
+        "d_max": 0.5
+       }
+      ]
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261224a/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-16_shared_edges/v_shared/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-16_shared_edges/v_shared/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_0"
+      ]
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261224a/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-16_shared_edges/v_shared/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-16_shared_edges/v_shared/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_1"
+      ]
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "inputs": [
+       "edges",
+       "ecount",
+       "gvec_0",
+       "gvec_1"
+      ],
+      "config": {
+       "role": "backward",
+       "capacity": 9000,
+       "edges": "edges",
+       "count": "ecount",
+       "grads": [
+        "gvec_0",
+        "gvec_1"
+       ]
+      }
+     }
+    ],
+    "concurrent_modules": true,
+    "shared_buffers": [
+     {
+      "name": "edges",
+      "dtype": "int32",
+      "count": 18000
+     },
+     {
+      "name": "ecount",
+      "dtype": "int32",
+      "count": 2
+     },
+     {
+      "name": "evec",
+      "dtype": "float64",
+      "count": 27000
+     },
+     {
+      "name": "gvec_0",
+      "dtype": "float64",
+      "count": 27000
+     },
+     {
+      "name": "gvec_1",
+      "dtype": "float64",
+      "count": 27000
+     }
+    ],
+    "profiling": true
+   }
+  }
+ ],
+ "system": {
+  "force_groups_in_use": [
+   0,
+   5
+  ]
+ },
+ "gpu_memory": {
+  "need_mb": 2500,
+  "free_mb": 9381.0,
+  "ok": true,
+  "message": "GPU memory: 9381 MB free of 11264, needed 2500 (1 x 2000 + 500 kept free)"
+ }
+}

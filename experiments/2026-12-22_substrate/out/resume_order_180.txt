@@ -1,0 +1,4 @@
+model: same internal order right after loading: True
+  reorders: +42 continuous, +139 resumed; first velocity difference: +43
+cluster (no MOLINK force): same internal order right after loading: True
+  reorders: +151 continuous, +151 resumed; first velocity difference: none in 160 steps

@@ -1,0 +1,96 @@
+{
+ "molink_compose": 1,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "none"
+ },
+ "schedule": {
+  "report": 50,
+  "save": 200
+ },
+ "system_patches": [
+  {
+   "op": "subtract_region_mm",
+   "atoms": [
+    4670,
+    4671,
+    4672,
+    4673,
+    4674,
+    4675,
+    4676,
+    4677,
+    4678,
+    4679,
+    4680,
+    4681,
+    4682,
+    4683,
+    4684,
+    4685,
+    4686,
+    4687,
+    4688,
+    4689,
+    4690,
+    4691,
+    4692,
+    4693,
+    4694,
+    4695,
+    4696,
+    4697,
+    4698,
+    4699,
+    4700,
+    4701
+   ],
+   "force_group": 5,
+   "parameter": "lam",
+   "default": 0.0
+  }
+ ],
+ "components": [
+  {
+   "id": "mace",
+   "manifest": "<repo>/molink/forces/manifests/jax_mlp.yaml",
+   "weight": {
+    "parameter": "lam",
+    "default": 0.0
+   },
+   "instance": {
+    "periodic": true,
+    "model_dir": "<repo>/experiments/2026-12-22_tyk2_mlmm/models/mace_reg_sm_75",
+    "force_group": 5
+   }
+  }
+ ],
+ "mts": {
+  "slow": [
+   5
+  ],
+  "every": 2,
+  "step_ps": 0.002,
+  "temperature": 300.0,
+  "friction": 1.0
+ },
+ "states": {
+  "every": 50,
+  "states": [
+   {
+    "lam": 0.0
+   },
+   {
+    "lam": 0.5
+   },
+   {
+    "lam": 1.0
+   }
+  ],
+  "derivatives": {
+   "lam": null
+  }
+ }
+}

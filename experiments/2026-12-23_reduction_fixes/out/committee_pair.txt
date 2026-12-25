@@ -1,0 +1,93 @@
+E1223 08:58:44.922572   83731 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, a (jax_mlp, group 1, not_admitted), b (jax_mlp, group 1, not_admitted)
+models a + b: edge sharing vectors, concurrency on [fixed] only one option
+schedule: {"report": 20, "save": 40}
+done: compose force(s) [1] on CUDA, step 200, 13.1721 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/pair_sm_75/plain/ (energies.csv, run.json, state.json, checkpoint_200.chk)
+   plain to step 200: rc 0, 4 s
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, a (jax_mlp, group 1, not_admitted), b (jax_mlp, group 1, not_admitted)
+models a + b: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: a, b: driven by the mean force, looked at every 20, no frames kept (no select)
+schedule: {"report": 20, "save": 40}
+done: compose force(s) [1] on CUDA, step 200, 10.4473 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/pair_sm_75/watch/ (energies.csv, run.json, state.json, checkpoint_200.chk)
+   watch to step 200: rc 0, 3 s
+   largest deviation per look (kJ/mol/nm): [60.56, 73.22, 83.57, 110.65, 93.72, 71.25, 53.59, 89.31, 85.54, 104.37] rms [22.11, 22.34, 24.55, 26.32, 26.41, 24.56, 25.36, 26.05, 27.27, 27.3]
+[PASS] no select: table only; energies vs the same weights without a committee differ by at most 2.8e-14 kJ/mol (kinetic energy 1207)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, a (jax_mlp, group 1, not_admitted), b (jax_mlp, group 1, not_admitted)
+models a + b: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: a, b: driven by the mean force, looked at every 20, frames kept when max deviation > 84.55810510850105 kJ/mol/nm
+schedule: {"report": 20, "save": 40}
+done: compose force(s) [1] on CUDA, step 200, 14.6911 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/pair_sm_75/a/ (energies.csv, run.json, state.json, checkpoint_200.chk)
+   a to step 200: rc 0, 3 s
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, a (jax_mlp, group 1, not_admitted), b (jax_mlp, group 1, not_admitted)
+models a + b: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: a, b: driven by the mean force, looked at every 20, frames kept when max deviation > 84.55810510850105 kJ/mol/nm
+schedule: {"report": 20, "save": 40}
+done: compose force(s) [1] on CUDA, step 100, 16.4583 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/pair_sm_75/b/ (energies.csv, run.json, state.json, checkpoint_100.chk)
+   b to step 100: rc 0, 2 s
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, a (jax_mlp, group 1, not_admitted), b (jax_mlp, group 1, not_admitted)
+models a + b: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: a, b: driven by the mean force, looked at every 20, frames kept when max deviation > 84.55810510850105 kJ/mol/nm
+schedule: {"report": 20, "save": 40}
+resuming from <repo>/experiments/2026-12-22_committee/out/pair_sm_75/b/state.json at step 100 (a run always continues from the last checkpoint)
+done: compose force(s) [1] on CUDA, step 200, 15.4247 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/pair_sm_75/b/ (energies.csv, run.json, state.json, checkpoint_200.chk)
+   b to step 200: rc 0, 2 s
+[PASS] threshold 84.56: frames [80, 100, 160, 180, 200]; interrupted run gives the same table and frames
+[PASS] saved frames evaluated with each model alone: deviation 8e-07, mean force 1e-06, energies 1e-07
+cannot resume <repo>/experiments/2026-12-22_committee/out/pair_sm_75/b: the run identity (module or event schedule) changed since this output was written:
+  instance.committee.select.above: 84.55810510850105 -> 85.55810510850105 (nothing in <repo>/experiments/2026-12-22_committee/out/pair_sm_75/b was changed)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, a (jax_mlp, group 1, not_admitted), b (jax_mlp, group 1, not_admitted)
+models a + b: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: a, b: driven by the mean force, looked at every 20, frames kept when max deviation > 85.55810510850105 kJ/mol/nm
+schedule: {"report": 20, "save": 40}
+   b to step 240: rc 1, 0 s
+[PASS] resume with another threshold is refused
+   ms/step of the whole call: {'plain': 13.1721, 'watch': 10.4473}
+pair ALL PASS

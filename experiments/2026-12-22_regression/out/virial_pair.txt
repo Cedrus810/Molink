@@ -1,0 +1,14 @@
+E 586.7053 kJ/mol; virial diagonal [-705.225 -718.356 -666.137] kJ/mol/nm; GPU vs CPU: force 2.0e-06, virial 6.6e-08, atom energies 1.4e-06
+[PASS] virial against the CPU reference (within 10 x the force difference)
+[PASS] sum of atom energies - energy = 1.1e-13
+[PASS] h^T dE/dh symmetric: 1.3e-17
+  five-point differences of the energy, step 0.001 nm: largest deviation 2.6e-05 of max|dE/dh|
+  five-point differences of the energy, step 0.003 nm: largest deviation 4.1e-06 of max|dE/dh|
+[PASS] virial against finite differences (4e-2, the force threshold of force_provider_gpu_v4)
+[PASS] two models, edges = 2 x one: energy 0e+00 force 2e-07 virial 8e-16 atoms 4e-16
+[PASS] two models, vectors = 2 x one: energy 2e-16 force 2e-07 virial 6e-16 atoms 4e-16
+[PASS] two models, vectors concurrent = 2 x one: energy 2e-16 force 2e-07 virial 3e-16 atoms 3e-16
+[FAIL] energy and forces bitwise the same when the quantities are not asked for
+[PASS] same as the export without --quantities: force 0e+00
+[PASS] old export refused: : the Force asks for virial, but this model was exported without it (molink.jaxmlp.export --quantities virial)
+pair 1 FAIL

@@ -1,0 +1,8 @@
+dpa4 per step 5.038 (5.034-5.045) ms | one observe() -
+mace per step 1.837 (1.830-1.840) ms | one observe() -
+both per step 6.850 (6.838-6.857) ms | one observe() 7.182 (7.175-7.196) ms
+both_conc per step 6.518 (6.507-6.531) ms | one observe() 6.855 (6.852-6.863) ms
+dpa4 per step 5.046 (5.030-5.048) ms | one observe() -
+mace per step 1.840 (1.830-1.842) ms | one observe() -
+both per step 6.839 (6.829-6.850) ms | one observe() 7.174 (7.161-7.250) ms
+both_conc per step 6.539 (6.534-6.543) ms | one observe() 6.871 (6.863-6.889) ms

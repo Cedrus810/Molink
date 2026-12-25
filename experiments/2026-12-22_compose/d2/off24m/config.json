@@ -1,0 +1,278 @@
+{
+ "sh": {
+  "lmax": 3,
+  "normalize": true,
+  "normalization": "component"
+ },
+ "radial": {
+  "bessel_weights": [
+   0.5235987755982988,
+   1.0471975511965976,
+   1.5707963267948966,
+   2.0943951023931953,
+   2.617993877991494,
+   3.141592653589793,
+   3.665191429188092,
+   4.1887902047863905
+  ],
+  "prefactor": 0.5773502691896257,
+  "r_max": 6.0,
+  "p": 5.0,
+  "type": "BesselBasis",
+  "has_distance_transform": false,
+  "apply_cutoff": true
+ },
+ "atomic_numbers": [
+  1,
+  6,
+  7,
+  8,
+  9,
+  15,
+  16,
+  17,
+  35,
+  53
+ ],
+ "atomic_energies_eV": [
+  -13.571964772646918,
+  -1030.5671648271828,
+  -1486.3750255780376,
+  -2043.933693071156,
+  -2715.318528602957,
+  -9287.407133426237,
+  -10834.4844708122,
+  -12522.649269035726,
+  -70045.28385080204,
+  -8102.524593409054
+ ],
+ "scale": 1.0818065504233043,
+ "shift": 0.0,
+ "r_max": 6.0,
+ "interactions": [
+  {
+   "type": "RealAgnosticInteractionBlock",
+   "avg_num_neighbors": 23.330124060312908,
+   "fc": [
+    {
+     "h_in": 8,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": 1.6791767923989418
+    },
+    {
+     "h_in": 64,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": 1.6791767923989418
+    },
+    {
+     "h_in": 64,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": 1.6791767923989418
+    },
+    {
+     "h_in": 64,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": null
+    }
+   ],
+   "use_sc": false
+  },
+  {
+   "type": "RealAgnosticResidualInteractionBlock",
+   "avg_num_neighbors": 23.330124060312908,
+   "fc": [
+    {
+     "h_in": 8,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": 1.6791767923989418
+    },
+    {
+     "h_in": 64,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": 1.6791767923989418
+    },
+    {
+     "h_in": 64,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": 1.6791767923989418
+    },
+    {
+     "h_in": 64,
+     "var_in": 1.0,
+     "var_out": 1.0,
+     "act": null
+    }
+   ],
+   "use_sc": true
+  }
+ ],
+ "readout1_act": 1.6791767923989418,
+ "types": {
+  "spherical_harmonics": "e3nn.o3._spherical_harmonics.SphericalHarmonics",
+  "int0": "RealAgnosticInteractionBlock",
+  "int0.conv_tp": "ChannelWiseTensorProduct",
+  "prod0.sc": "SymmetricContraction",
+  "int1": "RealAgnosticResidualInteractionBlock",
+  "int1.conv_tp": "ChannelWiseTensorProduct",
+  "prod1.sc": "SymmetricContraction",
+  "readout0": "LinearReadoutBlock",
+  "readout1": "NonLinearReadoutBlock"
+ },
+ "poly_io": {
+  "node_embedding": {
+   "inputs": [
+    1280,
+    10
+   ],
+   "outputs": [
+    128
+   ]
+  },
+  "int0.linear_up": {
+   "inputs": [
+    16384,
+    128
+   ],
+   "outputs": [
+    128
+   ]
+  },
+  "int0.conv_tp": {
+   "inputs": [
+    512,
+    128,
+    16
+   ],
+   "outputs": [
+    2048
+   ]
+  },
+  "int0.linear": {
+   "inputs": [
+    65536,
+    2048
+   ],
+   "outputs": [
+    2048
+   ]
+  },
+  "int0.skip_tp": {
+   "inputs": [
+    655360,
+    2048,
+    10
+   ],
+   "outputs": [
+    2048
+   ]
+  },
+  "prod0.sc": {
+   "inputs": [
+    3712,
+    2048
+   ],
+   "outputs": [
+    512
+   ]
+  },
+  "prod0.linear": {
+   "inputs": [
+    32768,
+    512
+   ],
+   "outputs": [
+    512
+   ]
+  },
+  "int1.linear_up": {
+   "inputs": [
+    32768,
+    512
+   ],
+   "outputs": [
+    512
+   ]
+  },
+  "int1.conv_tp": {
+   "inputs": [
+    1280,
+    512,
+    16
+   ],
+   "outputs": [
+    5120
+   ]
+  },
+  "int1.linear": {
+   "inputs": [
+    163840,
+    5120
+   ],
+   "outputs": [
+    2048
+   ]
+  },
+  "int1.skip_tp": {
+   "inputs": [
+    163840,
+    512,
+    10
+   ],
+   "outputs": [
+    128
+   ]
+  },
+  "prod1.sc": {
+   "inputs": [
+    1664,
+    2048
+   ],
+   "outputs": [
+    128
+   ]
+  },
+  "prod1.linear": {
+   "inputs": [
+    16384,
+    128
+   ],
+   "outputs": [
+    128
+   ]
+  },
+  "readout0.linear": {
+   "inputs": [
+    128,
+    512
+   ],
+   "outputs": [
+    1
+   ]
+  },
+  "readout1.linear_1": {
+   "inputs": [
+    2048,
+    128
+   ],
+   "outputs": [
+    16
+   ]
+  },
+  "readout1.linear_2": {
+   "inputs": [
+    16,
+    16
+   ],
+   "outputs": [
+    1
+   ]
+  }
+ }
+}

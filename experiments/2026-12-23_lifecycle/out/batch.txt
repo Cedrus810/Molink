@@ -1,0 +1,4 @@
+jax [CudaDevice(id=0)]
+[PASS] model replaced in one of two Contexts, the same States objects: batched - one by one 2e-13 before, 1e-13 (replaced) and 2e-13 (not) after; the energy changed by 543
+[PASS] positions and boxes in angstrom: off by 1.2e-13 (float32 rounding of the coordinates)
+batch ALL PASS

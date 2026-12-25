@@ -1,0 +1,99 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  1
+ ],
+ "instance": {
+  "components": [
+   {
+    "id": "soft",
+    "instance": {
+     "force_group": 5,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-23_derivatives_batch/models/soft_x_sm_75",
+      "<repo>/experiments/2026-12-23_derivatives_batch/models/soft_y_sm_75",
+      "<repo>/experiments/2026-12-23_derivatives_batch/models/soft_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp",
+    "weight": {
+     "default": 0.7,
+     "parameter": "mu"
+    }
+   },
+   {
+    "id": "b",
+    "instance": {
+     "force_group": 5,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-22_reduction/models/pair_x_sm_75",
+      "<repo>/experiments/2026-12-22_reduction/models/pair_y_sm_75",
+      "<repo>/experiments/2026-12-22_reduction/models/pair_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp",
+    "weight": {
+     "default": 1.0,
+     "parameter": "soft"
+    }
+   }
+  ],
+  "execution": {
+   "concurrency": false,
+   "edge_sharing": "vectors"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 20,
+   "save": 20
+  },
+  "states": {
+   "derivatives": {
+    "alpha": null,
+    "soft": null
+   },
+   "every": 10,
+   "states": [
+    {
+     "alpha": 0.2,
+     "mu": 0.7,
+     "soft": 1.0
+    },
+    {
+     "alpha": 0.2,
+     "mu": 0.7,
+     "soft": 0.4
+    },
+    {
+     "alpha": 0.6,
+     "mu": 1.5,
+     "soft": 0.4
+    },
+    {
+     "alpha": 0.0,
+     "mu": 0.0,
+     "soft": 1.3
+    }
+   ]
+  }
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "report": 20,
+   "save": 20,
+   "states": 10
+  }
+ }
+}

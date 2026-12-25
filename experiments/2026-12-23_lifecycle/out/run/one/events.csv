@@ -1,0 +1,15 @@
+step,event,note
+10,report,
+20,report,
+20,save,
+30,report,
+30,replace,ml -> <repo>/experiments/2026-12-22_reduction/models/pair_v_sm_75
+40,report,
+40,save,
+50,report,
+60,report,
+60,replace,ml -> <repo>/experiments/2026-12-22_virial/models/pair_v_sm_75
+60,save,
+70,report,
+80,report,
+80,save,

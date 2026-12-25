@@ -1,0 +1,57 @@
+0 tests_runtime_test_boundary_binary.py: 15 passed in 9.85s
+0 tests_test_jaxmlp_export.py: 18 passed in 23.75s
+0 tests_test_states.py: 18 passed in 13.80s
+0 tests_test_jaxmlp_batch.py: 19 passed in 37.11s
+0 tests_test_abi_ctypes.py: 9 passed in 11.64s
+0 tests_test_run.py: 27 passed, 15 subtests passed in 42.51s
+0 tests_test_compose.py: 14 passed in 44.55s
+0 tests_test_replace.py: 8 passed in 4.15s
+0 tests_test_jaxmlp_region.py: 9 passed in 22.19s
+0 tests_test_system_patch.py: 7 passed in 14.31s
+0 tests_observer_test_observer_runtime.py: 27 passed in 56.41s
+0 tests_runtime_test_runtime_protocol.py: 7 passed in 56.89s
+0 tests_test_free_energy.py: 9 passed in 13.01s
+0 tests_test_manifest_v02.py: 19 passed in 7.13s
+0 tests_runtime_test_ensemble_checkpoint.py: 6 passed in 5.93s
+0 tests_runtime_test_resume_from.py: 11 passed in 8.00s
+0 tests_test_scheduler.py: 10 passed in 4.14s
+0 tests_runtime_test_runtime_restart.py: 2 passed in 1.18s
+0 tests_test_reduction.py: 13 passed in 5.03s
+0 tests_runtime_test_runtime_sidecar.py: 8 passed in 70.29s (0:01:10)
+0 tests_runtime_test_runtime_multiwalker.py: 6 passed in 30.55s
+0 tests_observer_test_admission_run.py: 5 passed in 12.77s
+0 tests_runtime_test_commit_checks.py: 5 passed in 3.31s
+0 tests_test_committee.py: 5 passed in 3.48s
+0 tests_runtime_test_segment_schedule.py: 5 passed in 4.24s
+0 tests_test_kernelcraft_metad.py: 5 passed in 14.39s
+0 tests_test_forces_kernelcraft.py: 8 passed in 17.78s
+0 tests_test_forces_module_graph.py: 16 passed in 6.64s
+0 tests_test_forces_admission.py: 5 passed in 15.81s
+0 tests_runtime_test_local_tables.py: 2 passed in 3.37s
+0 tests_test_forces_openmm_force.py: 10 passed in 3.62s
+0 tests_test_legality.py: 10 passed in 3.14s
+0 tests_observer_test_observer_jaxpbsa_entry.py: 5 passed in 41.55s
+0 tests_observer_test_observer_manifest.py: 19 passed in 5.54s
+0 tests_test_cli.py: 7 passed in 5.43s
+0 tests_test_ir.py: 8 passed in 4.85s
+0 tests_test_manifest.py: 12 passed in 10.30s
+0 tests_runtime_test_resume_files.py: 6 passed in 12.95s
+0 tests_test_sdk.py: 4 passed in 46.95s
+0 tests_runtime_test_state_store.py: 7 passed in 6.38s
+0 tests_runtime_test_transport.py: 2 passed in 5.83s
+0 tests_observer_test_observer_resident.py: 7 passed in 35.78s
+0 tests_test_doctor.py: 5 passed in 54.90s
+0 tests_test_jaxmlp_pair_mlp.py: 5 passed in 24.85s
+0 tests_test_plugin_plan.py: 3 passed in 10.99s
+0 tests_runtime_test_sidecar_schedule.py: 5 passed in 56.84s
+0 tests_test_forces_jax_mlp.py: 9 passed in 13.85s
+0 tests_test_jaxmlp_cueq.py: 3 passed in 5.12s
+0 tests_test_buffer_stats.py: 2 passed in 5.42s
+0 tests_test_jaxmlp_vendor.py: 6 passed in 8.56s
+0 tests_runtime_test_memory.py: 4 passed in 5.20s
+0 tests_test_units.py: 9 passed in 6.29s
+0 tests_test_mlp_anchor.py: 4 passed in 10.78s
+0 tests_test_cache.py: 4 passed in 21.16s
+1 tests_test_mts.py: 1 failed, 2 passed in 125.49s (0:02:05)
+2 HIR: 1 error in 85.12s (0:01:25)
+end 2026-12-23T21:43:24+09:00

@@ -1,0 +1,8 @@
+2026-12-23T10:19:33+09:00 plugin 20261223a
+10:19:44 fixes rc=0 10s PASS=6 FAIL=0 | ALL PASS
+10:20:03 states_probes rc=0 18s PASS=11 FAIL=0 | probes ALL PASS
+10:20:05 states_mlmm rc=0 2s PASS=4 FAIL=0 | mlmm ALL PASS
+10:20:22 states_run rc=0 17s PASS=3 FAIL=0 | run ALL PASS
+10:20:29 replace_probes rc=0 7s PASS=29 FAIL=0 | probes ALL PASS
+10:20:48 replace_jax rc=0 18s PASS=19 FAIL=0 | jax ALL PASS
+10:20:52 replace_mace rc=0 3s PASS=1 FAIL=0 | mace ALL PASS

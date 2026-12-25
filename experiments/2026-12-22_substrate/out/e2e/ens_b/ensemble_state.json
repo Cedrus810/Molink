@@ -1,0 +1,44 @@
+{
+ "molink_ensemble_state": 1,
+ "step": 150,
+ "session": "f0a46d9a",
+ "n_replicas": 3,
+ "identity": {
+  "spec": "e2e"
+ },
+ "global_state": {
+  "round": 3
+ },
+ "replicas": [
+  {
+   "files": {
+    "checkpoint": {
+     "name": "checkpoint_150_f0a46d9a.chk",
+     "size": 27027,
+     "sha256": "2c389ce49452aad8164381ad964bf0e1096f80f2ec7b62355ef02ea22094b1f9"
+    }
+   },
+   "state": null
+  },
+  {
+   "files": {
+    "checkpoint": {
+     "name": "checkpoint_150_f0a46d9a.chk",
+     "size": 27027,
+     "sha256": "aefdacde8ef4882254ac9f86adc45c61c66185bd7a087dd279ef081e38b4f254"
+    }
+   },
+   "state": null
+  },
+  {
+   "files": {
+    "checkpoint": {
+     "name": "checkpoint_150_f0a46d9a.chk",
+     "size": 27027,
+     "sha256": "a16bc4aadd5492ca5099cec9304d389b730eba01c49228d49bd16cf7cc2af687"
+    }
+   },
+   "state": null
+  }
+ ]
+}

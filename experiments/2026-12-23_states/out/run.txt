@@ -1,0 +1,75 @@
+E1223 09:08:53.881570   87529 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 2 applied (mask_region_bonded, add_nonbonded_exclusions)
+composition: 2269 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 22 atoms; MM terms left inside them: none
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+11 states, parameters ['lam']: 2 evaluations per frame
+  groups [0, 7] HarmonicBondForce, HarmonicAngleForce, PeriodicTorsionForce, NonbondedForce, CustomBondForce: 1 x, the same in every state
+  groups [5] MOLINKForce: 1 x, module weights combined afterwards; d/dlam: weight
+done: compose force(s) [5] on CUDA, step 80, 41.9135 ms/step this call; outputs in <repo>/experiments/2026-12-23_states/out/run_sm_75/a/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 2 applied (mask_region_bonded, add_nonbonded_exclusions)
+composition: 2269 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 22 atoms; MM terms left inside them: none
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+11 states, parameters ['lam']: 2 evaluations per frame
+  groups [0, 7] HarmonicBondForce, HarmonicAngleForce, PeriodicTorsionForce, NonbondedForce, CustomBondForce: 1 x, the same in every state
+  groups [5] MOLINKForce: 1 x, module weights combined afterwards; d/dlam: weight
+done: compose force(s) [5] on CUDA, step 50, 88.3285 ms/step this call; outputs in <repo>/experiments/2026-12-23_states/out/run_sm_75/b/ (energies.csv, run.json, state.json, checkpoint_50.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 2 applied (mask_region_bonded, add_nonbonded_exclusions)
+composition: 2269 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 22 atoms; MM terms left inside them: none
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+11 states, parameters ['lam']: 2 evaluations per frame
+  groups [0, 7] HarmonicBondForce, HarmonicAngleForce, PeriodicTorsionForce, NonbondedForce, CustomBondForce: 1 x, the same in every state
+  groups [5] MOLINKForce: 1 x, module weights combined afterwards; d/dlam: weight
+resuming from <repo>/experiments/2026-12-23_states/out/run_sm_75/b/state.json at step 50 (a run always continues from the last checkpoint)
+done: compose force(s) [5] on CUDA, step 80, 66.1176 ms/step this call; outputs in <repo>/experiments/2026-12-23_states/out/run_sm_75/b/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+[PASS] run 80 steps vs 50 + resume: same rows, largest difference 1.5e-03 kJ/mol
+[PASS] state lam = 1 (what the run uses) = potential energy of energies.csv to 7.4e-04
+cannot resume <repo>/experiments/2026-12-23_states/out/run_sm_75/b: the run identity (module or event schedule) changed since this output was written:
+  instance.states.states: [{'lam': 0.0}, {'lam': 0.1}, {'lam': 0.2}, {'lam': 0.3}, {'lam': 0.4}, {'lam': 0.5}, {'lam': 0.6}, {'lam': 0.7}, {'lam': 0.8}, {'lam': 0.9}, {'lam': 1.0}] -> [{'lam': 0.0}, {'lam': 0.1}, {'lam': 0.2}, {'lam': 0.3}, {'lam': 0.4}, {'lam': 0.5}, {'lam': 0.6}, {'lam': 0.7}, {'lam': 0.8}, {'lam': 0.9}, {'lam': 0.9}] (nothing in <repo>/experiments/2026-12-23_states/out/run_sm_75/b was changed)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 2 applied (mask_region_bonded, add_nonbonded_exclusions)
+composition: 2269 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 22 atoms; MM terms left inside them: none
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 20, "save": 40}
+11 states, parameters ['lam']: 2 evaluations per frame
+  groups [0, 7] HarmonicBondForce, HarmonicAngleForce, PeriodicTorsionForce, NonbondedForce, CustomBondForce: 1 x, the same in every state
+  groups [5] MOLINKForce: 1 x, module weights combined afterwards; d/dlam: weight
+[PASS] resume with other states is refused
+run ALL PASS

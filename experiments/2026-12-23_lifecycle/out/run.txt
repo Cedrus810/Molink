@@ -1,0 +1,126 @@
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+step 30: replaced ml -> <repo>/experiments/2026-12-22_reduction/models/pair_v_sm_75
+step 60: replaced ml -> <repo>/experiments/2026-12-22_virial/models/pair_v_sm_75
+done: compose force(s) [1, 2] on CUDA, step 80, 29.3808 ms/step this call; outputs in <repo>/experiments/2026-12-23_lifecycle/out/run/one/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+done: compose force(s) [1, 2] on CUDA, step 20, 12.6119 ms/step this call; outputs in <repo>/experiments/2026-12-23_lifecycle/out/run/cut/ (energies.csv, run.json, state.json, checkpoint_20.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+resuming from <repo>/experiments/2026-12-23_lifecycle/out/run/cut/state.json at step 20 (a run always continues from the last checkpoint)
+step 30: replaced ml -> <repo>/experiments/2026-12-22_reduction/models/pair_v_sm_75
+done: compose force(s) [1, 2] on CUDA, step 40, 27.6944 ms/step this call; outputs in <repo>/experiments/2026-12-23_lifecycle/out/run/cut/ (energies.csv, run.json, state.json, checkpoint_40.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+resuming from <repo>/experiments/2026-12-23_lifecycle/out/run/cut/state.json at step 40 (a run always continues from the last checkpoint)
+step 60: replaced ml -> <repo>/experiments/2026-12-22_virial/models/pair_v_sm_75
+done: compose force(s) [1, 2] on CUDA, step 80, 29.7474 ms/step this call; outputs in <repo>/experiments/2026-12-23_lifecycle/out/run/cut/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+done: compose force(s) [1, 2] on CUDA, step 80, 92.2734 ms/step this call; outputs in <repo>/experiments/2026-12-23_lifecycle/out/run/plain/ (energies.csv, run.json, state.json, checkpoint_80.chk)
+[PASS] 80 steps with replacements at 30 and 60, a module with a history, against 20 + 40 + 80 (the second replacement added on resume): energies differ by 5.7e-14 kJ/mol
+[PASS] state.json records [(30, 'pair_v_sm_75'), (60, 'pair_v_sm_75')] and modules_80.npz; the run without replacements is the same up to step 30 and differs after
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+[PASS] resume refused, files untouched: a past replacement removed, moved, all removed, the module with a history gone
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, ml (jax_mlp, group 5, not_admitted), ema (module_graph, group 6, not_admitted)
+models ml: edge sharing vectors, concurrency off [fixed] only one option
+schedule: {"report": 10, "save": 20}
+[PASS] a replacement that cannot fit is refused before the run starts
+run ALL PASS

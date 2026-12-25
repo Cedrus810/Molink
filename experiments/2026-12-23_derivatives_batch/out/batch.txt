@@ -1,0 +1,9 @@
+jax 0.11.1 [CudaDevice(id=0)]
+   two pair models, 306 atoms: 48 frames x 4 states one by one: 7.73 ms/frame; repeat 1.0e-12 kJ/mol
+[PASS] two pair models, 306 atoms, batch 1: energies off by 2.1e-13 of 193, derivatives relative 1e-15; 10.77 ms/frame (0.7 x), first call 2 s
+[PASS] two pair models, 306 atoms, batch 16: energies off by 2.1e-13 of 193, derivatives relative 1e-15; 3.96 ms/frame (2.0 x), first call 2 s
+   dipeptide in water, MACE on 22 atoms: 128 frames x 11 states one by one: 2.52 ms/frame; repeat 1.5e-03 kJ/mol
+[PASS] dipeptide in water, MACE on 22 atoms, batch 1: energies off by 2.2e-03 of 1334878, derivatives relative 2e-09; 3.60 ms/frame (0.7 x), first call 5 s
+[PASS] dipeptide in water, MACE on 22 atoms, batch 16: energies off by 1.5e-03 of 1334878, derivatives relative 1e-09; 1.06 ms/frame (2.4 x), first call 5 s
+[PASS] dipeptide in water, MACE on 22 atoms, batch 64: energies off by 2.2e-03 of 1334878, derivatives relative 2e-09; 0.85 ms/frame (3.0 x), first call 5 s
+batch ALL PASS

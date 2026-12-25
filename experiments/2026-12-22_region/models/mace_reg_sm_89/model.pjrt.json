@@ -1,0 +1,1 @@
+{"pjrt_api": "0.114", "device": "NVIDIA GeForce RTX 4080", "compute_capability": "8.9", "plugin": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so", "bytes": 12923193}

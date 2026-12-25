@@ -1,0 +1,4 @@
+MM 1 fs: drift -1.02 kJ/mol/ps over 10 ps (-0.006 mkT/ps/dof), fluctuation 4.54 kJ/mol
+ML/MM mace_regcueq 1 fs: drift -0.88 kJ/mol/ps over 10 ps (-0.005 mkT/ps/dof), fluctuation 5.10 kJ/mol
+MM 2 fs: drift -0.97 kJ/mol/ps over 10 ps (-0.005 mkT/ps/dof), fluctuation 6.96 kJ/mol
+ML/MM mace_regcueq 2 fs: drift -2.47 kJ/mol/ps over 10 ps (-0.014 mkT/ps/dof), fluctuation 7.12 kJ/mol

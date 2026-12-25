@@ -1,0 +1,6 @@
+mm    100 ps: volume 22.948 +- 0.018 nm^3, sd 0.210; density 0.9870 +- 0.0008 g/mL; T 298.9 +- 0.6 K; 0.140 ms per fs
+E1225 08:24:43.501851  177764 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+mlmm  100 ps: volume 22.964 +- 0.032 nm^3, sd 0.231; density 0.9863 +- 0.0014 g/mL; T 300.4 +- 0.5 K; 2.530 ms per fs
+E1225 08:29:54.678947  178013 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+mts2  100 ps: volume 23.008 +- 0.039 nm^3, sd 0.248; density 0.9844 +- 0.0017 g/mL; T 300.3 +- 0.4 K; 1.448 ms per fs
+ALL DONE

@@ -1,0 +1,3 @@
+MM: drift -1.15 kJ/mol/ps over 10 ps (-0.007 mkT/ps/dof), fluctuation 6.22 kJ/mol
+ML/MM mace_reg: drift -1.75 kJ/mol/ps over 10 ps (-0.010 mkT/ps/dof), fluctuation 5.58 kJ/mol
+nve OK

@@ -1,0 +1,1 @@
+exported shared_vec N=306 C=None C2=15837 G=0 precision=highest periodic=True: 10907007 bytes, load 20.2s, lower 6.7s

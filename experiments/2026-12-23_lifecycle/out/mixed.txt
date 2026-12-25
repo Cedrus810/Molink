@@ -1,0 +1,6 @@
+[PASS] dipeptide alone vs BatchModel: energy off by 2.1e-03 of 1302707, force 2.4e-03 of 10408
+   one system and one frame at a time: 28.54 ms for 6 systems, sizes [22, 28, 40, 24, 36, 60]
+[PASS] mixed, 1 frames at once: energy off by 4.8e-04, force 3.9e-03; 10.21 ms (2.8 x), first call 24 s
+[PASS] mixed, 4 frames at once: energy off by 6.9e-04, force 5.6e-03; 10.53 ms (2.7 x), first call 19 s
+[PASS] mixed, 16 frames at once: energy off by 5.5e-04, force 4.9e-03; 10.18 ms (2.8 x), first call 19 s
+mixed ALL PASS

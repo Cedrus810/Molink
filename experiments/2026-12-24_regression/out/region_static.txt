@@ -1,0 +1,7 @@
+[PASS] region of 22 in 2269 atoms vs the same model on 22 atoms: energy 0.0e+00 kJ/mol, force 3e-07; forces outside are exactly 0
+[PASS] vs the CPU reference: force 3e-06, virial 4e-06; atom energies sum to E within 7.4e-04 kJ/mol, 0 outside
+  without patches: mace acts on 22 atoms; MM terms left inside them: 21 HarmonicBondForce, 36 HarmonicAngleForce, 32 PeriodicTorsionForce, 174 nonbonded pairs (counted on top of the model: right for a delta model, double counting for a replacement)
+  with patches:    mace acts on 22 atoms; MM terms left inside them: none
+[PASS] report: no MM term left inside after the patches
+[PASS] hybrid = MM(all) - MM(inside) + ML: energy 4.9e-06 kJ/mol (MM inside -108.367), force 4.4e-02 of max 2034 kJ/mol/nm
+static ALL PASS

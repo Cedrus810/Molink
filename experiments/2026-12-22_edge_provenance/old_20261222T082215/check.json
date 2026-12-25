@@ -1,0 +1,50 @@
+{
+ "mode": "old",
+ "jax": "<repo>/build/jax_mlp-20261216df/libmolink_jax_mlp.so",
+ "edge_builder": "<repo>/build/edge_builder-20261216/libmolink_edge_builder.so",
+ "P1 one model": {
+  "force_rel": 2.2748598504343344e-07,
+  "E": 586.7052841142802
+ },
+ "P2 two edge sets, each with its own model and backward": {
+  "force_rel": 2.2748598504343344e-07,
+  "E": 1173.4105682285604
+ },
+ "C1 edges_A count_A vec_B": {
+  "accepted": true,
+  "E": 204829.42725317908,
+  "dE": 204242.7219690648,
+  "force_rel": 12806323.468420213
+ },
+ "C2 edges_A count_B vec_A": {
+  "accepted": true,
+  "E": 381.0277293562556,
+  "dE": -205.67755475802448,
+  "force_rel": 0.7940768313895717
+ },
+ "C3 gradient over A reduced on edges_B": {
+  "accepted": true,
+  "E": 586.7052841142802,
+  "dE": 1.1368683772161603e-13,
+  "force_rel": 1.6386548462522321
+ },
+ "C4 gradient not reduced": {
+  "accepted": true,
+  "E": 586.7052841142802,
+  "dE": 1.1368683772161603e-13,
+  "force_rel": 1.0
+ },
+ "C5 gradient reduced twice": {
+  "accepted": true,
+  "E": 586.7052841142801,
+  "dE": 0.0,
+  "force_rel": 1.0
+ },
+ "C6 shared_edges model, edges_A count_B": {
+  "accepted": true,
+  "E": 376.7948762968443,
+  "dE": -209.91040781743578,
+  "force_rel": 0.6942541840132314
+ },
+ "pass": true
+}

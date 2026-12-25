@@ -1,0 +1,90 @@
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, dpa4 (jax_mlp, group 1, not_admitted), mace (jax_mlp, group 1, not_admitted)
+models dpa4 + mace: edge sharing vectors, concurrency on [fixed] only one option
+schedule: {"report": 10, "save": 20}
+done: compose force(s) [1] on CUDA, step 60, 253.4724 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/heavy_sm_120/plain/ (energies.csv, run.json, state.json, checkpoint_60.chk)
+   plain to step 60: rc 0, 51 s
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, dpa4 (jax_mlp, group 1, not_admitted), mace (jax_mlp, group 1, not_admitted)
+models dpa4 + mace: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: dpa4, mace: driven by the mean force, looked at every 10, no frames kept (no select)
+schedule: {"report": 10, "save": 20}
+done: compose force(s) [1] on CUDA, step 60, 359.1344 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/heavy_sm_120/watch/ (energies.csv, run.json, state.json, checkpoint_60.chk)
+   watch to step 60: rc 0, 33 s
+   largest deviation per look (kJ/mol/nm): [536.27, 309.96, 286.86, 261.06, 257.51, 873.86] rms [136.56, 121.98, 127.74, 122.41, 121.52, 136.77]
+[PASS] no select: table only; energies vs the same weights without a committee differ by at most 6.2e-03 kJ/mol (kinetic energy 2010)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, dpa4 (jax_mlp, group 1, not_admitted), mace (jax_mlp, group 1, not_admitted)
+models dpa4 + mace: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: dpa4, mace: driven by the mean force, looked at every 10, frames kept when max deviation > 298.40958536127687 kJ/mol/nm
+schedule: {"report": 10, "save": 20}
+done: compose force(s) [1] on CUDA, step 60, 280.6563 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/heavy_sm_120/a/ (energies.csv, run.json, state.json, checkpoint_60.chk)
+   a to step 60: rc 0, 23 s
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, dpa4 (jax_mlp, group 1, not_admitted), mace (jax_mlp, group 1, not_admitted)
+models dpa4 + mace: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: dpa4, mace: driven by the mean force, looked at every 10, frames kept when max deviation > 298.40958536127687 kJ/mol/nm
+schedule: {"report": 10, "save": 20}
+done: compose force(s) [1] on CUDA, step 30, 548.9771 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/heavy_sm_120/b/ (energies.csv, run.json, state.json, checkpoint_30.chk)
+   b to step 30: rc 0, 44 s
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, dpa4 (jax_mlp, group 1, not_admitted), mace (jax_mlp, group 1, not_admitted)
+models dpa4 + mace: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: dpa4, mace: driven by the mean force, looked at every 10, frames kept when max deviation > 298.40958536127687 kJ/mol/nm
+schedule: {"report": 10, "save": 20}
+resuming from <repo>/experiments/2026-12-22_committee/out/heavy_sm_120/b/state.json at step 30 (a run always continues from the last checkpoint)
+done: compose force(s) [1] on CUDA, step 60, 429.0599 ms/step this call; outputs in <repo>/experiments/2026-12-22_committee/out/heavy_sm_120/b/ (energies.csv, run.json, state.json, checkpoint_60.chk)
+   b to step 60: rc 0, 23 s
+[PASS] threshold 298.41: frames [10, 20, 60]; interrupted run gives the same table and frames
+[PASS] saved frames evaluated with each model alone: deviation 5e-06, mean force 7e-06, energies 6e-10
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+composition: 306 atoms, dpa4 (jax_mlp, group 1, not_admitted), mace (jax_mlp, group 1, not_admitted)
+models dpa4 + mace: edge sharing vectors, concurrency on [fixed] only one option
+committee group 1: dpa4, mace: driven by the mean force, looked at every 10, frames kept when max deviation > 299.40958536127687 kJ/mol/nm
+schedule: {"report": 10, "save": 20}
+   b to step 80: rc 1, 1 s
+[PASS] resume with another threshold is refused
+   ms/step of the whole call: {'plain': 253.4724, 'watch': 359.1344}
+heavy ALL PASS

@@ -1,0 +1,190 @@
+{
+ "plugin_name": "abi_v1_probe",
+ "verdict": "admitted",
+ "stage_reached": "oracle",
+ "declaration_hash": "cbebdffc01bdae6e7f97d7955a262839a0913d98203229d4e5c93e3f4c56e12d",
+ "system_hash": "99c69e72329b7e5bb5f98a208a4181b49a1c3662c6d0585227ef163e103ade8d",
+ "findings": [
+  {
+   "stage": "static",
+   "check": "name_not_taken",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "static",
+   "check": "periodicity_matches_system",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "static",
+   "check": "displaced_terms_exist",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "static",
+   "check": "electrostatics_single_count",
+   "status": "not_applicable",
+   "code": null,
+   "message": "energy_channel='custom'",
+   "metrics": {}
+  },
+  {
+   "stage": "static",
+   "check": "molink_manifest_builder",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "static",
+   "check": "molink_manifest_units",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "determinism_energy",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "determinism_forces",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "outputs_finite",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "determinism_energy_offset_free",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "force_gradient_consistency",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {
+    "max_scaled_force_residual": 6.048931653122544e-06
+   }
+  },
+  {
+   "stage": "oracle",
+   "check": "translation_invariance_offset_free",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "translation_invariance",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {
+    "translation_relative_shift": 1.0595756134663782e-09
+   }
+  },
+  {
+   "stage": "oracle",
+   "check": "minimum_image_invariance_offset_free",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {}
+  },
+  {
+   "stage": "oracle",
+   "check": "minimum_image_invariance",
+   "status": "pass",
+   "code": null,
+   "message": "",
+   "metrics": {
+    "minimum_image_relative_shift": 1.6509711796882352e-09
+   }
+  }
+ ],
+ "tolerance_policy_id": "force_provider_gpu_v4",
+ "measured": {
+  "policy_id": "force_provider_gpu_v4",
+  "energy": 14804.310267027198,
+  "max_abs_force": 159.50993942469358,
+  "determinism_energy_rel": 1.472433198663675e-09,
+  "determinism_force_scaled": 2.4573852571466623e-07,
+  "offset_free_energy_scale": 0.31901987884938715,
+  "determinism_energy_offset_free": 6.832915239987157e-05,
+  "max_scaled_force_residual": 6.048931653122544e-06,
+  "fd_atoms": 16,
+  "translation_offset_free": 4.917024666208219e-05,
+  "translation_relative_shift": 1.0595756134663782e-09,
+  "minimum_image_offset_free": 7.661431530278916e-05,
+  "minimum_image_relative_shift": 1.6509711796882352e-09,
+  "loaded": {
+   "platform": "CUDA",
+   "properties": {
+    "DeviceIndex": "0",
+    "DeviceName": "NVIDIA GeForce RTX 2080 Ti",
+    "UseBlockingSync": "false",
+    "Precision": "mixed",
+    "UseCpuPme": "false",
+    "CudaCompiler": "",
+    "TempDirectory": "/tmp",
+    "CudaHostCompiler": "",
+    "DisablePmeStream": "false",
+    "DeterministicForces": "false"
+   },
+   "openmm": "8.5.2.dev-36a30cb",
+   "plugin_dir": "<repo>/projects/openmm-kokkos/build/df-20261222T083954/cuda/plugins",
+   "forces": [
+    {
+     "index": 1,
+     "type": "MOLINKForce",
+     "backend": "abi.module",
+     "force_group": 0,
+     "modules": [
+      {
+       "library": "<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so",
+       "size": 160720,
+       "mtime_ns": 1797896158000000000,
+       "exports": {
+        "molink_jax_mlp_check_overflow": false,
+        "molink_kc_check_device_error": false,
+        "molink_kc_check_device_error_tag": false,
+        "molink_module_create_error": true
+       }
+      }
+     ]
+    }
+   ],
+   "molinkforce_binding": "<repo>/projects/openmm-kokkos/build/df-20261222T083954/cuda/python/molinkforce.py"
+  }
+ }
+}

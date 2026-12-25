@@ -1,0 +1,35 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.module_graph:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  0
+ ],
+ "instance": {
+  "modules": [
+   {
+    "config": {
+     "eps": 5.0,
+     "fail_at": 170,
+     "rc": 1.0
+    },
+    "library": "<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_fixed64.so"
+   }
+  ]
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "module_graph",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "report": 50,
+   "save": 50,
+   "update": 50
+  }
+ }
+}

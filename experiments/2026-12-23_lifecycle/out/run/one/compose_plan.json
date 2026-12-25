@@ -1,0 +1,132 @@
+{
+ "molink_compose": 1,
+ "n_atoms": 306,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "vectors"
+ },
+ "schedule": {
+  "report": 10,
+  "save": 20
+ },
+ "components": [
+  {
+   "id": "ml",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted"
+  },
+  {
+   "id": "ema",
+   "manifest": "module_graph",
+   "force_group": 6,
+   "admission": "not_admitted"
+  }
+ ],
+ "model_groups": [
+  {
+   "force_group": 5,
+   "models": [
+    "ml"
+   ],
+   "unavailable": {},
+   "options": [
+    "vectors"
+   ],
+   "sharing": "vectors",
+   "concurrent": false,
+   "source": "fixed",
+   "why": "only one option",
+   "module_graph": {
+    "modules": [
+     {
+      "library": "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      "config": {
+       "rcut_nm": 0.5,
+       "capacity": 9000,
+       "edges": "edges",
+       "count": "ecount",
+       "vectors": "evec"
+      },
+      "outputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "produces_forces": false,
+      "neighbor_lists": [
+       {
+        "name": "nl",
+        "group_a": "all",
+        "d_max": 0.5
+       }
+      ]
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261223b/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-22_virial/models/pair_v_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-22_virial/models/pair_v_sm_75/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_0"
+      ]
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      "inputs": [
+       "edges",
+       "ecount",
+       "gvec_0"
+      ],
+      "config": {
+       "role": "backward",
+       "capacity": 9000,
+       "edges": "edges",
+       "count": "ecount",
+       "grads": [
+        "gvec_0"
+       ]
+      }
+     }
+    ],
+    "concurrent_modules": false,
+    "shared_buffers": [
+     {
+      "name": "edges",
+      "dtype": "int32",
+      "count": 18000
+     },
+     {
+      "name": "ecount",
+      "dtype": "int32",
+      "count": 2
+     },
+     {
+      "name": "evec",
+      "dtype": "float64",
+      "count": 27000
+     },
+     {
+      "name": "gvec_0",
+      "dtype": "float64",
+      "count": 27000
+     }
+    ]
+   }
+  }
+ ],
+ "system": {
+  "force_groups_in_use": [
+   0
+  ]
+ }
+}

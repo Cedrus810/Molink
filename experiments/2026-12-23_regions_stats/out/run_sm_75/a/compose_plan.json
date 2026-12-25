@@ -1,0 +1,398 @@
+{
+ "molink_compose": 1,
+ "n_atoms": 2269,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "vectors"
+ },
+ "schedule": {
+  "report": 20,
+  "save": 40
+ },
+ "components": [
+  {
+   "id": "a",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted",
+   "region": {
+    "n_atoms": 52,
+    "mm_terms_inside": {
+     "bonded": {
+      "HarmonicBondForce": 21,
+      "HarmonicAngleForce": 36,
+      "PeriodicTorsionForce": 32
+     },
+     "nonbonded_pairs": 1239,
+     "constraints": 30
+    }
+   }
+  },
+  {
+   "id": "b",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted",
+   "region": {
+    "n_atoms": 45,
+    "mm_terms_inside": {
+     "bonded": {},
+     "nonbonded_pairs": 945,
+     "constraints": 45
+    }
+   }
+  },
+  {
+   "id": "a_b",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted",
+   "region": {
+    "n_atoms": 15,
+    "mm_terms_inside": {
+     "bonded": {},
+     "nonbonded_pairs": 90,
+     "constraints": 15
+    }
+   }
+  }
+ ],
+ "model_groups": [
+  {
+   "force_group": 5,
+   "models": [
+    "a",
+    "b",
+    "a_b"
+   ],
+   "unavailable": {},
+   "reduction": {
+    "a": {
+     "weight": 1
+    },
+    "b": {
+     "weight": 1
+    },
+    "a_b": {
+     "weight": -1
+    }
+   },
+   "options": [
+    "vectors"
+   ],
+   "sharing": "vectors",
+   "concurrent": false,
+   "source": "fixed",
+   "why": "only one option",
+   "module_graph": {
+    "modules": [
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "config": {
+       "rcut_nm": 0.5,
+       "capacity": 3321,
+       "edges": "edges",
+       "count": "ecount",
+       "vectors": "evec"
+      },
+      "outputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "produces_forces": false,
+      "neighbor_lists": [
+       {
+        "name": "nl",
+        "group_a": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         247,
+         248,
+         249,
+         271,
+         272,
+         273,
+         289,
+         290,
+         291,
+         298,
+         299,
+         300,
+         547,
+         548,
+         549,
+         847,
+         848,
+         849,
+         1108,
+         1109,
+         1110,
+         1114,
+         1115,
+         1116,
+         1294,
+         1295,
+         1296,
+         1342,
+         1343,
+         1344,
+         1366,
+         1367,
+         1368,
+         1408,
+         1409,
+         1410,
+         1585,
+         1586,
+         1587,
+         1657,
+         1658,
+         1659,
+         1693,
+         1694,
+         1695,
+         1786,
+         1787,
+         1788,
+         1843,
+         1844,
+         1845,
+         1972,
+         1973,
+         1974,
+         2179,
+         2180,
+         2181,
+         2251,
+         2252,
+         2253
+        ],
+        "d_max": 0.5
+       }
+      ]
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261223d/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-23_regions_stats/models/a_v_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-23_regions_stats/models/a_v_sm_75/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_0"
+      ],
+      "weight": 1
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261223d/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-23_regions_stats/models/b_v_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-23_regions_stats/models/b_v_sm_75/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_1"
+      ],
+      "weight": 1
+     },
+     {
+      "library": "<repo>/build/jax_mlp-20261223d/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-23_regions_stats/models/a_b_v_sm_75/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-23_regions_stats/models/a_b_v_sm_75/meta.json"
+      },
+      "inputs": [
+       "edges",
+       "ecount",
+       "evec"
+      ],
+      "outputs": [
+       "gvec_2"
+      ],
+      "weight": -1
+     },
+     {
+      "library": "<repo>/build/edge_builder-20261223d/libmolink_edge_builder.so",
+      "inputs": [
+       "edges",
+       "ecount",
+       "gvec_0",
+       "gvec_1",
+       "gvec_2"
+      ],
+      "config": {
+       "role": "backward",
+       "capacity": 3321,
+       "edges": "edges",
+       "count": "ecount",
+       "grads": [
+        "gvec_0",
+        "gvec_1",
+        "gvec_2"
+       ],
+       "grad_weights": [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       "grad_weight_globals": [
+        -1,
+        -1,
+        -1
+       ]
+      },
+      "globals": {}
+     },
+     {
+      "library": "<repo>/build/buffer_stats-20261223d/libmolink_buffer_stats.so",
+      "config": {
+       "name": "edge_lengths",
+       "buffer": "evec",
+       "dtype": "float64",
+       "rows": 3321,
+       "components": 3,
+       "norm": true,
+       "count_buffer": "ecount",
+       "edge_set": "edges",
+       "histogram": {
+        "min": 0.05,
+        "max": 0.5,
+        "bins": 45
+       }
+      },
+      "inputs": [
+       "evec",
+       "ecount"
+      ],
+      "produces_forces": false,
+      "observe_only": true
+     },
+     {
+      "library": "<repo>/build/buffer_stats-20261223d/libmolink_buffer_stats.so",
+      "config": {
+       "name": "edge_gradients_a",
+       "buffer": "gvec_0",
+       "dtype": "float64",
+       "rows": 3321,
+       "components": 3,
+       "norm": true,
+       "count_buffer": "ecount",
+       "edge_set": "edges"
+      },
+      "inputs": [
+       "gvec_0",
+       "ecount"
+      ],
+      "produces_forces": false,
+      "observe_only": true
+     }
+    ],
+    "concurrent_modules": false,
+    "shared_buffers": [
+     {
+      "name": "edges",
+      "dtype": "int32",
+      "count": 6642
+     },
+     {
+      "name": "ecount",
+      "dtype": "int32",
+      "count": 2
+     },
+     {
+      "name": "evec",
+      "dtype": "float64",
+      "count": 9963
+     },
+     {
+      "name": "gvec_0",
+      "dtype": "float64",
+      "count": 9963
+     },
+     {
+      "name": "gvec_1",
+      "dtype": "float64",
+      "count": 9963
+     },
+     {
+      "name": "gvec_2",
+      "dtype": "float64",
+      "count": 9963
+     }
+    ]
+   }
+  }
+ ],
+ "system": {
+  "force_groups_in_use": [
+   0
+  ]
+ },
+ "region_overlaps": {
+  "models": [
+   "a",
+   "b",
+   "a_b"
+  ],
+  "n_atoms": 15,
+  "weights": [
+   [
+    1.0,
+    15
+   ]
+  ]
+ },
+ "buffer_stats": {
+  "every": 20,
+  "items": [
+   {
+    "of": "edge_lengths",
+    "name": "edge_lengths",
+    "histogram": {
+     "min": 0.05,
+     "max": 0.5,
+     "bins": 45
+    }
+   },
+   {
+    "of": "edge_gradients",
+    "name": "edge_gradients_a",
+    "component": "a"
+   }
+  ]
+ }
+}

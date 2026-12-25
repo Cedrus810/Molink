@@ -1,0 +1,26 @@
+2026-12-22T12:50:55+09:00
+ 12:50:55 up 1 day,  1:10,  1 user,  load average: 2.01, 1.72, 1.22
+NVIDIA GeForce RTX 5090, 0 %, 2 MiB
+mace_cueq_v_sm_120 jaxc=0
+2026-12-22T12:51:29+09:00
+E -20481463.1822 kJ/mol; virial diagonal [-6894.858 -3642.752 -6565.302] kJ/mol/nm; GPU vs CPU: force 4.4e-06, virial 9.5e-07, atom energies 1.4e-09
+[PASS] virial against the CPU reference (within 10 x the force difference)
+[PASS] sum of atom energies - energy = 2.8e-03
+[PASS] h^T dE/dh symmetric: 1.3e-08
+  five-point differences of the energy, step 0.001 nm: largest deviation 5.9e-04 of max|dE/dh|
+  five-point differences of the energy, step 0.003 nm: largest deviation 6.1e-04 of max|dE/dh|
+[PASS] virial against finite differences (4e-2, the force threshold of force_provider_gpu_v4)
+mace_cueq ALL PASS
+check rc=0
+2026-12-22T12:51:37+09:00
+time old 1: 1.7841 ms/step  rounds 1.7832 1.7863 1.7839 1.7841 1.7863
+time new_off 1: 1.8372 ms/step  rounds 1.8336 1.8371 1.8372 1.8380 1.8380
+time new_on 1: 1.8438 ms/step  rounds 1.8415 1.8480 1.8430 1.8438 1.8444
+time old 2: 1.7901 ms/step  rounds 1.7884 1.7908 1.7901 1.7909 1.7899
+time new_off 2: 1.8389 ms/step  rounds 1.8367 1.8391 1.8386 1.8389 1.8423
+time new_on 2: 1.8455 ms/step  rounds 1.8438 1.8457 1.8452 1.8458 1.8455
+time old 3: 1.7890 ms/step  rounds 1.7872 1.7891 1.7913 1.7890 1.7859
+time new_off 3: 1.8398 ms/step  rounds 1.8372 1.8411 1.8372 1.8398 1.8400
+time new_on 3: 1.8859 ms/step  rounds 1.8455 2.0991 1.8470 1.8859 2.5989
+2026-12-22T12:53:40+09:00
+done

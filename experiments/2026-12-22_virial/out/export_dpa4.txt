@@ -1,0 +1,6 @@
+To get the best performance, it is recommended to adjust the number of threads by setting the environment variables OMP_NUM_THREADS, DP_INTRA_OP_PARALLELISM_THREADS, and DP_INTER_OP_PARALLELISM_THREADS. See https://deepmd.rtfd.io/parallelism/ for more information.
+To get the best performance, it is recommended to adjust the number of threads by setting the environment variables OMP_NUM_THREADS, DP_INTRA_OP_PARALLELISM_THREADS, and DP_INTER_OP_PARALLELISM_THREADS. See https://deepmd.rtfd.io/parallelism/ for more information.
+exported shared_vec N=306 C=None C2=15837 G=0 precision=highest periodic=True: 6278032 bytes, load 115.5s, lower 2.8s
+exported shared_vec N=306 C=None C2=15837 G=0 precision=highest periodic=True: 6282830 bytes, load 115.5s, lower 2.9s
+cpu float32 reference [cubic]: E=-20469397.459826 kJ/mol, pairs 12486, flag=0
+same dpa4_vec

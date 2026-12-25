@@ -1,0 +1,12 @@
+tests/observer/test_admission_run.py
+tests/observer/test_observer_runtime.py
+tests/runtime/test_local_tables.py
+tests/runtime/test_runtime_multiwalker.py
+tests/runtime/test_segment_schedule.py
+tests/test_abi_ctypes.py
+tests/test_doctor.py
+tests/test_forces_module_graph.py
+tests/test_jaxmlp_export.py
+tests/test_legality.py
+tests/test_plugin_plan.py
+tests/test_system_patch.py

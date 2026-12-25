@@ -1,0 +1,2 @@
+exported shared_vec N=306 C=None C2=15837 G=0 precision=highest periodic=True: 11579355 bytes, load 13.9s, lower 4.7s
+cpu float32 reference [cubic]: E=-20481463.182192 kJ/mol, pairs 12486, flag=0

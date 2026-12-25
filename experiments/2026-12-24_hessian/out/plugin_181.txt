@@ -1,0 +1,22 @@
+[PASS] two modules, mu 0.7, soft 1, direction 0: off the exact one by 2.7e-12 of 4224   (39 s)
+[PASS]    the plugin's forces differentiate to the same: mean difference 0.13 over 6 steps, scatter 0.35; forces differ by 2.1e-04 of 231   (39 s)
+[PASS] two modules, mu 0.7, soft 1, direction 1: off the exact one by 2.3e-12 of 5102   (43 s)
+[PASS]    the plugin's forces differentiate to the same: mean difference 0.14 over 6 steps, scatter 0.63; forces differ by 2.1e-04 of 231   (43 s)
+[PASS] two modules, mu -1.5, soft 0.4, direction 0: off the exact one by 9.1e-13 of 627   (47 s)
+[PASS]    the plugin's forces differentiate to the same: mean difference 0.017 over 6 steps, scatter 0.062; forces differ by 4.2e-05 of 14   (48 s)
+[PASS] two modules, mu -1.5, soft 0.4, direction 1: off the exact one by 1.0e-12 of 1064   (52 s)
+[PASS]    the plugin's forces differentiate to the same: mean difference 0.02 over 6 steps, scatter 0.14; forces differ by 3.5e-05 of 14   (52 s)
+[PASS] two modules, mu 0, soft 1, direction 0: off the exact one by 2.3e-12 of 3105   (55 s)
+[PASS]    the plugin's forces differentiate to the same: mean difference 0.091 over 6 steps, scatter 0.25; forces differ by 1.5e-04 of 159   (55 s)
+[PASS] two modules, mu 0, soft 1, direction 1: off the exact one by 1.8e-12 of 3933   (58 s)
+[PASS]    the plugin's forces differentiate to the same: mean difference 0.1 over 6 steps, scatter 0.47; forces differ by 1.7e-04 of 159   (58 s)
+   groups [5]: 2 jax_mlp module(s), differentiated by JAX
+   groups [0, 1]: CustomBondForce, NonbondedForce, central difference of the forces, step 0.0001 nm
+   whole Context with the springs against the exact one, by difference step: 1e-06 nm 9.6, 1e-05 nm 0.41, 0.0001 nm 0.065, 0.001 nm 0.029, 0.01 nm 2.8 of 4224
+[PASS] at 1e-4 nm the difference part is off by 4.1e-04 of the springs' own 158   (75 s)
+[PASS] dF/dmu: off the exact one by 2.8e-14 of 109; the plugin's difference is off by 0.00064 (scatter 0.0017)   (80 s)
+[PASS] dF/dsoft: off the exact one by 1.4e-13 of 260; the plugin's difference is off by 0.0047 (scatter 0.0045)   (83 s)
+[PASS] dF/dalpha (a model parameter and the springs, by difference): off by 0.099 of 140 (scatter of the differences 0.12)   (83 s)
+[PASS] positions are restored exactly   (83 s)
+   2 directions: 2207 ms (jax on the CPU, not a speed test)
+plugin ALL PASS

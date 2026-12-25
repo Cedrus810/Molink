@@ -1,0 +1,64 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  1,
+  2
+ ],
+ "instance": {
+  "components": [
+   {
+    "id": "ml",
+    "instance": {
+     "force_group": 5,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-22_virial/models/pair_x_sm_75",
+      "<repo>/experiments/2026-12-22_virial/models/pair_y_sm_75",
+      "<repo>/experiments/2026-12-22_virial/models/pair_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   },
+   {
+    "id": "ema",
+    "instance": {
+     "force_group": 6,
+     "modules": [
+      {
+       "config": {
+        "k": 50.0
+       },
+       "library": "<repo>/experiments/2026-12-23_lifecycle/ema/build/libmolink_ema.so"
+      }
+     ]
+    },
+    "manifest": "module_graph"
+   }
+  ],
+  "execution": {
+   "concurrency": false,
+   "edge_sharing": "vectors"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 10,
+   "save": 20
+  }
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "report": 10,
+   "save": 20
+  }
+ }
+}

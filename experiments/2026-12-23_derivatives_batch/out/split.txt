@@ -1,0 +1,8 @@
+MACE energy, batch 1: 1.906 ms/frame
+MACE energy, batch 16: 0.432 ms/frame
+MACE energy, batch 64: 0.301 ms/frame
+MACE energy, batch 256: 0.225 ms/frame
+MACE energy+forces, batch 1: 4.814 ms/frame
+MACE energy+forces, batch 16: 0.909 ms/frame
+MACE energy+forces, batch 64: 0.700 ms/frame
+MM part, 2269 atoms: 0.228 ms/frame

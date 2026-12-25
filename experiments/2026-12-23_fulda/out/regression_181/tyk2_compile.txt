@@ -1,0 +1,2 @@
+models/mace_reg_sm_75 jaxc=0
+models/mace_alone_sm_75 jaxc=0

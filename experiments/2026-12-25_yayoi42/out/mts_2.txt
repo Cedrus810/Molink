@@ -1,0 +1,14 @@
+E1225 08:24:44.336229  416252 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+[PASS] split forces = the usual ML/MM: energy off by 2.1e-03 kJ/mol, force 4.6e-02 of 4361
+MM            : 0.2177 ms per 2 fs (794 ns/day); drift -1.27 kJ/mol/ps (-0.007 mkT/ps/dof), fluctuation 9.60 kJ/mol
+ML/MM Verlet  : 0.9940 ms per 2 fs (174 ns/day); drift -1.31 kJ/mol/ps (-0.007 mkT/ps/dof), fluctuation 7.28 kJ/mol
+ML/MM every 1 : 1.1328 ms per 2 fs (153 ns/day); drift -1.91 kJ/mol/ps (-0.011 mkT/ps/dof), fluctuation 9.45 kJ/mol
+ML/MM every 2 : 0.6891 ms per 2 fs (251 ns/day); drift -1.49 kJ/mol/ps (-0.008 mkT/ps/dof), fluctuation 8.03 kJ/mol
+Traceback (most recent call last):
+  File "<repo>/experiments/2026-12-23_tyk2_fe/mts_tyk2.py", line 34, in <module>
+    a = time.perf_counter(); m = max(1, round(PS / 50 / 0.002 / k)); it.step(m); st = c.getState(getEnergy=True); w.append((time.perf_counter() - a) / (m * k) * 1e3)
+                                                                     ^^^^^^^^^^
+  File "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/openmm/openmm.py", line 11139, in step
+    return _openmm.CustomIntegrator_step(self, steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openmm.OpenMMException: Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan

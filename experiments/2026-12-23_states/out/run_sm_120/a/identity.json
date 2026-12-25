@@ -1,0 +1,299 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  5
+ ],
+ "instance": {
+  "components": [
+   {
+    "id": "mace",
+    "instance": {
+     "force_group": 5,
+     "model_dir": "<repo>/experiments/2026-12-22_region/models/mace_reg_sm_120",
+     "periodic": true
+    },
+    "manifest": "jax_mlp",
+    "weight": {
+     "default": 1.0,
+     "parameter": "lam"
+    }
+   }
+  ],
+  "execution": {
+   "concurrency": false,
+   "edge_sharing": "none"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 20,
+   "save": 40
+  },
+  "states": {
+   "derivatives": [
+    "lam"
+   ],
+   "every": 10,
+   "states": [
+    {
+     "lam": 0.0
+    },
+    {
+     "lam": 0.1
+    },
+    {
+     "lam": 0.2
+    },
+    {
+     "lam": 0.3
+    },
+    {
+     "lam": 0.4
+    },
+    {
+     "lam": 0.5
+    },
+    {
+     "lam": 0.6
+    },
+    {
+     "lam": 0.7
+    },
+    {
+     "lam": 0.8
+    },
+    {
+     "lam": 0.9
+    },
+    {
+     "lam": 1.0
+    }
+   ]
+  },
+  "system_patches": [
+   {
+    "atoms": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "op": "mask_region_bonded"
+   },
+   {
+    "atoms": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "on_conflict": "zero",
+    "op": "add_nonbonded_exclusions"
+   }
+  ]
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "report": 20,
+   "save": 40,
+   "states": 10
+  }
+ },
+ "system_patch": [
+  {
+   "constraints_in_region": 0,
+   "ignored": {},
+   "masked": [
+    {
+     "force": 0,
+     "of": 21,
+     "terms": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+     ],
+     "type": "HarmonicBondForce"
+    },
+    {
+     "force": 1,
+     "of": 36,
+     "terms": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "type": "HarmonicAngleForce"
+    },
+    {
+     "force": 2,
+     "of": 52,
+     "terms": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+     ],
+     "type": "PeriodicTorsionForce"
+    }
+   ],
+   "op": "mask_region_bonded"
+  },
+  {
+   "forces": [
+    {
+     "added": 133,
+     "already": 57,
+     "force": 3,
+     "type": "NonbondedForce",
+     "zeroed": 41
+    }
+   ],
+   "op": "add_nonbonded_exclusions",
+   "pairs": 231
+  }
+ ]
+}

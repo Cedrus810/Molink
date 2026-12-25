@@ -1,0 +1,38 @@
+{
+ "mode": "new",
+ "jax": "<repo>/build/jax_mlp-20261222v1/libmolink_jax_mlp.so",
+ "edge_builder": "<repo>/build/edge_builder-20261222v1/libmolink_edge_builder.so",
+ "P1 one model": {
+  "force_rel": 2.2748598504343344e-07,
+  "E": 586.7052841142801
+ },
+ "P2 two edge sets, each with its own model and backward": {
+  "force_rel": 2.2748598504343344e-07,
+  "E": 1173.4105682285601
+ },
+ "C1 edges_A count_A vec_B": {
+  "accepted": false,
+  "error": "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md \u00a79, \u00a711):\n  shared buffer 'vecB': consumer module 2 requires edge_set = edgesA, producer module 1 gives edgesB"
+ },
+ "C2 edges_A count_B vec_A": {
+  "accepted": false,
+  "error": "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md \u00a79, \u00a711):\n  shared buffer 'countB': consumer module 2 requires edge_set = edgesA, producer module 1 gives edgesB"
+ },
+ "C3 gradient over A reduced on edges_B": {
+  "accepted": false,
+  "error": "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md \u00a79, \u00a711):\n  shared buffer 'g': consumer module 3 requires edge_set = edgesB, producer module 2 gives edgesA"
+ },
+ "C4 gradient not reduced": {
+  "accepted": false,
+  "error": "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md \u00a79, \u00a711):\n  shared buffer 'g' of producer module 1 must be reduced into forces exactly once (reduce = once), it is reduced by 0 modules"
+ },
+ "C5 gradient reduced twice": {
+  "accepted": false,
+  "error": "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md \u00a79, \u00a711):\n  shared buffer 'g' of producer module 1 must be reduced into forces exactly once (reduce = once), it is reduced by 2 modules"
+ },
+ "C6 shared_edges model, edges_A count_B": {
+  "accepted": false,
+  "error": "MOLINKForce: shared buffer contracts do not match (docs/MODULE_DATAFLOW_DESIGN.md \u00a79, \u00a711):\n  shared buffer 'countB': consumer module 2 requires edge_set = edgesA, producer module 1 gives edgesB"
+ },
+ "pass": true
+}

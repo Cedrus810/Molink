@@ -1,0 +1,5 @@
+2026-12-22T08:38:50+09:00
+host-a
+NVIDIA GeForce RTX 2080 Ti, 1 %, 567 MiB
+<repo>/projects/openmm-kokkos/build/df-20261222T083529 20261222v1
+d487a97545071a346985d23077995710  <repo>/experiments/2026-12-22_abi_v1/v1_check.py

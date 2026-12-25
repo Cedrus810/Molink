@@ -1,0 +1,5 @@
+two fresh contexts, no checkpoint, model: identical for 170 steps
+model, checkpoint at 100: first difference at step +43 (absolute 143/143): 269/306 atoms, rms dv = 1.31 x noise per step (independent noise would give 1.41)
+model, checkpoint at 30: first difference at step +79 (absolute 109/109): 251/306 atoms, rms dv = 1.35 x noise per step (independent noise would give 1.41)
+plain LJ, no MOLINK, checkpoint at 100: identical for 170 steps
+plain LJ, no MOLINK, checkpoint at 30: identical for 170 steps

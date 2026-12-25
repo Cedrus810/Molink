@@ -1,0 +1,12 @@
+<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jaxlib/plugin_support.py:91: RuntimeWarning: JAX plugin jax_cuda12_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.10.2, so it will not be used.
+  warnings.warn(
+<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jaxlib/plugin_support.py:91: RuntimeWarning: JAX plugin jax_cuda12_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.10.2, so it will not be used.
+  warnings.warn(
+<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jaxlib/plugin_support.py:91: RuntimeWarning: JAX plugin jax_cuda12_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.10.2, so it will not be used.
+  warnings.warn(
+exported shared_edges N=306 C=None C2=9000 G=2 precision=highest periodic=True: 61985 bytes, load 0.3s, lower 0.2s
+exported shared_vec N=306 C=None C2=9000 G=2 precision=highest periodic=True: 56261 bytes, load 0.3s, lower 0.3s
+exported edges N=306 C=46665 C2=9000 G=2 precision=highest periodic=True: 73356 bytes, load 0.3s, lower 0.4s
+soft_x_sm_75 jaxc=0
+soft_y_sm_75 jaxc=0
+soft_v_sm_75 jaxc=0

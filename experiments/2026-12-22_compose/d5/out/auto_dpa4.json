@@ -1,0 +1,242 @@
+{
+ "plan": {
+  "molink_compose": 1,
+  "n_atoms": 306,
+  "execution": {
+   "platform": "CUDA",
+   "precision": "mixed",
+   "concurrency": "auto",
+   "edge_sharing": "auto",
+   "cache_dir": "<repo>/experiments/2026-12-22_compose/d5/out/cache_dpa4"
+  },
+  "schedule": null,
+  "components": [
+   {
+    "id": "m0",
+    "manifest": "jax_mlp",
+    "force_group": 1,
+    "admission": "not_admitted"
+   },
+   {
+    "id": "m1",
+    "manifest": "jax_mlp",
+    "force_group": 1,
+    "admission": "not_admitted"
+   }
+  ],
+  "model_groups": [
+   {
+    "force_group": 1,
+    "models": [
+     "m0",
+     "m1"
+    ],
+    "unavailable": {},
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      9.871998100425117,
+      9.917182649951428,
+      9.84682209964376,
+      9.87846990028629,
+      9.86494134995155
+     ],
+     "edges+concurrent": [
+      9.941556700505316,
+      9.928194899839582,
+      9.921804450277705,
+      9.924615250201896,
+      9.91903434987762
+     ],
+     "vectors+concurrent": [
+      9.80242535006255,
+      9.800584850017913,
+      9.80821655030013,
+      9.817619349632878,
+      9.79478459994425
+     ],
+     "vectors": [
+      10.316647849685978,
+      10.310186300193891,
+      10.307535049651051,
+      10.308204199827742,
+      10.308731099939905
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 9.8024 ms/step",
+    "source": "measured",
+    "module_graph": {
+     "modules": [
+      {
+       "library": "<repo>/build/edge_builder-20261222d3/libmolink_edge_builder.so",
+       "config": {
+        "rcut_nm": 0.6,
+        "capacity": 15837,
+        "edges": "edges",
+        "count": "ecount",
+        "vectors": "evec"
+       },
+       "outputs": [
+        "edges",
+        "ecount",
+        "evec"
+       ],
+       "produces_forces": false,
+       "neighbor_lists": [
+        {
+         "name": "nl",
+         "group_a": "all",
+         "d_max": 0.6
+        }
+       ]
+      },
+      {
+       "library": "<repo>/build/jax_mlp-20261222d3/libmolink_jax_mlp.so",
+       "config": {
+        "plugin": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+        "executable": "<repo>/experiments/2026-12-16_shared_edges/fulda/models/dpa4_v/model.pjrt",
+        "meta": "<repo>/experiments/2026-12-16_shared_edges/fulda/models/dpa4_v/meta.json"
+       },
+       "inputs": [
+        "edges",
+        "ecount",
+        "evec"
+       ],
+       "outputs": [
+        "gvec_0"
+       ]
+      },
+      {
+       "library": "<repo>/build/jax_mlp-20261222d3/libmolink_jax_mlp.so",
+       "config": {
+        "plugin": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+        "executable": "<repo>/experiments/2026-12-16_shared_edges/fulda/models/dpa4_v/model.pjrt",
+        "meta": "<repo>/experiments/2026-12-16_shared_edges/fulda/models/dpa4_v/meta.json"
+       },
+       "inputs": [
+        "edges",
+        "ecount",
+        "evec"
+       ],
+       "outputs": [
+        "gvec_1"
+       ]
+      },
+      {
+       "library": "<repo>/build/edge_builder-20261222d3/libmolink_edge_builder.so",
+       "inputs": [
+        "edges",
+        "ecount",
+        "gvec_0",
+        "gvec_1"
+       ],
+       "config": {
+        "role": "backward",
+        "capacity": 15837,
+        "edges": "edges",
+        "count": "ecount",
+        "grads": [
+         "gvec_0",
+         "gvec_1"
+        ]
+       }
+      }
+     ],
+     "concurrent_modules": true,
+     "shared_buffers": [
+      {
+       "name": "edges",
+       "dtype": "int32",
+       "count": 31674
+      },
+      {
+       "name": "ecount",
+       "dtype": "int32",
+       "count": 2
+      },
+      {
+       "name": "evec",
+       "dtype": "float64",
+       "count": 47511
+      },
+      {
+       "name": "gvec_0",
+       "dtype": "float64",
+       "count": 47511
+      },
+      {
+       "name": "gvec_1",
+       "dtype": "float64",
+       "count": 47511
+      }
+     ]
+    }
+   }
+  ],
+  "system": {
+   "force_groups_in_use": [
+    0
+   ]
+  },
+  "force_indices": [
+   1
+  ]
+ },
+ "auto_seconds": 13.04028558099526,
+ "manual_ms": {
+  "none": [
+   10.235099833274338,
+   10.273120933319055,
+   10.271079616844265,
+   10.268274983294154,
+   10.274246049812064
+  ],
+  "none+concurrent": [
+   9.642867833463242,
+   9.654075949947583,
+   9.645588783314452,
+   9.658023266577704,
+   9.666386233341958
+  ],
+  "edges": [
+   10.217918949880794,
+   10.243531416684467,
+   10.24503836670192,
+   10.243940583313815,
+   10.242023866643043
+  ],
+  "edges+concurrent": [
+   9.673343616789984,
+   9.698878316460954,
+   9.700150683299096,
+   9.701971216660848,
+   9.718611766584218
+  ],
+  "vectors": [
+   10.037328183534555,
+   10.053445950082581,
+   10.049098700013323,
+   10.045415716740536,
+   10.0590503832791
+  ],
+  "vectors+concurrent": [
+   9.514867183558334,
+   9.561270333263868,
+   9.53838569985237,
+   9.545476133401584,
+   9.539246216687996
+  ]
+ },
+ "force_rel": 2.907545777465455e-07,
+ "limit": 7.637422330895758e-06
+}

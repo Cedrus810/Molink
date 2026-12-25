@@ -1,0 +1,117 @@
+{
+ "molink_compose": 1,
+ "n_atoms": 34078,
+ "execution": {
+  "platform": "CUDA",
+  "precision": "mixed",
+  "concurrency": false,
+  "edge_sharing": "none"
+ },
+ "schedule": {
+  "report": 1000,
+  "save": 25000
+ },
+ "components": [
+  {
+   "id": "mace",
+   "manifest": "jax_mlp",
+   "force_group": 5,
+   "admission": "not_admitted",
+   "region": {
+    "n_atoms": 32,
+    "mm_terms_inside": {
+     "bonded": {},
+     "nonbonded_pairs": 0,
+     "constraints": 11
+    }
+   }
+  }
+ ],
+ "model_groups": [
+  {
+   "force_group": 5,
+   "models": [
+    "mace"
+   ],
+   "unavailable": {},
+   "reduction": {
+    "mace": {
+     "weight": {
+      "parameter": "lam",
+      "default": 0.8
+     }
+    }
+   },
+   "options": [
+    "none"
+   ],
+   "sharing": "none",
+   "concurrent": false,
+   "source": "fixed",
+   "why": "only one option",
+   "module_graph": {
+    "modules": [
+     {
+      "library": "<repo>/build/jax_mlp-20261222v/libmolink_jax_mlp.so",
+      "config": {
+       "plugin": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+       "executable": "<repo>/experiments/2026-12-22_tyk2_mlmm/models/mace_regcueq_sm_120/model.pjrt",
+       "meta": "<repo>/experiments/2026-12-22_tyk2_mlmm/models/mace_regcueq_sm_120/meta.json"
+      },
+      "neighbor_lists": [
+       {
+        "name": "nl",
+        "group_a": [
+         4670,
+         4671,
+         4672,
+         4673,
+         4674,
+         4675,
+         4676,
+         4677,
+         4678,
+         4679,
+         4680,
+         4681,
+         4682,
+         4683,
+         4684,
+         4685,
+         4686,
+         4687,
+         4688,
+         4689,
+         4690,
+         4691,
+         4692,
+         4693,
+         4694,
+         4695,
+         4696,
+         4697,
+         4698,
+         4699,
+         4700,
+         4701
+        ],
+        "d_max": 0.6
+       }
+      ],
+      "weight": {
+       "parameter": "lam",
+       "default": 0.8
+      }
+     }
+    ],
+    "concurrent_modules": false
+   }
+  }
+ ],
+ "system": {
+  "force_groups_in_use": [
+   0,
+   31
+  ]
+ }
+}

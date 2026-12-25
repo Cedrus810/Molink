@@ -1,0 +1,21 @@
+[molink compose] probe none+concurrent: 9.8720 ms/step
+[molink compose] probe edges+concurrent: 9.9246 ms/step
+[molink compose] probe vectors+concurrent: 9.8024 ms/step
+[molink compose] probe vectors: 10.3087 ms/step
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [measured] fastest vectors+concurrent 9.8024 ms/step
+  none+concurrent: 9.8720 9.9172 9.8468 9.8785 9.8649 ms/step
+  edges+concurrent: 9.9416 9.9282 9.9218 9.9246 9.9190 ms/step
+  vectors+concurrent: 9.8024 9.8006 9.8082 9.8176 9.7948 ms/step
+  vectors: 10.3166 10.3102 10.3075 10.3082 10.3087 ms/step 
+auto took 13.0 s
+second build: cache <repo>/experiments/2026-12-22_compose/d5/out/cache_dpa4/NVIDIA-GeForce-RTX-5090_620.70.10.json in 0.01 s
+forces of the chosen plan vs separate edge lists: 2.91e-07 (limit 7.64e-06 = 2 x difference to the CPU reference), energy 7.5e-12
+  vectors+concurrent   9.5392 ms/step  +-0.0232  <- auto
+  none+concurrent      9.6541 ms/step  +-0.0118
+  edges+concurrent     9.7002 ms/step  +-0.0226
+  vectors              10.0491 ms/step  +-0.0109
+  edges                10.2435 ms/step  +-0.0136
+  none                 10.2711 ms/step  +-0.0196
+manual best vectors+concurrent; auto vectors+concurrent: same
+dpa4 PASS

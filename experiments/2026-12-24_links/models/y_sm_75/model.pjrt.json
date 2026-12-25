@@ -1,0 +1,1 @@
+{"pjrt_api": "0.114", "device": "NVIDIA GeForce RTX 2080 Ti", "compute_capability": "7.5", "plugin": "<conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so", "bytes": 7996575}

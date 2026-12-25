@@ -1,0 +1,59 @@
+{
+ "format": "molink.jaxmlp/2",
+ "form": "shared_vec",
+ "model": "mace_cueq:off24m",
+ "model_adapter": "molink.jaxmlp.models.mace:load",
+ "model_config": {
+  "dir": "<repo>/experiments/2026-12-03_mace_jax/off24m",
+  "dtype": "float32",
+  "conv": "uniform_1d",
+  "sc": "uniform_1d"
+ },
+ "n_atoms": 306,
+ "periodic": true,
+ "symbols": "O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.11.1",
+ "units": "nm, kJ/mol",
+ "signature": "edges i32[E,2], ecount i32[2], vec f64[E,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2, gvec f64[E,3]->3",
+ "arch": null,
+ "rcut_nm": 0.6,
+ "pair_capacity": 15837,
+ "custom_calls": [
+  {
+   "target": "uniform_1d_cuda",
+   "api_version": 1,
+   "symbol": "execute_uniform_1d_cuda_handler",
+   "library": "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops_jax/lib/libcue_ops_jax.so"
+  }
+ ],
+ "preload": [
+  "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib/libnvrtc.so.12",
+  "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cublas/lib/libcublasLt.so.12",
+  "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/nvidia/cublas/lib/libcublas.so.12",
+  "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/cuequivariance_ops/lib/libcue_ops.so"
+ ],
+ "cueq_plans": "cueq_plans.txt",
+ "cueq_plan_count": 8,
+ "cueq_handles": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "handle_mode": "stable",
+ "versions": {
+  "jax": "0.11.1",
+  "jaxlib": "0.11.1",
+  "cuequivariance": "0.10.0",
+  "cuequivariance-jax": "0.10.0",
+  "cuequivariance-ops-jax-cu12": "0.10.0",
+  "cuequivariance-ops-cu12": "0.10.0"
+ }
+}

@@ -1,0 +1,5 @@
+zero : identical for 60 steps
+lj : identical for 60 steps
+model candidate: identical for 60 steps
+model sorted: identical for 60 steps
+lj+model sorted: step +9: 306/306 atoms, max dv 2.1e+06 dx 1.1e+03; step +10: 306/306 atoms, max dv 3.2e+06 dx 2.7e+03; step +11: 306/306 atoms, max dv 3.2e+06 dx 4.2e+03

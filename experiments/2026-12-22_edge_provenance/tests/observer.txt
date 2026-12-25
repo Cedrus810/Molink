@@ -1,0 +1,9 @@
+...............................................................          [100%]
+=============================== warnings summary ===============================
+tests/observer/test_observer_jaxpbsa_entry.py::test_pdb_roundtrip_preserves_radii
+  <conda-root>/envs/openmm_dev/lib/python3.12/site-packages/jaxlib/plugin_support.py:91: RuntimeWarning: JAX plugin jax_cuda12_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.10.2, so it will not be used.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+63 passed, 1 warning in 36.32s
+rc=0

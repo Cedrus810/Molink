@@ -1,0 +1,34 @@
+2026-12-22T12:47:53+09:00
+ 12:47:53 up 1 day,  1:07,  2 users,  load average: 0.08, 0.21, 0.67
+NVIDIA GeForce RTX 5090, 0 %, 2 MiB
+pair_x_sm_120 jaxc=0
+pair_y_sm_120 jaxc=0
+pair_v_sm_120 jaxc=0
+2026-12-22T12:47:58+09:00
+E 586.7053 kJ/mol; virial diagonal [-705.225 -718.356 -666.137] kJ/mol/nm; GPU vs CPU: force 2.0e-06, virial 6.6e-08, atom energies 1.4e-06
+[PASS] virial against the CPU reference (within 10 x the force difference)
+[PASS] sum of atom energies - energy = 1.1e-13
+[PASS] h^T dE/dh symmetric: 1.3e-17
+  five-point differences of the energy, step 0.001 nm: largest deviation 2.6e-05 of max|dE/dh|
+  five-point differences of the energy, step 0.003 nm: largest deviation 4.1e-06 of max|dE/dh|
+[PASS] virial against finite differences (4e-2, the force threshold of force_provider_gpu_v4)
+[PASS] two models, edges = 2 x one: energy 0e+00 force 2e-07 virial 2e-16 atoms 4e-16
+[PASS] two models, vectors = 2 x one: energy 4e-16 force 2e-07 virial 5e-16 atoms 6e-16
+[PASS] two models, vectors concurrent = 2 x one: energy 2e-16 force 2e-07 virial 5e-16 atoms 4e-16
+[PASS] energy and forces bitwise the same when the quantities are not asked for
+[PASS] same as the export without --quantities: force 0e+00
+[PASS] old export refused: : the Force asks for virial, but this model was exported without it (molink.jaxmlp.export --quantities virial)
+pair ALL PASS
+check rc=0
+2026-12-22T12:48:06+09:00
+time old 1: 0.1451 ms/step  rounds 0.1441 0.1448 0.1451 0.1452 0.1453
+time new_off 1: 0.2135 ms/step  rounds 0.2059 0.2061 0.2377 0.2256 0.2135
+time new_on 1: 0.2182 ms/step  rounds 0.2182 0.2046 0.2056 0.2296 0.2314
+time old 2: 0.1455 ms/step  rounds 0.1454 0.1455 0.1455 0.1456 0.1454
+time new_off 2: 0.2048 ms/step  rounds 0.2050 0.2048 0.2048 0.2047 0.2045
+time new_on 2: 0.2049 ms/step  rounds 0.2050 0.2050 0.2049 0.2049 0.2048
+time old 3: 0.2018 ms/step  rounds 0.1947 0.2023 0.2018 0.1956 0.2030
+time new_off 3: 0.2976 ms/step  rounds 0.2976 0.3017 0.2932 0.3016 0.2867
+time new_on 3: 0.3044 ms/step  rounds 0.3053 0.3044 0.2963 0.3044 0.2956
+2026-12-22T12:48:33+09:00
+done

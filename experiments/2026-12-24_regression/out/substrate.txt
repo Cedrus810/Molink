@@ -1,0 +1,101 @@
+[ok   ] machine: GPU sm_75, CPU with AVX-512
+[ok   ] jax_mlp-20261224a/libmolink_jax_mlp.so: loads
+[ok   ] edge_builder-20261223d/libmolink_edge_builder.so: sm_75: built in
+[ok   ] kc_module-20261222j/libkernelcraft_module.so: sm_75: built in, kc_abi_version 16
+[ok   ] plugins/libOpenMMMOLINKCuda.so: sm_75: built in
+[ok   ] x_compact: form edges, sm_75
+[ok   ] y_shared: form shared_edges, sm_75
+[ok   ] v_shared: form shared_vec, sm_75
+[ok   ] libmolink_jax_mlp.so: cached and direct reads agree
+[ok   ] libmolink_edge_builder.so: cached and direct reads agree
+[ok   ] libkernelcraft_module.so: cached and direct reads agree
+[ok   ] libOpenMMMOLINKCuda.so: cached and direct reads agree
+[ok   ] model.pjrt: cached and direct reads agree
+[ok   ] meta.json: cached and direct reads agree
+[ok   ] model.pjrt: cached and direct reads agree
+[ok   ] meta.json: cached and direct reads agree
+[ok   ] model.pjrt: cached and direct reads agree
+[ok   ] meta.json: cached and direct reads agree
+molink doctor: 0 error(s), 0 warning(s)
+
+[PASS] doctor
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 3 applied (mask_region_bonded, add_nonbonded_exclusions, assign_force_groups)
+GPU memory: 9381 MB free of 11264, needed 2500 (1 x 2000 + 500 kept free)
+[molink compose] probe none+concurrent: 0.8821 ms/step
+[molink compose] probe edges+concurrent: 0.6275 ms/step
+[molink compose] probe vectors+concurrent: 0.4879 ms/step
+[molink compose] probe vectors: 0.5206 ms/step
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [measured] fastest vectors+concurrent 0.4879 ms/step
+  none+concurrent: 0.9397 0.8821 0.8926 0.8551 0.8371 ms/step
+  edges+concurrent: 0.6235 0.6226 0.6344 0.6275 0.6286 ms/step
+  vectors+concurrent: 0.4866 0.4873 0.4882 0.4879 0.4885 ms/step
+  vectors: 0.5219 0.5198 0.5212 0.5206 0.5181 ms/step
+schedule: {"report": 20, "save": 40}
+force 2: 1124.9 us per evaluation (212 samples), modules 1022.8 us, overlap 0.85
+  module 0 libmolink_edge_builder.so: 42.8 us (p95 61.2)
+  module 1 libmolink_jax_mlp.so: 397.5 us (p95 492.1)
+  module 2 libmolink_jax_mlp.so: 407.0 us (p95 475.4)
+  module 3 libmolink_edge_builder.so: 22.9 us (p95 26.6)
+done: compose force(s) [2] on CUDA, step 200, 47.79 ms/step this call; outputs in <repo>/experiments/2026-12-22_substrate/out/e2e/a/ (energies.csv, run.json, state.json, checkpoint_200.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 3 applied (mask_region_bonded, add_nonbonded_exclusions, assign_force_groups)
+GPU memory: 10071 MB free of 11264, needed 2500 (1 x 2000 + 500 kept free)
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [cache <repo>/experiments/2026-12-22_substrate/out/cache/NVIDIA-GeForce-RTX-2080-Ti_580.196.11.json] fastest vectors+concurrent 0.4879 ms/step
+  none+concurrent: 0.9397 0.8821 0.8926 0.8551 0.8371 ms/step
+  edges+concurrent: 0.6235 0.6226 0.6344 0.6275 0.6286 ms/step
+  vectors+concurrent: 0.4866 0.4873 0.4882 0.4879 0.4885 ms/step
+  vectors: 0.5219 0.5198 0.5212 0.5206 0.5181 ms/step
+schedule: {"report": 20, "save": 40}
+force 2: 846.9 us per evaluation (107 samples), modules 766.2 us, overlap 1.21
+  module 0 libmolink_edge_builder.so: 46.0 us (p95 57.7)
+  module 1 libmolink_jax_mlp.so: 413.1 us (p95 518.5)
+  module 2 libmolink_jax_mlp.so: 443.2 us (p95 491.0)
+  module 3 libmolink_edge_builder.so: 24.7 us (p95 26.3)
+done: compose force(s) [2] on CUDA, step 100, 56.7037 ms/step this call; outputs in <repo>/experiments/2026-12-22_substrate/out/e2e/b/ (energies.csv, run.json, state.json, checkpoint_100.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 3 applied (mask_region_bonded, add_nonbonded_exclusions, assign_force_groups)
+WARNING GPU memory: 2107 MB free of 11264, needed 2500 (1 x 2000 + 500 kept free): not enough; run fewer replicas on this card, wait for the other jobs, or use another card
+composition: 306 atoms, m0 (jax_mlp, group 1, not_admitted), m1 (jax_mlp, group 1, not_admitted)
+models m0 + m1: edge sharing vectors, concurrency on [cache <repo>/experiments/2026-12-22_substrate/out/e2e/b/compose_decisions.json] fastest vectors+concurrent 0.4879 ms/step
+  none+concurrent: 0.9397 0.8821 0.8926 0.8551 0.8371 ms/step
+  edges+concurrent: 0.6235 0.6226 0.6344 0.6275 0.6286 ms/step
+  vectors+concurrent: 0.4866 0.4873 0.4882 0.4879 0.4885 ms/step
+  vectors: 0.5219 0.5198 0.5212 0.5206 0.5181 ms/step
+schedule: {"report": 20, "save": 40}
+resuming from <repo>/experiments/2026-12-22_substrate/out/e2e/b/state.json at step 100 (a run always continues from the last checkpoint)
+force 2: 861.3 us per evaluation (106 samples), modules 778.3 us, overlap 1.24
+  module 0 libmolink_edge_builder.so: 50.4 us (p95 70.8)
+  module 1 libmolink_jax_mlp.so: 439.8 us (p95 517.3)
+  module 2 libmolink_jax_mlp.so: 452.3 us (p95 466.0)
+  module 3 libmolink_edge_builder.so: 25.1 us (p95 26.6)
+done: compose force(s) [2] on CUDA, step 200, 53.7254 ms/step this call; outputs in <repo>/experiments/2026-12-22_substrate/out/e2e/b/ (energies.csv, run.json, state.json, checkpoint_200.chk)
+[PASS] molink run: interrupted vs continuous, largest energy difference 2.0e-05 kJ/mol
+[PASS] system_patch.json: 20 bonds, 8 masked, 66 pairs excluded
+[PASS] run.json gpu_memory {'total_mb': 11264, 'free_mb': 10051, 'process_mb': 200}
+[PASS] timings.json: 4 modules, 1124.9 us
+[PASS] 3 replicas: crash at 100 left step 50; restored state identical to the saved one: [True]; after resuming, largest position difference 1.2e-07 nm
+e2e: ALL PASS

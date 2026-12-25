@@ -1,0 +1,199 @@
+{
+ "written": "2026-12-23T09:23:34",
+ "passed": false,
+ "platform": "CUDA",
+ "library": "<repo>/experiments/2026-12-23_sdk/broken/virial/build/libmolink_demo_bonds.so",
+ "library_bytes": 116536,
+ "library_mtime": 1797985229,
+ "module": {
+  "library": "<repo>/experiments/2026-12-23_sdk/broken/virial/build/libmolink_demo_bonds.so",
+  "force_buffer": "forces_fixed64",
+  "check_status": true,
+  "capabilities": {
+   "abi_minor": 1,
+   "force_formats": [
+    "int64_fixed_2p32"
+   ],
+   "outputs": [
+    "energy",
+    "virial",
+    "atom_energies"
+   ],
+   "triclinic": true
+  }
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "library: runs on this machine, exports the ABI"
+  },
+  {
+   "ok": true,
+   "check": "no box: energy 471.024, off by 0.0e+00 (tolerance 5.1e-03); force off by 9.0e-04 at atom 18 (tolerance 6.3e-02, largest 1.49e+03)"
+  },
+  {
+   "ok": true,
+   "check": "no box, globals {'demo_bonds_scale': 0.3}: energy 141.307, off by 0.0e+00 (tolerance 1.5e-03); force off by 2.7e-04 at atom 18 (tolerance 1.9e-02, largest 446)"
+  },
+  {
+   "ok": true,
+   "check": "no box, after 300 steps (atoms reordered): energy 470.953, off by 0.0e+00 (tolerance 5.1e-03); force off by 9.0e-04 at atom 18 (tolerance 6.3e-02, largest 1.49e+03)"
+  },
+  {
+   "ok": true,
+   "check": "no box: atom energies sum to the energy to 5.7e-14"
+  },
+  {
+   "ok": true,
+   "check": "rectangular: energy 321.842, off by 5.7e-14 (tolerance 2.1e-03); force off by 6.0e-04 at atom 18 (tolerance 4.9e-02, largest 570)"
+  },
+  {
+   "ok": true,
+   "check": "rectangular, globals {'demo_bonds_scale': 2.0}: energy 643.684, off by 1.1e-13 (tolerance 4.2e-03); force off by 1.2e-03 at atom 18 (tolerance 9.8e-02, largest 1.14e+03)"
+  },
+  {
+   "ok": true,
+   "check": "rectangular, after 300 steps (atoms reordered): energy 321.818, off by 5.7e-14 (tolerance 2.1e-03); force off by 6.0e-04 at atom 18 (tolerance 4.9e-02, largest 570)"
+  },
+  {
+   "ok": false,
+   "check": "rectangular: dE/dh off by 4.0e+01 (tolerance 2.7e-03, largest 80.7)"
+  },
+  {
+   "ok": true,
+   "check": "rectangular: atom energies sum to the energy to 5.7e-14"
+  },
+  {
+   "ok": true,
+   "check": "triclinic, across images: energy 1346.73, off by 3.2e-12 (tolerance 4.5e-02); force off by 1.2e-03 at atom 18 (tolerance 1.2e-01, largest 3.68e+03)"
+  },
+  {
+   "ok": true,
+   "check": "triclinic, across images, globals {'demo_bonds_scale': -1.0}: energy -1346.73, off by 3.2e-12 (tolerance 4.5e-02); force off by 1.2e-03 at atom 18 (tolerance 1.2e-01, largest 3.68e+03)"
+  },
+  {
+   "ok": true,
+   "check": "triclinic, across images, after 300 steps (atoms reordered): energy 1346.32, off by 1.4e-12 (tolerance 4.5e-02); force off by 1.2e-03 at atom 18 (tolerance 1.2e-01, largest 3.68e+03)"
+  },
+  {
+   "ok": false,
+   "check": "triclinic, across images: dE/dh off by 3.2e+02 (tolerance 2.2e-02, largest 634)"
+  },
+  {
+   "ok": true,
+   "check": "triclinic, across images: atom energies sum to the energy to 2.3e-13"
+  },
+  {
+   "ok": true,
+   "check": "3 Contexts alive at once, evaluated in turn: each repeats its own result"
+  },
+  {
+   "ok": true,
+   "check": "System XML round trip: same energy and forces"
+  }
+ ],
+ "module_graph_instance": {
+  "modules": [
+   {
+    "library": "<repo>/experiments/2026-12-23_sdk/broken/virial/build/libmolink_demo_bonds.so",
+    "config": {
+     "bonds": [
+      [
+       0,
+       1,
+       0.15,
+       10000.0
+      ],
+      [
+       2,
+       3,
+       0.15,
+       10000.0
+      ],
+      [
+       4,
+       5,
+       0.15,
+       10000.0
+      ],
+      [
+       6,
+       7,
+       0.15,
+       10000.0
+      ],
+      [
+       8,
+       9,
+       0.15,
+       10000.0
+      ],
+      [
+       10,
+       11,
+       0.15,
+       10000.0
+      ],
+      [
+       12,
+       13,
+       0.15,
+       10000.0
+      ],
+      [
+       14,
+       15,
+       0.15,
+       10000.0
+      ],
+      [
+       16,
+       17,
+       0.15,
+       10000.0
+      ],
+      [
+       18,
+       19,
+       0.15,
+       10000.0
+      ],
+      [
+       20,
+       21,
+       0.15,
+       10000.0
+      ],
+      [
+       22,
+       23,
+       0.15,
+       10000.0
+      ],
+      [
+       24,
+       25,
+       0.15,
+       10000.0
+      ],
+      [
+       26,
+       27,
+       0.15,
+       10000.0
+      ],
+      [
+       28,
+       29,
+       0.15,
+       10000.0
+      ]
+     ]
+    },
+    "globals": {
+     "demo_bonds_scale": 1.0
+    }
+   }
+  ]
+ }
+}

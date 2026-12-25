@@ -1,0 +1,6 @@
+[PASS] 2269 atoms: the edge tables are bitwise the same (46478 edges, 27 slots per cell)
+[PASS] 2269 atoms (cells): energy = 1 x within 0.0e+00 kJ/mol (allowed 1.9e-02), force 4.6e-05 of 163; 17.9 ms per frame
+[PASS] 18152 atoms (cells): energy = 8 x within 3.8e-03 kJ/mol (allowed 1.1e-01), force 2.0e-03 of 163; 56.9 ms per frame
+[PASS] 61263 atoms (cells): energy = 27 x within 1.3e-02 kJ/mol (allowed 3.1e-01), force 4.0e-03 of 163; 160.4 ms per frame
+[PASS] the large system uses the cells and never builds the table of all pairs
+cells ALL PASS

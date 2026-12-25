@@ -1,0 +1,32 @@
+V4 / V5: E = 3094.459978, max|F| = 49.874, max|dE/dh| = 1238.124
+  [PASS] analytic dE/dh vs numpy finite differences: 2.13e-10
+  [PASS] CUDA f32 (forces): force error 1.86e-06 (rel 3.74e-08), virial 3.1e-15, atom energies 4.3e-16, sum - E 0.0e+00
+  [PASS] CUDA f64: virial before any evaluation: MOLINKForce: no virial of module 0: needs setReportVirial(true) before the Context, a module that gives forces, and one force evaluation
+  [PASS] CUDA f64 (forces_f64): force error 2.32e-10 (rel 4.66e-12), virial 3.1e-15, atom energies 4.3e-16, sum - E 0.0e+00
+  [PASS] CUDA fixed64 (forces_fixed64): force error 2.32e-10 (rel 4.66e-12), virial 3.1e-15, atom energies 4.3e-16, sum - E 0.0e+00
+  [PASS] Reference f32 (forces): force error 1.86e-06 (rel 3.74e-08), virial 2.9e-15, atom energies 4.3e-16, sum - E 1.5e-16
+  [PASS] Reference f64: virial before any evaluation: MOLINKForce: no virial of module 0: needs setReportVirial(true) before the Context, a module that gives forces, and one force evaluation
+  [PASS] Reference f64 (forces_f64): force error 3.38e-14 (rel 6.77e-16), virial 2.9e-15, atom energies 4.3e-16, sum - E 1.5e-16
+  [PASS] Reference fixed64 (forces_fixed64): force error 2.32e-10 (rel 4.66e-12), virial 2.9e-15, atom energies 4.3e-16, sum - E 1.5e-16
+  [PASS] three formats in one Force: concurrent and async forces bitwise equal to the single stream
+  [PASS] mixed Force = sum of three separate Forces
+  [PASS] fixed64 after 200 steps (atoms reordered): force error 2.33e-10
+V2: module status check without any registered check
+  [PASS] healthy modules pass; both export check_status
+  [PASS] Context A (injected failure): force 1: MOLINKForce: module status check failed: / module 1 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_f64.so, status 3): injected failure at enqueue 3; the results since the last checkpoint are not committed
+  [PASS] Context B unaffected
+  [PASS] jax_mlp overflow in Context A: force 1: MOLINKForce: module status check failed: / module 1 (<repo>/build/jax_mlp-20261222v1/libmolink_jax_mlp.so, status 3): neighbor pairs exceeded the exported capacity (candidate pairs 5000 or pairs within the cutoff 5000) within the last 
+  [PASS] jax_mlp in Context B unaffected
+  [PASS] module libraries built before still load; force vs new libraries 1.8e-07
+  [PASS] virial asked of jax_mlp: MOLINKForce: setReportVirial(true), but module 1 (<repo>/build/jax_mlp-20261222v1/libmolink_jax_mlp.so) does not list "virial" in its capabilities outputs
+  [PASS] atom energies asked of an old library: MOLINKForce: setReportAtomEnergies(true), but module 1 (<repo>/build/jax_mlp-20261216df/libmolink_jax_mlp.so) does not list "atom_energies" in its capabilities outputs
+V3: a module that states triclinic = false
+  [PASS] triclinic default box (CUDA): MOLINKForce: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_ortho.so) states "triclinic": false, but the periodic box is not rectangular
+  [PASS] triclinic default box (Reference): MOLINKForce: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_ortho.so) states "triclinic": false, but the periodic box is not rectangular
+  [PASS] rectangular box runs (CUDA; OpenMM itself refuses a later change to a triclinic box there)
+  [PASS] box changed to triclinic later (Reference): MOLINKForce: module 0 (<repo>/build/abi_v1_probe-20261222v1/libmolink_abi_v1_probe_ortho.so) states "triclinic": false, but the periodic box is not rectangular
+V6: XML
+  [PASS] switches survive a round trip
+  [PASS] not written when off
+ALL PASS
+exit=0

@@ -1,0 +1,95 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  4
+ ],
+ "instance": {
+  "buffer_stats": {
+   "every": 20,
+   "items": [
+    {
+     "histogram": {
+      "bins": 45,
+      "max": 0.5,
+      "min": 0.05
+     },
+     "of": "edge_lengths"
+    },
+    {
+     "component": "a",
+     "of": "edge_gradients"
+    }
+   ]
+  },
+  "components": [
+   {
+    "id": "a",
+    "instance": {
+     "force_group": 5,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-23_regions_stats/models/a_x_sm_75",
+      "<repo>/experiments/2026-12-23_regions_stats/models/a_y_sm_75",
+      "<repo>/experiments/2026-12-23_regions_stats/models/a_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp",
+    "weight": 1
+   },
+   {
+    "id": "b",
+    "instance": {
+     "force_group": 5,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-23_regions_stats/models/b_x_sm_75",
+      "<repo>/experiments/2026-12-23_regions_stats/models/b_y_sm_75",
+      "<repo>/experiments/2026-12-23_regions_stats/models/b_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp",
+    "weight": 1
+   },
+   {
+    "id": "a_b",
+    "instance": {
+     "force_group": 5,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-23_regions_stats/models/a_b_x_sm_75",
+      "<repo>/experiments/2026-12-23_regions_stats/models/a_b_y_sm_75",
+      "<repo>/experiments/2026-12-23_regions_stats/models/a_b_v_sm_75"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp",
+    "weight": -1
+   }
+  ],
+  "execution": {
+   "concurrency": false,
+   "edge_sharing": "vectors"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 20,
+   "save": 40
+  }
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "observe": 20,
+   "report": 20,
+   "save": 40
+  }
+ }
+}

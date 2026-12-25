@@ -1,0 +1,25 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "shared_vec",
+ "model": "pair_mlp",
+ "model_adapter": "molink.jaxmlp.models.pair_mlp:load",
+ "model_config": {
+  "params": "<repo>/experiments/2026-12-22_reduction/models/pair_b.npz"
+ },
+ "n_atoms": 306,
+ "periodic": true,
+ "symbols": "O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H,O,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.10.2",
+ "units": "nm, kJ/mol",
+ "signature": "edges i32[E,2], ecount i32[2], vec f64[E,3], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2, gvec f64[E,3]->3, virial f64[9]->4, atom_energies f64[N]->5",
+ "arch": "sm_75",
+ "quantities": [
+  "virial",
+  "atom_energies"
+ ],
+ "rcut_nm": 0.5,
+ "pair_capacity": 9000
+}

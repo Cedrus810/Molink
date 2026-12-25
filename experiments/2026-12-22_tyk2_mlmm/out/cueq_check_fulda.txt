@@ -1,0 +1,1 @@
+[PASS] cueq region model vs the CPU naive reference: energy 0.0e+00 kJ/mol, force 1e-04; outside exactly 0

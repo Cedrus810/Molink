@@ -1,0 +1,61 @@
+{
+ "format": "molink.jaxmlp/1",
+ "form": "shared_edges",
+ "model": "mace_cueq:off24m",
+ "model_adapter": "molink.jaxmlp.models.mace:load",
+ "model_config": {
+  "dir": "<repo>/experiments/2026-12-03_mace_jax/off24m",
+  "dtype": "float32",
+  "conv": "naive",
+  "sc": "naive"
+ },
+ "n_atoms": 34078,
+ "periodic": true,
+ "symbols": "C,O,N,C,C,O,C,H,H,H,H,H,N,H,H,H",
+ "globals": [],
+ "globals_default": [],
+ "matmul_precision": "highest",
+ "jax": "0.10.2",
+ "units": "nm, kJ/mol",
+ "signature": "pos f32[N,3], edges i32[E,2], ecount i32[2], box f64[3,3], forces f32[N,3]->0, energy f64[1]->1, flag i32[1]->2, virial f64[9]->3, atom_energies f64[N]->4",
+ "arch": null,
+ "quantities": [
+  "virial",
+  "atom_energies"
+ ],
+ "region": {
+  "atoms": [
+   600,
+   601,
+   614,
+   615,
+   616,
+   617,
+   618,
+   619,
+   620,
+   621,
+   622,
+   623,
+   624,
+   631
+  ],
+  "links": [
+   {
+    "inside": 600,
+    "outside": 599,
+    "distance_nm": 0.109
+   },
+   {
+    "inside": 624,
+    "outside": 625,
+    "distance_nm": 0.101
+   }
+  ]
+ },
+ "rcut_nm": 0.6,
+ "pair_capacity": 91,
+ "accepts_superset": true,
+ "model_pair_capacity": 91,
+ "region_atoms": "600-601,614-624,631"
+}

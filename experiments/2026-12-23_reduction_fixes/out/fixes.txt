@@ -1,0 +1,7 @@
+[PASS] CUDA: energies [3094.45997794           nan           inf 2475.56798235] -> energy matrix [3094.45997794           nan           inf 4951.13596471]
+[PASS] CUDA: both statistics saved, max 11.222 / 5.611
+[PASS] CUDA: parameter_derivative: 'lam' is also a parameter of module 0 itself
+[PASS] Reference: energies [3094.45997846           nan           inf 2475.56798277] -> energy matrix [3094.45997846           nan           inf 4951.13596554]
+[PASS] Reference: both statistics saved, max 11.222 / 5.611
+[PASS] Reference: parameter_derivative: 'lam' is also a parameter of module 0 itself
+ALL PASS

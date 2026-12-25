@@ -1,0 +1,8 @@
+E -20469397.4581 kJ/mol; virial diagonal [-8152.142 -4827.508 -7622.476] kJ/mol/nm; GPU vs CPU: force 3.8e-06, virial 4.5e-07, atom energies 1.3e-09
+[PASS] virial against the CPU reference (within 10 x the force difference)
+[PASS] sum of atom energies - energy = -1.1e-08
+[PASS] h^T dE/dh symmetric: 1.9e-08
+  five-point differences of the energy, step 0.001 nm: largest deviation 1.0e-04 of max|dE/dh|
+  five-point differences of the energy, step 0.003 nm: largest deviation 6.4e-05 of max|dE/dh|
+[PASS] virial against finite differences (4e-2, the force threshold of force_provider_gpu_v4)
+dpa4 ALL PASS

@@ -1,0 +1,17 @@
+models/x_sm_75 ok
+models/y_sm_75 ok
+models/alone_sm_75 ok
+[PASS] none: region with a link = the 5-atom model: energy off by 0.0e+00 of 106428 kJ/mol, force 3.3e-03 of 654; force passed on to CA 32
+[PASS] none: no force on the other atoms, net force 4.6e-05, atom energies sum to E within 2.3e-05
+[PASS] none: virial vs the CPU reference 8.1e-05 of 16
+[PASS] edges: region with a link = the 5-atom model: energy off by 1.8e-04 of 106428 kJ/mol, force 3.1e-03 of 654; force passed on to CA 32
+[PASS] edges: no force on the other atoms, net force 5.5e-05, atom energies sum to E within 6.9e-05
+[PASS] edges: virial vs the CPU reference 8.4e-05 of 16
+[PASS] x: the cut bond crosses the box face (atoms 3.16 nm apart): energy off by 0.0e+00 kJ/mol, force 2.0e-02
+[PASS] y: the cut bond crosses the box face (atoms 3.16 nm apart): energy off by 1.8e-04 kJ/mol, force 2.0e-02
+[PASS] no MM term left inside the region: {'bonded': {}, 'nonbonded_pairs': 0, 'constraints': 0}
+   MM: 0.27 ms/step; drift -3.39 kJ/mol/ps (-0.30 mkT/ps/dof), fluctuation 1.38 kJ/mol; CA-CB 0.1541 +- 0.0022 nm
+[PASS] MM: 2.2 ps of NVE run
+   ML/MM with a link: 1.06 ms/step; drift -3.35 kJ/mol/ps (-0.29 mkT/ps/dof), fluctuation 1.43 kJ/mol; CA-CB 0.1539 +- 0.0026 nm
+[PASS] ML/MM with a link: 2.2 ps of NVE run
+links ALL PASS

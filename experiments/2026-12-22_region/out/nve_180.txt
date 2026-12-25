@@ -1,0 +1,3 @@
+MM: 0.11 ms/step; total energy drift -3.58 kJ/mol/ps (-0.31 mkT/ps/dof), fluctuation 1.39 kJ/mol
+ML/MM: 2.27 ms/step; total energy drift -4.10 kJ/mol/ps (-0.36 mkT/ps/dof), fluctuation 1.18 kJ/mol
+nve ALL PASS

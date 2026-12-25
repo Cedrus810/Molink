@@ -1,0 +1,22 @@
+[PASS] edges, unchanged
+    static: accepted
+    plugin: accepted
+[PASS] vectors, unchanged
+    static: accepted
+    plugin: accepted
+[PASS] producer cutoff 0.45
+    static: shared buffer 'edges': module 1 (jax_mlp pair_y) requires rcut_nm = 0.5, module 0 (edge_builder) gives 0.45
+    plugin: shared buffer 'edges': consumer module 1 requires rcut_nm = 0.5, producer module 0 gives 0.45000000000000001
+[PASS] atom group instead of all
+    static: shared buffer 'edges': module 1 (jax_mlp pair_v) requires atoms = all, module 0 (edge_builder) gives group
+    plugin: shared buffer 'edges': consumer module 1 requires atoms = all, producer module 0 gives group
+[PASS] producer capacity larger
+    static: shared buffer 'edges': module 1 (jax_mlp pair_y) requires capacity = 9000, module 0 (edge_builder) gives 10000
+    plugin: MOLINKForce: molink_module_create failed for <repo>/build/jax_mlp-20261222d3/libmolink_jax_mlp.so module 1: shared_edges model needs exactly two shared in
+[PASS] vectors of another edge list
+    static: shared buffer 'evec2': module 1 (jax_mlp pair_v) requires edge_set = edges, module 4 (edge_builder) gives edges2
+    plugin: shared buffer 'evec2': consumer module 1 requires edge_set = edges, producer module 4 gives edges2
+[PASS] gradients not reduced
+    static: shared buffer 'gvec_0' of module 1 (jax_mlp pair_v) must be reduced into forces exactly once, it is reduced by 0 modules
+    plugin: shared buffer 'gvec_0' of producer module 1 must be reduced into forces exactly once (reduce = once), it is reduced by 0 modules
+contract parity: ALL PASS

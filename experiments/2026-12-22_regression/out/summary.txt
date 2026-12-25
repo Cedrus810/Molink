@@ -1,0 +1,14 @@
+2026-12-22T22:32:02+09:00
+NVIDIA GeForce RTX 5090, 0 %, 2 MiB
+reduction rc=0 15s PASS=45 FAIL=0 | ALL PASS
+virial_pair rc=1 87s PASS=9 FAIL=1 | pair 1 FAIL
+virial_dpa4 rc=0 77s PASS=4 FAIL=0 | dpa4 ALL PASS
+virial_mace rc=0 57s PASS=4 FAIL=0 | mace_cueq ALL PASS
+committee_pair rc=0 250s PASS=4 FAIL=0 | pair ALL PASS
+committee_heavy rc=0 208s PASS=4 FAIL=0 | heavy ALL PASS
+region_static rc=1 42s PASS=3 FAIL=1 | static 1 FAIL
+region_run rc=0 69s PASS=1 FAIL=0 | run ALL PASS
+tyk2_static rc=0 41s PASS=2 FAIL=0 | static OK
+substrate rc=0 350s PASS=6 FAIL=0 | e2e: ALL PASS
+kernelcraft rc=0 191s PASS=0 FAIL=0 | 471 passed, 2 skipped in 185.88s (0:03:05)
+2026-12-22T22:55:38+09:00

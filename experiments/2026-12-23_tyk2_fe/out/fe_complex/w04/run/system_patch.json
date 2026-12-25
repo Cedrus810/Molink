@@ -1,0 +1,392 @@
+{
+ "molink_system_patch": 1,
+ "patches": [
+  {
+   "op": "switch_region_mm",
+   "atoms": [
+    4670,
+    4671,
+    4672,
+    4673,
+    4674,
+    4675,
+    4676,
+    4677,
+    4678,
+    4679,
+    4680,
+    4681,
+    4682,
+    4683,
+    4684,
+    4685,
+    4686,
+    4687,
+    4688,
+    4689,
+    4690,
+    4691,
+    4692,
+    4693,
+    4694,
+    4695,
+    4696,
+    4697,
+    4698,
+    4699,
+    4700,
+    4701
+   ],
+   "parameter": "lam",
+   "default": 0.4
+  }
+ ],
+ "results": [
+  {
+   "op": "switch_region_mm",
+   "parameter": "lam",
+   "default": 0.4,
+   "force_group": 31,
+   "added": [
+    {
+     "force": 5,
+     "name": "switched_mm:bonds",
+     "terms": 22
+    },
+    {
+     "force": 6,
+     "name": "switched_mm:torsions",
+     "terms": 129
+    },
+    {
+     "force": 7,
+     "name": "switched_mm:angles",
+     "terms": 52
+    },
+    {
+     "force": 8,
+     "name": "switched_mm:nonbonded",
+     "terms": 411
+    }
+   ],
+   "removed": {
+    "bonded": {
+     "masked": [
+      {
+       "force": 1,
+       "type": "HarmonicBondForce",
+       "terms": [
+        2414,
+        2415,
+        2416,
+        2417,
+        2418,
+        2419,
+        2420,
+        2421,
+        2422,
+        2423,
+        2424,
+        2425,
+        2426,
+        2427,
+        2428,
+        2429,
+        2430,
+        2431,
+        2432,
+        2433,
+        2434,
+        2435
+       ],
+       "of": 2436
+      },
+      {
+       "force": 2,
+       "type": "PeriodicTorsionForce",
+       "terms": [
+        15032,
+        15033,
+        15034,
+        15035,
+        15036,
+        15037,
+        15038,
+        15039,
+        15040,
+        15041,
+        15042,
+        15043,
+        15044,
+        15045,
+        15046,
+        15047,
+        15048,
+        15049,
+        15050,
+        15051,
+        15052,
+        15053,
+        15054,
+        15055,
+        15056,
+        15057,
+        15058,
+        15059,
+        15060,
+        15061,
+        15062,
+        15063,
+        15064,
+        15065,
+        15066,
+        15067,
+        15068,
+        15069,
+        15070,
+        15071,
+        15072,
+        15073,
+        15074,
+        15075,
+        15076,
+        15077,
+        15078,
+        15079,
+        15080,
+        15081,
+        15082,
+        15083,
+        15084,
+        15085,
+        15086,
+        15087,
+        15088,
+        15089,
+        15090,
+        15091,
+        15092,
+        15093,
+        15094,
+        15095,
+        15096,
+        15097,
+        15098,
+        15099,
+        15100,
+        15101,
+        15102,
+        15103,
+        15104,
+        15105,
+        15106,
+        15107,
+        15108,
+        15109,
+        15110,
+        15111,
+        15112,
+        15113,
+        15114,
+        15115,
+        16080,
+        16081,
+        16082,
+        16083,
+        16084,
+        16085,
+        16086,
+        16087,
+        16088,
+        16089,
+        16090,
+        16091,
+        16092,
+        16093,
+        16094,
+        16095,
+        16096,
+        16097,
+        16098,
+        16099,
+        16100,
+        16101,
+        16102,
+        16103,
+        16104,
+        16105,
+        16106,
+        16107,
+        16108,
+        16109,
+        16110,
+        16111,
+        16112,
+        16113,
+        16114,
+        16115,
+        16116,
+        16117,
+        16118,
+        16119,
+        16120,
+        16121,
+        16122,
+        16123,
+        16124
+       ],
+       "of": 16125
+      },
+      {
+       "force": 3,
+       "type": "HarmonicAngleForce",
+       "terms": [
+        8547,
+        8548,
+        8549,
+        8550,
+        8551,
+        8552,
+        8553,
+        8554,
+        8555,
+        8556,
+        8557,
+        8558,
+        8559,
+        8560,
+        8561,
+        8562,
+        8563,
+        8564,
+        8565,
+        8566,
+        8567,
+        8568,
+        8569,
+        8570,
+        8571,
+        8572,
+        8573,
+        8574,
+        8575,
+        8576,
+        8577,
+        8578,
+        8579,
+        8580,
+        8581,
+        8582,
+        8583,
+        8584,
+        8585,
+        8586,
+        8587,
+        8588,
+        8589,
+        8590,
+        8591,
+        8592,
+        8593,
+        8594,
+        8595,
+        8596,
+        8597,
+        8598
+       ],
+       "of": 8599
+      }
+     ],
+     "ignored": {},
+     "constraints_in_region": 11
+    },
+    "nonbonded": {
+     "pairs": 496,
+     "forces": [
+      {
+       "force": 4,
+       "type": "NonbondedForce",
+       "added": 347,
+       "zeroed": 64,
+       "already": 85
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "forces_before": [
+  {
+   "type": "CMMotionRemover",
+   "name": "CMMotionRemover",
+   "force_group": 0
+  },
+  {
+   "type": "HarmonicBondForce",
+   "name": "HarmonicBondForce",
+   "force_group": 0
+  },
+  {
+   "type": "PeriodicTorsionForce",
+   "name": "PeriodicTorsionForce",
+   "force_group": 0
+  },
+  {
+   "type": "HarmonicAngleForce",
+   "name": "HarmonicAngleForce",
+   "force_group": 0
+  },
+  {
+   "type": "NonbondedForce",
+   "name": "NonbondedForce",
+   "force_group": 0
+  }
+ ],
+ "forces_after": [
+  {
+   "type": "CMMotionRemover",
+   "name": "CMMotionRemover",
+   "force_group": 0
+  },
+  {
+   "type": "HarmonicBondForce",
+   "name": "HarmonicBondForce",
+   "force_group": 0
+  },
+  {
+   "type": "PeriodicTorsionForce",
+   "name": "PeriodicTorsionForce",
+   "force_group": 0
+  },
+  {
+   "type": "HarmonicAngleForce",
+   "name": "HarmonicAngleForce",
+   "force_group": 0
+  },
+  {
+   "type": "NonbondedForce",
+   "name": "NonbondedForce",
+   "force_group": 0
+  },
+  {
+   "type": "CustomBondForce",
+   "name": "switched_mm:bonds",
+   "force_group": 31
+  },
+  {
+   "type": "CustomTorsionForce",
+   "name": "switched_mm:torsions",
+   "force_group": 31
+  },
+  {
+   "type": "CustomAngleForce",
+   "name": "switched_mm:angles",
+   "force_group": 31
+  },
+  {
+   "type": "CustomBondForce",
+   "name": "switched_mm:nonbonded",
+   "force_group": 31
+  }
+ ]
+}

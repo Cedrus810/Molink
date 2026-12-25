@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "entries": [
+  {
+   "key": {
+    "device": {
+     "gpu_name": "NVIDIA GeForce RTX 5090",
+     "driver_version": "620.70.10"
+    },
+    "platform": "CUDA",
+    "precision": "mixed",
+    "n_atoms": 306,
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "base_forces": [
+     "NonbondedForce"
+    ],
+    "extra": {},
+    "libraries": [
+     [
+      "<repo>/build/jax_mlp-20261222d3/libmolink_jax_mlp.so",
+      1550584,
+      1797897673
+     ],
+     [
+      "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      489555272,
+      1796247030
+     ],
+     [
+      "<repo>/build/edge_builder-20261222d3/libmolink_edge_builder.so",
+      948976,
+      1797897693
+     ]
+    ],
+    "models": [
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v/meta.json",
+      1218,
+      1797409596
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v/model.pjrt",
+      53587,
+      1797409595
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x/meta.json",
+      1247,
+      1797405964
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x/model.pjrt",
+      105237,
+      1797405961
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y/meta.json",
+      1216,
+      1797405968
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y/model.pjrt",
+      81703,
+      1797405967
+     ]
+    ],
+    "groups": [
+     "m0",
+     "m1"
+    ]
+   },
+   "decision": {
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      0.2549678501964081,
+      0.25519749979139306,
+      0.25516669993521646,
+      0.2562784000474494,
+      0.25825170014286414
+     ],
+     "edges+concurrent": [
+      0.22878384988871403,
+      0.22831735041108914,
+      0.22609114967053756,
+      0.2276113496918697,
+      0.22614940025960095
+     ],
+     "vectors+concurrent": [
+      0.19235984946135432,
+      0.1907387500978075,
+      0.19162194948876277,
+      0.19092064976575784,
+      0.19181039970135316
+     ],
+     "vectors": [
+      0.2119491997291334,
+      0.21422114950837567,
+      0.2150721506041009,
+      0.2127229505276773,
+      0.2136303999577649
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 0.1916 ms/step"
+   },
+   "created": "2026-12-22T09:26:49+09:00"
+  }
+ ]
+}

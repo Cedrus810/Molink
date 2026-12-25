@@ -1,0 +1,18 @@
+[PASS] library: runs on this machine, exports the ABI
+[PASS] no box: energy 471.024, off by 0.0e+00 (tolerance 5.1e-03); force off by 9.0e-04 at atom 18 (tolerance 6.3e-02, largest 1.49e+03)
+[PASS] no box, globals {'demo_bonds_scale': 0.3}: energy 141.307, off by 0.0e+00 (tolerance 1.5e-03); force off by 2.7e-04 at atom 18 (tolerance 1.9e-02, largest 446)
+[PASS] no box, after 300 steps (atoms reordered): energy 470.953, off by 0.0e+00 (tolerance 5.1e-03); force off by 9.0e-04 at atom 18 (tolerance 6.3e-02, largest 1.49e+03)
+[PASS] no box: atom energies sum to the energy to 5.7e-14
+[PASS] rectangular: energy 321.842, off by 0.0e+00 (tolerance 2.1e-03); force off by 6.0e-04 at atom 18 (tolerance 4.9e-02, largest 570)
+[PASS] rectangular, globals {'demo_bonds_scale': 2.0}: energy 643.684, off by 0.0e+00 (tolerance 4.2e-03); force off by 1.2e-03 at atom 18 (tolerance 9.8e-02, largest 1.14e+03)
+[PASS] rectangular, after 300 steps (atoms reordered): energy 321.818, off by 0.0e+00 (tolerance 2.1e-03); force off by 6.0e-04 at atom 18 (tolerance 4.9e-02, largest 570)
+[FAIL] rectangular: dE/dh off by 8.1e+01 (tolerance 2.7e-03, largest 80.7)
+[PASS] rectangular: atom energies sum to the energy to 0.0e+00
+[FAIL] triclinic, across images: energy 2.35556e+06, off by 2.4e+06 (tolerance 4.5e-02); force off by 8.5e+04 at atom 2 (tolerance 1.2e-01, largest 3.68e+03)
+[FAIL] triclinic, across images, globals {'demo_bonds_scale': -1.0}: energy -2.35556e+06, off by 2.4e+06 (tolerance 4.5e-02); force off by 8.5e+04 at atom 2 (tolerance 1.2e-01, largest 3.68e+03)
+[FAIL] triclinic, across images, after 300 steps (atoms reordered): energy 2.35485e+06, off by 2.4e+06 (tolerance 4.5e-02); force off by 8.5e+04 at atom 2 (tolerance 1.2e-01, largest 3.67e+03)
+[FAIL] triclinic, across images: dE/dh off by 6.3e+02 (tolerance 2.2e-02, largest 634)
+[PASS] triclinic, across images: atom energies sum to the energy to 4.7e-10
+[PASS] 3 Contexts alive at once, evaluated in turn: each repeats its own result
+[PASS] System XML round trip: same energy and forces
+12 of 17 checks passed; <repo>/experiments/2026-12-23_sdk/broken/image/check.json

@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "cases": {
+  "deverr": true,
+  "initfail": true,
+  "destroy": true
+ }
+}

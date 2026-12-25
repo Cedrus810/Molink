@@ -1,0 +1,6 @@
+  10 ps: E -438719 kJ/mol, T 303 K
+  20 ps: E -438740 kJ/mol, T 302 K
+  30 ps: E -438553 kJ/mol, T 302 K
+  40 ps: E -438983 kJ/mol, T 299 K
+  50 ps: E -439744 kJ/mol, T 302 K
+equil OK

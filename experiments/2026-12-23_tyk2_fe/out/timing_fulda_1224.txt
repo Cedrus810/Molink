@@ -1,0 +1,8 @@
+23:15:02
+models/solvent_cueq_sm_120 jaxc=0
+E1224 23:16:16.959048 1188153 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+solvent solvent_cueq_sm_120: 0.4254 ms/step (0.4247-0.4359); energies at 11 lambdas 6.20 ms (13 evaluations)
+E1224 23:16:26.164460 1188465 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+complex mace_regcueq_sm_120: 0.4813 ms/step (0.4810-0.4816); energies at 11 lambdas 7.17 ms (13 evaluations)
+END rc=0
+23:16:30

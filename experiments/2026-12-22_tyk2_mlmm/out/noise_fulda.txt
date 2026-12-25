@@ -1,0 +1,6 @@
+[0, 0, 0] E -4662839.2079; coordinates up to 3.5 nm; float32 rounding 1.2e-07 nm; force vs no shift 0.00 of 2383 kJ/mol/nm = 0e+00
+[1, 0, 0] E -4662839.2050; coordinates up to 8.0 nm; float32 rounding 2.3e-07 nm; force vs no shift 0.46 of 2383 kJ/mol/nm = 2e-04
+[0, 1, 0] E -4662839.2094; coordinates up to 11.1 nm; float32 rounding 4.7e-07 nm; force vs no shift 0.83 of 2383 kJ/mol/nm = 3e-04
+[-1, 0, 0] E -4662839.2079; coordinates up to 8.7 nm; float32 rounding 4.7e-07 nm; force vs no shift 0.33 of 2383 kJ/mol/nm = 1e-04
+[0, -1, 1] E -4662839.2079; coordinates up to 3.9 nm; float32 rounding 1.2e-07 nm; force vs no shift 0.56 of 2383 kJ/mol/nm = 2e-04
+[0, 0, -1] E -4662839.2079; coordinates up to 9.1 nm; float32 rounding 4.4e-07 nm; force vs no shift 0.63 of 2383 kJ/mol/nm = 3e-04

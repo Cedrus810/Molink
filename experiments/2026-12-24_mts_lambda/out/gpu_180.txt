@@ -1,0 +1,62 @@
+22:56:37
+E1224 22:56:47.222054  158356 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+slow group: lam 0 energy 0, largest force 0; lam 1 largest force 2200 kJ/mol/nm
+lam 0.0: E -439743.613 kJ/mol; energy difference +0.0022 (repeats +0.0000, -0.0001); largest force difference 0.045 (repeats 0.000, 0.000) of 4361 kJ/mol/nm; dU/dlam -4662074.0546 vs -4662074.0546; states +0.0023
+lam 0.5: E -2770780.640 kJ/mol; energy difference +0.0022 (repeats -0.0000, +0.0000); largest force difference 0.045 (repeats 0.000, 0.001) of 4361 kJ/mol/nm; dU/dlam -4662074.0546 vs -4662074.0546; states +0.0023
+lam 1.0: E -5101817.668 kJ/mol; energy difference +0.0021 (repeats +0.0000, +0.0001); largest force difference 0.045 (repeats 0.001, 0.001) of 4361 kJ/mol/nm; dU/dlam -4662074.0546 vs -4662074.0546; states +0.0023
+22:56:49
+molink run --instance out/fe/w00/spec.json --out out/fe/w00/run
+molink run --instance out/fe/w01/spec.json --out out/fe/w01/run
+molink run --instance out/fe/w02/spec.json --out out/fe/w02/run
+(add --manifest .../compose.yaml, --driver and --total-steps)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 1 applied (subtract_region_mm)
+composition: 34078 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 32 atoms; MM terms left inside them: none; 11 constraints
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 50, "save": 200}
+mts: 1 step = 2 inner steps of 2 fs = 4 fs (MTSLangevinIntegrator); group 5 x1: subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce; group 0 x2: HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce
+E1224 22:56:56.444810  158619 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+3 states, parameters ['lam']: 4 evaluations per frame
+  groups [0] CMMotionRemover, HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce: 1 x, the same in every state
+  groups [5] subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce: 3 x, re-evaluated for ['lam']; d/dlam: force
+done: compose force(s) [9] on CUDA, step 500, 27.7293 ms/step this call (1 step = 2 inner steps); outputs in out/fe/w01/run/ (energies.csv, run.json, state.json, checkpoint_500.chk)
+NOTE opaque: side_effects.atom_order undeclared (ARCH §5.1)
+NOTE opaque: side_effects.collectives undeclared (ARCH §5.1)
+NOTE opaque: side_effects.cuda_graph_invalidation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.determinism undeclared (ARCH §5.1)
+NOTE opaque: side_effects.force_accumulation undeclared (ARCH §5.1)
+NOTE opaque: side_effects.neighbor_policy undeclared (ARCH §5.1)
+NOTE opaque: side_effects.pbc undeclared (ARCH §5.1)
+NOTE: force_provider runs without HamiltonianIR admission (no admission block in the instance)
+system_patches: 1 applied (subtract_region_mm)
+composition: 34078 atoms, mace (jax_mlp, group 5, not_admitted)
+mace acts on 32 atoms; MM terms left inside them: none; 11 constraints
+models mace: edge sharing none, concurrency off [fixed] only one option
+schedule: {"report": 50, "save": 200}
+mts: 1 step = 2 inner steps of 2 fs = 4 fs (MTSLangevinIntegrator); group 5 x1: subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce; group 0 x2: HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce
+E1224 22:57:15.563767  158678 cuda_context.cc:141] The primary context is active and has a different flag set (1) than the desired flag set (0).
+3 states, parameters ['lam']: 4 evaluations per frame
+  groups [0] CMMotionRemover, HarmonicBondForce, PeriodicTorsionForce, HarmonicAngleForce, NonbondedForce: 1 x, the same in every state
+  groups [5] subtracted_mm:bonds, subtracted_mm:torsions, subtracted_mm:angles, subtracted_mm:nonbonded, MOLINKForce: 3 x, re-evaluated for ['lam']; d/dlam: force
+resuming from out/fe/w01/run/state.json at step 500 (a run always continues from the last checkpoint)
+done: compose force(s) [9] on CUDA, step 1000, 27.3286 ms/step this call (1 step = 2 inner steps); outputs in out/fe/w01/run/ (energies.csv, run.json, state.json, checkpoint_1000.chk)
+800,3.200000,-2770124.636550065,87533.73538412372,-2682590.9011659413,,1600
+850,3.400000,-2769449.8659143094,87206.35782432865,-2682243.5080899806,,1700
+900,3.600000,-2769756.2694425522,87805.93891112535,-2681950.3305314267,,1800
+950,3.800000,-2769427.2715400932,87124.56523285524,-2682302.706307238,,1900
+1000,4.000000,-2769871.0506879822,87097.22144901508,-2682773.829238967,,2000
+800,-439059.1122142507,-2770124.6364013525,-5101190.160588454,-4662131.048374204,-4662131.048374204,-4662131.048374204
+850,-438402.72201084904,-2769449.86581309,-5100497.01108758,-4662094.287604482,-4662094.287604482,-4662094.289076731
+900,-438706.59595250874,-2769756.2694543656,-5100805.942956222,-4662099.347003714,-4662099.347003714,-4662099.347003714
+950,-438376.6184184076,-2769427.270787595,-5100477.923156782,-4662101.304738375,-4662101.304738375,-4662101.304738375
+1000,-438811.44245918747,-2769871.050584866,-5100930.658710545,-4662119.217723607,-4662119.216251357,-4662119.216251357
+22:57:31
+ALL DONE

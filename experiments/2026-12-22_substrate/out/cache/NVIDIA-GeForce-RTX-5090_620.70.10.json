@@ -1,0 +1,233 @@
+{
+ "schema": 1,
+ "entries": [
+  {
+   "key": {
+    "device": {
+     "gpu_name": "NVIDIA GeForce RTX 5090",
+     "driver_version": "620.70.10"
+    },
+    "platform": "CUDA",
+    "precision": "mixed",
+    "n_atoms": 306,
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "base_forces": [
+     "HarmonicBondForce",
+     "NonbondedForce"
+    ],
+    "extra": {},
+    "libraries": [
+     [
+      "<repo>/build/jax_mlp-20261222v/libmolink_jax_mlp.so",
+      1619536,
+      1797909004
+     ],
+     [
+      "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      489555272,
+      1796247030
+     ],
+     [
+      "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      945704,
+      1797925833
+     ]
+    ],
+    "models": [
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v/meta.json",
+      1218,
+      1797409596
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v/model.pjrt",
+      53587,
+      1797409595
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x/meta.json",
+      1247,
+      1797405964
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x/model.pjrt",
+      105237,
+      1797405961
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y/meta.json",
+      1216,
+      1797405968
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y/model.pjrt",
+      81703,
+      1797405967
+     ]
+    ],
+    "groups": [
+     "m0",
+     "m1"
+    ]
+   },
+   "decision": {
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      0.24982870017993264,
+      0.25032664998434484,
+      0.25171719971694984,
+      0.2549887496570591,
+      0.25073444994632155
+     ],
+     "edges+concurrent": [
+      0.2249126999231521,
+      0.22318104965961538,
+      0.22397915017791092,
+      0.22500884952023625,
+      0.22393469989765435
+     ],
+     "vectors+concurrent": [
+      0.19197535002604127,
+      0.19124980026390404,
+      0.19276085004094057,
+      0.19289574993308634,
+      0.19171735038980842
+     ],
+     "vectors": [
+      0.21404559956863523,
+      0.21326904970919713,
+      0.21448214974952862,
+      0.21351734976633452,
+      0.21410199988167733
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 0.1920 ms/step"
+   },
+   "created": "2026-12-22T22:49:00+09:00"
+  },
+  {
+   "key": {
+    "device": {
+     "gpu_name": "NVIDIA GeForce RTX 5090",
+     "driver_version": "620.70.10"
+    },
+    "platform": "CUDA",
+    "precision": "mixed",
+    "n_atoms": 306,
+    "options": [
+     "none",
+     "none+concurrent",
+     "edges",
+     "edges+concurrent",
+     "vectors",
+     "vectors+concurrent"
+    ],
+    "base_forces": [
+     "HarmonicBondForce",
+     "NonbondedForce"
+    ],
+    "extra": {},
+    "libraries": [
+     [
+      "<repo>/build/jax_mlp-20261223b/libmolink_jax_mlp.so",
+      1612712,
+      1797991862
+     ],
+     [
+      "<conda-root>/envs/openmm_dev_cueq/lib/python3.12/site-packages/jax_plugins/xla_cuda12/xla_cuda_plugin.so",
+      489555272,
+      1796247030
+     ],
+     [
+      "<repo>/build/edge_builder-20261222r/libmolink_edge_builder.so",
+      945704,
+      1797925833
+     ]
+    ],
+    "models": [
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v/meta.json",
+      1218,
+      1797409596
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_v/model.pjrt",
+      53587,
+      1797409595
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x/meta.json",
+      1247,
+      1797405964
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_x/model.pjrt",
+      105237,
+      1797405961
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y/meta.json",
+      1216,
+      1797405968
+     ],
+     [
+      "<repo>/experiments/2026-12-16_shared_edges/fulda/models/pair_y/model.pjrt",
+      81703,
+      1797405967
+     ]
+    ],
+    "groups": [
+     "m0",
+     "m1"
+    ]
+   },
+   "decision": {
+    "sharing": "vectors",
+    "concurrent": true,
+    "ms_per_step": {
+     "none+concurrent": [
+      0.2529100500396453,
+      0.2518089488148689,
+      0.2517343498766422,
+      0.25486285012448207,
+      0.2526270502130501
+     ],
+     "edges+concurrent": [
+      0.22309890046017244,
+      0.22555159957846627,
+      0.22346759942593053,
+      0.22525329986819997,
+      0.22378085122909397
+     ],
+     "vectors+concurrent": [
+      0.19354405085323378,
+      0.19165624980814755,
+      0.189995150140021,
+      0.1917127490742132,
+      0.1930516998982057
+     ],
+     "vectors": [
+      0.21266565017867833,
+      0.21215854940237477,
+      0.2121458004694432,
+      0.21227885008556768,
+      0.2150214000721462
+     ]
+    },
+    "failed": {},
+    "why": "fastest vectors+concurrent 0.1917 ms/step"
+   },
+   "created": "2026-12-23T21:49:29+09:00"
+  }
+ ]
+}

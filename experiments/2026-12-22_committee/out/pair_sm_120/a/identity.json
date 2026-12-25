@@ -1,0 +1,69 @@
+{
+ "adapter": {
+  "builder": "molink.forces.entries.compose:build",
+  "type": "openmm_force"
+ },
+ "force_indices": [
+  1
+ ],
+ "instance": {
+  "committee": {
+   "every": 20,
+   "select": {
+    "above": 84.55810124461422,
+    "metric": "max"
+   }
+  },
+  "components": [
+   {
+    "id": "a",
+    "instance": {
+     "force_group": 1,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-22_virial/models/pair_x_sm_120",
+      "<repo>/experiments/2026-12-22_virial/models/pair_y_sm_120",
+      "<repo>/experiments/2026-12-22_virial/models/pair_v_sm_120"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   },
+   {
+    "id": "b",
+    "instance": {
+     "force_group": 1,
+     "model_dirs": [
+      "<repo>/experiments/2026-12-22_reduction/models/pair_x_sm_120",
+      "<repo>/experiments/2026-12-22_reduction/models/pair_y_sm_120",
+      "<repo>/experiments/2026-12-22_reduction/models/pair_v_sm_120"
+     ],
+     "periodic": true
+    },
+    "manifest": "jax_mlp"
+   }
+  ],
+  "execution": {
+   "concurrency": true,
+   "edge_sharing": "vectors"
+  },
+  "molink_compose": 1,
+  "schedule": {
+   "report": 20,
+   "save": 40
+  }
+ },
+ "local_methods": [],
+ "manifest": {
+  "abi_version": "0.2",
+  "kind": "force_provider",
+  "name": "compose",
+  "version": "0.1.0"
+ },
+ "protocol": {
+  "schedule": {
+   "observe": 20,
+   "report": 20,
+   "save": 40
+  }
+ }
+}

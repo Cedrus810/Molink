@@ -1,0 +1,23 @@
+[PASS] same forces with profiling: 0.0e+00
+[PASS] concurrent=False: off 0.7352 +-0.0046, on 0.7421 +-0.0027 ms/step (+0.9%)
+[FAIL] concurrent=True: off 0.6809 +-0.0016, on 0.6992 +-0.0020 ms/step (+2.7%)
+force 1: 703.9 us per evaluation (2006 samples), modules 673.3 us, overlap 0.99
+  module 0 libmolink_edge_builder.so: 36.4 us (p95 37.3)
+  module 1 libmolink_jax_mlp.so: 309.1 us (p95 312.8)
+  module 2 libmolink_jax_mlp.so: 307.9 us (p95 310.0)
+  module 3 libmolink_edge_builder.so: 16.3 us (p95 16.8) 
+  before 25.2, after 5.3 us, skipped 0
+[PASS] force evaluation 0.7039 ms within the step 0.7421 ms
+[PASS] overlap 0.994 with concurrent=False
+force 1: 659.0 us per evaluation (2006 samples), modules 624.5 us, overlap 1.82
+  module 0 libmolink_edge_builder.so: 33.8 us (p95 34.1)
+  module 1 libmolink_jax_mlp.so: 543.6 us (p95 567.8)
+  module 2 libmolink_jax_mlp.so: 544.8 us (p95 567.6)
+  module 3 libmolink_edge_builder.so: 13.8 us (p95 15.4) 
+  before 26.5, after 8.0 us, skipped 0
+[PASS] force evaluation 0.6590 ms within the step 0.6992 ms
+[PASS] overlap 1.819 with concurrent=True
+[PASS] reset
+[PASS] not collected when off
+[PASS] off: MOLINKForce: getModuleTimings needs setProfiling(true) before the Context is created
+timing: 1 FAIL

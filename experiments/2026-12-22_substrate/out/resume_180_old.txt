@@ -1,0 +1,5 @@
+model+bonds+patch, Langevin              0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 1e-03 6e-03 1e-02
+model, Langevin                          0e+00 0e+00 0e+00 0e+00 0e+00 1e-03 5e-03 8e-03 1e-02 2e-02 3e-02
+model+bonds, Langevin                    0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 5e-05 3e-03 6e-03 1e-02 2e-02
+model+bonds, Verlet                      0e+00 0e+00 8e-08 8e-08 8e-08 9e-08 9e-08 1e-07 1e-07 1e-07 1e-07
+plain LJ+bonds, Langevin (no MOLINK)     0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00 0e+00

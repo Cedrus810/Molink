@@ -1,0 +1,7 @@
+[PASS] 8 configurations, 3 of them observed twice: 8 samples, 6490 edges (numpy 6490)
+[PASS] lengths: mean 0.356452, off from numpy by mean 0e+00, std 4e-17, min 1e-17, max 0e+00
+[PASS] gradients: mean 5.70573, off from numpy by mean 9e-16, std 5e-15, min 0e+00, max 1e-13
+[PASS] histogram identical to numpy (6490 counts)
+[PASS] saved after 4 samples, loaded into a new Context (57006 bytes), 4 more: the same statistics (counts identical, the rest to 1e-10)
+[PASS] the statistics modules do not change the model energy (off by 0e+00 of 117)
+stats ALL PASS

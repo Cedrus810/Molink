@@ -1,0 +1,4 @@
+mm sm_120: 0.1548 ms/step (0.1544-0.1551); 558 ns/day at 1 fs; E -439565
+mace_reg sm_120: 0.7169 ms/step (0.7168-0.7183); 121 ns/day at 1 fs; E -5101418
+mm sm_120: 0.1681 ms/step (0.1677-0.1687); 1028 ns/day at 2 fs; E -439241
+mace_reg sm_120: 0.7349 ms/step (0.7334-0.7351); 235 ns/day at 2 fs; E -5101083

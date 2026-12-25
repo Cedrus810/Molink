@@ -1,0 +1,11 @@
+tests/observer/test_observer_resident.py
+tests/runtime/test_ensemble_checkpoint.py
+tests/runtime/test_resume_from.py
+tests/runtime/test_runtime_sidecar.py
+tests/runtime/test_transport.py
+tests/test_compose.py
+tests/test_forces_kernelcraft.py
+tests/test_jaxmlp_cueq.py
+tests/test_kernelcraft_metad.py
+tests/test_mlp_anchor.py
+tests/test_scheduler.py

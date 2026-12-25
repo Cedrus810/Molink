@@ -1,0 +1,40 @@
+10:23:23 20261222r tyk2_mlmm | mm sm_120: 0.1686 ms/step (0.1681-0.1689); 1025 ns/day at 2 fs; E -439288
+10:23:28 20261222r tyk2_mlmm | mace_regcueq sm_120: 0.4595 ms/step (0.4586-0.4600); 376 ns/day at 2 fs; E -5100840
+10:23:34 20261222r reduction | plain per step 0.3316 (0.3309-0.3330) ms
+10:23:41 20261223a tyk2_mlmm | mm sm_120: 0.1685 ms/step (0.1680-0.1687); 1026 ns/day at 2 fs; E -439500
+10:23:45 20261223a tyk2_mlmm | mace_regcueq sm_120: 0.4593 ms/step (0.4588-0.4601); 376 ns/day at 2 fs; E -5101405
+10:23:53 20261223a reduction | plain per step 0.3311 (0.3302-0.3330) ms
+10:23:58 20261223a tyk2_mlmm | mm sm_120: 0.1546 ms/step (0.1543-0.1549); 559 ns/day at 1 fs; E -439605
+10:24:00 20261223a tyk2_mlmm | mace_regcueq sm_120: 0.4424 ms/step (0.4409-0.4424); 195 ns/day at 1 fs; E -5101521
+10:24:08 20261223a tyk2_mlmm | mace_reg sm_120: 0.7184 ms/step (0.7174-0.7194); 120 ns/day at 1 fs; E -5100926
+10:24:16 20261223a tyk2_mlmm | mace_reg sm_120: 0.7342 ms/step (0.7331-0.7347); 235 ns/day at 2 fs; E -5100952
+10:24:23 20261223a region | mm: 0.0530 ms/step (0.0530-0.0531); 815 ns/day at 0.5 fs; E -31127.6
+10:24:25 20261223a region | mace_regcueq_sm_120: 0.3177 ms/step (0.3174-0.3187); 136 ns/day at 0.5 fs; E -1333785.9
+10:24:30 20261223a region | mace_reg_sm_120: 0.4589 ms/step (0.4581-0.4592); 94 ns/day at 0.5 fs; E -1333584.6
+10:24:39 20261223a committee | dpa4 per step 5.037 (5.027-5.042) ms | one observe() -
+10:24:55 20261223a committee | mace per step 1.838 (1.830-1.838) ms | one observe() -
+10:25:05 20261223a committee | both per step 6.827 (6.816-6.833) ms | one observe() 7.143 (7.135-7.198) ms
+10:25:23 20261223a committee | both_conc per step 6.522 (6.499-6.529) ms | one observe() 6.854 (6.834-6.858) ms
+10:25:40 20261223a reduction | weighted per step 0.3311 (0.3300-0.3319) ms
+10:25:48 20261223a reduction | full observe() with readback 0.4615 (0.4613-0.4666) ms
+10:25:48 20261223a reduction | full per step 0.3307 (0.3301-0.3311) ms
+10:25:55 20261222r tyk2_mlmm | mm sm_120: 0.1687 ms/step (0.1680-0.1695); 1024 ns/day at 2 fs; E -439471
+10:25:59 20261222r tyk2_mlmm | mace_regcueq sm_120: 0.4594 ms/step (0.4589-0.4601); 376 ns/day at 2 fs; E -5101068
+10:26:04 20261222r reduction | plain per step 0.3312 (0.3308-0.3335) ms
+10:26:08 20261223a tyk2_mlmm | mm sm_120: 0.1684 ms/step (0.1683-0.1689); 1026 ns/day at 2 fs; E -439085
+10:26:11 20261223a tyk2_mlmm | mace_regcueq sm_120: 0.4597 ms/step (0.4592-0.4599); 376 ns/day at 2 fs; E -5100838
+10:26:17 20261223a reduction | plain per step 0.3326 (0.3319-0.3337) ms
+10:26:22 20261223a tyk2_mlmm | mm sm_120: 0.1549 ms/step (0.1547-0.1553); 558 ns/day at 1 fs; E -439795
+10:26:24 20261223a tyk2_mlmm | mace_regcueq sm_120: 0.4424 ms/step (0.4415-0.4426); 195 ns/day at 1 fs; E -5101471
+10:26:31 20261223a tyk2_mlmm | mace_reg sm_120: 0.7185 ms/step (0.7180-0.7191); 120 ns/day at 1 fs; E -5101645
+10:26:37 20261223a tyk2_mlmm | mace_reg sm_120: 0.7351 ms/step (0.7345-0.7359); 235 ns/day at 2 fs; E -5100869
+10:26:43 20261223a region | mm: 0.0530 ms/step (0.0530-0.0531); 815 ns/day at 0.5 fs; E -31157.0
+10:26:46 20261223a region | mace_regcueq_sm_120: 0.3186 ms/step (0.3182-0.3192); 136 ns/day at 0.5 fs; E -1333746.8
+10:26:53 20261223a region | mace_reg_sm_120: 0.4603 ms/step (0.4582-0.4608); 94 ns/day at 0.5 fs; E -1333653.7
+10:26:59 20261223a committee | dpa4 per step 5.044 (5.037-5.046) ms | one observe() -
+10:27:14 20261223a committee | mace per step 1.837 (1.829-1.840) ms | one observe() -
+10:27:23 20261223a committee | both per step 6.829 (6.827-6.833) ms | one observe() 7.163 (7.148-7.236) ms
+10:27:42 20261223a committee | both_conc per step 6.527 (6.523-6.537) ms | one observe() 6.875 (6.871-6.882) ms
+10:27:58 20261223a reduction | weighted per step 0.3314 (0.3309-0.3321) ms
+10:28:06 20261223a reduction | full observe() with readback 0.4613 (0.4610-0.4672) ms
+10:28:06 20261223a reduction | full per step 0.3317 (0.3307-0.3324) ms

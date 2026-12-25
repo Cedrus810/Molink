@@ -1,0 +1,7 @@
+test_committee rc=1
+test_free_energy rc=0
+test_states rc=0
+test_rows rc=0
+test_mts rc=0
+test_run rc=0
+08:19:12 done

@@ -1,0 +1,18 @@
+[PASS] library: runs on this machine, exports the ABI
+[PASS] no box: energy 471.024, off by 0.0e+00 (tolerance 5.1e-03); force off by 9.0e-04 at atom 18 (tolerance 6.3e-02, largest 1.49e+03)
+[FAIL] no box, globals {'demo_bonds_scale': 0.3}: energy 612.332, off by 4.7e+02 (tolerance 1.5e-03); force off by 2.7e-04 at atom 18 (tolerance 1.9e-02, largest 446)
+[FAIL] no box, after 300 steps (atoms reordered): energy 142383, off by 1.4e+05 (tolerance 5.1e-03); force off by 9.0e-04 at atom 18 (tolerance 6.3e-02, largest 1.49e+03)
+[PASS] no box: atom energies sum to the energy to 5.7e-14
+[PASS] rectangular: energy 321.842, off by 5.7e-14 (tolerance 2.1e-03); force off by 6.0e-04 at atom 18 (tolerance 4.9e-02, largest 570)
+[FAIL] rectangular, globals {'demo_bonds_scale': 2.0}: energy 965.526, off by 3.2e+02 (tolerance 4.2e-03); force off by 1.2e-03 at atom 18 (tolerance 9.8e-02, largest 1.14e+03)
+[FAIL] rectangular, after 300 steps (atoms reordered): energy 97837.5, off by 9.8e+04 (tolerance 2.1e-03); force off by 6.0e-04 at atom 18 (tolerance 4.9e-02, largest 570)
+[PASS] rectangular: dE/dh off by 3.9e-08 (tolerance 2.7e-03, largest 80.7)
+[PASS] rectangular: atom energies sum to the energy to 5.7e-14
+[PASS] triclinic, across images: energy 1346.73, off by 3.2e-12 (tolerance 4.5e-02); force off by 1.2e-03 at atom 18 (tolerance 1.2e-01, largest 3.68e+03)
+[FAIL] triclinic, across images, globals {'demo_bonds_scale': -1.0}: energy -1.59872e-13, off by 1.3e+03 (tolerance 4.5e-02); force off by 1.2e-03 at atom 18 (tolerance 1.2e-01, largest 3.68e+03)
+[FAIL] triclinic, across images, after 300 steps (atoms reordered): energy 405325, off by 4.0e+05 (tolerance 4.5e-02); force off by 1.2e-03 at atom 18 (tolerance 1.2e-01, largest 3.68e+03)
+[PASS] triclinic, across images: dE/dh off by 1.1e-04 (tolerance 2.2e-02, largest 634)
+[PASS] triclinic, across images: atom energies sum to the energy to 2.3e-13
+[FAIL] 3 Contexts alive at once, evaluated in turn: changed: ['no box', 'rectangular', 'triclinic, across images']
+[FAIL] System XML round trip: same energy and forces
+9 of 17 checks passed; <repo>/experiments/2026-12-23_sdk/broken/accumulates/check.json

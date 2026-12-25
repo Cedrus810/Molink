@@ -1,0 +1,135 @@
+{
+ "molink_system_patch": 1,
+ "patches": [
+  {
+   "op": "subtract_region_mm",
+   "atoms": [
+    4670,
+    4671,
+    4672,
+    4673,
+    4674,
+    4675,
+    4676,
+    4677,
+    4678,
+    4679,
+    4680,
+    4681,
+    4682,
+    4683,
+    4684,
+    4685,
+    4686,
+    4687,
+    4688,
+    4689,
+    4690,
+    4691,
+    4692,
+    4693,
+    4694,
+    4695,
+    4696,
+    4697,
+    4698,
+    4699,
+    4700,
+    4701
+   ],
+   "force_group": 5
+  }
+ ],
+ "results": [
+  {
+   "op": "subtract_region_mm",
+   "force_group": 5,
+   "added": [
+    {
+     "force": 4,
+     "name": "subtracted_mm:bonds",
+     "terms": 22
+    },
+    {
+     "force": 5,
+     "name": "subtracted_mm:torsions",
+     "terms": 129
+    },
+    {
+     "force": 6,
+     "name": "subtracted_mm:angles",
+     "terms": 52
+    },
+    {
+     "force": 7,
+     "name": "subtracted_mm:nonbonded",
+     "terms": 411
+    }
+   ]
+  }
+ ],
+ "forces_before": [
+  {
+   "type": "HarmonicBondForce",
+   "name": "HarmonicBondForce",
+   "force_group": 0
+  },
+  {
+   "type": "PeriodicTorsionForce",
+   "name": "PeriodicTorsionForce",
+   "force_group": 0
+  },
+  {
+   "type": "HarmonicAngleForce",
+   "name": "HarmonicAngleForce",
+   "force_group": 0
+  },
+  {
+   "type": "NonbondedForce",
+   "name": "NonbondedForce",
+   "force_group": 0
+  }
+ ],
+ "forces_after": [
+  {
+   "type": "HarmonicBondForce",
+   "name": "HarmonicBondForce",
+   "force_group": 0
+  },
+  {
+   "type": "PeriodicTorsionForce",
+   "name": "PeriodicTorsionForce",
+   "force_group": 0
+  },
+  {
+   "type": "HarmonicAngleForce",
+   "name": "HarmonicAngleForce",
+   "force_group": 0
+  },
+  {
+   "type": "NonbondedForce",
+   "name": "NonbondedForce",
+   "force_group": 0
+  },
+  {
+   "type": "CustomBondForce",
+   "name": "subtracted_mm:bonds",
+   "force_group": 5
+  },
+  {
+   "type": "CustomTorsionForce",
+   "name": "subtracted_mm:torsions",
+   "force_group": 5
+  },
+  {
+   "type": "CustomAngleForce",
+   "name": "subtracted_mm:angles",
+   "force_group": 5
+  },
+  {
+   "type": "CustomBondForce",
+   "name": "subtracted_mm:nonbonded",
+   "force_group": 5
+  }
+ ]
+}

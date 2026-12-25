@@ -1,0 +1,5 @@
+[PASS] CUDA: observe-only module with infinite energy refused, the old one is back (4951.1360)
+[PASS] CUDA: a good one is accepted (4951.1360 -> 2475.5680); the dynamics force is unchanged
+[PASS] Reference: observe-only module with infinite energy refused, the old one is back (4951.1360)
+[PASS] Reference: a good one is accepted (4951.1360 -> 2475.5680); the dynamics force is unchanged
+replace ALL PASS

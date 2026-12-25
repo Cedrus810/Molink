@@ -1,0 +1,7 @@
+host-b 2026-12-23 21:52,`run.sh mts 4`(每种 4 ps;原始输出逐行照抄)
+[PASS] split forces = the usual ML/MM: energy off by 2.1e-03 kJ/mol, force 4.6e-02 of 4361
+MM            : 0.1661 ms per 2 fs (1040 ns/day); drift -1.39 kJ/mol/ps (-0.008 mkT/ps/dof), fluctuation 8.00 kJ/mol
+ML/MM Verlet  : 0.4645 ms per 2 fs (372 ns/day); drift -1.24 kJ/mol/ps (-0.007 mkT/ps/dof), fluctuation 6.67 kJ/mol
+ML/MM every 1 : 0.5812 ms per 2 fs (297 ns/day); drift -2.56 kJ/mol/ps (-0.015 mkT/ps/dof), fluctuation 7.99 kJ/mol
+ML/MM every 2 : 0.3869 ms per 2 fs (447 ns/day); drift -0.50 kJ/mol/ps (-0.003 mkT/ps/dof), fluctuation 7.40 kJ/mol
+ML/MM every 3 : openmm.OpenMMException: Particle coordinate is NaN
