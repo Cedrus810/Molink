@@ -130,7 +130,8 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
         from ..analysis import cost
         fplan = cost.select(ir, fplan, cost.Model(cost_consts), base_dir=base_dir,
                             constraints=fusion_constraints,
-                            torsion_share=bool(cse == "auto" or torsion_cse == "auto"), refs=refs)
+                            torsion_share=bool(cse == "auto" or torsion_cse == "auto"), refs=refs,
+                            pbc=bool(spec["system"]["pbc"]))
     cse_choice = None
     if torsion_cse == "auto":  # 2026-12-16 (P1.3): per fused torsion group, batch vs shared template by the cost model
         torsion_cse, cse_choice = _choose_torsion_cse(ir, fplan, cost_consts, base_dir)
@@ -218,6 +219,11 @@ def export(spec, base_dir=None, refs=None, fuse=True, fusion_constraints=None, c
         from ..analysis import cost
         explain["backend_choice"] = cost.choose_backend(cost.Model(cost_consts), ir, fplan, n,
                                                         module_overhead_us, alternatives, base_dir)
+    cvd = [d for d in (fplan or {}).get("decisions", []) if d["kind"] in ("cvgroup", "cvgroup_join")]
+    if cvd:  # 2026-12-22(D4):cv_group 分不分组、二面角并不并入的预测与理由(只有给了 cost_consts 且开了 cse 才有)
+        ids = {o["id"]: o["name"] for o in ir["operators"]}
+        explain["cv_group_decisions"] = [{**d, "members": [ids[m] for m in d.get("members", d.get("candidates", []))]}
+                                         for d in cvd]
     from ..analysis import cse
     rep = cse.report(ir, spec["system"]["pbc"], base_dir, types=reg.force_block_types())
     if rep["duplicated"]:  # D3:只在有重复共享项时写进计划解释

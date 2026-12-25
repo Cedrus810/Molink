@@ -211,3 +211,21 @@ def test_large_offset_no_longer_hides_energy_errors():
                                                       "defect": "offset_drift"}))
     # 外场的力也带上了:FD 查不出;v3 的相对平移检查(÷ 1e8)也放过,只有与常数无关的平移检查拦下
     assert fails(rep) == {"translation_invariance_offset_free"}, fails(rep)
+
+
+def test_virial_and_atom_energies():
+    """MOLINK ABI v1 quantities (2026-12-22): checked when the evaluator offers them, absent otherwise."""
+    cfg = {"k": 500.0, "r0": 0.15, "quantities": True}
+
+    def run(**kw):
+        return admit(decl_dict(periodic=True, config={**cfg, **kw}), system(periodic=True), box=BOX)
+    rep = run()
+    assert rep.verdict == "admitted", rep.to_json()
+    assert rep.measured["virial_max_scaled_residual"] < 1e-7
+    assert rep.measured["virial_components_checked"] == 6
+    assert rep.measured["atom_energies_sum_relative"] < 1e-12
+    assert set(failed(run(defect="virial_sign"))) == {"virial_gradient_consistency"}
+    assert set(failed(run(defect="virial_antisym"))) == {"virial_symmetry"}
+    assert set(failed(run(defect="atom_energy_missing"))) == {"atom_energies_sum"}
+    rep = admit(decl_dict(periodic=True), system(periodic=True), box=BOX)
+    assert "virial" not in rep.measured

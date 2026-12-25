@@ -6,6 +6,8 @@ build(config) -> fn(positions (N,3) nm, box (3,3) nm | None) -> (能量 kJ/mol, 
 "flip_forces" 力取反、"anchor" 加一项拴在实验室 x=0 的外场、"noise" 每次调用能量加不同的扰动）。
 2026-12-16 另加：offset（能量加一个常数，kJ/mol）配合 "offset_noise"（每次调用能量加 0.05 kJ/mol）、
 "offset_drift"（加 0.5·Σx 的外场，力也带上），用来检查大的绝对能量不再掩盖能量误差（force_provider_gpu_v4）。
+2026-12-22 另加：quantities=true 时 fn.quantities() 给出最近一次的维里 dE/dh 与每原子能量（MOLINK ABI v1）；负对照
+"virial_sign"（维里取反）、"virial_antisym"（加一个改动盒矢量也看不出来的反对称分量）、"atom_energy_missing"（漏一个原子）。
 """
 import numpy as np
 
@@ -14,6 +16,7 @@ def build(config):
     k, r0 = float(config.get("k", 500.0)), float(config.get("r0", 0.15))
     defect = config.get("defect")
     calls = [0]
+    last = {}
 
     def fn(q, box):
         q = np.asarray(q, float)
@@ -42,6 +45,21 @@ def build(config):
             e += 0.5 * float(np.sum(q[:, 0]))
             f[:, 0] -= 0.5
         e += float(config.get("offset", 0.0))
+        if config.get("quantities"):
+            ae = np.zeros(len(q))
+            eb = 0.5 * k * (r - r0) ** 2
+            ae[1:] += 0.5 * eb
+            ae[:-1] += 0.5 * eb
+            v = None if box is None else np.linalg.inv(np.asarray(box, float)).T @ (d.T @ g)
+            if defect == "virial_sign":
+                v = -v
+            elif defect == "virial_antisym":
+                v[0, 1] += 100.0
+            elif defect == "atom_energy_missing":
+                ae[0] = 0.0
+            last.update(virial=v, atom_energies=ae)
         return e, f
 
+    if config.get("quantities"):
+        fn.quantities = lambda: dict(last)
     return fn

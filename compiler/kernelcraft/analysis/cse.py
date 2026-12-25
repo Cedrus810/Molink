@@ -98,7 +98,7 @@ def _terms_cv_family(op, ctx):
 
 def terms_of(op, ctx):
     st = reg.OPERATORS[op["type"]].get("shared_terms")
-    if st is None and op["type"] in ("cv_bias", "cv_table_bias", "cv_rmsd_bias"):
+    if st is None and op["type"] in ("cv_bias", "cv_table_bias", "cv_rmsd_bias", "cv_torsion_table_bias"):
         return [(str(k), tuple(key)) for k, key in _terms_cv_family(op, ctx)]
     if st is None:
         return []

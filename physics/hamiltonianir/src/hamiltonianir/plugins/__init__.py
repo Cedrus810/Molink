@@ -13,6 +13,7 @@ from hamiltonianir.plugins.admission import (
     parse_declaration,
     tolerance_policy_id,
 )
+from hamiltonianir.plugins.buffer_contracts import check_buffer_contracts
 from hamiltonianir.plugins.evaluation import (
     PluginEvaluation,
     evaluate_with_plugins,
@@ -23,6 +24,7 @@ from hamiltonianir.plugins.registry import (
     register,
     retire,
 )
+from hamiltonianir.plugins.replacements import check_replacement
 from hamiltonianir.plugins.schema import (
     FORCE_PROVIDER_SCHEMA_VERSION,
     ForceProviderDoc,
@@ -46,6 +48,8 @@ __all__ = [
     "RegistryCheck",
     "admit_plugin",
     "check",
+    "check_buffer_contracts",
+    "check_replacement",
     "evaluate_with_plugins",
     "parse_declaration",
     "register",

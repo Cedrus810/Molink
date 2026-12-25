@@ -35,6 +35,7 @@ __device__ void kc_tb_jacobi4(double A[4][4], double V[4][4]) {  // = rmsd.cu kc
                     A[p][k] = c * apk - s * aqk;
                     A[q][k] = s * apk + c * aqk;
                 }
+                A[p][q] = A[q][p] = 0.0;  // 转角就是按消去这个元素取的;不置零会留下舍入残差,off 到不了 0,多数情形跑满 50 轮(2026-12-22)
                 for (int k = 0; k < 4; ++k) {
                     double vkp = V[k][p], vkq = V[k][q];
                     V[k][p] = c * vkp - s * vkq;

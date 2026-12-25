@@ -101,12 +101,25 @@ def missing_kernels(lib, consts):
     return [nm for nm in cost._MB if nm not in have and _lib_can_bench(lib, nm)]
 
 
+def _library(lib):
+    """标定用的库文件 [大小, mtime](同一份库换目录不算变)。"""
+    st = os.stat(lib.path)
+    return [st.st_size, int(st.st_mtime)]
+
+
+def _write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
+
+
 def load_or_calibrate(lib, cache_dir=None, log=print, recalibrate=False):
     """返回 (consts, info):consts 可直接给 cost.Model / force_region.export(cost_consts=…)(含 "region");
-    info = {"path", "action": "loaded" | "calibrated", "reason", "seconds"?}。"""
+    info = {"path", "action": "loaded" | "extended" | "calibrated", "reason", "seconds"?}。"""
     import time
 
-    from ..runtime import region_bench
+    from ..runtime import cv_node_bench, region_bench
     from . import cost
 
     ident = identity(lib)
@@ -126,6 +139,18 @@ def load_or_calibrate(lib, cache_dir=None, log=print, recalibrate=False):
                     reason = "身份字段不同:" + "; ".join(f"{k}: 缓存 {x!r} → 当前 {y!r}" for k, x, y in d)
                 elif missing_kernels(lib, data["consts"]):
                     reason = f"库能标定、缓存里没有的 kernel:{missing_kernels(lib, data['consts'])}(缓存写于新 kernel 加入之前)"
+                elif int(lib.raw("kc_abi_version")) >= 16 and data["consts"].get("cv_nodes", {}).get("library") != _library(lib):
+                    # 2026-12-22(D4):组 CV 节点的标定后来才加,且随 kernel 实现变(同一 ABI 版本重编也会变),所以比对库文件;
+                    # 其余常数照旧,只补测这一段
+                    why = "库文件变了" if "cv_nodes" in data["consts"] else "缺 cv_nodes"
+                    log(f"[kernelcraft calib] 组 CV 节点的标定(cv_nodes)要补测:{why}")
+                    t0 = time.perf_counter()
+                    data["consts"]["cv_nodes"] = {**cv_node_bench.calibrate_cv_nodes(lib), "library": _library(lib)}
+                    secs = time.perf_counter() - t0
+                    data["cv_nodes_created"] = _dt.datetime.now().astimezone().isoformat(timespec="seconds")
+                    _write(path, data)
+                    log(f"[kernelcraft calib] 补测 {secs:.1f} s,写入 {path}")
+                    return data["consts"], {"path": str(path), "action": "extended", "reason": why, "seconds": secs}
                 else:
                     log(f"[kernelcraft calib] 读缓存 {path}(身份逐字段一致)")
                     return data["consts"], {"path": str(path), "action": "loaded", "reason": None}
@@ -135,12 +160,10 @@ def load_or_calibrate(lib, cache_dir=None, log=print, recalibrate=False):
     t0 = time.perf_counter()
     consts = cost.calibrate(lib)
     consts["region"] = region_bench.calibrate_region(lib)
+    if int(lib.raw("kc_abi_version")) >= 16:
+        consts["cv_nodes"] = {**cv_node_bench.calibrate_cv_nodes(lib), "library": _library(lib)}
     secs = time.perf_counter() - t0
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps({"schema": SCHEMA, "identity": ident, "consts": consts,
-                               "created": _dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-                               "calibrate_seconds": secs}, indent=1, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+    _write(path, {"schema": SCHEMA, "identity": ident, "consts": consts,
+                  "created": _dt.datetime.now().astimezone().isoformat(timespec="seconds"), "calibrate_seconds": secs})
     log(f"[kernelcraft calib] 标定 {secs:.1f} s,写入 {path}")
     return consts, {"path": str(path), "action": "calibrated", "reason": reason, "seconds": secs}

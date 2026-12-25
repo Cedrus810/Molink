@@ -303,7 +303,8 @@ def pack_torsion(params_list, part_idx, cv_idx, base_dir=None):
 # 每个算子按 CV 拆成"节点"(CV 的几何定义)和"消费者"(偏置函数);节点按语义参数逐字段比对去重(不用 hash,同
 # analysis/cse.py):同一 CV 只算一次。RMSD 节点有两个输出(√MSD、MSD),路径节点有两个输出(s、z),所以
 # squared 不同的两个 RMSD 偏置、同一组帧上的 path_s 与 path_z 也共用一次计算。
-CVGROUP_TYPES = ("cv_bias", "cv_table_bias", "cv_rmsd_bias", "cv_torsion_bias")
+CVGROUP_TYPES = ("cv_bias", "cv_table_bias", "cv_rmsd_bias", "cv_torsion_table_bias", "cv_torsion_bias")
+TABLE_TYPES = ("cv_table_bias", "cv_torsion_table_bias")  # 带系数表的成员
 CVGROUP_MAX_TABLES = 4      # 一次发射至多 4 张系数表(发射记录 s8..s11)
 CVG_NODE_KIND = {"torsion": 0, "distance": 1, "angle": 2, "rmsd": 3, "coordination": 4, "path": 5,
                  "com_distance": 7, "gyration": 8}
@@ -314,6 +315,26 @@ CVG_CONSUMER_DBL = {"k": 0, "at": 1}   # 消费者 dbls 里可绑定全局参数
 def _arr_key(a):
     a = np.ascontiguousarray(a, dtype=np.float64)
     return (a.shape, a.tobytes())
+
+
+def as_table_params(op_type, p):
+    """cv_torsion_table_bias 的参数写成等价的 cv_table_bias(二面角轴、周期、[−π, π];2026-12-22,D4)。两者的系数布局
+    相同(都是 runtime/table_spline.coefficients;tests/md/test_table_bias.py test_periodic_matches_torsion_table_op)。"""
+    if op_type != "cv_torsion_table_bias":
+        return p
+    q = dict(p, periodic=1, kind="torsion", lo=-np.pi, hi=np.pi)
+    if "atoms2" in p:
+        q.update(kind2="torsion", lo2=-np.pi, hi2=np.pi)
+    return q
+
+
+def cv_node_size(kind, atoms, extra):
+    """组 CV 节点的规模 (种类, x, y):cost.Model.cv_node 与 runtime/cv_node_bench 用的规模量。"""
+    if kind == "path":
+        return (kind, len(atoms), int(extra["frames"].shape[0]))
+    if kind == "coordination":
+        return (kind, len(atoms) * len(extra["group_b"]), int(extra["p"]))
+    return (kind, len(atoms) + (len(extra["group_b"]) if kind == "com_distance" else 0), 1)
 
 
 def cv_nodes_of(op_type, p, base_dir=None, refs=None):
@@ -336,8 +357,8 @@ def cv_nodes_of(op_type, p, base_dir=None, refs=None):
         q = {k: v for k, v in p.items() if k not in ("func", "k", "at", "exp", "eps", "offset")}
         q.update(lo=0.0, hi=1.0, periodic=0, nx=2, table="unused")
         axes = table_axes(q, base_dir, refs)
-    elif op_type == "cv_table_bias":
-        axes = table_axes(p, base_dir, refs)
+    elif op_type in TABLE_TYPES:
+        axes = table_axes(as_table_params(op_type, p), base_dir, refs)
     else:
         raise ValueError(f"cv_group 不支持 {op_type}")
     out = []
@@ -375,10 +396,10 @@ def _table_list(t, base_dir=None):
 
 
 def cv_group_tables(op_types, params_list):
-    """这一组用到的系数表名(按首次出现),cv_table_bias 才有。"""
+    """这一组用到的系数表名(按首次出现),TABLE_TYPES 才有。"""
     names = []
     for t, p in zip(op_types, params_list):
-        if t == "cv_table_bias" and p["table"] not in names:
+        if t in TABLE_TYPES and p["table"] not in names:
             names.append(p["table"])
     return names
 
@@ -477,7 +498,8 @@ def pack_cv_group(op_types, params_list, part_idx, cv_idx, base_dir=None, refs_l
             ints[I], ints[I + 9], ints[I + 13] = 4, int(p["n"]), TORSION_FUNC[p["func"]]
             kk, at, A, B = torsion_dbls(p)
             dbls[P:P + 6] = [kk, at, 0.0, 0.0, A, B]
-        else:  # cv_table_bias
+        else:  # TABLE_TYPES
+            p = as_table_params(t, p)
             axes = table_axes(p, base_dir, (refs_list or [None] * K)[k])
             ints[I] = 0
             ints[I + 8] = tables.index(p["table"])

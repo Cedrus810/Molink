@@ -272,3 +272,72 @@ def test_cse_report_sees_cv_family():
     rep = cse.report(build_step_ir(copy.deepcopy(spec)), True)
     assert rep["duplicated"] and rep["kinds"]["torsion"] == {"requested": 2, "unique": 1}
     assert rep["kinds"]["pair"] == {"requested": 2, "unique": 1}
+
+
+# ---- 2026-12-22(声明式组合 D4):cv_torsion_table_bias 并入 cv_group;组 CV 节点按规模标定
+
+def _torsion_table_ops():
+    T, T2 = {"indices": [0, 1, 2, 3]}, {"indices": [1, 2, 3, 4]}
+    return [_o("w1", "cv_torsion_table_bias", atoms=T, nx=25, table="TA"),
+            _o("w2", "cv_torsion_table_bias", atoms=T, atoms2=T2, nx=13, ny=17, table="TB"),
+            # 同一张 1D 表、同一个二面角,写成通用表偏置;再加一个共用节点的普通偏置
+            _o("w3", "cv_table_bias", table="TA", kind="torsion", atoms=T, lo=-np.pi, hi=np.pi, nx=25, periodic=1),
+            _o("w4", "cv_bias", kind="torsion", atoms=T2, func="harmonic", k=3.0, at=0.4)]
+
+
+def test_torsion_table_bias_joins_group(lib):
+    from test_torsion_table import _periodic_values
+    from kernelcraft.runtime import table_spline as ts
+    spec, x = _spec(_torsion_table_ops())
+    tabs = {"TA": ts.coefficients(_periodic_values((25,), 1), (25,)),
+            "TB": ts.coefficients(_periodic_values((13, 17), 2), (13, 17))}
+    box = np.asarray(spec["system"]["box"], dtype=np.float64)
+    r0 = force_region.export(copy.deepcopy(spec))
+    r1 = force_region.export(copy.deepcopy(spec), cse=True)
+    f0, e0 = force_region.run(lib, r0, x, box, tables=tabs)
+    f1, e1 = force_region.run(lib, r1, x, box, tables=tabs)
+    _close(f1, e1, f0, e0)
+    assert abs(e0) > 1.0 and float(np.abs(f0).max()) > 1.0
+    names = [d["op_name"] for d in r1["launches"]]
+    assert names.count("kc_tpl_cv_group") == 1 and "cv_torsion_table_bias" not in names and "cv_table_bias" not in names
+    assert {k: t["count"] for k, t in r1["tables"].items()} == {k: t["count"] for k, t in r0["tables"].items()}
+    (low,) = [v for v in r1["explain"]["cse"]["lowered"].values()]
+    assert low == {"kind": "cv", "requested": 5, "unique": 2}
+
+
+def test_group_node_cost_uses_size_calibration():
+    from kernelcraft.analysis import cost
+    c = _consts()
+    m0 = cost.Model(c)
+    assert m0.cv_group(1, 2, [("rmsd", 100, 1)]) == m0.kern("cvg", 1) + m0.cv_single()  # 没有 cv_nodes:同以前
+    e = {"x": [10, 100], "y": [2, 8], "single": [[20.0, 110.0], [80.0, 440.0]], "group": [[10.0, 100.0], [40.0, 400.0]]}
+    c["cv_nodes"] = {"pbc1": {"kinds": {"path": e}}}
+    m = cost.Model(c)
+    assert m.cv_node(("path", 55, 5), "group", True) == pytest.approx((55.0 + 220.0) / 2)
+    assert m.cv_node(("path", 100, 14), "group", True) == pytest.approx(700.0)       # 帧数超出:沿最后一段斜率
+    assert m.cv_node(("path", 5, 1), "group", True) == pytest.approx(10.0)           # 小于最小点:取最小点
+    assert m.cv_unfused(2, [("path", 100, 2)] * 2, True) == pytest.approx(2 * 110.0)
+    assert m.cv_node(("path", 55, 5), "group", False) == m.cv_single()               # 这一类没有标定
+
+
+def test_calibration_cache_extends_missing_group_nodes(lib, tmp_path, monkeypatch):
+    import json
+    from kernelcraft.analysis import calib_cache
+    from kernelcraft.runtime import cv_node_bench as nb
+    ident = calib_cache.identity(lib)
+    consts = {**_consts(), "region": {"points": [[1000, 5.0]]}}
+    consts["kernels"].update({k: consts["kernels"]["cvb"] for k in ("s", "f", "reduce", "block", "dist")})
+    path = calib_cache.cache_path(ident, tmp_path)
+    path.write_text(json.dumps({"schema": calib_cache.SCHEMA, "identity": ident, "consts": consts}))
+    monkeypatch.setattr(nb, "GRID", {"gyration": ((16, 64), (1,), ((32, 1),))})
+    got, info = calib_cache.load_or_calibrate(lib, tmp_path, log=lambda s: None)
+    assert info["action"] == "extended" and set(got["cv_nodes"]) == {"pbc0", "pbc1", "library"}
+    assert got["kernels"] == consts["kernels"]  # 其余常数照旧
+    assert min(got["cv_nodes"]["pbc1"]["kinds"]["gyration"]["single"][0]) > 0
+    _again, info = calib_cache.load_or_calibrate(lib, tmp_path, log=lambda s: None)
+    assert info["action"] == "loaded"
+    data = json.loads(path.read_text())
+    data["consts"]["cv_nodes"]["library"] = [1, 2]   # 换了一份库:重测这一段
+    path.write_text(json.dumps(data))
+    _again, info = calib_cache.load_or_calibrate(lib, tmp_path, log=lambda s: None)
+    assert (info["action"], info["reason"]) == ("extended", "库文件变了")

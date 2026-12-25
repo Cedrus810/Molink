@@ -81,6 +81,13 @@ def _interp(pts, w):
     return t1 + (t1 - t0) * (w - w1) / (w1 - w0)
 
 
+def interp_grid(entry, which, x, y):
+    """cv_nodes 标定表(runtime/cv_node_bench.py)的双线性插值:先沿 x 再沿 y,各自按 _interp 的规则
+    (小于最小点取最小点,超出最大点沿最后一段斜率)。which = "single" | "group"。"""
+    rows = [[yy, _interp(list(zip(entry["x"], row)), x)] for yy, row in zip(entry["y"], entry[which])]
+    return _interp(rows, y)
+
+
 def calibrate(lib, reps=200, budget_us=50000.0):
     """在当前 GPU 上跑 microbench,返回常数表(可 JSON 化;执行层工件,含机器相关数值)。
     每个点先用 3 次发射估时,再取 reps = clamp(budget / 估时, 5, reps) 次正式测量。"""
@@ -196,15 +203,24 @@ class Model:
         """一个 cv_bias / cv_table_bias / cv_rmsd_bias 单独发射(一个小 CV)的 µs。"""
         return self.kern("cvb", 1)
 
-    def cv_unfused(self, n_ops, n_group_evals):
-        """不分组:每个算子一次发射;组 CV(RMSD、路径、配位数……)每次被请求都算一遍,每次按一次 cv_bias 发射计
-        (启发式:组 CV 的计算量没有单独标定)。"""
-        return n_ops * self.cv_single() + n_group_evals * self.cv_single()
+    def cv_node(self, size, which, pbc=False):
+        """2026-12-22(D4):一个组 CV 节点(RMSD、路径、配位数、组心距离、回转半径)比一个小 CV 多花的 µs。size = (种类, x, y)
+        (lowering/templates.cv_node_size);which = "single"(单独发射)| "group"(cv_group 里)。常数表没有 cv_nodes
+        (旧表、单元测试的合成表)时按一次 cv_bias 发射计,同以前。"""
+        t = (self.k.get("cv_nodes") or {}).get(f"pbc{int(bool(pbc))}", {}).get("kinds", {}).get(size[0])
+        if t is None:
+            return self.cv_single()
+        v = interp_grid(t, which, size[1], size[2])
+        return max(0.0, v - self.cv_single()) if which == "single" else max(0.0, v)
 
-    def cv_group(self, n_small, n_consumers, n_group_nodes):
-        """分组:一次 cv_group 发射(小节点每线程一个、消费者每线程一个),唯一组 CV 各算一次(同上,按一次 cv_bias 计)。"""
+    def cv_unfused(self, n_ops, group_evals, pbc=False):
+        """不分组:每个算子一次发射;组 CV 每次被请求都算一遍。group_evals = 每次请求的节点规模 [(种类, x, y)…]。"""
+        return n_ops * self.cv_single() + sum(self.cv_node(s, "single", pbc) for s in group_evals)
+
+    def cv_group(self, n_small, n_consumers, group_nodes, pbc=False):
+        """分组:一次 cv_group 发射(小节点每线程一个、消费者每线程一个),唯一组 CV 逐个占用整个 block,增量相加。"""
         w = max(n_small, math.ceil(n_consumers / 2), 1)
-        return self.kern("cvg", w) + n_group_nodes * self.cv_single()
+        return self.kern("cvg", w) + sum(self.cv_node(s, "group", pbc) for s in group_nodes)
 
     def chain(self, n, fused):
         if fused:
@@ -436,22 +452,25 @@ def _torsion_partition(model, ir, typ, members, beam, base_dir, share):
     return out, total, info
 
 
-def _cvgroup_cost(model, ir, members, base_dir, refs=None):
+def _cvgroup_cost(model, ir, members, base_dir, refs=None, pbc=False):
     """(分组 µs, 不分组 µs, 统计):cvgroup 的两个选项(P2.1)。refs:{算子名: 参照 / 帧}(同 executor.lower)。"""
     ops = {o["id"]: o for o in ir["operators"]}
     types = [ops[m]["type"] for m in members]
     prm = [ops[m]["params"] for m in members]
     rl = [(refs or {}).get(ops[m]["name"]) for m in members]
     req, uniq, small, grp = tpl.cv_group_stats(types, prm, base_dir, rl)
-    n_group_evals = 0
+    evals, nodes = [], {}  # 组 CV:每次请求的规模;唯一节点的规模
     for typ_, p_, r_ in zip(types, prm, rl):
-        n_group_evals += sum(1 for _k, kind, *_r in tpl.cv_nodes_of(typ_, p_, base_dir, r_)
-                             if kind not in ("torsion", "distance", "angle"))
-    return (model.cv_group(small, len(members), grp), model.cv_unfused(len(members), n_group_evals),
+        for key, kind, a, ex, _o in tpl.cv_nodes_of(typ_, p_, base_dir, r_):
+            if kind not in ("torsion", "distance", "angle"):
+                evals.append(tpl.cv_node_size(kind, a, ex))
+                nodes[key] = evals[-1]
+    return (model.cv_group(small, len(members), list(nodes.values()), pbc), model.cv_unfused(len(members), evals, pbc),
             {"requested_nodes": req, "unique_nodes": uniq, "unique_small": small, "unique_group": grp})
 
 
-def select(ir, fplan, model, beam=4, base_dir=None, constraints=None, torsion_share=False, refs=None):
+def select(ir, fplan, model, beam=4, base_dir=None, constraints=None, torsion_share=False, refs=None,
+           pbc=False):
     """按 cost model 改写 V1-2 融合计划:batch 组 → 子组 + 选定 lowering;chain 组 → 融合或不融合。
     返回新计划(结构同 fusion.propose,accepted 组带 "predicted_us";另加 "decisions" 解释每个原组)。
     2026-12-16:
@@ -477,9 +496,9 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None, torsion_sh
         _p0, t_stay, _i0 = _torsion_partition(model, ir, "cv_torsion_bias", tmem, beam, base_dir, torsion_share)
         t_rest = (_torsion_partition(model, ir, "cv_torsion_bias", rest, beam, base_dir, torsion_share)[1]
                   if rest else 0.0)
-        c_stay = min(_cvgroup_cost(model, ir, g["members"], base_dir, refs)[:2])
+        c_stay = min(_cvgroup_cost(model, ir, g["members"], base_dir, refs, pbc)[:2])
         joined = sorted(g["members"] + J, key=pos.__getitem__)
-        c_join = min(_cvgroup_cost(model, ir, joined, base_dir, refs)[:2])
+        c_join = min(_cvgroup_cost(model, ir, joined, base_dir, refs, pbc)[:2])
         stay, join = t_stay + c_stay, t_rest + c_join
         diags = fusion.check_group(ir, "cvgroup", joined, constraints)
         do = join < stay and not diags
@@ -520,7 +539,7 @@ def select(ir, fplan, model, beam=4, base_dir=None, constraints=None, torsion_sh
                 decisions.append({"group": g["id"], "kind": "cvgroup", "members": g["members"],
                                   "chosen": g["lowering"], "why": "cv_group 没有标定(cvg / cvb):按合法性默认分组,预测不完整"})
                 continue
-            tg_, tu_, st = _cvgroup_cost(model, ir, g["members"], base_dir, refs)
+            tg_, tu_, st = _cvgroup_cost(model, ir, g["members"], base_dir, refs, pbc)
             keep = tg_ < tu_
             decisions.append({"group": g["id"], "kind": "cvgroup", "members": g["members"], **st,
                               "options_us": {g["lowering"]: tg_, "unfused": tu_},

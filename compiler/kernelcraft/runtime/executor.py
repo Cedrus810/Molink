@@ -172,7 +172,7 @@ def lower(ir, spec, masses, positions, velocities, refs=None, base_dir=None,
                                     base_dir, [(refs or {}).get(o["name"]) for o in mem])
             tabs = []
             for o in mem:  # 系数表槽与不分组时同名(table:<名字>),OpenMM 里照样映射到 MOLINKForce 的运行期表
-                if o["type"] == "cv_table_bias":
+                if o["type"] in _tpl.TABLE_TYPES:
                     coeffs = _tpl.table_coeffs(o["params"], base_dir)
                     tkey = f"table:{o['params']['table']}"
                     if tkey in plan.slot_keys and plan.slot_nbytes[plan.key_slot(tkey)] != coeffs.nbytes:

@@ -141,7 +141,7 @@ def check_group(ir, kind, members, constraints=None):
 
 
 def _cvgroup_candidates(ir, base_dir=None, refs=None):
-    """cvgroup 候选(2026-12-16,P2.1):单 block CV 偏置一族(cv_bias / cv_table_bias / cv_rmsd_bias)按黑盒位置分段,
+    """cvgroup 候选(2026-12-16,P2.1):单 block CV 偏置一族(cv_bias / cv_table_bias / cv_rmsd_bias / cv_torsion_table_bias)按黑盒位置分段,
     每段一个候选;系数表超过 4 张时按出现顺序切开。二面角模板偏置 cv_torsion_bias 不在这里(它默认走 torsion batch);
     与段内节点共用二面角的 cv_torsion_bias 记进候选的 "join"(由 cost.select 决定是否并入,P2.3)。
     只有一个成员、且成员内部没有重复节点时不成候选(没有可共享的计算,也不省发射)。"""
@@ -164,11 +164,11 @@ def _cvgroup_candidates(ir, base_dir=None, refs=None):
         parts, cur, tabs = [], [], []
         for oid in seg:
             p = ops[oid]["params"]
-            nt = [p["table"]] if ops[oid]["type"] == "cv_table_bias" and p["table"] not in tabs else []
+            nt = [p["table"]] if ops[oid]["type"] in tpl.TABLE_TYPES and p["table"] not in tabs else []
             if len(tabs) + len(nt) > tpl.CVGROUP_MAX_TABLES:
                 parts.append(cur)
                 cur, tabs = [], []
-                nt = [p["table"]] if ops[oid]["type"] == "cv_table_bias" else []
+                nt = [p["table"]] if ops[oid]["type"] in tpl.TABLE_TYPES else []
             cur.append(oid)
             tabs += nt
         parts.append(cur)

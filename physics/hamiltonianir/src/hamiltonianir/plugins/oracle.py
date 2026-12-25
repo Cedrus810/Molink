@@ -642,4 +642,60 @@ def _run_force_oracle_checks(decl, system, positions, *, box):
             "minimum_image_invariance", worst, tol, "HI-PLG-004",
             "energy change when atom 0 moves by one box vector (relative)",
             {"minimum_image_relative_shift": worst}))
+    if callable(getattr(fn, "quantities", None)):
+        _quantity_checks(fn, q, box_arr, n, policy, findings, measured)
     return findings, measured
+
+
+def _quantity_checks(fn, q, box, n, policy, findings, measured) -> None:
+    """Extra outputs of a force_provider (MOLINK ABI v1, 2026-12-22). `fn.quantities()` returns, for the last evaluation,
+    {"virial": (3, 3) dE/dh or None, "atom_energies": (N,) or None}; h = box vectors as rows, fixed fractional coordinates,
+    kJ/mol/nm. `fn.diagonal_box_only` (optional): the evaluator can only change the box lengths. No new constants: the limits are the policy's calibrated FD threshold and relative energy tolerance.
+
+    atom_energies: they sum to the energy.
+    virial: against five-point central differences of the energy in the six box components OpenMM lets one change
+    (reduced form: a along x, b in the xy plane); the other three follow from rotation invariance, i.e. h^T dE/dh symmetric."""
+    energy = _force_call(fn, q, box, n)[0]
+    out = fn.quantities()
+    ae, v = out.get("atom_energies"), out.get("virial")
+    if ae is not None:
+        ae = np.asarray(ae, dtype=np.float64)
+        rel = abs(float(np.sum(ae)) - energy) / max(abs(energy), 1.0) if ae.shape == (n,) else float("inf")
+        measured["atom_energies_sum_relative"] = rel
+        findings.append(_check(
+            "atom_energies_sum", rel, policy.get("translation_rel_tol"), "HI-PLG-004",
+            f"sum of the per-atom energies (shape {ae.shape}) vs the energy (relative)", {}))
+    if v is None:
+        return
+    if box is None:
+        findings.append(_finding("virial_gradient_consistency", False, code="HI-PLG-004",
+                                 message="virial reported for a non-periodic system"))
+        return
+    v = np.asarray(v, dtype=np.float64).reshape(3, 3)
+    frac = q @ np.linalg.inv(box)
+    h = float(policy.get("fd_step_nm") or 1e-4)
+    lower = [(a, b) for a in range(3) for b in range(a + 1)
+             if a == b or not getattr(fn, "diagonal_box_only", False)]
+    measured["virial_components_checked"] = len(lower)
+    fd = np.zeros((3, 3))
+    for a, b in lower:
+        vals = []
+        for d in (h, 2 * h, -h, -2 * h):
+            bx = box.copy()
+            bx[a, b] += d
+            vals.append(_force_call(fn, frac @ bx, bx, n)[0])
+        f1, f2, f_1, f_2 = vals
+        fd[a, b] = (-f2 + 8.0 * f1 - 8.0 * f_1 + f_2) / (12.0 * h)
+    scale = max(float(np.max(np.abs(v))), 1.0)
+    residual = max(abs(v[a, b] - fd[a, b]) for a, b in lower) / scale
+    hv = box.T @ v
+    asym = float(np.max(np.abs(hv - hv.T))) / max(float(np.max(np.abs(hv))), 1.0)
+    measured["virial"] = v.tolist()
+    measured["virial_max_scaled_residual"] = residual
+    measured["virial_asymmetry"] = asym
+    findings.append(_check(
+        "virial_gradient_consistency", residual, policy.get("threshold"), "HI-PLG-004",
+        "virial vs finite-difference dE/dh: scaled residual", {"virial_max_scaled_residual": residual}))
+    findings.append(_check(
+        "virial_symmetry", asym, policy.get("threshold"), "HI-PLG-004",
+        "antisymmetric part of h^T dE/dh (scaled)", {"virial_asymmetry": asym}))

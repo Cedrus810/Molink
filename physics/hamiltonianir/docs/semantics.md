@@ -141,7 +141,7 @@ for four operators that reproduce OpenMM's expressions verbatim:
 | HI-EVL-002 | EvaluationError | non-finite energy, dU/dr or forces in a kernel or after accumulation (r -> 0 singularity, overflow) |
 | HI-PLG-001 | PluginAdmissionError | plugin declaration failed schema validation / malformed entry_point / duplicate contract names |
 | HI-PLG-002 | PluginAdmissionError | plugin lambda_namespace references an unknown lambda parameter |
-| HI-PLG-003 | PluginAdmissionError | energy-channel double-counting conflict: electrostatics claim overlapping coulomb terms not fully covered by displaces_terms, or displacement target does not exist |
+| HI-PLG-003 | PluginAdmissionError | energy-channel double-counting conflict: electrostatics claim overlapping coulomb terms not fully covered by displaces_terms, or displacement target does not exist; a module swapped in for an existing force without declaring that it replaces it (`check_replacement`, 2026-12-22) |
 | HI-PLG-004 | PluginAdmissionError | black-box behavioral check failed (determinism, finiteness, F=-grad U residual, translation invariance) |
 | HI-PLG-005 | PluginAdmissionError | entry point not loadable / not callable / contract violation at call (malformed return, wrong shapes) |
 | HI-PLG-006 | PluginAdmissionError | declaration internally inconsistent or requests features outside admission v0.1 (dU/dlambda contract, external state, parameter binding mismatch); at evaluation: two plugins displacing the same term |

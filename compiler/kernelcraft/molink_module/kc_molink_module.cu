@@ -659,6 +659,26 @@ int molink_kc_check_device_error(char* msg, size_t n) {
     return molink_kc_check_device_error_tag(nullptr, msg, n);
 }
 
+// ABI v1(molink/abi.h,2026-12-22):能力自报;提交前检查的统一符号,只查这个实例。
+const char* molink_module_capabilities(const molink_module*) {
+    return "{\"abi_minor\": 1, \"force_formats\": [\"float32\"], \"outputs\": [\"energy\"], \"triclinic\": true, "
+           "\"cuda_graph_safe\": false, \"multi_context_safe\": true}";
+}
+
+molink_status molink_module_check_status(molink_module* m, char* msg, size_t n) {
+    if (m == nullptr) return MOLINK_ERR_INVALID_ARG;
+    if (msg && n) msg[0] = 0;
+    if (m->enqueues == 0) return MOLINK_OK;
+    if (cudaEventSynchronize(m->evErr) != cudaSuccess) {
+        if (msg && n) std::snprintf(msg, n, "cudaEventSynchronize failed on the guard-flag event");
+        return MOLINK_ERR_DEVICE;
+    }
+    const int code = *static_cast<volatile int*>(m->hErr);
+    if (code == 0) return MOLINK_OK;
+    if (msg && n) std::snprintf(msg, n, "%s", deviceErrorText(code, m->enqueues).c_str());
+    return MOLINK_ERR_DEVICE;
+}
+
 // 2026-12-16(P1.1):只查 config.tag == tag 的实例(tag 为空指针 = 全部)。
 int molink_kc_check_device_error_tag(const char* tag, char* msg, size_t n) {
     std::lock_guard<std::mutex> lk(g_live_mu);
