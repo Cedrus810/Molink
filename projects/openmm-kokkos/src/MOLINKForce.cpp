@@ -421,7 +421,111 @@ void MOLINKForce::setModuleProducesForces(int module, bool produces) {
     modw(module).producesForces = produces;
 }
 
+void MOLINKForce::setModuleWeight(int module, double weight) {
+    if (!backendInfo(backend).instanceParameters && weight != 1.0)
+        throw OpenMMException("MOLINKForce: setModuleWeight is only for 'abi.module'");
+    if (!std::isfinite(weight))
+        throw OpenMMException("MOLINKForce: the weight of module " + std::to_string(module) + " must be finite");
+    modw(module).weight = weight;
+}
+
+void MOLINKForce::setModuleWeightParameter(int module, const std::string& name, double defaultValue) {
+    if (!backendInfo(backend).instanceParameters && !name.empty())
+        throw OpenMMException("MOLINKForce: setModuleWeightParameter is only for 'abi.module'");
+    if (!std::isfinite(defaultValue))
+        throw OpenMMException("MOLINKForce: the default of weight parameter '" + name + "' must be finite");
+    ModuleData& m = modw(module);
+    m.weightParameter = name;
+    m.weightParameterDefault = name.empty() ? 1.0 : defaultValue;
+}
+
+bool MOLINKForce::hasModuleWeights() const {
+    for (const ModuleData& m : modules)
+        if (m.weight != 1.0 || !m.weightParameter.empty())
+            return true;
+    return false;
+}
+
+void MOLINKForce::setModuleObserveOnly(int module, bool observeOnly) {
+    if (!backendInfo(backend).instanceParameters && observeOnly)
+        throw OpenMMException("MOLINKForce: setModuleObserveOnly is only for 'abi.module'");
+    modw(module).observeOnly = observeOnly;
+}
+
+int MOLINKForce::addStatistics(const std::string& name) {
+    if (!backendInfo(backend).instanceParameters)
+        throw OpenMMException("MOLINKForce: addStatistics is only for 'abi.module'");
+    for (const Statistics& s : statistics)
+        if (s.name == name)
+            throw OpenMMException("MOLINKForce: statistics '" + name + "' is declared twice");
+    statistics.push_back({name, {}});
+    return (int) statistics.size() - 1;
+}
+
+const MOLINKForce::Statistics& MOLINKForce::stat(int index) const {
+    if (index < 0 || index >= (int) statistics.size())
+        throw OpenMMException("MOLINKForce: statistics index " + std::to_string(index) + " out of range (" +
+                              std::to_string(statistics.size()) + ")");
+    return statistics[index];
+}
+
+const std::string& MOLINKForce::getStatisticsName(int index) const {
+    return stat(index).name;
+}
+
+void MOLINKForce::addStatisticsTerm(int index, const std::vector<int>& members) {
+    stat(index);
+    if (members.empty())
+        throw OpenMMException("MOLINKForce: a statistics term needs at least one module");
+    for (size_t i = 0; i < members.size(); ++i) {
+        mod(members[i]);
+        if (std::find(members.begin(), members.begin() + i, members[i]) != members.begin() + i)
+            throw OpenMMException("MOLINKForce: module " + std::to_string(members[i]) + " is listed twice in a statistics term");
+    }
+    statistics[index].terms.push_back(members);
+}
+
+int MOLINKForce::getNumStatisticsTerms(int index) const {
+    return (int) stat(index).terms.size();
+}
+
+const std::vector<int>& MOLINKForce::getStatisticsTerm(int index, int term) const {
+    const Statistics& s = stat(index);
+    if (term < 0 || term >= (int) s.terms.size())
+        throw OpenMMException("MOLINKForce: statistics '" + s.name + "' has no term " + std::to_string(term));
+    return s.terms[term];
+}
+
+// 权重、只观测与统计的一致性(docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md §2、§4); getModuleOrder 调用。
+void MOLINKForce::checkReduction() const {
+    for (int m = 0; m < (int) modules.size(); ++m) {
+        const ModuleData& d = modules[m];
+        const bool weighted = d.weight != 1.0 || !d.weightParameter.empty();
+        if (weighted && (d.observeOnly || !d.producesForces))
+            throw OpenMMException("MOLINKForce: module " + std::to_string(m) + " has a weight, but it " +
+                                  (d.observeOnly ? "is observe-only" : "gives no forces"));
+        if (d.observeOnly)
+            continue;
+        for (const std::string& b : d.inputs)
+            for (int p = 0; p < (int) modules.size(); ++p)
+                if (modules[p].observeOnly && std::find(modules[p].outputs.begin(), modules[p].outputs.end(), b) != modules[p].outputs.end())
+                    throw OpenMMException("MOLINKForce: module " + std::to_string(m) + " runs in every force evaluation, but reads "
+                                          "shared buffer '" + b + "' of module " + std::to_string(p) + ", which is observe-only");
+    }
+    for (const Statistics& s : statistics) {
+        if (s.terms.size() < 2)
+            throw OpenMMException("MOLINKForce: statistics '" + s.name + "' needs at least 2 terms, it has " +
+                                  std::to_string(s.terms.size()));
+        for (const std::vector<int>& t : s.terms)
+            for (int m : t)
+                if (!modules[m].producesForces)
+                    throw OpenMMException("MOLINKForce: statistics '" + s.name + "' lists module " + std::to_string(m) +
+                                          ", which gives no forces");
+    }
+}
+
 std::vector<int> MOLINKForce::getModuleOrder() const {
+    checkReduction();
     const int K = (int) modules.size();
     std::map<std::string, int> producer;
     for (int m = 0; m < K; ++m)
@@ -513,6 +617,115 @@ bool MOLINKForce::usesPeriodicBoundaryConditions() const {
 
 void MOLINKForce::updateParametersInContext(Context& context) {
     dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).updateParametersInContext(getContextImpl(context));
+}
+
+std::vector<double> MOLINKForce::getModuleVirial(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleQuantity(getContextImpl(context), module, "virial");
+}
+
+std::vector<double> MOLINKForce::getModuleAtomEnergies(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context))
+        .getModuleQuantity(getContextImpl(context), module, "atom_energies");
+}
+
+std::string MOLINKForce::getModuleStateFormat(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleState(getContextImpl(context), module, false).first;
+}
+
+std::string MOLINKForce::getModuleState(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleState(getContextImpl(context), module, true).second;
+}
+
+void MOLINKForce::setModuleState(Context& context, int module, const std::string& format, const std::string& data) {
+    mod(module);
+    dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).setModuleState(getContextImpl(context), module, format, data);
+}
+
+void MOLINKForce::addEnergyParameterDerivative(const std::string& name) {
+    if (!backendInfo(backend).instanceParameters)
+        throw OpenMMException("MOLINKForce: addEnergyParameterDerivative is only for 'abi.module'");
+    if (std::find(derivatives.begin(), derivatives.end(), name) == derivatives.end())
+        derivatives.push_back(name);
+}
+
+const std::string& MOLINKForce::getEnergyParameterDerivativeName(int index) const {
+    if (index < 0 || index >= (int) derivatives.size())
+        throw OpenMMException("MOLINKForce: energy parameter derivative index " + std::to_string(index) + " out of range (" +
+                              std::to_string(derivatives.size()) + ")");
+    return derivatives[index];
+}
+
+bool MOLINKForce::needsParameterDerivatives(int module) const {
+    const ModuleData& m = mod(module);
+    if (!m.producesForces || m.observeOnly || m.config.find("\"grad_weight_globals\"") != std::string::npos)
+        return false;
+    for (const std::string& g : m.globalNames)
+        if (std::find(derivatives.begin(), derivatives.end(), g) != derivatives.end())
+            return true;
+    return false;
+}
+
+std::vector<double> MOLINKForce::getModuleParameterDerivatives(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context))
+        .getModuleQuantity(getContextImpl(context), module, "parameter_derivatives");
+}
+
+void MOLINKForce::observe(Context& context) {
+    dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).observe(getContextImpl(context));
+}
+
+std::vector<double> MOLINKForce::getStatisticsDeviation(Context& context, int index) {
+    stat(index);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleQuantity(getContextImpl(context), index, "deviation");
+}
+
+std::vector<double> MOLINKForce::getStatisticsMeanForces(Context& context, int index) {
+    stat(index);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleQuantity(getContextImpl(context), index, "mean_forces");
+}
+
+std::vector<double> MOLINKForce::getModuleEnergies(Context& context) {
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleQuantity(getContextImpl(context), 0, "energies");
+}
+
+std::vector<double> MOLINKForce::getModuleForces(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleQuantity(getContextImpl(context), module, "forces");
+}
+
+std::string MOLINKForce::replaceModule(Context& context, int module, const std::string& library, const std::string& config) {
+    if (!backendInfo(backend).instanceParameters)
+        throw OpenMMException("MOLINKForce: replaceModule is only for 'abi.module'");
+    ModuleData& m = modw(module);
+    const std::string oldLibrary = m.library, oldConfig = m.config;
+    m.library = library;
+    m.config = config;
+    try {
+        return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).replaceModule(getContextImpl(context), module);
+    }
+    catch (...) {
+        m.library = oldLibrary;
+        m.config = oldConfig;
+        throw;
+    }
+}
+
+int MOLINKForce::checkModuleStatuses(Context& context) {
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).checkModuleStatuses(getContextImpl(context));
+}
+
+std::string MOLINKForce::getModuleInfo(Context& context, int module) {
+    mod(module);
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleInfo(getContextImpl(context), module);
+}
+
+std::string MOLINKForce::getModuleTimings(Context& context, bool reset) {
+    return dynamic_cast<MOLINKForceImpl&>(getImplInContext(context)).getModuleTimings(getContextImpl(context), reset);
 }
 
 ForceImpl* MOLINKForce::createImpl() const {

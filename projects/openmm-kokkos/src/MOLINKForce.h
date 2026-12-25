@@ -210,6 +210,79 @@ public:
     }
 
     /**
+     * 仅 "abi.module", CUDA 平台(F2, docs/DESIGN_2026-12-18_SUBSTRATE_SYSTEM_PATCH_AND_ENSEMBLE_RUNTIME.md §3.4 C): true = 用
+     * CUDA event 给每个模块计时, 不同步 host。缺省 false。建 Context 之后改无效; 不写进 XML(不影响计算)。
+     */
+    void setProfiling(bool enable) {
+        profiling = enable;
+    }
+    bool getProfiling() const {
+        return profiling;
+    }
+    /**
+     * setProfiling(true) 时的计时结果, JSON(µs; 最近最多 4096 次力评估): samples、skipped、total_us、before_modules_us(gather、
+     * 邻居表)、modules_us、after_modules_us(scatter)、overlap(各模块耗时之和 / 模块段耗时)、modules[{module, library, time_us}];
+     * 每个时间是 {mean, median, p95}。会等已排队的力评估跑完。reset = true: 读完清零。没开计时时抛 OpenMMException。
+     */
+    std::string getModuleTimings(Context& context, bool reset = false);
+
+    /**
+     * 仅 "abi.module"(docs/DESIGN_2026-12-18_ABI_V1_CONVERGENCE.md §3.5): 要求每个给力的模块另写维里 dE/dh 或每原子能量。
+     * 有模块没在 molink_module_capabilities 的 outputs 里声明时, 建 Context 报错(点名模块)。缺省 false。建 Context 之后改无效。
+     */
+    void setReportVirial(bool enable) {
+        reportVirial = enable;
+    }
+    bool getReportVirial() const {
+        return reportVirial;
+    }
+    void setReportAtomEnergies(bool enable) {
+        reportAtomEnergies = enable;
+    }
+    bool getReportAtomEnergies() const {
+        return reportAtomEnergies;
+    }
+    /**
+     * 最近一次力评估里模块 module 写的维里(9 个, 行优先 dE/dh, 分数坐标固定, kJ/mol/nm)/ 每原子能量(N 个, system 序, kJ/mol)。
+     * 同步 host。没开 setReport*、模块不给力、或还没有力评估时抛 OpenMMException。
+     */
+    std::vector<double> getModuleVirial(Context& context, int module = 0);
+    std::vector<double> getModuleAtomEnergies(Context& context, int module = 0);
+    /**
+     * 仅 "abi.module"(2026-12-23, docs/DESIGN_2026-12-23_PARAMETER_DERIVATIVES.md): 同 OpenMM 各力的同名方法。登记之后
+     * Context.getState(getParameterDerivatives=True) 里有本 Force 的 dU/dλ = Σ_m w_m ∂E_m/∂λ + Σ_m (∂w_m/∂λ) E_m(不含只观测的模块)。
+     * name 是某个模块的全局参数时, 该模块要在能力里声明 "parameter_derivatives", 否则建 Context 报错; 只作模块权重时不要求。
+     * 登记之后不用异步执行(结果相同)。建 Context 之后改无效。
+     */
+    void addEnergyParameterDerivative(const std::string& name);
+    int getNumEnergyParameterDerivatives() const {
+        return (int) derivatives.size();
+    }
+    const std::string& getEnergyParameterDerivativeName(int index) const;
+    /** 模块 module 要不要写 parameter_derivatives: 给力、不是只观测、自己的全局参数里有登记的(反向汇总模块的权重参数不算, 它的能量恒为 0) */
+    bool needsParameterDerivatives(int module) const;
+    /** 最近一次力评估里模块 module 的 ∂E/∂g(按它的全局参数的顺序, 不乘权重)。needsParameterDerivatives 为假时抛 OpenMMException。 */
+    std::vector<double> getModuleParameterDerivatives(Context& context, int module = 0);
+    /**
+     * 提交前检查(同上 §3.2): 对这个 Context 里本 Force 的每个模块调可选符号 molink_module_check_status(等它最近一次执行完)。
+     * 任一模块报错就抛 OpenMMException(点名模块与原因); 返回有这个符号的模块数。只查这个 Context 自己的实例。
+     */
+    int checkModuleStatuses(Context& context);
+    /**
+     * 模块在这个 Context 里的情况, JSON: library、config(建这个实例时的文本)、generation(第几个实例, 从 1 起, 每换一次加 1)、
+     * state_format(有内部状态时的格式名, 否则 null)、force_buffer(绑定的力缓冲名)、check_status、capabilities(模块自报的原文或 null)。
+     * 几个 Context 共用一个 Force 时, 各自正在用的模块以这里为准: replaceModule 只换一个 Context, getModuleConfig 是最后写进 Force 的。
+     */
+    std::string getModuleInfo(Context& context, int module = 0);
+    /**
+     * 模块实例的内部状态(2026-12-23, docs/DESIGN_2026-12-23_MODULE_LIFECYCLE.md)。没有状态时 format 为空、data 为空。
+     * 等已排队的力评估跑完。setModuleState: format 是保存时的格式; 模块不接受时抛 OpenMMException, 状态不变。
+     */
+    std::string getModuleStateFormat(Context& context, int module);
+    std::string getModuleState(Context& context, int module);
+    void setModuleState(Context& context, int module, const std::string& format, const std::string& data);
+
+    /**
      * 选后端的实现变体; 空 = 该平台的默认变体。CUDA 平台: "kokkos.restraint" 默认 "native_cuda"(OpenMM 自己的
      * context 里执行, 不切换 context), "kokkos" 为可移植的 Kokkos 版本(primary context + event 桥接);
      * "abi.tool_s" 只有 "native_cuda"。Reference 平台只有 "kokkos"。不存在的变体在建 Context 时报错。
@@ -320,6 +393,56 @@ public:
     bool getModuleProducesForces(int module) const {
         return mod(module).producesForces;
     }
+
+    // ---- Hamiltonian 组合与归约(docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md), 仅 "abi.module"。建 Context 之后改无效
+    /**
+     * 模块的贡献乘权重: E = Σ w·E_m, F = Σ w·F_m; 缺省 1(全部为 1 时与没有权重逐位相同)。w = 0: 照常执行, 不进合力。
+     * 权重不依赖坐标。共享边向量时反向汇总的模块要用同一个权重, 建 Context 时核对(契约键 reduce_weight)。
+     */
+    void setModuleWeight(int module, double weight);
+    double getModuleWeight(int module) const {
+        return mod(module).weight;
+    }
+    /** 有效权重 = getModuleWeight(m) × Context 参数 name 的当前值(运行中可改)。同名参数是同一个 Context 参数。空名 = 不用参数。 */
+    void setModuleWeightParameter(int module, const std::string& name, double defaultValue);
+    const std::string& getModuleWeightParameter(int module) const {
+        return mod(module).weightParameter;
+    }
+    double getModuleWeightParameterDefault(int module) const {
+        return mod(module).weightParameterDefault;
+    }
+    /** 有模块的权重不是 1 或绑了参数。 */
+    bool hasModuleWeights() const;
+    /** true: 只在 observe() 时执行, 从不进合力。驱动模块不许读它写的共享缓冲。 */
+    void setModuleObserveOnly(int module, bool observeOnly);
+    bool getModuleObserveOnly(int module) const {
+        return mod(module).observeOnly;
+    }
+    /**
+     * 声明一组力的统计, 返回下标。每个 term 的力 = 所列模块的力之和(不乘权重); 至少 2 个 term。只在 observe() 时算。
+     */
+    int addStatistics(const std::string& name);
+    int getNumStatistics() const {
+        return (int) statistics.size();
+    }
+    const std::string& getStatisticsName(int index) const;
+    void addStatisticsTerm(int index, const std::vector<int>& modules);
+    int getNumStatisticsTerms(int index) const;
+    const std::vector<int>& getStatisticsTerm(int index, int term) const;
+    /**
+     * 在 Context 的当前坐标对本 Force 的力组做一次力评估, 连同只观测的模块与全部统计。等同于 getState(groups = 本力组):
+     * 积分器下一步会按 OpenMM 的规则重算力。
+     */
+    void observe(Context& context);
+    /** 每原子的力分歧 sqrt(Σ_t |F_t,i - F̄_i|² / M), N 个, kJ/mol/nm。最近一次力评估不是 observe() 时抛 OpenMMException。 */
+    std::vector<double> getStatisticsDeviation(Context& context, int index);
+    /** 各 term 的平均力, 3N 个(system 序)。条件同上。 */
+    std::vector<double> getStatisticsMeanForces(Context& context, int index);
+    /** 最近一次力评估里每个模块的能量(未乘权重), K 个; 不给力的模块与那一次没有执行的模块为 NaN。同步 host。 */
+    std::vector<double> getModuleEnergies(Context& context);
+    /** 最近一次力评估里模块的力(未乘权重), 3N 个, system 序。那一次没有执行时抛 OpenMMException。 */
+    std::vector<double> getModuleForces(Context& context, int module = 0);
+
     /**
      * 依赖图的合法性检查 + 执行顺序(模块下标): 每块被读的缓冲恰好一个生产者, 无环; Kahn 拓扑序, 同时就绪取下标小的。
      * 不合法抛 OpenMMException(点名缓冲与模块)。建 Context 时也调用。
@@ -332,6 +455,14 @@ public:
      * 不能增减模块。全部模块一起上传。
      */
     void updateParametersInContext(Context& context);
+    /**
+     * 运行中把一个模块换成另一个库 / 配置(docs/DESIGN_2026-12-23_REPLACE_MODULE.md), 仅 "abi.module"。
+     * 新实例先建好并核对(create、力缓冲类型、斜盒子、共享缓冲契约), 都通过才替换; 任何一步失败抛 OpenMMException, 旧模块照常可用。
+     * 全局参数、每粒子参数、表、邻居表、权重、读写哪些缓冲都沿用本 Force 的声明; 模块实例内部的状态不迁移。
+     * 本 Force 的 library / config 同时改成新的(写进 XML); 别的 Context 不受影响。下一次力评估用新模块。
+     * 返回旧模块在替换那一刻的状态检查结果: 空 = 正常; 非空 = 它自上次检查以来的结果不可信。
+     */
+    std::string replaceModule(Context& context, int module, const std::string& library, const std::string& config);
 
 protected:
     friend class MOLINKForceImpl;
@@ -359,7 +490,16 @@ private:
         // 共享缓冲(docs/MODULE_DATAFLOW_DESIGN.md): 本模块写 / 读的缓冲名, 声明顺序
         std::vector<std::string> outputs, inputs;
         bool producesForces = true;
+        double weight = 1.0, weightParameterDefault = 1.0;
+        std::string weightParameter;
+        bool observeOnly = false;
     };
+    struct Statistics {
+        std::string name;
+        std::vector<std::vector<int>> terms;
+    };
+    void checkReduction() const;
+    const Statistics& stat(int index) const;
     struct SharedBuffer {
         std::string name, dtype;
         long long count;
@@ -376,10 +516,14 @@ private:
     bool asyncExecution = false;
     bool asyncHighPriority = false;
     bool concurrentModules = false;
+    bool profiling = false;
+    bool reportVirial = false, reportAtomEnergies = false;
+    std::vector<std::string> derivatives;
     std::string variant;
     std::vector<std::string> executionOrder;
     std::vector<ModuleData> modules;  // 至少一个(模块 0)
     std::vector<SharedBuffer> sharedBuffers;
+    std::vector<Statistics> statistics;
 };
 
 } // namespace OpenMM

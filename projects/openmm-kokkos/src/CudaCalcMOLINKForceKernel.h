@@ -41,6 +41,14 @@ public:
     void initialize(const System& system, const MOLINKForce& force) override;
     double execute(ContextImpl& context, bool includeForces, bool includeEnergy) override;
     void copyParametersToContext(ContextImpl& context, const MOLINKForce& force, int firstParticle, int lastParticle) override;
+    int checkModuleStatuses(ContextImpl& context) override;
+    std::string replaceModule(ContextImpl& context, const MOLINKForce& force, int module) override;
+    std::pair<std::string, std::string> getModuleState(ContextImpl& context, int module, bool withData) override;
+    void setModuleState(ContextImpl& context, int module, const std::string& format, const std::string& data) override;
+    std::string getModuleInfo(ContextImpl& context, int module) override;
+    std::string getModuleTimings(ContextImpl& context, bool reset) override;
+    std::vector<double> getModuleQuantity(ContextImpl& context, int module, const std::string& name) override;
+    void setObserving(bool on) override;
 
 private:
     void uploadParameters(const MOLINKForce& force, int first, int last);
@@ -59,6 +67,10 @@ private:
     // 全局槽: 当前值(未绑定的槽为槽默认值)与绑定的 Context 参数名(前 globalNames.size() 个槽)。
     std::vector<double> globalValues;
     std::vector<std::string> globalNames;
+    // 模块权重(docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md): 常数与 Context 参数名; 全部为 1 时 weightConstants 为空
+    std::vector<double> weightConstants, weightValues;
+    std::vector<std::string> weightNames;
+    bool observing = false;
     // 表(仅 "abi.module", docs/ABI_MODULE_LOADER_DESIGN.md §2.9): 全部表首尾相接; 至少 1 个元素, 免得 CudaArray 大小为 0。
     CudaArray tables;
     std::vector<double> hostTables;

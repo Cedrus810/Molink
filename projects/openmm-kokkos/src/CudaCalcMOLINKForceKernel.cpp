@@ -177,6 +177,11 @@ void CudaCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
             globalNames.push_back(force.getGlobalParameterName(i, m));
     if (globalValues.size() < globalNames.size())  // 槽数不限的后端("abi.module"): 槽 = 绑定的参数
         globalValues.resize(globalNames.size(), 0.0);
+    if (force.hasModuleWeights())
+        for (int m = 0; m < force.getNumModules(); ++m) {
+            weightConstants.push_back(force.getModuleWeight(m));
+            weightNames.push_back(force.getModuleWeightParameter(m));
+        }
     backend = createMolinkCudaBackend(force.getBackend(), force.getVariant());
     // 无每粒子参数的后端("abi.module")也给模块 0 分配 1 列, 免得 CudaArray 大小为 0; 其他模块的块接在后面。
     layout = molinkModuleLayout(force, numAtoms);
@@ -196,7 +201,10 @@ void CudaCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
         // 不初始化 Kokkos、不建 primary context、不建桥接用的 stream / event。
         ContextSelector selector(cu);
         backend->initializeInContext(cu, force, system);
-        if (force.getAsyncExecution() && backend->supportsScatterTarget()) {
+        for (int i = 0; i < force.getNumEnergyParameterDerivatives(); ++i)
+            cu.addEnergyParameterDerivative(force.getEnergyParameterDerivativeName(i));
+        // 参数导数写进 OpenMM 的共用缓冲, 主 stream 上别的力也在写(不是原子加): 登记了导数就不用侧流, 结果相同
+        if (force.getAsyncExecution() && backend->supportsScatterTarget() && force.getNumEnergyParameterDerivatives() == 0) {
             // 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md): 侧流非阻塞(不与 OpenMM 的 legacy 默认流隐式同步)。
             async = std::make_shared<AsyncState>();
             async->cu = &cu;
@@ -330,6 +338,11 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
     // 全局参数每次现取: setParameter 之后的下一次力评估即生效; 值按 kernel 参数传入, 不需要设备缓冲与同步。
     for (size_t i = 0; i < globalNames.size(); ++i)
         globalValues[i] = context.getParameter(globalNames[i]);
+    weightValues = weightConstants;
+    for (size_t m = 0; m < weightValues.size(); ++m)
+        if (!weightNames[m].empty())
+            weightValues[m] *= context.getParameter(weightNames[m]);
+    const double* const weights = weightValues.empty() ? nullptr : weightValues.data();
 
     if (async) {
         // 异步执行(docs/MOLINK_ASYNC_EXECUTION_DESIGN.md §2): 主流记 fork -> 侧流等 fork、清零私有缓冲、整条 MOLINK 链、
@@ -340,7 +353,7 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
         CUstream main = cu.getCurrentStream();
         MolinkCudaBindings bindings{cu, params, numParams, box, periodic, (cudaStream_t) async->side,
                                     globalValues.data(), (int) globalValues.size(), tables, numTableValues, &layout,
-                                    (unsigned long long*) async->forces, async->energy};
+                                    (unsigned long long*) async->forces, async->energy, weights, observing};
         // 取坐标(gather, 任务 0)排在主流上、分叉之前: 坐标快照与同步时在同一个逻辑时刻取, 不与分叉之后主流上的工作抢读。
         // (2026-11-24 冒烟: gather 放在侧流时, loadCheckpoint 撤销一次原子重排后的第一次力评估, 模块拿到的 float 坐标
         //  与同步差 1-2 个末位, 轨迹分叉; experiments/2026-11-24_molink_async/RESULTS.md §3)
@@ -371,6 +384,8 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
         ContextSelector selector(cu);
         MolinkCudaBindings bindings{cu, params, numParams, box, periodic, (cudaStream_t) cu.getCurrentStream(),
                                     globalValues.data(), (int) globalValues.size(), tables, numTableValues, &layout};
+        bindings.weights = weights;
+        bindings.observing = observing;
         if (taskOrder.empty())
             backend->launch(exec.get(), bindings, includeForces, includeEnergy);
         else
@@ -405,4 +420,49 @@ double CudaCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
 
 void CudaCalcMOLINKForceKernel::copyParametersToContext(ContextImpl& context, const MOLINKForce& force, int firstParticle, int lastParticle) {
     uploadParameters(force, firstParticle, lastParticle);
+}
+
+int CudaCalcMOLINKForceKernel::checkModuleStatuses(ContextImpl& context) {
+    ContextSelector selector(cu);
+    return backend->checkModuleStatuses();
+}
+
+std::string CudaCalcMOLINKForceKernel::replaceModule(ContextImpl& context, const MOLINKForce& force, int module) {
+    ContextSelector selector(cu);
+    checkCu(cuCtxSynchronize(), "cuCtxSynchronize");  // 旧模块可能还有排着的工作(异步 / 自己的 stream)
+    return backend->replaceModule(force, context.getSystem(), module);
+}
+
+std::pair<std::string, std::string> CudaCalcMOLINKForceKernel::getModuleState(ContextImpl& context, int module, bool withData) {
+    ContextSelector selector(cu);
+    if (withData)
+        checkCu(cuCtxSynchronize(), "cuCtxSynchronize");
+    return backend->moduleState(module, withData);
+}
+
+void CudaCalcMOLINKForceKernel::setModuleState(ContextImpl& context, int module, const std::string& format, const std::string& data) {
+    ContextSelector selector(cu);
+    checkCu(cuCtxSynchronize(), "cuCtxSynchronize");
+    backend->setModuleState(module, format, data);
+}
+
+void CudaCalcMOLINKForceKernel::setObserving(bool on) {
+    if (on && !backend->supportsScatterTarget())
+        throw OpenMMException("MOLINKForce: observe needs backend 'abi.module'");
+    observing = on;
+}
+
+std::string CudaCalcMOLINKForceKernel::getModuleInfo(ContextImpl& context, int module) {
+    return backend->moduleInfo(module);
+}
+
+std::string CudaCalcMOLINKForceKernel::getModuleTimings(ContextImpl& context, bool reset) {
+    ContextSelector selector(cu);
+    return backend->moduleTimings(reset);
+}
+
+std::vector<double> CudaCalcMOLINKForceKernel::getModuleQuantity(ContextImpl& context, int module, const std::string& name) {
+    ContextSelector selector(cu);
+    checkCu(cuCtxSynchronize(), "cuCtxSynchronize");  // 模块可能在侧流 / 自己的 stream 上
+    return backend->moduleQuantity(module, name);
 }

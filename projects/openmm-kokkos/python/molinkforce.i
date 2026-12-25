@@ -89,6 +89,21 @@ public:
     bool getAsyncStreamHighPriority() const;
     void setConcurrentModules(bool enable);
     bool getConcurrentModules() const;
+    void setProfiling(bool enable);
+    bool getProfiling() const;
+    std::string getModuleTimings(OpenMM::Context& context, bool reset = false);
+    void setReportVirial(bool enable);
+    bool getReportVirial() const;
+    void setReportAtomEnergies(bool enable);
+    bool getReportAtomEnergies() const;
+    void addEnergyParameterDerivative(const std::string& name);
+    int getNumEnergyParameterDerivatives() const;
+    const std::string& getEnergyParameterDerivativeName(int index) const;
+    bool needsParameterDerivatives(int module) const;
+    int checkModuleStatuses(OpenMM::Context& context);
+    std::string replaceModule(OpenMM::Context& context, int module, const std::string& library, const std::string& config);
+    std::string getModuleInfo(OpenMM::Context& context, int module = 0);
+    std::string getModuleStateFormat(OpenMM::Context& context, int module);
     void setVariant(const std::string& name);
     const std::string& getVariant() const;
     void setModuleLibrary(const std::string& path);
@@ -119,6 +134,21 @@ public:
     void addModuleInput(const std::string& name, int module);
     void setModuleProducesForces(int module, bool produces);
     bool getModuleProducesForces(int module) const;
+
+    // Hamiltonian 组合与归约(docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md)
+    void setModuleWeight(int module, double weight);
+    double getModuleWeight(int module) const;
+    void setModuleWeightParameter(int module, const std::string& name, double defaultValue);
+    const std::string& getModuleWeightParameter(int module) const;
+    double getModuleWeightParameterDefault(int module) const;
+    bool hasModuleWeights() const;
+    void setModuleObserveOnly(int module, bool observeOnly);
+    bool getModuleObserveOnly(int module) const;
+    int addStatistics(const std::string& name);
+    int getNumStatistics() const;
+    const std::string& getStatisticsName(int index) const;
+    int getNumStatisticsTerms(int index) const;
+    void observe(OpenMM::Context& context);
 
     %extend {
         // 表(docs/ABI_MODULE_LOADER_DESIGN.md §2.9)。OpenMM 的 typemaps 不带 vector<int>, shape 在这里从序列转换。
@@ -196,6 +226,103 @@ public:
             PyObject* list = PyList_New((Py_ssize_t) p.size());
             for (size_t i = 0; i < p.size(); ++i)
                 PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(p[i]));
+            return list;
+        }
+
+        void addStatisticsTerm(int index, PyObject* modules) {
+            PyObject* seq = PySequence_Fast(modules, "modules must be a sequence of ints");
+            if (seq == NULL)
+                throw OpenMM::OpenMMException("MOLINKForce.addStatisticsTerm: modules must be a sequence of ints");
+            std::vector<int> v;
+            for (Py_ssize_t i = 0; i < PySequence_Fast_GET_SIZE(seq); ++i)
+                v.push_back((int) PyLong_AsLong(PySequence_Fast_GET_ITEM(seq, i)));
+            Py_DECREF(seq);
+            if (PyErr_Occurred()) {
+                PyErr_Clear();
+                throw OpenMM::OpenMMException("MOLINKForce.addStatisticsTerm: modules must be a sequence of ints");
+            }
+            self->addStatisticsTerm(index, v);
+        }
+
+        PyObject* getStatisticsTerm(int index, int term) const {
+            const std::vector<int>& v = self->getStatisticsTerm(index, term);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyLong_FromLong(v[i]));
+            return list;
+        }
+
+        PyObject* getStatisticsDeviation(OpenMM::Context& context, int index) {
+            std::vector<double> v = self->getStatisticsDeviation(context, index);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
+            return list;
+        }
+
+        PyObject* getStatisticsMeanForces(OpenMM::Context& context, int index) {
+            std::vector<double> v = self->getStatisticsMeanForces(context, index);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
+            return list;
+        }
+
+        PyObject* getModuleEnergies(OpenMM::Context& context) {
+            std::vector<double> v = self->getModuleEnergies(context);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
+            return list;
+        }
+
+        PyObject* getModuleForces(OpenMM::Context& context, int module = 0) {
+            std::vector<double> v = self->getModuleForces(context, module);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
+            return list;
+        }
+
+        // 最近一次力评估的维里(9 个, 行优先 dE/dh)/ 每原子能量(N 个)
+        PyObject* getModuleVirial(OpenMM::Context& context, int module = 0) {
+            std::vector<double> v = self->getModuleVirial(context, module);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
+            return list;
+        }
+
+        PyObject* getModuleAtomEnergies(OpenMM::Context& context, int module = 0) {
+            std::vector<double> v = self->getModuleAtomEnergies(context, module);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
+            return list;
+        }
+
+        // 模块实例的内部状态(bytes)
+        PyObject* getModuleState(OpenMM::Context& context, int module) {
+            const std::string s = self->getModuleState(context, module);
+            return PyBytes_FromStringAndSize(s.data(), (Py_ssize_t) s.size());
+        }
+
+        void setModuleState(OpenMM::Context& context, int module, const std::string& format, PyObject* data) {
+            char* p = nullptr;
+            Py_ssize_t n = 0;
+            if (PyBytes_AsStringAndSize(data, &p, &n) != 0) {
+                PyErr_Clear();
+                throw OpenMM::OpenMMException("setModuleState: data must be bytes");
+            }
+            self->setModuleState(context, module, format, std::string(p, (size_t) n));
+        }
+
+        // ∂E/∂g(按该模块全局参数的顺序, 不乘权重)
+        PyObject* getModuleParameterDerivatives(OpenMM::Context& context, int module = 0) {
+            std::vector<double> v = self->getModuleParameterDerivatives(context, module);
+            PyObject* list = PyList_New((Py_ssize_t) v.size());
+            for (size_t i = 0; i < v.size(); ++i)
+                PyList_SET_ITEM(list, (Py_ssize_t) i, PyFloat_FromDouble(v[i]));
             return list;
         }
 

@@ -14,7 +14,9 @@
  */
 
 #include "kokkos/RestraintOps.h"
+#include "openmm/OpenMMException.h"
 #include "openmm/cuda/CudaArray.h"
+#include "molink/abi.h"
 #include "openmm/cuda/CudaContext.h"
 #include <Kokkos_Core.hpp>
 #include <cstddef>
@@ -69,6 +71,9 @@ struct MolinkCudaBindings {
     // 非空 = 公共层的私有缓冲(布局同 OpenMM 的: 64 位定点 3 x paddedNumAtoms; 能量 1 个元素, 类型同 energyBuffer)。
     unsigned long long* forceTarget = nullptr;
     void* energyTarget = nullptr;
+    // docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md: 各模块的有效权重(宿主; nullptr = 全部为 1); observing = 连只观测的模块与统计一起算
+    const double* weights = nullptr;
+    bool observing = false;
 };
 
 class MOLINKForce;
@@ -101,6 +106,29 @@ public:
     }
     // 在 exec(Kokkos 自建 stream, primary context)上按手写顺序排队全部任务; 不得同步 host。
     virtual void launch(const Kokkos::Cuda* exec, const MolinkCudaBindings& b, bool includeForces, bool includeEnergy) = 0;
+    // ABI v1(docs/DESIGN_2026-12-18_ABI_V1_CONVERGENCE.md): 语义见 MOLINKForce 的同名方法。OpenMM context 为当前 context 时调用。
+    virtual int checkModuleStatuses() {
+        return 0;
+    }
+    // GPU 上没有未完成的工作时调用
+    virtual std::string replaceModule(const MOLINKForce& force, const System& system, int module) {
+        throw OpenMMException("MOLINKForce: replaceModule needs backend 'abi.module'");
+    }
+    virtual std::pair<std::string, std::string> moduleState(int module, bool withData) {
+        return {};
+    }
+    virtual void setModuleState(int module, const std::string& format, const std::string& data) {
+        throw OpenMMException("MOLINKForce: setModuleState needs backend 'abi.module'");
+    }
+    virtual std::string moduleInfo(int module) {
+        throw OpenMMException("MOLINKForce: getModuleInfo needs backend 'abi.module'");
+    }
+    virtual std::string moduleTimings(bool reset) {
+        throw OpenMMException("MOLINKForce: getModuleTimings needs backend 'abi.module'");
+    }
+    virtual std::vector<double> moduleQuantity(int module, const std::string& name) {
+        throw OpenMMException("MOLINKForce: module quantity '" + name + "' needs backend 'abi.module'");
+    }
     // 只排队第 task 个任务(下标对应 MOLINKForce::getBackendTasks), 供按计划执行(M4); 约束同 launch。
     virtual void launchTask(int task, const Kokkos::Cuda* exec, const MolinkCudaBindings& b, bool includeForces,
                             bool includeEnergy) = 0;
@@ -117,7 +145,43 @@ std::unique_ptr<MolinkCudaBackend> createAbiModuleCudaBackend();
 
 // "abi.module" 在 create 时交给模块的 JSON(docs/ABI_MODULE_LOADER_DESIGN.md §2.4); CUDA 后端与 CPU / Reference 平台的
 // 宿主中转实现(HostCalcMOLINKForceKernel)共用。
-std::string molinkModuleCreateJson(const MOLINKForce& force, const System& system, int module = 0);
+// caps 给出时(模块有 molink_module_capabilities)多写 "force_buffer"、"force_stride"(只有定点)与 "quantities" 三个键。
+struct MolinkModuleCaps;
+std::string molinkModuleCreateJson(const MOLINKForce& force, const System& system, int module = 0,
+                                   const MolinkModuleCaps* caps = nullptr, int forceStride = 0);
+
+// 模块自报的能力(可选符号 molink_module_capabilities, abi.h)与据此选定的力缓冲。CUDA 后端与宿主中转共用。
+enum MolinkForceFormat { MOLINK_FORCE_F32 = 0, MOLINK_FORCE_F64 = 1, MOLINK_FORCE_FIXED64 = 2 };
+struct MolinkModuleCaps {
+    std::string text;                      // 原文; 空 = 模块没有这个符号(按 v0.1: float32 力, 只有能量)
+    MolinkForceFormat format = MOLINK_FORCE_F32;
+    bool virial = false, atomEnergies = false, parameterDerivatives = false;
+    bool noTriclinic = false;              // 明确声明 "triclinic": false
+    const char* forceBuffer() const {
+        return format == MOLINK_FORCE_FIXED64 ? "forces_fixed64" : format == MOLINK_FORCE_F64 ? "forces_f64" : "forces";
+    }
+    size_t forceBytes(int numAtoms, int stride) const {
+        return format == MOLINK_FORCE_FIXED64 ? 3 * (size_t) stride * sizeof(long long)
+                                              : 3 * (size_t) numAtoms * (format == MOLINK_FORCE_F64 ? sizeof(double) : sizeof(float));
+    }
+};
+// create 之前读能力(m = NULL), 选力缓冲(模块列的第一个认得的格式), 并核对 Force 要的维里 / 每原子能量该模块给得出。
+MolinkModuleCaps molinkModuleCaps(void* library, const MOLINKForce& force, int module);
+// 盒子(9 个, 行优先)不是长方体而模块声明 "triclinic": false 时抛 OpenMMException。
+void molinkCheckTriclinic(const MolinkModuleCaps& caps, const double* box, int module, const std::string& path);
+// MOLINKForce::getModuleInfo 的 JSON。
+std::string molinkModuleInfoJson(const MolinkModuleCaps& caps, const std::string& path, bool hasCheckStatus, const std::string& config,
+                                 long long generation, const std::string& stateFormat);
+// 模块实例的内部状态(可选符号 molink_module_state_format / save_state / load_state; docs/DESIGN_2026-12-23_MODULE_LIFECYCLE.md)。
+// 没有这些符号或 state_format 返回 NULL 时(格式, 数据)都为空。调用时模块没有未完成的工作。
+typedef const char* (*MolinkLastErrorFn)(const molink_module*);
+std::pair<std::string, std::string> molinkSaveModuleState(void* library, molink_module* m, bool withData, int module, const std::string& path,
+                                                          MolinkLastErrorFn lastError);
+void molinkLoadModuleState(void* library, molink_module* m, const std::string& format, const std::string& data, int module,
+                           const std::string& path, MolinkLastErrorFn lastError);
+typedef molink_status (*MolinkCheckStatusFn)(molink_module*, char*, size_t);
+// 调 molink_module_check_status; 报错时返回原因文字(带模块下标与路径), 正常返回空串。
+std::string molinkCallCheckStatus(MolinkCheckStatusFn fn, molink_module* m, int module, const std::string& path);
 
 // 共享缓冲的语义契约(2026-12-16, docs/MODULE_DATAFLOW_DESIGN.md §9, P3.6)。contracts[m][buffer] = 模块 m 对该缓冲自报的
 // 契约(molink_module_buffer_contract 返回的扁平 JSON 对象文本; 没有则不在表里)。对每块被读的缓冲: 消费者给了契约时,

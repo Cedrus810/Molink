@@ -27,7 +27,13 @@
  * Contract (molink_module_buffer_contract, docs/MODULE_DATAFLOW_DESIGN.md §9): what the outputs mean —
  *   edges: {"kind": "molink.edges/1", "rcut_nm", "periodic", "n_atoms", "atoms": "all" | "group", "direction": "unordered_ij",
  *           "order": "candidate", "capacity": E};   count: {"kind": "molink.edges.count/1", "capacity": E}.
- *   "atoms" is "all" when the neighbor list is every atom with itself (group B empty), else "group".
+ *   "superset_allowed": consumers that select their own edges (accepts_superset_rcut) may have a smaller cutoff (§12).
+ *   "atoms" is "all" when the neighbor list is every atom with itself (group B empty); for a smaller group A with itself the atoms
+ *   as ascending ranges, "0-21,50" (create JSON "a_atoms", §13; "group" when the plugin does not give it); else "group".
+ *   Every contract also has "edge_set" = the name of the edge-list buffer whose rows the data is aligned with (§11, 2026-12-22):
+ *   edges, count and vectors of one instance share it, so a consumer cannot mix the outputs of two edge builders. The backward
+ *   role requires it of the edges, the count and every gradient; the gradient contract also has units, definition and
+ *   "reduce": "once" (exactly one module may sum it into forces, checked by the MOLINKForce plugin).
  */
 
 #include "molink/abi.h"
@@ -134,10 +140,11 @@ __global__ void write_kernel(const int* __restrict__ pairs, const int* __restric
 constexpr int kMaxGrads = 8;
 struct Grads {
     const double* g[kMaxGrads];
+    double w[kMaxGrads];  // module weights of the models (docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md §4); 1 without them
     int n;
 };
 
-// backward: per edge, g = sum of the models' dE/dvec (fixed order); F_i += g, F_j -= g in 2^32 fixed point
+// backward: per edge, g = weighted sum of the models' dE/dvec (fixed order; a model of weight 0 is not read); F_i += g, F_j -= g in 2^32 fixed point
 __global__ void backward_kernel(const int* __restrict__ edges, const int* __restrict__ ecount, int cap, Grads grads,
                                 unsigned long long* __restrict__ acc) {
     const int ne = min(ecount[0], cap);
@@ -145,7 +152,8 @@ __global__ void backward_kernel(const int* __restrict__ edges, const int* __rest
         const int i = edges[2 * e], j = edges[2 * e + 1];
         for (int k = 0; k < 3; ++k) {
             double g = 0.0;
-            for (int q = 0; q < grads.n; ++q) g += grads.g[q][3 * e + k];
+            for (int q = 0; q < grads.n; ++q)
+                if (grads.w[q] != 0.0) g += grads.w[q] * grads.g[q][3 * e + k];
             const unsigned long long v = (unsigned long long) (long long) (g * 4294967296.0);
             atomicAdd(&acc[3 * i + k], v);
             atomicAdd(&acc[3 * j + k], (unsigned long long) (-(long long) v));
@@ -176,11 +184,17 @@ struct Builder {
     bool backward = false;                        // role "backward"
     std::string vec_name, vec_contract;           // forward: optional "vectors" output
     std::vector<std::string> grad_names;          // backward: the models' gradient buffers, in summation order
-    std::string grad_contract;
+    std::vector<std::string> grad_contracts;
+    std::vector<double> grad_weights;             // backward: constant factor of each gradient
+    std::vector<int> grad_weight_globals;         // and the "globals" entry multiplied onto it (-1: none)
+    int n_globals = 0;
+    const double* globals = nullptr;              // host, valid during enqueue
     std::vector<const double*> grads;
     double* vec = nullptr;
     float* forces = nullptr;
     double* energy = nullptr;
+    double* virial = nullptr;          // backward, when the Force asks for them: zeros (each model writes its own share)
+    double* atom_energies = nullptr;
     unsigned long long* acc = nullptr;            // backward: 3N fixed-point accumulators
     const float* pos = nullptr;
     const int* pairs = nullptr;
@@ -237,10 +251,30 @@ std::string enclosed(const std::string& s, size_t p, char open, char close) {
     return "";
 }
 
+// the numbers of a flat JSON array "[1, -2.5e3]"; empty for anything else
+std::vector<double> numbers(const std::string& a) {
+    std::vector<double> out;
+    for (size_t p = 1; p + 1 < a.size();) {
+        char* end = nullptr;
+        const double v = std::strtod(a.c_str() + p, &end);
+        if (end == a.c_str() + p) break;
+        out.push_back(v);
+        p = a.find(',', end - a.c_str());
+        if (p == std::string::npos) break;
+        ++p;
+    }
+    return out;
+}
+
 std::string quoted(const std::string& s, size_t p) {
     if (p == std::string::npos || p >= s.size() || s[p] != '"') return "";
     const size_t e = s.find('"', p + 1);
     return e == std::string::npos ? "" : s.substr(p + 1, e - p - 1);
+}
+
+// contract key: the edge-list buffer this data is aligned with, row by row (docs/MODULE_DATAFLOW_DESIGN.md §11)
+std::string edge_set(const Builder& b) {
+    return ", \"edge_set\": \"" + b.edges_name + "\"";
 }
 
 // "outputs" of shared_buffers is exactly {edges: int32 2E, count: int32 2}.
@@ -289,6 +323,21 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
             (int) b.grad_names.size() > kMaxGrads)
             return create_fail(MOLINK_ERR_INVALID_ARG, "backward role needs capacity >= 1, edges, count and 1-" +
                                                        std::to_string(kMaxGrads) + " grads");
+        std::vector<std::string> globals;
+        const std::string gn = enclosed(json, find_key(json, "globals"), '[', ']');
+        for (size_t q = gn.find('"'); q != std::string::npos; q = gn.find('"', gn.find('"', q + 1) + 1))
+            globals.push_back(quoted(gn, q));
+        b.n_globals = (int) globals.size();
+        b.grad_weights = numbers(enclosed(config, find_key(config, "grad_weights"), '[', ']'));
+        for (double v : numbers(enclosed(config, find_key(config, "grad_weight_globals"), '[', ']')))
+            b.grad_weight_globals.push_back((int) v);
+        if (b.grad_weights.empty()) b.grad_weights.assign(b.grad_names.size(), 1.0);
+        if (b.grad_weight_globals.empty()) b.grad_weight_globals.assign(b.grad_names.size(), -1);
+        bool weights_ok = b.grad_weights.size() == b.grad_names.size() && b.grad_weight_globals.size() == b.grad_names.size();
+        for (int g : b.grad_weight_globals) weights_ok = weights_ok && g >= -1 && g < b.n_globals;
+        if (!weights_ok)
+            return create_fail(MOLINK_ERR_INVALID_ARG, "backward role: grad_weights / grad_weight_globals need one entry per grad "
+                                                       "(grad_weight_globals: an index into the module's globals, or -1)");
         const size_t ppf = find_key(json, "produces_forces");
         if (ppf != std::string::npos && json.compare(ppf, 5, "false") == 0)
             return create_fail(MOLINK_ERR_INVALID_ARG, "the backward role gives the forces (produces_forces must be true)");
@@ -310,9 +359,17 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
         if (cudaMalloc(&b.acc, 3 * (size_t) b.n_atoms * sizeof(unsigned long long)) != cudaSuccess)
             return create_fail(MOLINK_ERR_OOM, "cudaMalloc of the force accumulators failed");
         b.edges_contract = "{\"kind\": \"molink.edges/1\", \"n_atoms\": " + std::to_string(b.n_atoms) + ", \"capacity\": " +
-                           std::to_string(b.cap) + "}";
-        b.count_contract = "{\"kind\": \"molink.edges.count/1\", \"capacity\": " + std::to_string(b.cap) + "}";
-        b.grad_contract = "{\"kind\": \"molink.edge_vectors.grad/1\", \"capacity\": " + std::to_string(b.cap) + "}";
+                           std::to_string(b.cap) + edge_set(b) + "}";
+        b.count_contract = "{\"kind\": \"molink.edges.count/1\", \"capacity\": " + std::to_string(b.cap) + edge_set(b) + "}";
+        const std::string grad_contract = "{\"kind\": \"molink.edge_vectors.grad/1\", \"units\": \"kJ/mol/nm\", \"definition\": \"dE/d(x_j-x_i)\", "
+                          "\"reduce\": \"once\", \"capacity\": " + std::to_string(b.cap) + edge_set(b);
+        for (size_t q = 0; q < b.grad_names.size(); ++q) {  // the runtime compares these with the weight of the producing module
+            char w[40];
+            std::snprintf(w, sizeof(w), "%.17g", b.grad_weights[q]);
+            const int g = b.grad_weight_globals[q];
+            b.grad_contracts.push_back(grad_contract + (b.grad_weights[q] == 1.0 ? "" : std::string(", \"reduce_weight\": ") + w) +
+                                       (g < 0 ? "" : ", \"reduce_weight_parameter\": \"" + globals[g] + "\"") + "}");
+        }
         *out = reinterpret_cast<molink_module*>(new Builder(b));
         return MOLINK_OK;
     }
@@ -349,16 +406,18 @@ molink_status molink_module_create(const molink_manifest_desc* desc, molink_modu
     const std::string list0 = enclosed(lists, l0, '{', '}');
     const long long na = std::strtoll(list0.c_str() + find_key(list0, "n_a"), nullptr, 10);
     const long long nb = std::strtoll(list0.c_str() + find_key(list0, "n_b"), nullptr, 10);
+    const std::string listed = quoted(list0, find_key(list0, "a_atoms"));
+    const std::string atoms = nb != 0 ? "group" : na == b.n_atoms ? "all" : listed.empty() ? "group" : listed;
     char rc[40];
     std::snprintf(rc, sizeof(rc), "%.17g", b.rcut);
     b.edges_contract = std::string("{\"kind\": \"molink.edges/1\", \"rcut_nm\": ") + rc + ", \"periodic\": " +
                        (b.periodic ? "true" : "false") + ", \"n_atoms\": " + std::to_string(b.n_atoms) + ", \"atoms\": \"" +
-                       (na == b.n_atoms && nb == 0 ? "all" : "group") + "\", \"direction\": \"unordered_ij\", " +
-                       "\"order\": \"candidate\", \"capacity\": " + std::to_string(b.cap) + "}";
-    b.count_contract = "{\"kind\": \"molink.edges.count/1\", \"capacity\": " + std::to_string(b.cap) + "}";
+                       atoms + "\", \"direction\": \"unordered_ij\", " +
+                       "\"order\": \"candidate\", \"superset_allowed\": true, \"capacity\": " + std::to_string(b.cap) + edge_set(b) + "}";
+    b.count_contract = "{\"kind\": \"molink.edges.count/1\", \"capacity\": " + std::to_string(b.cap) + edge_set(b) + "}";
     b.vec_contract = std::string("{\"kind\": \"molink.edge_vectors/1\", \"units\": \"nm\", \"definition\": \"x_j-x_i\", ") +
                      "\"pbc\": \"minimum_image\", \"n_atoms\": " + std::to_string(b.n_atoms) + ", \"capacity\": " +
-                     std::to_string(b.cap) + "}";
+                     std::to_string(b.cap) + edge_set(b) + "}";
     *out = reinterpret_cast<molink_module*>(new Builder(b));
     return MOLINK_OK;
 }
@@ -379,9 +438,15 @@ const char* molink_module_buffer_contract(const molink_module* m, const char* bu
     if (s->edges_name == buffer) return s->edges_contract.c_str();
     if (s->count_name == buffer) return s->count_contract.c_str();
     if (!s->vec_name.empty() && s->vec_name == buffer) return s->vec_contract.c_str();
-    for (const std::string& g : s->grad_names)
-        if (g == buffer) return s->grad_contract.c_str();
+    for (size_t q = 0; q < s->grad_names.size(); ++q)
+        if (s->grad_names[q] == buffer) return s->grad_contracts[q].c_str();
     return nullptr;
+}
+
+// ABI minor 1 (abi.h). The overflow of the edge list is reported by the consumers (their own check_status).
+const char* molink_module_capabilities(const molink_module*) {
+    return "{\"abi_minor\": 1, \"force_formats\": [\"float32\"], \"outputs\": [\"energy\", \"virial\", \"atom_energies\"], \"triclinic\": true, "
+           "\"cuda_graph_safe\": false, \"multi_context_safe\": true}";
 }
 
 const char* molink_module_create_error(void) {
@@ -402,22 +467,30 @@ molink_status molink_module_bind_buffers(molink_module* m, const molink_buffer_m
     s->vec = nullptr;
     s->forces = nullptr;
     s->energy = nullptr;
+    s->virial = s->atom_energies = nullptr;
     if (s->backward) {  // edges / count / grads read, forces / energy written
         const int* ed = nullptr;
         const int* ec = nullptr;
         s->grads.assign(s->grad_names.size(), nullptr);
+        s->globals = nullptr;
         for (size_t k = 0; k < map->n_slots; ++k) {
             const molink_buffer_slot& b = map->slots[k];
-            if (!b.name || !b.ptr || b.location != MOLINK_LOC_DEVICE) continue;
+            if (!b.name || !b.ptr) continue;
+            if (b.location != MOLINK_LOC_DEVICE) {
+                if (!std::strcmp(b.name, "globals") && b.nbytes == (size_t) s->n_globals * 8) s->globals = (const double*) b.ptr;
+                continue;
+            }
             if (s->edges_name == b.name && b.nbytes == (size_t) s->cap * 8) ed = (const int*) b.ptr;
             else if (s->count_name == b.name && b.nbytes == 8) ec = (const int*) b.ptr;
             else if (!std::strcmp(b.name, "forces") && b.nbytes == 3 * (size_t) s->n_atoms * sizeof(float)) s->forces = (float*) b.ptr;
             else if (!std::strcmp(b.name, "energy") && b.nbytes == sizeof(double)) s->energy = (double*) b.ptr;
+            else if (!std::strcmp(b.name, "virial") && b.nbytes == 72) s->virial = (double*) b.ptr;
+            else if (!std::strcmp(b.name, "atom_energies") && b.nbytes == (size_t) s->n_atoms * 8) s->atom_energies = (double*) b.ptr;
             else
                 for (size_t q = 0; q < s->grad_names.size(); ++q)
                     if (s->grad_names[q] == b.name && b.nbytes == (size_t) s->cap * 24) s->grads[q] = (const double*) b.ptr;
         }
-        bool ok = ed && ec && s->forces && s->energy;
+        bool ok = ed && ec && s->forces && s->energy && (s->n_globals == 0 || s->globals);
         for (const double* g : s->grads) ok = ok && g;
         if (!ok) {
             s->last_error = "backward role needs " + s->edges_name + ", " + s->count_name + ", the grads, forces and energy";
@@ -461,8 +534,13 @@ molink_status molink_module_enqueue(molink_module* m, molink_stream stream, cons
     if (s->backward) {
         Grads g{};
         g.n = (int) s->grads.size();
-        for (int q = 0; q < g.n; ++q) g.g[q] = s->grads[q];
+        for (int q = 0; q < g.n; ++q) {
+            g.g[q] = s->grads[q];
+            g.w[q] = s->grad_weights[q] * (s->grad_weight_globals[q] < 0 ? 1.0 : s->globals[s->grad_weight_globals[q]]);
+        }
         cudaMemsetAsync(s->acc, 0, 3 * (size_t) s->n_atoms * sizeof(unsigned long long), st);
+        if (s->virial) cudaMemsetAsync(s->virial, 0, 72, st);
+        if (s->atom_energies) cudaMemsetAsync(s->atom_energies, 0, (size_t) s->n_atoms * 8, st);
         backward_kernel<<<(s->cap + kBlock - 1) / kBlock, kBlock, 0, st>>>(s->pairs, s->counts, s->cap, g, s->acc);
         backward_finish<<<(3 * s->n_atoms + kBlock - 1) / kBlock, kBlock, 0, st>>>(s->acc, s->forces, s->energy, 3 * s->n_atoms);
         const cudaError_t e = cudaGetLastError();

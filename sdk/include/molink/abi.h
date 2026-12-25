@@ -1,5 +1,5 @@
 /*
- * molink/abi.h — MOLINK Module C ABI v0.1 (PROPOSAL, ADR-001 pending)
+ * molink/abi.h — MOLINK Module C ABI v1 (docs/DESIGN_2026-12-18_ABI_V1_CONVERGENCE.md; 2026-12-22)
  *
  * Rules (ARCH §4/§5):
  *  - C ABI boundary only; C++ SDK wrapper comes on top. No OpenMM / Torch
@@ -9,7 +9,10 @@
  *  - A module that cannot honour its declared side-effect contract must fail
  *    the call; the runtime demotes it to opaque on the next build.
  *
- * STATUS: skeleton, not yet compiled against a live runtime.
+ * Versioning: MOLINK_ABI_VERSION is what the runtime passes in molink_manifest_desc.abi_version and what modules compare
+ * for equality; it only changes when the required symbols change incompatibly. Everything added since is an OPTIONAL symbol
+ * found with dlsym (section "optional symbols" below) and reported through molink_module_capabilities ("abi_minor"), so
+ * module libraries built before keep loading and behave as before.
  */
 
 #ifndef MOLINK_ABI_H
@@ -22,7 +25,8 @@
 extern "C" {
 #endif
 
-#define MOLINK_ABI_VERSION 0x00010000u /* 0.1.0 */
+#define MOLINK_ABI_VERSION 0x00010000u /* required symbols; unchanged since v0.1 */
+#define MOLINK_ABI_MINOR 3             /* optional symbols of this header ("abi_minor" in the capabilities) */
 
 typedef enum molink_status {
     MOLINK_OK = 0,
@@ -120,6 +124,54 @@ molink_status molink_module_validate(molink_module* m,
                                      molink_report** out);
 molink_status molink_report_free(molink_report* r);
 const char*   molink_module_last_error(const molink_module* m);
+
+/* ---- optional symbols (ABI minor 1) --------------------------------------
+ * A module exports the ones it supports; the runtime looks them up with dlsym. */
+
+/* Reason of this thread's last failed create, or NULL. */
+const char* molink_module_create_error(void);
+
+/* What the module writes into / requires of a shared buffer: a flat JSON object, or NULL
+ * (docs/MODULE_DATAFLOW_DESIGN.md §9, §11). */
+const char* molink_module_buffer_contract(const molink_module* m, const char* buffer_name);
+
+/* What the module supports: a flat JSON object (strings, numbers, booleans, lists of strings).
+ * Called with m == NULL before create (to choose the force buffer; must not depend on an instance) and may be called
+ * with the instance afterwards. Keys, all optional:
+ *   "abi_minor"           MOLINK_ABI_MINOR the module was written for
+ *   "force_formats"       force buffers it can write, preferred first: "float32" (buffer "forces", float32[3N], default),
+ *                         "float64" ("forces_f64", float64[3N]), "int64_fixed_2p32" ("forces_fixed64", int64, three planes
+ *                         x, y, z of "force_stride" entries, value * 2^32, system order). forces / forces_f64 must be written
+ *                         completely by every enqueue; forces_fixed64 is cleared by the runtime before every enqueue and the
+ *                         module adds to it (atomically where threads share an atom). Exactly one of the three is bound; its
+ *                         name is "force_buffer" in the create JSON.
+ *   "outputs"             quantities it can write: "energy", "virial", "atom_energies". Buffer "virial": float64[9],
+ *                         row-major dE/dh (rows of h = box vectors a, b, c) at fixed fractional coordinates, kJ/mol/nm
+ *                         (Cauchy stress = h^T dE/dh / V). Buffer "atom_energies": float64[N], system order, kJ/mol, summing to
+ *                         "energy". "parameter_derivatives" (minor 2): float64[G], dE/dg for each of the module's global
+ *                         parameters at fixed positions and box, in the order of "globals", without the module weight.
+ *                         Bound only when the Force asks for them; written completely by every enqueue.
+ *   "triclinic"           false = wrong results in a non-rectangular box: the runtime refuses such a box
+ *   "cuda_graph_safe", "multi_context_safe"   reported only (MOLINKForce.getModuleInfo) */
+const char* molink_module_capabilities(const molink_module* m);
+
+/* Errors the module only finds asynchronously (capacity overflow, device guard flags). Waits for the module's own last
+ * enqueue, returns MOLINK_OK or an error with the reason in msg_buf ('\0'-terminated, at most msg_cap bytes). The runtime calls
+ * it for every module of a Context before results are committed (output lines, checkpoints), in the thread that runs the
+ * Context, never concurrently with enqueue. An error stays until the instance is destroyed. */
+molink_status molink_module_check_status(molink_module* m, char* msg_buf, size_t msg_cap);
+
+/* Internal state (minor 3; docs/DESIGN_2026-12-23_MODULE_LIFECYCLE.md): what an instance keeps between enqueues and needs to go
+ * on after a restart, as bytes the module defines. All three symbols or none. The runtime calls them in the thread that runs the
+ * Context, with no work of the module pending, and never concurrently with enqueue.
+ *   state_format  a name with a version, e.g. "my_bias/2"; NULL = this instance has no state
+ *   save_state    buf == NULL: put the size into *nbytes; otherwise write at most *nbytes bytes and set *nbytes to the size
+ *   load_state    replace the state of m. `format` is the state_format of the instance that saved: the module takes its own and any
+ *                 older or foreign one it can convert, and refuses the rest with MOLINK_ERR_CONTRACT and a reason in last_error,
+ *                 leaving its state as it was */
+const char*   molink_module_state_format(const molink_module* m);
+molink_status molink_module_save_state(molink_module* m, void* buf, size_t* nbytes);
+molink_status molink_module_load_state(molink_module* m, const char* format, const void* buf, size_t nbytes);
 
 #ifdef __cplusplus
 } /* extern "C" */

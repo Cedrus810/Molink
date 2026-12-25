@@ -11,6 +11,11 @@
  * 只有模块 0 时照旧写版本 1, 输出逐字不变。读两个版本都行。
  * 版本 3(2026-12-16, docs/MODULE_DATAFLOW_DESIGN.md §4): 有共享缓冲或有不给力的模块时才写; 在版本 1 / 2 的内容之后加
  * <SharedBuffers>(名字、dtype、count)与 <ModuleDataflow>(每个模块的 producesForces、Output / Input 名, 声明顺序)。
+ * 版本 4(2026-12-22, docs/DESIGN_2026-12-18_ABI_V1_CONVERGENCE.md §3.5): 开了 setReportVirial / setReportAtomEnergies 时才写;
+ * 版本 3 的全部内容(没有共享缓冲时 <SharedBuffers> 为空)加 reportVirial / reportAtomEnergies 两个属性。
+ * 版本 6(2026-12-23, docs/DESIGN_2026-12-23_PARAMETER_DERIVATIVES.md): 登记了参数导数时才写; 版本 5 的全部内容加 <EnergyParameterDerivatives>。
+ * 版本 5(2026-12-22, docs/DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md): 有模块权重、只观测的模块或统计时才写; 版本 4 的全部内容加
+ * <Reduction>(每个模块的权重、权重参数、observeOnly, 以及各组统计的 term)。
  */
 
 #include "MOLINKForce.h"
@@ -130,7 +135,18 @@ public:
         bool dataflow = f.getNumSharedBuffers() > 0;
         for (int m = 0; m < f.getNumModules(); ++m)
             dataflow = dataflow || !f.getModuleProducesForces(m);
-        node.setIntProperty("version", dataflow ? 3 : (f.getNumModules() > 1 ? 2 : 1));
+        const bool report = f.getReportVirial() || f.getReportAtomEnergies();
+        bool reduction = f.hasModuleWeights() || f.getNumStatistics() > 0;
+        for (int m = 0; m < f.getNumModules(); ++m)
+            reduction = reduction || f.getModuleObserveOnly(m);
+        const bool derivatives = f.getNumEnergyParameterDerivatives() > 0;
+        reduction = reduction || derivatives;
+        dataflow = dataflow || report || reduction;
+        node.setIntProperty("version", derivatives ? 6 : reduction ? 5 : report ? 4 : (dataflow ? 3 : (f.getNumModules() > 1 ? 2 : 1)));
+        if (report || reduction) {
+            node.setBoolProperty("reportVirial", f.getReportVirial());
+            node.setBoolProperty("reportAtomEnergies", f.getReportAtomEnergies());
+        }
         node.setStringProperty("backend", f.getBackend());
         node.setStringProperty("variant", f.getVariant());
         node.setStringProperty("moduleLibrary", f.getModuleLibrary());
@@ -210,11 +226,33 @@ public:
                     mn.createChildNode("Input").setStringProperty("name", b);
             }
         }
+        if (derivatives) {  // 版本 6
+            SerializationNode& dn = node.createChildNode("EnergyParameterDerivatives");
+            for (int i = 0; i < f.getNumEnergyParameterDerivatives(); ++i)
+                dn.createChildNode("Parameter").setStringProperty("name", f.getEnergyParameterDerivativeName(i));
+        }
+        if (reduction) {  // 版本 5
+            SerializationNode& red = node.createChildNode("Reduction");
+            for (int m = 0; m < f.getNumModules(); ++m)
+                red.createChildNode("Module")
+                    .setDoubleProperty("weight", f.getModuleWeight(m))
+                    .setStringProperty("parameter", f.getModuleWeightParameter(m))
+                    .setDoubleProperty("parameterDefault", f.getModuleWeightParameterDefault(m))
+                    .setBoolProperty("observeOnly", f.getModuleObserveOnly(m));
+            for (int s = 0; s < f.getNumStatistics(); ++s) {
+                SerializationNode& sn = red.createChildNode("Statistics").setStringProperty("name", f.getStatisticsName(s));
+                for (int t = 0; t < f.getNumStatisticsTerms(s); ++t) {
+                    SerializationNode& tn = sn.createChildNode("Term");
+                    for (int m : f.getStatisticsTerm(s, t))
+                        tn.createChildNode("M").setIntProperty("m", m);
+                }
+            }
+        }
     }
 
     void* deserialize(const SerializationNode& node) const override {
         const int version = node.getIntProperty("version");
-        if (version < 1 || version > 3)
+        if (version < 1 || version > 6)
             throw OpenMMException("MOLINKForce: unsupported serialization version " + std::to_string(version));
         MOLINKForce* f = new MOLINKForce(node.getStringProperty("backend"));
         try {
@@ -225,6 +263,10 @@ public:
             f->setAsyncExecution(node.hasProperty("asyncExecution") && node.getBoolProperty("asyncExecution"));
             f->setAsyncStreamHighPriority(node.hasProperty("asyncHighPriority") && node.getBoolProperty("asyncHighPriority"));
             f->setConcurrentModules(node.hasProperty("concurrentModules") && node.getBoolProperty("concurrentModules"));
+            if (version >= 4) {
+                f->setReportVirial(node.getBoolProperty("reportVirial"));
+                f->setReportAtomEnergies(node.getBoolProperty("reportAtomEnergies"));
+            }
             f->setForceGroup(node.getIntProperty("forceGroup"));
             f->setName(node.getStringProperty("name", f->getName()));
             std::vector<std::string> order;
@@ -287,6 +329,28 @@ public:
                         else if (io.getName() == "Input")
                             f->addModuleInput(io.getStringProperty("name"), m);
                 }
+            }
+            if (version >= 6)
+                for (const SerializationNode& p : node.getChildNode("EnergyParameterDerivatives").getChildren())
+                    f->addEnergyParameterDerivative(p.getStringProperty("name"));
+            if (version >= 5) {
+                int m = 0;
+                for (const SerializationNode& r : node.getChildNode("Reduction").getChildren())
+                    if (r.getName() == "Module") {
+                        f->setModuleWeight(m, r.getDoubleProperty("weight"));
+                        f->setModuleWeightParameter(m, r.getStringProperty("parameter"), r.getDoubleProperty("parameterDefault"));
+                        f->setModuleObserveOnly(m, r.getBoolProperty("observeOnly"));
+                        ++m;
+                    }
+                    else if (r.getName() == "Statistics") {
+                        const int s = f->addStatistics(r.getStringProperty("name"));
+                        for (const SerializationNode& t : r.getChildren()) {
+                            std::vector<int> members;
+                            for (const SerializationNode& i : t.getChildren())
+                                members.push_back(i.getIntProperty("m"));
+                            f->addStatisticsTerm(s, members);
+                        }
+                    }
             }
         }
         catch (...) {

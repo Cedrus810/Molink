@@ -53,7 +53,8 @@ HostCalcMOLINKForceKernel::~HostCalcMOLINKForceKernel() {
         if (it->module != nullptr && it->destroyFn != nullptr)
             it->destroyFn(it->module);
         for (void* p : {(void*) it->forcesDevice, (void*) it->energyDevice, (void*) it->paramsDevice, (void*) it->tablesDevice,
-                        (void*) it->pairsDevice, (void*) it->countsDevice})
+                        (void*) it->pairsDevice, (void*) it->countsDevice, (void*) it->virialDevice,
+                        (void*) it->atomEnergiesDevice, (void*) it->paramDerivsDevice})
             if (p != nullptr)
                 cudaFree(p);
     }
@@ -104,24 +105,136 @@ void HostCalcMOLINKForceKernel::initialize(const System& system, const MOLINKFor
         checkRt(cudaMalloc(&sharedDevice.back(), sharedBytes.back()), "cudaMalloc shared buffer");
         checkRt(cudaMemset(sharedDevice.back(), 0, sharedBytes.back()), "clear shared buffer");
     }
+    for (int i = 0; i < force.getNumEnergyParameterDerivatives(); ++i)
+        derivatives.push_back(force.getEnergyParameterDerivativeName(i));
     mods.resize(force.getNumModules());
     for (int m = 0; m < force.getNumModules(); ++m)
         loadModule(system, force, m);
     if (force.getNumSharedBuffers() > 0) {  // 共享缓冲的语义契约(docs/MODULE_DATAFLOW_DESIGN.md §9)
-        std::vector<std::map<std::string, std::string>> contracts(mods.size());
-        for (int m = 0; m < (int) mods.size(); ++m) {
-            auto fn = reinterpret_cast<const char* (*)(const molink_module*, const char*)>(
-                dlsym(mods[m].handle, "molink_module_buffer_contract"));
-            if (fn == nullptr)
-                continue;
-            for (int pass = 0; pass < 2; ++pass)
-                for (const std::string& b : pass == 0 ? force.getModuleOutputs(m) : force.getModuleInputs(m))
-                    if (const char* c = fn(mods[m].module, b.c_str()))
-                        contracts[m][b] = c;
-        }
+        std::vector<std::map<std::string, std::string>> contracts;
+        for (int m = 0; m < (int) mods.size(); ++m)
+            contracts.push_back(bufferContracts(force, m));
         molinkCheckBufferContracts(force, contracts);
     }
+    for (int s = 0; s < force.getNumStatistics(); ++s) {
+        statistics.emplace_back();
+        for (int t = 0; t < force.getNumStatisticsTerms(s); ++t)
+            statistics.back().push_back(force.getStatisticsTerm(s, t));
+    }
     uploadParameters(force);
+}
+
+// 模块的力分量(kJ/mol/nm), 读宿主副本
+double HostCalcMOLINKForceKernel::force(const HostModule& hm, int i, int d) const {
+    const void* raw = hm.hostForces.data();
+    return hm.caps.format == MOLINK_FORCE_FIXED64 ? (double) ((const long long*) raw)[i + d * (size_t) numAtoms] / 4294967296.0
+           : hm.caps.format == MOLINK_FORCE_F64   ? ((const double*) raw)[3 * i + d]
+                                                  : (double) ((const float*) raw)[3 * i + d];
+}
+
+// 按 force 里模块 m 的 library / config 装载并 create(抛异常时由调用方 close)
+void HostCalcMOLINKForceKernel::createInstance(const System& system, const MOLINKForce& force, int m, HostModule& hm) {
+    hm.path = force.getModuleLibrary(m);
+    hm.config = force.getModuleConfig(m);
+    hm.handle = dlopen(hm.path.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (hm.handle == nullptr)
+        throw OpenMMException(std::string("MOLINKForce: cannot load module: ") + dlerror());
+    auto createFn = symbol<molink_status (*)(const molink_manifest_desc*, molink_module**)>(hm.handle, "molink_module_create");
+    auto selectFn = symbol<molink_status (*)(molink_module*, const char*)>(hm.handle, "molink_module_select_variant");
+    hm.destroyFn = symbol<decltype(hm.destroyFn)>(hm.handle, "molink_module_destroy");
+    hm.bindFn = symbol<decltype(hm.bindFn)>(hm.handle, "molink_module_bind_buffers");
+    hm.enqueueFn = symbol<decltype(hm.enqueueFn)>(hm.handle, "molink_module_enqueue");
+    hm.lastErrorFn = symbol<decltype(hm.lastErrorFn)>(hm.handle, "molink_module_last_error");
+    hm.caps = molinkModuleCaps(hm.handle, force, m);
+    hm.checkStatusFn = reinterpret_cast<MolinkCheckStatusFn>(dlsym(hm.handle, "molink_module_check_status"));
+    if (periodic) {
+        Vec3 v[3];
+        system.getDefaultPeriodicBoxVectors(v[0], v[1], v[2]);
+        for (int k = 0; k < 9; ++k)
+            hostBox[k] = v[k / 3][k % 3];
+        molinkCheckTriclinic(hm.caps, hostBox, m, hm.path);
+    }
+    hm.manifest = molinkModuleCreateJson(force, system, m, &hm.caps, numAtoms);
+    molink_manifest_desc desc{};
+    desc.manifest_json = hm.manifest.c_str();
+    desc.manifest_len = hm.manifest.size();
+    desc.variant_id = "native_cuda";
+    desc.abi_version = MOLINK_ABI_VERSION;
+    if (createFn(&desc, &hm.module) != MOLINK_OK || hm.module == nullptr) {
+        hm.module = nullptr;
+        std::string reason;  // 可选符号(§2.5); 紧接着这次 create 读
+        auto createErrorFn = reinterpret_cast<const char* (*)()>(dlsym(hm.handle, "molink_module_create_error"));
+        if (createErrorFn != nullptr && createErrorFn() != nullptr)
+            reason = std::string(": ") + createErrorFn();
+        throw OpenMMException("MOLINKForce: molink_module_create failed for " + hm.path +
+                              (mods.size() > 1 ? " module " + std::to_string(m) : std::string()) + reason);
+    }
+    check(hm, selectFn(hm.module, "native_cuda"), "select_variant(native_cuda)");
+}
+
+std::map<std::string, std::string> HostCalcMOLINKForceKernel::bufferContracts(const MOLINKForce& force, int m) const {
+    std::map<std::string, std::string> out;
+    auto fn = reinterpret_cast<const char* (*)(const molink_module*, const char*)>(dlsym(mods[m].handle, "molink_module_buffer_contract"));
+    if (fn != nullptr)
+        for (int pass = 0; pass < 2; ++pass)
+            for (const std::string& b : pass == 0 ? force.getModuleOutputs(m) : force.getModuleInputs(m))
+                if (const char* c = fn(mods[m].module, b.c_str()))
+                    out[b] = c;
+    return out;
+}
+
+std::string HostCalcMOLINKForceKernel::replaceModule(ContextImpl& context, const MOLINKForce& force, int m) {
+    PushContext push(cudaContext);
+    checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
+    HostModule& hm = mods.at(m);
+    HostModule fresh;
+    auto swapInstance = [&]() {  // 只换与库、实例有关的字段
+        std::swap(hm.path, fresh.path);
+        std::swap(hm.manifest, fresh.manifest);
+        std::swap(hm.config, fresh.config);
+        std::swap(hm.handle, fresh.handle);
+        std::swap(hm.module, fresh.module);
+        std::swap(hm.destroyFn, fresh.destroyFn);
+        std::swap(hm.bindFn, fresh.bindFn);
+        std::swap(hm.enqueueFn, fresh.enqueueFn);
+        std::swap(hm.lastErrorFn, fresh.lastErrorFn);
+        std::swap(hm.caps, fresh.caps);
+        std::swap(hm.checkStatusFn, fresh.checkStatusFn);
+    };
+    auto closeFresh = [&]() {
+        if (fresh.module != nullptr && fresh.destroyFn != nullptr)
+            fresh.destroyFn(fresh.module);
+        if (fresh.handle != nullptr)
+            dlclose(fresh.handle);
+    };
+    bool swapped = false;
+    try {
+        createInstance(context.getSystem(), force, m, fresh);
+        if (fresh.caps.format != hm.caps.format)
+            throw OpenMMException("MOLINKForce: replaceModule: " + fresh.path + " writes another force buffer type than module " +
+                                  std::to_string(m) + " (" + hm.path + ")");
+        swapInstance();
+        swapped = true;
+        if (!sharedNames.empty()) {
+            std::vector<std::map<std::string, std::string>> contracts;
+            for (int i = 0; i < (int) mods.size(); ++i)
+                contracts.push_back(bufferContracts(force, i));
+            molinkCheckBufferContracts(force, contracts);
+        }
+    }
+    catch (...) {
+        if (swapped)
+            swapInstance();
+        closeFresh();
+        throw;
+    }
+    std::string status;
+    if (fresh.checkStatusFn != nullptr)
+        status = molinkCallCheckStatus(fresh.checkStatusFn, fresh.module, m, fresh.path);
+    closeFresh();
+    hm.evaluated = 0;
+    ++hm.generation;
+    return status;
 }
 
 void HostCalcMOLINKForceKernel::loadModule(const System& system, const MOLINKForce& force, int m) {
@@ -141,40 +254,28 @@ void HostCalcMOLINKForceKernel::loadModule(const System& system, const MOLINKFor
                     throw OpenMMException("MOLINKForce: neighbor list '" + force.getNeighborListName(l, m) + "' has atom " +
                                           std::to_string(i) + " >= the number of particles");
     }
-    hm.handle = dlopen(hm.path.c_str(), RTLD_NOW | RTLD_LOCAL);
-    if (hm.handle == nullptr)
-        throw OpenMMException(std::string("MOLINKForce: cannot load module: ") + dlerror());
-    auto createFn = symbol<molink_status (*)(const molink_manifest_desc*, molink_module**)>(hm.handle, "molink_module_create");
-    auto selectFn = symbol<molink_status (*)(molink_module*, const char*)>(hm.handle, "molink_module_select_variant");
-    hm.destroyFn = symbol<decltype(hm.destroyFn)>(hm.handle, "molink_module_destroy");
-    hm.bindFn = symbol<decltype(hm.bindFn)>(hm.handle, "molink_module_bind_buffers");
-    hm.enqueueFn = symbol<decltype(hm.enqueueFn)>(hm.handle, "molink_module_enqueue");
-    hm.lastErrorFn = symbol<decltype(hm.lastErrorFn)>(hm.handle, "molink_module_last_error");
-    hm.manifest = molinkModuleCreateJson(force, system, m);
+    createInstance(system, force, m, hm);
     hm.producesForces = force.getModuleProducesForces(m);
+    hm.weight = force.getModuleWeight(m);
+    hm.weightParameter = force.getModuleWeightParameter(m);
+    hm.observeOnly = force.getModuleObserveOnly(m);
     for (int pass = 0; pass < 2; ++pass)
         for (const std::string& b : pass == 0 ? force.getModuleOutputs(m) : force.getModuleInputs(m))
             for (size_t i = 0; i < sharedNames.size(); ++i)
                 if (sharedNames[i] == b)
                     (pass == 0 ? hm.outputs : hm.inputs).push_back((int) i);
-    molink_manifest_desc desc{};
-    desc.manifest_json = hm.manifest.c_str();
-    desc.manifest_len = hm.manifest.size();
-    desc.variant_id = "native_cuda";
-    desc.abi_version = MOLINK_ABI_VERSION;
-    if (createFn(&desc, &hm.module) != MOLINK_OK || hm.module == nullptr) {
-        hm.module = nullptr;
-        std::string reason;  // 可选符号(§2.5); 紧接着这次 create 读
-        auto createErrorFn = reinterpret_cast<const char* (*)()>(dlsym(hm.handle, "molink_module_create_error"));
-        if (createErrorFn != nullptr && createErrorFn() != nullptr)
-            reason = std::string(": ") + createErrorFn();
-        throw OpenMMException("MOLINKForce: molink_module_create failed for " + hm.path +
-                              (mods.size() > 1 ? " module " + std::to_string(m) : std::string()) + reason);
+    const size_t forceBytes = hm.caps.forceBytes(numAtoms, numAtoms);
+    checkRt(cudaMalloc(&hm.forcesDevice, forceBytes), "cudaMalloc forces");
+    if (hm.producesForces && force.getReportVirial())
+        checkRt(cudaMalloc(&hm.virialDevice, 9 * sizeof(double)), "cudaMalloc virial");
+    if (hm.producesForces && force.getReportAtomEnergies())
+        checkRt(cudaMalloc(&hm.atomEnergiesDevice, (size_t) numAtoms * sizeof(double)), "cudaMalloc atom_energies");
+    if (force.needsParameterDerivatives(m)) {
+        hm.paramDerivs.assign(hm.globalNames.size(), 0.0);
+        checkRt(cudaMalloc(&hm.paramDerivsDevice, hm.paramDerivs.size() * sizeof(double)), "cudaMalloc parameter_derivatives");
     }
-    check(hm, selectFn(hm.module, "native_cuda"), "select_variant(native_cuda)");
-    checkRt(cudaMalloc(&hm.forcesDevice, 3 * (size_t) numAtoms * sizeof(float)), "cudaMalloc forces");
     checkRt(cudaMalloc(&hm.energyDevice, sizeof(double)), "cudaMalloc energy");
-    hm.hostForces.resize(3 * (size_t) numAtoms);
+    hm.hostForces.resize(forceBytes);
     hm.hostParams.assign((size_t) hm.numParams * numAtoms, 0.0);
     if (!hm.hostParams.empty())
         checkRt(cudaMalloc(&hm.paramsDevice, hm.hostParams.size() * sizeof(double)), "cudaMalloc particle_params");
@@ -295,21 +396,38 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
             hostBox[3 + d] = b[d];
             hostBox[6 + d] = c[d];
         }
+        for (int m = 0; m < (int) mods.size(); ++m)
+            molinkCheckTriclinic(mods[m].caps, hostBox, m, mods[m].path);
     }
     std::vector<double> energies(mods.size(), 0.0);
+    ++evaluation;
     {
         PushContext push(cudaContext);
         checkRt(cudaMemcpyAsync(posDevice, hostPos.data(), hostPos.size() * sizeof(float), cudaMemcpyHostToDevice, stream),
                 "upload positions");
         for (int m : order) {  // 依赖图的拓扑序(没有共享缓冲时 = 下标顺序)
             HostModule& hm = mods[m];
+            if (hm.observeOnly && !observing)
+                continue;
+            hm.evaluated = evaluation;
             // 标准缓冲区表(docs/ABI_MODULE_LOADER_DESIGN.md §2.3), 与 CUDA 后端绑定同一组名字; 再加共享缓冲。
-            std::vector<molink_buffer_slot> slots(9 + hm.outputs.size() + hm.inputs.size());
+            std::vector<molink_buffer_slot> slots(12 + hm.outputs.size() + hm.inputs.size());
             size_t n = 0;
             slots[n++] = {"positions", posDevice, hostPos.size() * sizeof(float), MOLINK_LOC_DEVICE, MOLINK_ACCESS_READ};
             if (hm.producesForces) {
-                slots[n++] = {"forces", hm.forcesDevice, hm.hostForces.size() * sizeof(float), MOLINK_LOC_DEVICE,
-                              MOLINK_ACCESS_WRITE};
+                const bool fixed = hm.caps.format == MOLINK_FORCE_FIXED64;
+                if (fixed)  // 模块往里累加: 每次先清零
+                    checkRt(cudaMemsetAsync(hm.forcesDevice, 0, hm.hostForces.size(), stream), "clear fixed-point forces");
+                slots[n++] = {hm.caps.forceBuffer(), hm.forcesDevice, hm.hostForces.size(), MOLINK_LOC_DEVICE,
+                              fixed ? MOLINK_ACCESS_READWRITE : MOLINK_ACCESS_WRITE};
+                if (hm.virialDevice != nullptr)
+                    slots[n++] = {"virial", hm.virialDevice, 9 * sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
+                if (hm.atomEnergiesDevice != nullptr)
+                    slots[n++] = {"atom_energies", hm.atomEnergiesDevice, (size_t) numAtoms * sizeof(double), MOLINK_LOC_DEVICE,
+                                  MOLINK_ACCESS_WRITE};
+                if (hm.paramDerivsDevice != nullptr)
+                    slots[n++] = {"parameter_derivatives", hm.paramDerivsDevice, hm.paramDerivs.size() * sizeof(double),
+                                  MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
                 slots[n++] = {"energy", hm.energyDevice, sizeof(double), MOLINK_LOC_DEVICE, MOLINK_ACCESS_WRITE};
             }
             for (int i : hm.outputs)
@@ -342,20 +460,39 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
             check(hm, hm.bindFn(hm.module, &map), "bind_buffers");
             check(hm, hm.enqueueFn(hm.module, (molink_stream) stream, nullptr, 0, nullptr), "enqueue");
             if (hm.producesForces) {
-                checkRt(cudaMemcpyAsync(hm.hostForces.data(), hm.forcesDevice, hm.hostForces.size() * sizeof(float),
+                checkRt(cudaMemcpyAsync(hm.hostForces.data(), hm.forcesDevice, hm.hostForces.size(),
                                         cudaMemcpyDeviceToHost, stream), "download forces");
                 checkRt(cudaMemcpyAsync(&energies[m], hm.energyDevice, sizeof(double), cudaMemcpyDeviceToHost, stream),
                         "download energy");
+                if (hm.paramDerivsDevice != nullptr)
+                    checkRt(cudaMemcpyAsync(hm.paramDerivs.data(), hm.paramDerivsDevice, hm.paramDerivs.size() * sizeof(double),
+                                            cudaMemcpyDeviceToHost, stream), "download parameter_derivatives");
             }
             // 宿主的 hostPairs 可能被下一个模块的 buildNeighborPairs 改写: 每个模块的拷贝要在下一个模块之前完成。
             checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
-            if (includeForces && hm.producesForces) {
+            hm.energy = energies[m];
+            const double w = hm.observeOnly ? 0.0
+                             : hm.weightParameter.empty() ? hm.weight : hm.weight * context.getParameter(hm.weightParameter);
+            energies[m] = w == 0.0 ? 0.0 : w * energies[m];
+            if (hm.producesForces && !hm.observeOnly)  // dU/dλ(docs/DESIGN_2026-12-23_PARAMETER_DERIVATIVES.md); 系数为 0 的项不算
+                for (const std::string& p : derivatives) {
+                    double d = hm.weightParameter == p && hm.weight != 0.0 ? hm.weight * hm.energy : 0.0;
+                    for (size_t g = 0; w != 0.0 && g < hm.paramDerivs.size(); ++g)
+                        if (hm.globalNames[g] == p)
+                            d += w * hm.paramDerivs[g];
+                    (*data.energyParameterDerivatives)[p] += d;
+                }
+            if (includeForces && hm.producesForces && w != 0.0) {
                 std::vector<Vec3>& forces = *data.forces;
                 for (int i = 0; i < numAtoms; ++i)
-                    forces[i] += Vec3(hm.hostForces[3 * i], hm.hostForces[3 * i + 1], hm.hostForces[3 * i + 2]);
+                    for (int d = 0; d < 3; ++d)
+                        forces[i][d] += w * force(hm, i, d);
             }
         }
     }
+    evaluated = true;
+    if (observing)
+        observedAt = evaluation;
     double energy = 0.0;
     for (double e : energies)
         energy += e;
@@ -365,4 +502,100 @@ double HostCalcMOLINKForceKernel::execute(ContextImpl& context, bool includeForc
 void HostCalcMOLINKForceKernel::copyParametersToContext(ContextImpl& context, const MOLINKForce& force, int firstParticle,
                                                         int lastParticle) {
     uploadParameters(force);
+}
+
+int HostCalcMOLINKForceKernel::checkModuleStatuses(ContextImpl& context) {
+    PushContext push(cudaContext);
+    int n = 0;
+    std::string problems;
+    for (int m = 0; m < (int) mods.size(); ++m)
+        if (mods[m].checkStatusFn != nullptr) {
+            ++n;
+            problems += molinkCallCheckStatus(mods[m].checkStatusFn, mods[m].module, m, mods[m].path);
+        }
+    if (!problems.empty())
+        throw OpenMMException("MOLINKForce: module status check failed:" + problems);
+    return n;
+}
+
+std::string HostCalcMOLINKForceKernel::getModuleInfo(ContextImpl& context, int m) {
+    return molinkModuleInfoJson(mods.at(m).caps, mods[m].path, mods[m].checkStatusFn != nullptr, mods[m].config, mods[m].generation,
+                                getModuleState(context, m, false).first);
+}
+
+std::pair<std::string, std::string> HostCalcMOLINKForceKernel::getModuleState(ContextImpl& context, int m, bool withData) {
+    PushContext push(cudaContext);
+    HostModule& hm = mods.at(m);
+    checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
+    return molinkSaveModuleState(hm.handle, hm.module, withData, m, hm.path, hm.lastErrorFn);
+}
+
+void HostCalcMOLINKForceKernel::setModuleState(ContextImpl& context, int m, const std::string& format, const std::string& data) {
+    PushContext push(cudaContext);
+    HostModule& hm = mods.at(m);
+    checkRt(cudaStreamSynchronize(stream), "cudaStreamSynchronize");
+    molinkLoadModuleState(hm.handle, hm.module, format, data, m, hm.path, hm.lastErrorFn);
+    hm.evaluated = 0;
+}
+
+std::vector<double> HostCalcMOLINKForceKernel::getModuleQuantity(ContextImpl& context, int m, const std::string& name) {
+    if (name == "energies") {
+        std::vector<double> e;
+        for (const HostModule& hm : mods)
+            e.push_back(hm.producesForces && evaluation > 0 && hm.evaluated == evaluation ? hm.energy : std::nan(""));
+        return e;
+    }
+    if (name == "forces") {
+        const HostModule& hm = mods.at(m);
+        if (!hm.producesForces || hm.evaluated == 0 || hm.evaluated != evaluation)
+            throw OpenMMException("MOLINKForce: no forces of module " + std::to_string(m) +
+                                  (hm.producesForces ? ": it did not run in the last force evaluation" : ": it gives none"));
+        std::vector<double> v(3 * (size_t) numAtoms);
+        for (int i = 0; i < numAtoms; ++i)
+            for (int d = 0; d < 3; ++d)
+                v[3 * (size_t) i + d] = force(hm, i, d);
+        return v;
+    }
+    if (name == "parameter_derivatives") {
+        const HostModule& hm = mods.at(m);
+        if (hm.paramDerivs.empty() || hm.evaluated == 0 || hm.evaluated != evaluation)
+            throw OpenMMException("MOLINKForce: no parameter derivatives of module " + std::to_string(m) +
+                                  ": needs addEnergyParameterDerivative of one of its global parameters before the Context, and one "
+                                  "force evaluation");
+        return hm.paramDerivs;
+    }
+    if (name == "deviation" || name == "mean_forces") {
+        const auto& terms = statistics.at(m);
+        if (observedAt == 0 || observedAt != evaluation)
+            throw OpenMMException("MOLINKForce: statistics are computed by observe(context); the last force evaluation was not one");
+        std::vector<double> mean(3 * (size_t) numAtoms), dev(numAtoms), f(terms.size());
+        for (int i = 0; i < numAtoms; ++i) {
+            double s2 = 0;
+            for (int d = 0; d < 3; ++d) {
+                double a = 0;
+                for (size_t t = 0; t < terms.size(); ++t) {
+                    f[t] = 0;
+                    for (int k : terms[t])
+                        f[t] += force(mods[k], i, d);
+                    a += f[t];
+                }
+                a /= terms.size();
+                mean[3 * (size_t) i + d] = a;
+                for (double x : f)
+                    s2 += (x - a) * (x - a);
+            }
+            dev[i] = std::sqrt(s2 / terms.size());
+        }
+        return name == "deviation" ? dev : mean;
+    }
+    const bool virial = name == "virial";
+    const double* src = virial ? mods.at(m).virialDevice : mods.at(m).atomEnergiesDevice;
+    if (src == nullptr || !evaluated)
+        throw OpenMMException("MOLINKForce: no " + name + " of module " + std::to_string(m) + ": needs setReport" +
+                              (virial ? "Virial" : "AtomEnergies") +
+                              "(true) before the Context, a module that gives forces, and one force evaluation");
+    std::vector<double> v(virial ? 9 : numAtoms);
+    PushContext push(cudaContext);
+    checkRt(cudaMemcpy(v.data(), src, v.size() * sizeof(double), cudaMemcpyDeviceToHost), "download module quantity");
+    return v;
 }
