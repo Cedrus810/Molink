@@ -21,8 +21,8 @@ CUDA 后端、kernel 注册、reference 后端、测试与基准脚本;第三方
 `uniform_1d` 在 OpenMM 进程内运行,MD 进程不 import jax、不 import torch。MACE-OFF24 medium
 （306 个水分子,RTX 5090）:**cueq 1.914 ms/步**,纯 JAX 6.575,openmm-ml+mace-torch 26.80;首次启动
 79–556 s 降到 10–17 s（`experiments/2026-12-04_cueq_cache/RESULTS.md`）。组合示例:已有 JAX 势 +
-KERNELCRAFT bias 同在一个 Context（32 个 CV 不融合约 +217 µs/步）。论文草稿:`docs/PAPER_DRAFT_v5.md`;
-一页状态:`docs/STATE.md`;最新交接:`docs/HANDOFF_2026-12-04.md`。
+KERNELCRAFT bias 同在一个 Context（32 个 CV 不融合约 +217 µs/步）。论文草稿:`docs/PAPER_DRAFT_v6.md`;
+当前状态:`docs/STATE.md`。
 
 更新（2026-12-09）:三层底座与 JAX 力模块底座都已可用——MOLINK runtime、KERNELCRAFT
 （`compiler/kernelcraft/`）、HamiltonianIR（`physics/hamiltonianir/`）和 JAX 力模块底座
@@ -30,7 +30,7 @@ KERNELCRAFT bias 同在一个 Context（32 个 CV 不融合约 +217 µs/步）�
 东西,`molink run` 的 checkpoint 按步编号;力模块可以经 HamiltonianIR 准入(ADR-008;pair_mlp 与 DPA4
 在 2080 Ti 和 5090 上通过);JAX 边容量溢出改为在结果提交前停下;KERNELCRAFT 新增二面角共享模板
 （默认关:只有 CV 多时才更快）、三斜盒和设备端错误上报(ABI 14)。`pair_radial="index"` 后
-MACE-OFF24 medium 在 5090 上为 **1.785 ms/步**。各项证据见 `docs/STATE.md` §3。
+MACE-OFF24 medium 在 5090 上为 **1.785 ms/步**。各项证据见 `docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md`。
 
 > **运行 cuEquivariance 模型必须设 `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**（写进运行脚本,不写进代码;
 > 见 `experiments/2026-12-04_cueq_cache/RESULTS.md`）。

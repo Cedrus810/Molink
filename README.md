@@ -32,8 +32,7 @@ torch). MACE-OFF24 medium (306 water molecules, RTX 5090): **cueq 1.914 ms/step*
 pure-JAX 6.575 and openmm-ml+mace-torch 26.80; first-launch 79–556 s cut to 10–17 s
 (`experiments/2026-12-04_cueq_cache/RESULTS.md`). Combined example: an existing JAX
 potential + KERNELCRAFT bias in one Context (32-CV overhead ≈ +217 µs/step unfused).
-Paper draft: `docs/PAPER_DRAFT_v5.md`; one-page status: `docs/STATE.md`; latest handoff:
-`docs/HANDOFF_2026-12-04.md`.
+Paper draft: `docs/PAPER_DRAFT_v6.md`; current status: `docs/STATE.md`.
 
 Update (2026-12-09): three foundations are in place and usable — the MOLINK runtime,
 KERNELCRAFT (`compiler/kernelcraft/`), HamiltonianIR (`physics/hamiltonianir/`) and
@@ -44,7 +43,8 @@ writes per-step checkpoints; force modules can be admitted through HamiltonianIR
 overflow now stops a run before the result is committed; KERNELCRAFT gained a shared
 torsion template (off by default: faster only for large CV sets), triclinic boxes and
 device-side error reporting (ABI 14). `pair_radial="index"` brings MACE-OFF24 medium to
-**1.785 ms/step** on the 5090. Evidence per item in `docs/STATE.md` §3.
+**1.785 ms/step** on the 5090. Evidence per item in
+`docs/PLAN_2026-12-03_MOLINK_REMAINING_WORK.md`.
 
 > **Running cuEquivariance models requires `CUEQUIVARIANCE_OPS_U1D_ALGOS=4`**
 > (set it in run scripts, not in code; see `experiments/2026-12-04_cueq_cache/RESULTS.md`).

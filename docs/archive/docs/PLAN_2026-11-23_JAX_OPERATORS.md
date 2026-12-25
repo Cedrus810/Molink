@@ -1,4 +1,4 @@
-# 横向扩大：JAX 作为 MLP 底座 施工计划（2026-11-23，kasuga 窗口 molink-ea）
+# 横向扩大：JAX 作为 MLP 底座 施工计划（2026-11-23，host-a 窗口 molink-ea）
 
 > **2026-12-07 状态（整理文档时补）**：✅ 已按 `docs/PLAN_2026-11-23_JAX_MLP_BASE_TASKS.md` 全部施工完成；下面"挂起 / 没有写任何代码"已过时。
 
@@ -41,7 +41,7 @@ DPA4 是第一个用户。所以本计划和"恢复 DPA4 线"有重叠：DPA4 �
 
 ## 2. 施工步骤
 
-每步先冒烟再往下。对错验证在 180（2080 Ti）；构建在 181；fulda 只做计时，用前先问 openmm-ES、给你计划表。
+每步先冒烟再往下。对错验证在 180（2080 Ti）；构建在 181；host-b 只做计时，用前先问 openmm-ES、给你计划表。
 
 | 步 | 做什么 | 验收 |
 |---|---|---|
@@ -50,7 +50,7 @@ DPA4 是第一个用户。所以本计划和"恢复 DPA4 线"有重叠：DPA4 �
 | **X3 边压实** | 模块里只把截断内的原子对按容量压进 `pair_i / pair_j`（截断外的不占槽）；超出容量就报错停下（用户 11-19 已同意"对数超过导出容量就报错停下"）。验证 `--pair-capacity` | DPA4：压实前后能量、力在 JAX 自身重复噪声内；计时比压实前少多少 |
 | **X4 拆慢在哪** | 接着 11-20 的 HLO 融合计数（kLoop / kInput / kOutput / custom-call、有没有 cuBLAS），再在 181 上 nsys 拆一步的时间 | 一张表：每类 kernel 的个数和时间；回答"编译 jax 有没有核融合"和 5 倍差在哪 |
 | **X5 接进 MOLINK** | 通用 JAX 模块进 `molink run` 的 force_provider（`openmm_force` 适配器的 builder 返回 MOLINKForce）；M-B 组合不在本计划内 | 180：DPA4 经 MOLINK 跑 + 续跑，与直接建逐位相同 |
-| X6 | fulda 5090 计时（DPA4：通用 JAX 模块压实后 vs DeepmdForce） | 先给计划表，问过 openmm-ES、你说"跑"再跑 |
+| X6 | host-b 5090 计时（DPA4：通用 JAX 模块压实后 vs DeepmdForce） | 先给计划表，问过 openmm-ES、你说"跑"再跑 |
 
 X1、X2 是"底座"本身；X3、X4 是性能；顺序做，X4 可以和 X2 并行（只读编译产物，不占 GPU 时间）。
 

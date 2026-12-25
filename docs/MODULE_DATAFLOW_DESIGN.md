@@ -134,6 +134,36 @@ std::vector<int> order = f.getModuleOrder();             // P3.2:{0, 1, 2}(生�
 - 图：edge_builder(前向) → [模型 A, 模型 B, …] → edge_builder(反向)，靠拓扑序保证反向在全部模型之后。模型之间互不依赖，可以开并发。
 - 这一步只共享边向量本身。几何量是 x_j − x_i 的线性函数，没有真正的计算可省；它的作用是把“特征前向 → 各模型 → 梯度汇总回原子”这条路打通，往后共享径向基等更重的特征（P4.2）沿用同一套缓冲和契约。
 
+## 11. 同源与梯度契约（2026-12-22 复核后追加，已实施）
+
+§9 逐块比对，只保证每块缓冲自己的含义对，不保证几块缓冲互相对应：edges_A、count_A 配 vec_B 时，kind、容量都相同，会被放行，算出的力是错的。
+
+- **`edge_set`**：值是边表缓冲的名字（一个 Force 内唯一），表示“本缓冲第 k 行对应那张边表的第 k 条边”。
+  - edge_builder 前向：edges、count、vectors 都报自己的边表名。
+  - 模型（jax_mlp）：对 edges、count、vec 都要求等于自己所读边表的名字；写出的 gvec 也报这个名字。
+  - edge_builder 反向：对 edges、count 和每个 gvec 都要求等于自己所读边表的名字。
+  - 比对沿用 §9 的逐键规则。以后按边排列的共享特征（径向基等）也要带这个键。
+- **`reduce: "once"`**：生产者写的是要汇总成力的量（∂E/∂vec）。必须恰好有一个读它的模块也声明这个键；0 个时力会丢失，2 个时力会重复计，都拒绝建 Context。只读来分析的模块不声明这个键，不计数。 只观测的模块（`setModuleObserveOnly`）的汇总也不计数；汇总用的权重必须等于生产者模块的权重（2026-12-22，`DESIGN_2026-12-22_HAMILTONIAN_REDUCTION.md` §4）。
+- 梯度契约另加 units = kJ/mol/nm、definition = dE/d(x_j-x_i)。
+- 验收见 `experiments/2026-12-22_edge_provenance/RESULTS.md`。
+
+## 12. 不同 cutoff 共用一张边表（P4.5，2026-12-22，已实施）
+
+- edge_builder 按最大的 cutoff 筛边，边表契约带 `superset_allowed: true`。
+- 模型用 `molink.jaxmlp.export --superset-capacity S` 导出：S 是共享边表的容量（meta `pair_capacity`），模型在图内按自己的 cutoff 挑边，压实到 `--pair-capacity`（meta `model_pair_capacity`）；契约带 `accepts_superset_rcut: true`。
+- 比对规则：只有两边都声明时，才允许生产者的 `rcut_nm` 大于消费者的；生产者更小、或任何一边没声明，照旧拒绝。其余键不变。
+- 梯度仍经同一个反向实例汇总：没被挑中的边梯度为 0。
+- 静态版本（不建 Context）：`hamiltonianir.plugins.check_buffer_contracts`，规则与插件相同，`molink.compose` 用它。
+- 验收见 `experiments/2026-12-22_compose/RESULTS.md`。
+
+## 13. 几个区域模型共用一张边表（P16，2026-12-23；2080 Ti 验收通过）
+
+- 边表契约的 `atoms`：全部原子是 `all`；一组原子内部自配时是升序区间 `"0-21,50"`；两组之间仍是 `group`。
+- 插件在有共享输出的模块的 create JSON 里，给单组邻居表多写一个 `a_atoms`（同样的区间串），edge_builder 照报。
+- 区域模型（`export --region … --shared-edges / --shared-vec --superset-capacity S`）在图内只挑两端都在区域里的边；契约的 `atoms` 是自己的区域，另带 `accepts_superset_atoms: true`。
+- 比对规则：两边都声明（生产者 `superset_allowed`）时，生产者的原子集合可以更大，不能更小。插件和 `check_buffer_contracts` 同一规则。
+- 旧插件或旧 edge_builder 遇到区域模型会拒绝建 Context。
+
 ## 6. 不做（这一步）
 
 - 动态大小（按邻居对数变化）的共享缓冲：先用固定容量；溢出与扩容的约定等有真实用户再定。
