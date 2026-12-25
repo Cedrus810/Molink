@@ -54,6 +54,26 @@ def test_parse_rejects(bad, needle):
         mg.parse(bad, 8)
 
 
+def test_parse_per_particle_and_tables(tmp_path):
+    import numpy as np
+    q, t = np.arange(8.0).reshape(4, 2), np.arange(6.0).reshape(2, 3)
+    np.save(tmp_path / "t.npy", t)
+    m = {"library": "/x.so", "per_particle": {"names": ["q", "r"], "values": q.tolist()}, "tables": [{"name": "a", "values": str(tmp_path / "t.npy")}, {"name": "b", "values": [1, 2]}]}
+    got = mg.parse({"modules": [m]}, 4)["modules"][0]
+    assert got["per_particle"][0] == ["q", "r"] and np.array_equal(got["per_particle"][1], q)
+    assert [n for n, _a in got["tables"]] == ["a", "b"] and np.array_equal(got["tables"][0][1], t) and got["tables"][1][1].shape == (2,)
+    plain = mg.parse({"modules": [{"library": "/x.so"}]}, 4)["modules"][0]
+    assert plain["per_particle"] is None and plain["tables"] == []
+    for change, needle in (({"per_particle": {"names": ["q"], "values": q.tolist()}}, "4 atoms x 1 parameters"),
+                           ({"per_particle": {"names": ["q", "q"], "values": q.tolist()}}, "different names"),
+                           ({"tables": [{"name": "a", "values": [[1, 2], [3]]}]}, "rectangular"),
+                           ({"tables": [{"name": "a", "values": [1, float("nan")]}]}, "finite"),
+                           ({"tables": [{"name": "a", "values": "/no/such.npy"}]}, "npy"),
+                           ({"tables": [{"name": "a", "values": [1]}] * 2}, "its own name")):
+        with pytest.raises(ValueError, match=needle):
+            mg.parse({"modules": [{**m, **change}]}, 4)
+
+
 def test_parse_neighbor_lists():
     inst = {"modules": [{"library": "/x.so", "neighbor_lists": [{"name": "nl", "group_a": "all", "d_max": 0.5, "capacity": 100},
                                                                 {"name": "ab", "group_a": [0, 1], "group_b": [2], "d_max": 0.3}]}],

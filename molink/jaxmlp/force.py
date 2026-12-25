@@ -61,6 +61,12 @@ def neighbor_source_status(system, rcut_nm: float) -> bool:
     return False
 
 
+def neighbor_atoms(meta: dict) -> list:
+    """模型要的邻居表的原子:区域模型(molink.jaxmlp.region)只要区域,其余是全部原子。"""
+    r = meta.get("region")
+    return list(r["atoms"]) if r else list(range(int(meta["n_atoms"])))
+
+
 def ensure_neighbor_source(system, rcut_nm: float, periodic: bool):
     """按边模型需要 OpenMM 邻居表:System 里没有 NonbondedForce 时加一个零参数的并返回它;已有合格的返回 None。"""
     if neighbor_source_status(system, rcut_nm):
@@ -100,10 +106,12 @@ def JaxForce(model_dir: str, module: str | None = None, pjrt_plugin: str | None 
     for name, default in zip(meta.get("globals", []), meta.get("globals_default", [])):
         f.addGlobalParameter(name, float(default))
     if meta["form"] == "edges":
-        f.addNeighborList(list_name, list(range(int(meta["n_atoms"]))), [], float(meta["rcut_nm"]))
+        f.addNeighborList(list_name, neighbor_atoms(meta), [], float(meta["rcut_nm"]))
     if force_group is not None:
         f.setForceGroup(int(force_group))
     register_overflow_check(module, tag=tag)
+    from molink.jaxmlp import vendor
+    vendor.warn(model_dir)
     return f
 
 

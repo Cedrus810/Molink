@@ -12,6 +12,9 @@ manifest:molink/forces/manifests/kernelcraft_region.yaml。实例配置(JSON / d
   plan_file     计划文本写到哪(缺省 <base_dir>/kernelcraft_region.plan.txt)
   fuse          是否做融合(缺省 true;按合法性融合,不跑 cost model 标定)
   cse           2026-12-16(P2.1):true 时 cv_bias / cv_table_bias / cv_rmsd_bias 合成一次 cv_group 发射,同一 CV 只算一次(缺省关)
+                "auto"(2026-12-22):按本机标定的 cost model 选(分不分组、二面角怎么划分)。标定按设备身份缓存
+                (KERNELCRAFT_CALIB_DIR,缺省 build/kernelcraft-calib),没有缓存时现场测几秒;需要 KERNELCRAFT 库
+                (KERNELCRAFT_LIB_DIR)。库或 GPU 用不了时退回 true 的做法,并在计划说明里写明原因
   memory        2026-12-16(P2.2):"arena" 时中间缓冲按存活区间打包进一块(缺省关)
   plan_cache    2026-12-16(P2.5):true 或缓存文件路径;键(算子、System 得来的 spec、选项、引用文件、编译器源码)逐字段比对,
                 一致就不重新编计划(缺省关)
@@ -107,8 +110,27 @@ def _md_units():
     return u.md_unit_system
 
 
+def _cost_consts():
+    """本机的 cost model 常数:(consts, 说明)。库或 GPU 用不了时 (None, 原因)。"""
+    from kernelcraft.analysis import calib_cache
+    from kernelcraft.backends.cuda import binding_table as bt
+    try:
+        consts, info = calib_cache.load_or_calibrate(bt.load())
+        return consts, f"cost model constants {info['action']}: {info['path']}"
+    except Exception as e:  # noqa: BLE001  标定只影响快慢,不影响结果
+        return None, f"cost model not available ({type(e).__name__}: {e}); grouped by legality as with cse: true"
+
+
+def _decision_lines(region, note):
+    lines = [f"cse auto: {note}"]
+    for d in region["explain"].get("cv_group_decisions", []):
+        opts = ", ".join(f"{k} {v:.1f} us" for k, v in d.get("options_us", {}).items())
+        lines.append(f"cse auto: {d['kind']} [{' '.join(d['members'])}] -> {d['chosen']}" + (f" ({opts})" if opts else ""))
+    return lines
+
+
 def export_region(instance: dict, system) -> tuple:
-    """建计划并写计划文件,不碰 GPU。返回 (region, plan_path, base_dir)。"""
+    """建计划并写计划文件;除了 cse "auto" 要读(或现场测)本机标定,不碰 GPU。返回 (region, plan_path, base_dir)。"""
     force_region = _kernelcraft()
     base_dir = instance.get("base_dir") or os.getcwd()
     spec = make_spec(instance, system)
@@ -120,6 +142,11 @@ def export_region(instance: dict, system) -> tuple:
     kw = dict(fuse=bool(instance.get("fuse", True)), globals_map=instance.get("globals_map"))
     if instance.get("cse"):  # 2026-12-16(P2.1):通用 CSE,同一 CV 只算一次(缺省关,计划同之前)
         kw["cse"] = instance["cse"]
+    note = None
+    if instance.get("cse") == "auto":  # 2026-12-22(D4):真正按 cost model 选,以前没传常数、等同 true
+        consts, note = _cost_consts()
+        if consts is not None:
+            kw["cost_consts"] = consts
     if instance.get("memory"):  # 2026-12-16(P2.2):中间缓冲打包进 arena(缺省关)
         kw["memory"] = instance["memory"]
     cache = instance.get("plan_cache")
@@ -129,6 +156,8 @@ def export_region(instance: dict, system) -> tuple:
         region, _info = force_region.cached_export(spec, cpath, base_dir=base_dir, **kw)
     else:
         region = force_region.export(spec, base_dir=base_dir, **kw)
+    if note is not None:
+        region["explain_lines"] = _decision_lines(region, note) + list(region.get("explain_lines", []))
     plan = instance.get("plan_file") or os.path.join(base_dir, "kernelcraft_region.plan.txt")
     force_region.write_module_plan(region, plan)
     return region, plan, base_dir

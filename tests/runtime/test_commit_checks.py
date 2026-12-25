@@ -99,3 +99,54 @@ def test_scoped_checks_only_run_for_their_context():
     finally:
         for k in ("A", "B", "G"):
             cc.unregister(("t", k))
+
+
+def test_module_status_checked_without_registration(monkeypatch):
+    """2026-12-22(ABI v1):scopes_of(context) 记住 Context,run() 对其中每个 MOLINKForce 调 checkModuleStatuses(context);
+    不用登记、不用 tag,只查这个 Context;旧插件(没有这个方法)照旧只跑登记的检查;不延长 Context 的寿命。"""
+    import gc
+    import sys
+    import types
+
+    from molink.runtime import commit_checks as cc
+
+    class Force:
+        def __init__(self, bad=None):
+            self.bad, self.seen = bad, []
+
+        def getNumModules(self):
+            return 1
+
+        def getModuleConfig(self, k):
+            return "{}"
+
+        def checkModuleStatuses(self, context):
+            self.seen.append(context)
+            if self.bad:
+                raise Exception(self.bad)
+            return 1
+
+    class OldForce:
+        getNumModules, getModuleConfig = Force.getNumModules, Force.getModuleConfig
+
+    class Context:
+        def __init__(self, *forces):
+            self.system = types.SimpleNamespace(getNumForces=lambda: len(forces), getForce=lambda i: forces[i])
+
+        def getSystem(self):
+            return self.system
+
+    monkeypatch.setitem(sys.modules, "molinkforce", types.SimpleNamespace(MOLINKForce=types.SimpleNamespace(
+        isinstance=lambda f: isinstance(f, (Force, OldForce)), cast=lambda f: f)))
+    bad, good = Force("module 0: injected overflow"), Force()
+    a, b = Context(object(), bad), Context(good, OldForce())
+    sa, sb = cc.scopes_of(a), cc.scopes_of(b)
+    assert sa == set() and sb == set()
+    with pytest.raises(RuntimeError, match="force 1: module 0: injected overflow.*not committed"):
+        cc.run(sa)
+    cc.run(sb)
+    assert bad.seen == [a] and good.seen == [b]
+    del bad.seen[:], a
+    gc.collect()
+    cc.run(sa)  # Context 已销毁:没有实例可查
+    assert bad.seen == []

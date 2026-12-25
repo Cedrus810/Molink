@@ -32,6 +32,12 @@ launch=True: the runner launches the Sidecar (SidecarProcess; durable dir sideca
 work dir under sidecar_work_base, default /dev/shm) and relaunches it up to max_relaunches times if it exits.
 launch=False: connect to a Sidecar started elsewhere at `endpoint`.
 
+schedule (2026-12-22, docs/DESIGN_2026-12-18_DECLARATIVE_COMPOSITION_AND_AUTO_SCHEDULE.md §3.5): {report, update, save} as in
+SegmentRunner instead of the segment grid. One sample per report or update step; it carries update = True on the update
+steps, and only those commit (lag 1: at the step after). A periodic update must equal segment_steps * update_stride, the
+period the methods know as their PACE; a list of update steps only with a method that has no such rule. Several walkers must
+have the same schedule (part of the run layout the Sidecar compares).
+
 config (duck-typed, e.g. the openmm-ES Config): `.extra["sidecar"]` options (method, update_stride,
 max_lag_checkpoints, walkers), `.biases` (objects with a to_dict(), sent in HELLO) and `.to_dict()` (dumped into
 the Sidecar's config.yaml and config.resolved.yaml). The method is declared by `spec` (MethodSpec).
@@ -117,6 +123,16 @@ class SidecarRunner(SegmentRunner):
                      "(OpenMM's built-in integrators); check it for this CustomIntegrator")
         if spec.update_stride_rule is not None:
             spec.update_stride_rule(self.n, self.update_stride)
+        if self.schedule is not None:
+            period = self.schedule.periods.get("update")
+            if "update" not in self.schedule.names():
+                raise ValueError("schedule needs 'update' (the Sidecar method's commits)")
+            if period is None and spec.update_stride_rule is not None:
+                raise ValueError(f"method {spec.name!r} works on a fixed update period (update_stride_rule); schedule.update "
+                                 "must be a period, not a list of steps")
+            if period is not None and period != self.n * self.update_stride:
+                raise ValueError(f"schedule.update {period} != segment_steps {self.n} * update_stride {self.update_stride} (the "
+                                 "update period the Sidecar method is told)")
         self.lag = spec.lag
         self.client = self.process = None
         self.applied_step = None  # sample step of the last RESULT applied
@@ -139,7 +155,9 @@ class SidecarRunner(SegmentRunner):
                                     process=self.process, max_relaunches=self.max_relaunches,
                                     wait_timeout_s=self.wait_timeout_s, log=self.log,
                                     shape={"checkpoint_every": self.checkpoint_every, "start_step": self.start_step,
-                                           "total_steps": self._total} if self.n_walkers > 1 else None,
+                                           "total_steps": self._total,
+                                           **({"schedule": self.schedule.spec()} if self.schedule is not None else {})}
+                                    if self.n_walkers > 1 else None,
                                     parent_pid=self.launcher_pid)
 
     def _sync(self, step: int, what: str, wait_s: float, **extra) -> None:
@@ -216,6 +234,9 @@ class SidecarRunner(SegmentRunner):
         with open(self.p_colvar, "w") as fh:
             fh.write("#! FIELDS step time_ps bias_version " + " ".join(self.readout.cv_names + self._aux_names()) + "\n")
         open(self.p_sync, "w").close()
+        if self.p_events is not None:
+            with open(self.p_events, "w") as fh:
+                fh.write("step,event,note\n")
         self._sync(step, "READY", self.client.open(None, 0, 0, ()))
         s, t = self._readout()
         if self.spec.boundary_check is not None:
@@ -314,6 +335,42 @@ class SidecarRunner(SegmentRunner):
         else:
             self._commit_newest(step)
 
+    @property
+    def _schedule_loop(self):
+        return SidecarRunner._run
+
+    def _scheduled_events(self, step: int, evs: list) -> None:
+        """schedule given: the report / update events of one step (see the module docstring); same order of readout, row,
+        sample and commit as _boundary."""
+        if self.launcher_pid is not None and not _pid_alive(self.launcher_pid):
+            raise SidecarError(f"the launcher (pid {self.launcher_pid}) of the walkers is gone; stopping walker "
+                               f"{self.walker_id} at step {step}")
+        report, update = "report" in evs, "update" in evs
+        if not (report or update):
+            return
+        s, t = self._readout()
+        if self.spec.boundary_check is not None:
+            self.spec.boundary_check(s, step)
+        if report:
+            self._append(self.p_colvar, self._format_row(step, t, self.version, list(s) + list(self.last_aux)))
+            self._traj_frame(step)
+            self._append(self.p_events, f"{step},report,\n")
+        self.segment_index += update
+        self._send_sample(step, t, s, initial=False, update=update)
+        if not update:
+            self.client.poll()
+            return
+        if self.lag:
+            self.lag_pending = {"step": step, "update": True, "update_id": None}
+            self.client.poll()
+        elif self.mode == "strict":
+            self._apply(self._wait_result(step), step)
+            if TIMING:
+                self._timing_commit(step)
+        else:
+            self._commit_newest(step)
+        self._append(self.p_events, f"{step},update,\n")
+
     def _aux_names(self) -> list:
         return list(self.aux.aux_names) if self.aux is not None else []
 
@@ -345,7 +402,7 @@ class SidecarRunner(SegmentRunner):
         if n > 1:
             self.integrator.step(n - 1)
 
-    def _checkpoint(self, step: int) -> None:
+    def _checkpoint(self, step: int, scheduled: bool = True) -> None:
         final = self._total is not None and step >= self._total
         # the previous checkpoint is on disk before this one is announced: once the Sidecar's checkpoint `step` exists,
         # every walker has the previous one, as with synchronous writes (protocol §7 common resume point)
@@ -365,7 +422,7 @@ class SidecarRunner(SegmentRunner):
         lp = self.lag_pending
         if self.mode == "strict" and lp is not None and lp["update"] and lp["step"] == step and step in self.client.results:
             lp["update_id"] = self.client.results[step]["update_id"]  # RESULT(b) precedes DONE(b) on the connection
-        super()._checkpoint(step)
+        super()._checkpoint(step, scheduled)
         self.ckpts_written += 1
         if self.client.gone:  # async only (strict raised when it happened); decision D4: stop with a bounded backlog
             self._join_writer()   # the checkpoint with the pending buffer is on disk before the error

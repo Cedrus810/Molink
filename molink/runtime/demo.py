@@ -11,7 +11,7 @@ Until then, --driver takes a "module:func" from here (or anywhere): a callable (
       timing);
   * observer: an openmm.app.Simulation (the ObserverReporter is attached by `molink run` and stepped);
   * force_provider (adapter openmm_force): a dict with system (openmm.System without the module force), positions
-      (nm), integrator, platform (name), and optionally properties, box (3x3 nm), temperature (K) + seed,
+      (nm), integrator (left out when the composition has mts), platform (name), and optionally properties, box (3x3 nm), temperature (K) + seed,
       report_interval (steps) — `molink run` attaches the module (molink.forces.attach), creates the Context and steps.
 
 This module builds a tiny deterministic 8-particle synthetic MD (Reference platform) so the whole runtime is

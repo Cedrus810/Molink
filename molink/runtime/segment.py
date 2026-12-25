@@ -153,8 +153,8 @@ class SegmentRunner:
         end of run() off the save list writes an extra checkpoint marked "scheduled": false in state.json; every event
         goes to events.csv. segment_steps and checkpoint_every are then not used for timing (trajectory.every_steps
         must be a multiple of the report period). The normalised schedule is part of identity.json ("run.schedule"):
-        a resume with another schedule is refused. SidecarRunner has its own loop (update_stride pipeline) and does
-        not take a schedule. None = the segment grid as before.
+        a resume with another schedule is refused. SidecarRunner takes one too (2026-12-22, its _scheduled_events). A
+        subclass that overrides _run does not (its loop would be bypassed). None = the segment grid as before.
         """
         if segment_steps < 1:
             raise ValueError("segment_steps must be >= 1")
@@ -187,7 +187,7 @@ class SegmentRunner:
         self.schedule = None
         if schedule is not None:
             from .events import EventSchedule
-            if type(self)._run is not SegmentRunner._run:
+            if type(self)._run is not self._schedule_loop:
                 raise ValueError(f"{type(self).__name__} runs its own loop and does not take a schedule "
                                  "(SegmentRunner does)")
             self.schedule = schedule if isinstance(schedule, EventSchedule) else EventSchedule(dict(schedule))
@@ -196,6 +196,11 @@ class SegmentRunner:
         self.p_events = os.path.join(outdir, "events.csv") if self.schedule is not None else None
         rp = (self.schedule.periods.get("report") if self.schedule is not None else self.n) or 1
         self.traj_spec, self.traj = _trajectory_spec(trajectory, rp, context.getSystem().getNumParticles()), None
+
+    @property
+    def _schedule_loop(self):
+        """The _run a schedule works with (SidecarRunner: its own)."""
+        return SegmentRunner._run
 
     # ---- files (kept open during run(): re-opening per row costs ~20 ms on NFS)
     def _readout(self) -> tuple:
@@ -525,7 +530,7 @@ class SegmentRunner:
                     raise FileNotFoundError(f"resume_from={self.resume_from}: {p} does not exist (newest is {st['step']})")
                 newest = st["step"]
                 st = json.load(open(p))
-                # 2026-12-07 (PLAN_2026-12-03 §1, HANDOFF_2026-11-30): check the older checkpoint before touching
+                # 2026-12-07 (PLAN_2026-12-03 §1, docs/archive/handoffs/HANDOFF_2026-11-30.md): check the older checkpoint before touching
                 # anything. Before, the newer checkpoints were removed and state.json replaced first, so a missing or
                 # broken .chk / tables_<step>.npz of the older one raised with the newer resume point already gone.
                 try:
@@ -625,8 +630,19 @@ class SegmentRunner:
         try:
             self._run(total_steps)
             self._join_writer()   # run() returns = the final checkpoint is on disk (as before)
+            self._write_timings()
         finally:
             self.close()
+
+    def _write_timings(self) -> None:
+        """timings.json: GPU time of every module, only when a MOLINKForce was built with profiling on (2026-12-22)."""
+        from molink.forces import timings
+        t = timings.collect(self.context)
+        if t:
+            from .resume_files import write_atomic
+            write_atomic(os.path.join(self.outdir, "timings.json"),
+                         json.dumps({"step": self.context.getStepCount(), "forces": t}, indent=1).encode())
+            self.log(timings.text(t))
 
     def _advance(self, n: int) -> None:
         self.integrator.step(n)
@@ -656,6 +672,19 @@ class SegmentRunner:
         if step == s0 and not os.path.exists(self.p_state):
             self._checkpoint(step)
 
+    def _scheduled_events(self, step: int, evs: list) -> None:
+        """The report and update events of one step (save is the caller's)."""
+        if "report" in evs:
+            self._append(self.p_colvar, self._row(step, self.version))  # version that governed up to this step
+            self._traj_frame(step)
+            self._append(self.p_events, f"{step},report,\n")
+        if "update" in evs:
+            if "report" not in evs:
+                self._readout()   # local_tables gets the CV values at this step
+            self._commit_schedule(step)
+            self._commit_local_tables(step)
+            self._append(self.p_events, f"{step},update,\n")
+
     def _run_scheduled(self, total_steps: int) -> None:
         """schedule given (2026-12-16, P0.3): advance to the next event step (absolute Context steps, the same on a
         resume), run its events in the order report -> update -> save; the end of this call off the save list saves
@@ -672,16 +701,7 @@ class SegmentRunner:
                 raise RuntimeError(f"step count {self.context.getStepCount()} != expected {step}")
             commit_checks.run(scopes)
             evs = self.schedule.events_at(step)
-            if "report" in evs:
-                self._append(self.p_colvar, self._row(step, self.version))  # version that governed up to this step
-                self._traj_frame(step)
-                self._append(self.p_events, f"{step},report,\n")
-            if "update" in evs:
-                if "report" not in evs:
-                    self._readout()   # local_tables gets the CV values at this step
-                self._commit_schedule(step)
-                self._commit_local_tables(step)
-                self._append(self.p_events, f"{step},update,\n")
+            self._scheduled_events(step, evs)
             if "save" in evs or step >= total_steps:
                 self._checkpoint(step, scheduled="save" in evs)
                 self._append(self.p_events, f"{step},save,{'' if 'save' in evs else 'unscheduled(end)'}\n")

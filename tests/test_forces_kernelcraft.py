@@ -97,3 +97,20 @@ def test_mass_weights(tmp_path):
     kr.export_region({"operators": ops, "base_dir": str(tmp_path)}, sysm)
     assert np.array_equal(np.load(tmp_path / "c.weights_file.mass.npy"), [1.0, 2.0, 6.0, 7.0, 8.0])
     assert np.array_equal(np.load(tmp_path / "g.weights_file2.mass.npy"), [3.0, 4.0, 5.0])
+
+
+def test_cse_auto_uses_calibration(tmp_path, monkeypatch):
+    """cse "auto"(2026-12-22,D4):有标定常数时按预测选,不可用时退回按合法性分组;两种都写进计划说明。"""
+    def consts(cvg_us):
+        k = lambda pts: {"points": pts, "local_bytes": 0, "blocks_per_sm": 4}  # noqa: E731
+        return {"model": "piecewise_linear", "n_sm": 68, "t_launch_us": 2.0,
+                "kernels": {"cvb": k([[1, 6.0]]), "cvg": k([[1, cvg_us]]), "kick": k([[1, 2.5]]), "kick_drift": k([[1, 3.0]])}}
+    out = {}
+    for tag, c in (("cheap", consts(7.0)), ("dear", consts(700.0)), ("none", None)):
+        monkeypatch.setattr(kr, "_cost_consts", lambda c=c, tag=tag: (c, f"stub {tag}"))
+        region, plan, _ = kr.export_region({"operators": _ops(), "base_dir": str(tmp_path), "cse": "auto",
+                                            "plan_file": str(tmp_path / f"{tag}.txt")}, _system())
+        out[tag] = "kc_tpl_cv_group" in [d["op_name"] for d in region["launches"]]
+        assert region["explain_lines"][0] == f"cse auto: stub {tag}" and f"stub {tag}" in open(plan).read()
+        assert (len(region["explain_lines"]) > 1) == (c is not None)
+    assert out == {"cheap": True, "dear": False, "none": True}

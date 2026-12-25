@@ -109,13 +109,29 @@ class DPA4:
             raise ValueError(f"dpa4: element(s) {bad} not in model type_map {tm}")
         return [tm.index(s) for s in symbols]
 
+    def with_types(self, t):
+        """元素换成运行时的输入 t(type_index 的下标,原子数不变);molink.jaxmlp.batch.MixedBatch(reserve=…) 用。"""
+        import copy
+        m = copy.copy(self)
+        m._atype = t
+        return m
+
     def edge_energy(self, src, dst, vec_nm, mask, g):
+        import jax.numpy as jnp
+        return jnp.sum(self._graph(src, dst, vec_nm, mask)["energy_redu"]) * EV_TO_KJ
+
+    def edge_energy_atoms(self, src, dst, vec_nm, mask, g):
+        """(E, 每原子能量):模型自己的每原子能量(含元素偏置),之和就是 energy_redu。"""
+        import jax.numpy as jnp
+        out = self._graph(src, dst, vec_nm, mask)
+        return jnp.sum(out["energy_redu"]) * EV_TO_KJ, jnp.reshape(out["energy"], (-1,)) * EV_TO_KJ
+
+    def _graph(self, src, dst, vec_nm, mask):
         import jax.numpy as jnp
         vec = vec_nm * 10.0
         vec = jnp.where(mask[:, None], vec, jnp.array([2.0 * self._rcut_A, 0.0, 0.0]))
-        out = self._m.call_common_lower_graph(self._atype, jnp.array([self._n], dtype=jnp.int64), jnp.stack([src, dst]),
+        return self._m.call_common_lower_graph(self._atype, jnp.array([self._n], dtype=jnp.int64), jnp.stack([src, dst]),
                                               vec, mask, charge_spin=self._cs)
-        return jnp.sum(out["energy_redu"]) * EV_TO_KJ
 
 
 def load(config, symbols):

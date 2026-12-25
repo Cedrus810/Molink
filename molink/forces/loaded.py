@@ -31,6 +31,8 @@ def _lib_info(path: str) -> dict:
 
 def loaded_identity(context) -> dict:
     import openmm as mm
+
+    from molink.forces import lifecycle
     platform = context.getPlatform()
     props = {}
     for name in platform.getPropertyNames():
@@ -51,7 +53,7 @@ def loaded_identity(context) -> dict:
         if not molinkforce.MOLINKForce.isinstance(f):
             continue
         f = molinkforce.MOLINKForce.cast(f)
-        mods = [_lib_info(f.getModuleLibrary(k)) for k in range(f.getNumModules())]
+        mods = [_lib_info(lifecycle.identity(f, context, k)["library"]) for k in range(f.getNumModules())]
         out["forces"].append({"index": i, "type": "MOLINKForce", "backend": f.getBackend(),
                               "force_group": f.getForceGroup(), "modules": mods})
     return out

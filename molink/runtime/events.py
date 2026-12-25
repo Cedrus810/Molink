@@ -11,14 +11,19 @@
 from __future__ import annotations
 
 ORDER = ("report", "update", "save")
+# 只有 `molink run` 的组合作业认识 observe(多模型集成、边的 GPU 统计;docs/DESIGN_2026-12-22_COMMITTEE.md、DESIGN_2026-12-23_BUFFER_STATS.md)和 states(多个 Hamiltonian 的能量;
+# docs/DESIGN_2026-12-23_STATES.md):在 report 之后、update 之前,
+# 看到的是这一步的坐标、更新之前的力。别的 runner 遇到它照旧报“不认识的事件”。
+# replace(2026-12-23,组合配置的 replace;docs/DESIGN_2026-12-23_MODULE_LIFECYCLE.md):输出之后换模块、再保存,恢复点里已经是换过的。
+ORDER_OBSERVE = ("report", "observe", "states", "update", "replace", "save")
 
 
 class EventSchedule:
-    def __init__(self, spec: dict):
-        self.periods, self.lists = {}, {}
+    def __init__(self, spec: dict, order=ORDER):
+        self.periods, self.lists, self.order = {}, {}, tuple(order)
         for name, v in spec.items():
-            if name not in ORDER:
-                raise ValueError(f"unknown event {name!r} (events: {list(ORDER)})")
+            if name not in self.order:
+                raise ValueError(f"unknown event {name!r} (events: {list(self.order)})")
             if isinstance(v, bool):
                 raise ValueError(f"event {name!r}: {v!r} is neither a period nor a list of steps")
             if isinstance(v, int):
@@ -36,7 +41,7 @@ class EventSchedule:
         return {n: (self.periods[n] if n in self.periods else list(self.lists[n])) for n in self.names()}
 
     def names(self) -> list:
-        return [n for n in ORDER if n in self.periods or n in self.lists]
+        return [n for n in self.order if n in self.periods or n in self.lists]
 
     def next_after(self, step: int) -> int | None:
         """step 之后（不含 step）最近的事件步；没有更多事件时 None。"""
@@ -48,7 +53,7 @@ class EventSchedule:
     def events_at(self, step: int) -> list:
         """step 上的事件，按 ORDER 排序。"""
         out = []
-        for n in ORDER:
+        for n in self.order:
             if (n in self.periods and step % self.periods[n] == 0) or (n in self.lists and step in self.lists[n]):
                 out.append(n)
         return out

@@ -86,6 +86,7 @@ def evaluator(config: dict):
     import openmm.unit as u
 
     from molink.forces import attach
+    from molink.units import nm
 
     src = mm.XmlSerializer.deserialize(Path(config["system_xml"]).read_text())
     system = mm.System()  # 只有粒子与盒子：Context 的能量 = 模块的能量
@@ -95,7 +96,27 @@ def evaluator(config: dict):
     attach(system, _load_manifest(config["manifest"]), dict(config["instance"]), validate=True)
     ev = config.get("evaluate_on") or {}
     platform = mm.Platform.getPlatformByName(ev.get("platform", "Reference"))
-    ctx = mm.Context(system, mm.VerletIntegrator(0.001), platform, dict(ev.get("properties") or {}))
+
+    def context():
+        return mm.Context(system, mm.VerletIntegrator(0.001), platform, dict(ev.get("properties") or {}))
+
+    diagonal_only = False
+    default = system.getDefaultPeriodicBoxVectors()
+    if _reports_virial(system) and system.usesPeriodicBoundaryConditions() and not any(
+            float(default[a][b].value_in_unit(u.nanometer)) for a in range(3) for b in range(3) if a != b):
+        # 维里的非对角分量要倾斜盒子来差分,而 CUDA 平台上长方盒的 Context 不能中途变三斜:默认盒加 1e-6 nm 的倾斜,
+        # 每次求值前 fn 照样设成调用方给的盒子。模块声明 "triclinic": false 时建不起来,退回长方盒,只查对角分量。
+        a, b, c = [mm.Vec3(*v.value_in_unit(u.nanometer)) for v in default]
+        system.setDefaultPeriodicBoxVectors(a, mm.Vec3(1e-6, b[1], 0), c)
+        try:
+            ctx = context()
+        except Exception as e:  # noqa: BLE001
+            if '"triclinic": false' not in str(e):
+                raise
+            system.setDefaultPeriodicBoxVectors(*default)
+            ctx, diagonal_only = context(), True
+    else:
+        ctx = context()
     from molink.forces.loaded import loaded_identity
     _LAST_LOADED.clear()
     _LAST_LOADED.update(loaded_identity(ctx))
@@ -103,14 +124,55 @@ def evaluator(config: dict):
 
     def fn(positions, box):
         if box is not None:
-            ctx.setPeriodicBoxVectors(*[mm.Vec3(*map(float, v)) for v in np.asarray(box, float)])
-        ctx.setPositions(np.asarray(positions, float) * u.nanometer)
+            ctx.setPeriodicBoxVectors(*[mm.Vec3(*map(float, v)) for v in nm(box)])
+        ctx.setPositions(nm(positions) * u.nanometer)
         st = ctx.getState(getEnergy=True, getForces=True)
         return (float(st.getPotentialEnergy().value_in_unit(kj)),
                 np.asarray(st.getForces(asNumpy=True).value_in_unit(kjnm), dtype=np.float64))
 
     fn.context = ctx  # 调用方要关时用
+    q = _quantities(system, ctx)
+    if q is not None:
+        fn.quantities = q  # 2026-12-22(ABI v1 §3.5):oracle 另查维里与每原子能量
+        fn.diagonal_box_only = diagonal_only
     return fn
+
+
+def _molink_forces(system) -> list:
+    """System 里的 MOLINKForce;没有插件、或插件早于 ABI v1(没有 getReportVirial)时为空。"""
+    try:
+        import molinkforce
+    except Exception:  # noqa: BLE001 - 不是 MOLINKForce 的模块
+        return []
+    M = molinkforce.MOLINKForce
+    forces = [M.cast(f) for f in system.getForces() if M.isinstance(f)]
+    return forces if all(hasattr(f, "getReportVirial") for f in forces) else []
+
+
+def _reports_virial(system) -> bool:
+    forces = _molink_forces(system)
+    return bool(forces) and all(f.getReportVirial() for f in forces)
+
+
+def _quantities(system, ctx):
+    """实例要求模块写维里 / 每原子能量时(MOLINKForce.setReportVirial / setReportAtomEnergies),返回
+    fn() -> {"virial": (3,3) 或 None, "atom_energies": (N,) 或 None}(最近一次力评估,全部 MOLINKForce 模块求和);否则 None。
+    builder 加的其他力(例如只为建邻居表的零参数 NonbondedForce)不算在内;它们若有能量,oracle 的核对就不通过。"""
+    import numpy as np
+    forces = _molink_forces(system)
+    if not forces:
+        return None
+    virial = all(f.getReportVirial() for f in forces)
+    atoms = all(f.getReportAtomEnergies() for f in forces)
+    if not (virial or atoms):
+        return None
+
+    def total(getter):
+        return sum(np.asarray(getattr(f, getter)(ctx, m), float) for f in forces for m in range(f.getNumModules())
+                   if f.getModuleProducesForces(m))
+
+    return lambda: {"virial": total("getModuleVirial").reshape(3, 3) if virial else None,
+                    "atom_energies": total("getModuleAtomEnergies") if atoms else None}
 
 
 def load_declaration(manifest_path: str, instance: dict):

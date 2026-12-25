@@ -15,6 +15,7 @@ runtime 做的事：manifest 校验（kind 必须是 force_provider、adapter �
 from __future__ import annotations
 
 import importlib
+import inspect
 
 __all__ = ["OpenMMForceAdapterError", "resolve_builder", "attach"]
 
@@ -42,11 +43,12 @@ def resolve_builder(manifest: dict):
 
 
 def attach(system, manifest: dict, instance: dict, validate: bool = True, manifest_path: str | None = None,
-           check_admission: bool = True) -> list[int]:
+           check_admission: bool = True, run: dict | None = None) -> list[int]:
     """校验 manifest、调用 builder、把返回的 Force 加进 system。返回这些 Force 在 system 里的下标。
     实例写了 `admission` 块时先做 HamiltonianIR 准入核对（H2，ADR-008；molink.forces.admission），这时要给
     manifest_path（声明的 config 里记的是 manifest 文件）；拒跑抛 AdmissionRefused。check_admission=False：
-    调用方已经核对过（`molink run` 先核对、把结果写进 run.json）。"""
+    调用方已经核对过（`molink run` 先核对、把结果写进 run.json）。
+    run（2026-12-22，可选）：{"positions", "box", "workdir", "after_checks"（可选的列表：核对通过后才写的文件）}，只交给参数表里有 `run` 的 builder（molink.compose 暖机用）。"""
     import openmm as mm
 
     if check_admission and isinstance(instance, dict) and instance.get("admission"):
@@ -67,7 +69,11 @@ def attach(system, manifest: dict, instance: dict, validate: bool = True, manife
     group = instance.get("force_group")
     if group is not None and not (isinstance(group, int) and not isinstance(group, bool) and 0 <= group <= 31):
         raise OpenMMForceAdapterError(f"instance force_group {group!r} must be an integer in [0, 31]")
-    out = resolve_builder(manifest)(instance, system)
+    builder = resolve_builder(manifest)
+    if run is not None and "run" in inspect.signature(builder).parameters:
+        out = builder(instance, system, run=run)
+    else:
+        out = builder(instance, system)
     forces = list(out) if isinstance(out, (list, tuple)) else [out]
     if not forces:
         raise OpenMMForceAdapterError("builder returned no Force")

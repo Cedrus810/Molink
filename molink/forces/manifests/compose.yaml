@@ -1,0 +1,21 @@
+# 声明式组合(docs/DESIGN_2026-12-18_DECLARATIVE_COMPOSITION_AND_AUTO_SCHEDULE.md §3.1,D5;2026-12-22)作为一个 force_provider。
+# 实例 = CompositionSpec,格式见 molink/compose/__init__.py。
+abi_version: "0.2"
+name: compose
+version: "0.1.0"
+kind: force_provider
+timing: {policy: same_step}
+physics:
+  result: [energy, forces]
+  force_semantics: conservative_gradient
+  energy_units: kJ/mol
+  force_units: kJ/mol/nm
+  position_units: nm
+process: {model: in_process}
+resources:
+  gpu: {device: same_as_md, critical_path: true, memory: {framework_prealloc: false}}
+adapter:
+  type: openmm_force
+  framework: molink
+  options: {builder: "molink.forces.entries.compose:build"}
+startup: {reuse: resident}

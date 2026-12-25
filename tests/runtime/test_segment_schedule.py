@@ -6,7 +6,8 @@ schedule = report 60 / update 100 / save 250(绝对步号)。判据(同 molink r
 - 在 175 停下(不在 save 表上 → 额外快照,state.json 标 scheduled: false)、新建 Context 续到 600:山丘步号无遗漏无重复,
   colvar.dat / bias_versions.jsonl 逐字相同、最终表逐位相同,events.csv 只多 175 那一行额外快照;
 - 续跑时改了调度(update 100 → 150):拒绝,输出目录逐字节不变;
-- 不传 schedule:identity.json 里没有 run.schedule(旧输出照常续跑);SidecarRunner 不接受 schedule。
+- 不传 schedule:identity.json 里没有 run.schedule(旧输出照常续跑);自己改了 _run 的子类不接受 schedule
+  (SidecarRunner 见 test_sidecar_schedule)。
 """
 import json
 import os
@@ -84,7 +85,6 @@ def test_without_schedule_identity_unchanged(tmp_path):
 
 
 def test_bad_schedules(tmp_path):
-    from molink.runtime.sidecar_runner import SidecarRunner
     ctx, cv = _context()
     for bad in ({"report": 10}, {"report": 0, "save": 10}, {"refresh": 5, "save": 10}):
         with pytest.raises(ValueError):
@@ -92,6 +92,21 @@ def test_bad_schedules(tmp_path):
     with pytest.raises(ValueError, match="every_steps"):   # 轨迹帧要落在 report 步上
         SegmentRunner(ctx, Target(cv), Readout(), Ident(), 50, str(tmp_path / "y"), schedule=SCHED,
                       trajectory={"every_steps": 100})
+    class OwnLoop(SegmentRunner):
+        def _run(self, total_steps):
+            pass
     with pytest.raises(ValueError, match="does not take a schedule"):
-        SegmentRunner.__init__(SidecarRunner.__new__(SidecarRunner), ctx, Target(cv), Readout(), Ident(), 50,
-                               str(tmp_path / "z"), schedule=SCHED)
+        OwnLoop(ctx, Target(cv), Readout(), Ident(), 50, str(tmp_path / "z"), schedule=SCHED)
+
+
+def test_timings_file_only_with_profiled_modules(tmp_path, monkeypatch):
+    """2026-12-22:有开了计时的 MOLINKForce 时 run() 结束写 timings.json;没有时没有这个文件。"""
+    from molink.forces import timings
+    _run(str(tmp_path / "off"), 100)
+    assert not (tmp_path / "off" / "timings.json").exists()
+    fake = [{"force": 0, "force_group": 0, "samples": 3, "total_us": {"mean": 5.0}, "modules_us": {"mean": 4.0}, "overlap": 1.0,
+             "modules": [{"module": 0, "library": "x.so", "time_us": {"mean": 4.0, "p95": 4.5}}]}]
+    monkeypatch.setattr(timings, "collect", lambda c, reset=False: fake)
+    _run(str(tmp_path / "on"), 100)
+    import json
+    assert json.load(open(tmp_path / "on" / "timings.json"))["forces"] == fake

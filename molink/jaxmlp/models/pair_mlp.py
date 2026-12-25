@@ -3,7 +3,7 @@
 
 E = Σ_无序对 fc(r)·[A_ab·exp(−r/0.03) + MLP_ab(r)],fc(r) = ½(cos(π·r/rc) + 1),rc = 0.5 nm;
 MLP_ab:8 个高斯径向基 → 16(tanh)→ 1,按元素对 (a, b) 各一套参数(对称:用 min/max 下标)。单位 nm、kJ/mol。
-参数存 npz(make_params 生成);config:{"params": <npz>}。不声明 handles_padding:空槽由导出工具填 (2·rc, 0, 0)。
+参数存 npz(make_params 生成);config:{"params": <npz>, "rcut_nm": <rc,缺省 0.5>}。不声明 handles_padding:空槽由导出工具填 (2·rc, 0, 0)。
 """
 import numpy as np
 
@@ -22,13 +22,13 @@ def make_params(path, species, seed):
 class PairMLP:
     name = "pair_mlp"
 
-    def __init__(self, params, symbols):
+    def __init__(self, params, symbols, rcut_nm=RC):
         import jax.numpy as jnp
         self.species = [str(s) for s in params["species"]]
-        self.rcut_nm = RC
+        self.rcut_nm = float(rcut_nm)
         self._t = jnp.asarray(self.type_index(symbols), dtype=jnp.int64)
         self._p = {k: jnp.asarray(params[k]) for k in ("A", "W1", "b1", "W2", "b2")}
-        self._mu = jnp.linspace(0.05, RC, NB)
+        self._mu = jnp.linspace(0.05, self.rcut_nm, NB)
 
     def type_index(self, symbols):
         bad = sorted({s for s in symbols if s not in self.species})
@@ -36,7 +36,24 @@ class PairMLP:
             raise ValueError(f"pair_mlp: element(s) {bad} not in {self.species}")
         return [self.species.index(s) for s in symbols]
 
+    def with_types(self, t):
+        """元素换成运行时的输入 t(type_index 的下标,原子数不变);molink.jaxmlp.batch.MixedBatch(reserve=…) 用。"""
+        import copy
+        m = copy.copy(self)
+        m._t = t
+        return m
+
     def edge_energy(self, src, dst, vec_nm, mask, g):
+        import jax.numpy as jnp
+        return 0.5 * jnp.sum(self._edges(src, dst, vec_nm, mask))  # 每个无序对两条有向边,各算一半
+
+    def edge_energy_atoms(self, src, dst, vec_nm, mask, g):
+        """(E, 每原子能量):每条有向边的一半能量归中心原子 dst。"""
+        import jax.numpy as jnp
+        e = self._edges(src, dst, vec_nm, mask)
+        return 0.5 * jnp.sum(e), jnp.zeros(self._t.shape[0], e.dtype).at[dst].add(0.5 * e)
+
+    def _edges(self, src, dst, vec_nm, mask):
         import jax.numpy as jnp
         r = jnp.sqrt(jnp.sum(vec_nm * vec_nm, axis=1))
         a, b = self._t[src], self._t[dst]
@@ -45,13 +62,13 @@ class PairMLP:
         rb = jnp.exp(-((r[:, None] - self._mu[None, :]) / 0.05) ** 2)
         h = jnp.tanh(jnp.einsum("ek,ekh->eh", rb, p["W1"][lo, hi]) + p["b1"][lo, hi])
         mlp = jnp.sum(h * p["W2"][lo, hi], axis=1) + p["b2"][lo, hi]
-        fc = 0.5 * (jnp.cos(jnp.pi * jnp.minimum(r, RC) / RC) + 1.0)
+        fc = 0.5 * (jnp.cos(jnp.pi * jnp.minimum(r, self.rcut_nm) / self.rcut_nm) + 1.0)
         e = fc * (p["A"][lo, hi] * jnp.exp(-r / 0.03) + mlp)
-        return 0.5 * jnp.sum(jnp.where(mask, e, 0.0))  # 每个无序对两条有向边,各算一半
+        return jnp.where(mask, e, 0.0)
 
 
 def load(config, symbols):
-    return PairMLP(np.load(config["params"]), symbols)
+    return PairMLP(np.load(config["params"]), symbols, config.get("rcut_nm", RC))
 
 
 def reference(model, pos, box):
@@ -59,7 +76,7 @@ def reference(model, pos, box):
     import jax
     import jax.numpy as jnp
     from molink.jaxmlp.export import brute_pairs
-    pairs = brute_pairs(np.asarray(pos, np.float64), box, RC)
+    pairs = brute_pairs(np.asarray(pos, np.float64), box, model.rcut_nm)
     i, j = jnp.asarray(pairs[:, 0], jnp.int64), jnp.asarray(pairs[:, 1], jnp.int64)
 
     def E(x):

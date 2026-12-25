@@ -8,11 +8,17 @@ manifest:molink/forces/manifests/jax_mlp.yaml。返回 molink.jaxmlp.force.JaxFo
   periodic      是否周期(必填 true/false;与导出时一致。不从 System 推断,原因同 dpa4_deepmd)
   module        libmolink_jax_mlp.so 路径(不给取 MOLINK_JAX_MLP_LIB)
   pjrt_plugin   xla_cuda_plugin.so 路径(不给取 MOLINK_PJRT_PLUGIN)
+  report_virial、report_atom_energies  可选 bool:另写维里 / 每原子能量(模型要用 export --quantities 导出;
+                读法:MOLINKForce.getModuleVirial / getModuleAtomEnergies)
+  derivatives   可选 [模型的全局参数名…]:MOLINKForce.addEnergyParameterDerivative(模型要用 export --quantities parameter_derivatives 导出)
   force_group   由 molink.forces.attach 处理
 """
 from __future__ import annotations
 
 from molink.jaxmlp.force import JaxForce, neighbor_source_status, read_meta, zero_nonbonded
+
+
+_REPORT = (("report_virial", "virial"), ("report_atom_energies", "atom_energies"))
 
 
 def check(instance: dict, system) -> dict:
@@ -29,6 +35,18 @@ def check(instance: dict, system) -> dict:
         raise ValueError("jax_mlp: instance 'periodic' (true/false) is required")
     if bool(meta["periodic"]) != periodic:
         raise ValueError(f"jax_mlp: model exported as periodic={meta['periodic']}, instance says periodic={periodic}")
+    for key, q in _REPORT:
+        want = instance.get(key, False)
+        if not isinstance(want, bool):
+            raise ValueError(f"jax_mlp: {key} must be true or false; got {want!r}")
+        if want and q not in meta.get("quantities", []):
+            raise ValueError(f"jax_mlp: {key}: {d} was exported without {q} (molink.jaxmlp.export --quantities {q})")
+    d = instance.get("derivatives", [])
+    if not isinstance(d, list) or not set(map(str, d)) <= set(meta.get("globals", [])):
+        raise ValueError(f"jax_mlp: derivatives must be a list of the model's globals {meta.get('globals', [])}; got {d!r}")
+    if d and "parameter_derivatives" not in meta.get("quantities", []):
+        raise ValueError(f"jax_mlp: derivatives: {instance['model_dir']} was exported without parameter_derivatives "
+                         "(molink.jaxmlp.export --quantities parameter_derivatives)")
     add_nb = False
     if meta["form"] == "edges":
         add_nb = neighbor_source_status(system, float(meta["rcut_nm"]))
@@ -41,7 +59,12 @@ def build(instance: dict, system):
     forces = []
     if info["add_nonbonded"]:
         forces.append(zero_nonbonded(system.getNumParticles(), float(meta["rcut_nm"]), bool(meta["periodic"])))
-    forces.append(JaxForce(instance["model_dir"], instance.get("module"), instance.get("pjrt_plugin")))
+    f = JaxForce(instance["model_dir"], instance.get("module"), instance.get("pjrt_plugin"))
+    f.setReportVirial(True) if instance.get("report_virial") else None
+    f.setReportAtomEnergies(True) if instance.get("report_atom_energies") else None
+    for name in instance.get("derivatives", []):
+        f.addEnergyParameterDerivative(name)
+    forces.append(f)
     return forces
 
 

@@ -424,7 +424,10 @@ def _verify_file(path, rec, what):
         raise _ResumeError(str(e))
 
 
-def _fp_identity(m, instance, idx, methods, sched=None) -> dict:
+def _fp_identity(m, instance, idx, methods, sched=None, patch=None, mts=None) -> dict:
+    # replace(2026-12-23):已换过的记在 state.json 里单独比对(compose.replacing),恢复点之后的允许改
+    if m.get("name") == "compose":
+        instance = {k: v for k, v in instance.items() if k != "replace"}
     """force_provider 运行的模块身份(2026-12-16,P0.2):新开的运行写 identity.json,续跑逐项比对。
     protocol.schedule:规范化的事件调度(report / update / save)。续跑时改了调度(如 update 100 → 150),步号会按新表
     接着算(100 → 300 → 450 → 600),与连续跑的任何一种都不同,所以作为身份比对(2026-12-16 用户转来的复核发现)。"""
@@ -434,7 +437,11 @@ def _fp_identity(m, instance, idx, methods, sched=None) -> dict:
             "instance": json.loads(json.dumps(instance, sort_keys=True, default=str)),
             "force_indices": list(idx), "local_methods": sorted(mt.name for mt in methods)}
     if sched is not None:
-        out["protocol"] = {"schedule": sched.spec()}
+        out["protocol"] = {"schedule": {k: v for k, v in sched.spec().items() if k != "replace"}}
+    if patch is not None:
+        out["system_patch"] = patch["results"]
+    if mts is not None:  # 2026-12-24:积分器类型、内步长、频率、每个力组的力
+        out["integrator"] = mts
     return out
 
 
@@ -561,14 +568,20 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     except Exception as e:  # noqa: BLE001
         print(f"driver {args.driver!r} failed: {e!r}", file=sys.stderr)
         return 1
-    missing = [k for k in ("system", "positions", "integrator") if k not in bundle]
+    mts_spec = instance.get("mts") if m.get("name") == "compose" else None  # 2026-12-24, docs/DESIGN_2026-12-23_MTS.md
+    if mts_spec is not None and bundle.get("integrator") is not None:
+        print("the composition has mts and the driver returned an integrator: only one of them can set the integrator "
+              "(drop 'integrator' from the driver bundle, or mts from the composition)", file=sys.stderr)
+        return 2
+    missing = [k for k in ("system", "positions") + (("integrator",) if mts_spec is None else ()) if k not in bundle]
     if missing:
-        print(f"driver bundle lacks {missing} (needs system, positions, integrator; platform defaults to CUDA)",
+        print(f"driver bundle lacks {missing} (needs system, positions, integrator — or mts in a composition; platform defaults to CUDA)",
               file=sys.stderr)
         return 2
     import numpy as np
     import openmm as mm
     import openmm.unit as u
+    from . import units
     from .forces import OpenMMForceAdapterError, attach
 
     # HamiltonianIR 准入核对（H2，ADR-008；可选：实例写了 admission 块才查，同 observer 路径）
@@ -587,15 +600,38 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     for w in admission.get("warnings", ()):
         print(f"WARNING admission: {w} (recorded-class change; run continues)")
 
-    system, integrator = bundle["system"], bundle["integrator"]
+    system, integrator = bundle["system"], bundle.get("integrator")
+    patch, after_checks = None, []   # after_checks: builder 要写的文件,续跑核对通过(或新开跑的第一次求值成功)之后才写
+    if m.get("name") == "compose" and instance.get("system_patches"):  # 2026-12-22 (F4): rewrite the System first
+        from .system_patch import apply_patches
+        try:
+            patch = apply_patches(system, instance["system_patches"])
+        except Exception as e:  # noqa: BLE001 - SystemPatchError, AdmissionRefused, unreadable manifest: System unchanged
+            print(f"system_patches refused: {e}", file=sys.stderr)
+            return 2
+        print(f"system_patches: {len(patch['results'])} applied (" + ", ".join(r["op"] for r in patch["results"]) + ")")
     try:
-        idx = attach(system, m, instance, validate=False, check_admission=False)  # cmd_run 已校验；准入上面已核对
+        outdir = args.out or "molink_run"
+        idx = attach(system, m, instance, validate=False, check_admission=False,
+                     run={"positions": bundle["positions"], "box": bundle.get("box"), "workdir": outdir, "after_checks": after_checks})  # cmd_run 已校验；准入上面已核对
     except (OpenMMForceAdapterError, ValueError) as e:
         print(f"module {m.get('name')!r} not attached: {e}", file=sys.stderr)
         return 2
     except Exception as e:  # noqa: BLE001 - builder crashed (plugin import, model load …)
         print(f"module {m.get('name')!r} builder failed: {e!r}", file=sys.stderr)
         return 1
+    mts_rec = None
+    if mts_spec is not None:  # every force is in the System now, so no group can be missed
+        from . import mts
+        try:
+            mts_spec = mts.parse(mts_spec)
+            integrator, mts_rec = mts.integrator(system, **mts_spec), mts.record(system, mts_spec)
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        print(mts.record_text(mts_rec))
+        for note in mts.notes(mts_spec, instance["components"], instance.get("system_patches")):
+            print(f"WARNING mts: {note}")
     from .runtime import local_methods
     methods = local_methods.take()  # 2026-12-16: in-process methods of the module (kernelcraft_region metad)
     group = instance.get("force_group")
@@ -606,18 +642,29 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     # 2026-12-16 (PLAN_2026-12-03 底座 TODO P0.3): bundle "schedule" {report, update, save} — each a period or a list of
     # absolute steps (molink.runtime.events). Without it: every report_interval all three, and the last (partial)
     # segment too, as before. With it: the last step only saves (marked unscheduled unless it is a save step).
-    from .runtime.events import EventSchedule
+    from .runtime.events import ORDER, ORDER_OBSERVE, EventSchedule
+    committee = states = replace = buffers = None  # docs/DESIGN_2026-12-22_COMMITTEE.md, docs/DESIGN_2026-12-23_STATES.md, …_MODULE_LIFECYCLE.md
+    if m.get("name") == "compose" and any(instance.get(k) is not None for k in ("committee", "states", "replace", "buffer_stats")):
+        from .compose import load_spec
+        spec_ = load_spec(instance)
+        committee, states, replace = spec_.get("committee"), spec_.get("states"), spec_.get("replace")
+        buffers = spec_.get("buffer_stats")   # docs/DESIGN_2026-12-23_BUFFER_STATS.md; same steps as the committee
     sched_spec = bundle.get("schedule")
+    if sched_spec is None and m.get("name") == "compose":  # 2026-12-22: a composition states its own schedule
+        sched_spec = instance.get("schedule")
     try:
-        sched = EventSchedule(sched_spec if sched_spec is not None
-                              else {"report": report, "update": report, "save": report})
+        sched = EventSchedule({**(sched_spec if sched_spec is not None
+                                  else {"report": report, "update": report, "save": report}),
+                               **({"observe": (committee or buffers)["every"]} if committee or buffers else {}),
+                               **({"states": states["every"]} if states else {}),
+                               **({"replace": [r["at"] for r in replace]} if replace else {})},
+                              ORDER_OBSERVE if committee or states or replace or buffers else ORDER)
     except ValueError as e:
         print(f"driver schedule: {e}", file=sys.stderr)
         return 2
     if sched_spec is not None and "save" not in sched.names():
         print("driver schedule needs 'save' (the resume points)", file=sys.stderr)
         return 2
-    outdir = args.out or "molink_run"
     os.makedirs(outdir, exist_ok=True)
     # 2026-12-07 (PLAN_2026-12-03 §1): checkpoint_<step>.chk, named by state.json (written last). Before, every
     # report overwrote checkpoint.chk and then state.json: an interruption between the two left the old step in
@@ -625,7 +672,9 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     # checkpoint.chk without a name in state.json = written before 2026-12-07 (resumed when the steps agree).
     legacy_chk, state_path = os.path.join(outdir, "checkpoint.chk"), os.path.join(outdir, "state.json")
     csv_path = os.path.join(outdir, "energies.csv")
+    csv_head = "step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol" + (",inner_step" if mts_rec else "") + "\n"
     ev_path = os.path.join(outdir, "events.csv") if sched_spec is not None else None
+    vir_path = os.path.join(outdir, "virial.csv")  # 2026-12-22: only when a module reports its virial
     platform_name = bundle.get("platform", "CUDA")
     properties = dict(bundle.get("properties") or {})
     try:
@@ -636,6 +685,31 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         return 1
     # 2026-12-16 (P1.4): what this run actually loaded (module libraries + safety exports, platform, device);
     # against the record made at admission (recorded class: differences warn, the registry's blocking fields decide)
+    from .forces import quantities
+    from .forces.committee import Watcher
+    watcher = Watcher(context, outdir, committee["select"], commit_checks.scopes_of(context)) if committee else None
+    buffer_writer = None
+    if buffers:
+        from .forces import buffer_stats
+        buffer_writer = buffer_stats.Writer(context, outdir, commit_checks.scopes_of(context))
+    states_writer = None
+    if states:
+        from .forces.states import Writer
+        try:
+            states_writer = Writer(context, outdir, states["states"], states["derivatives"], commit_checks.scopes_of(context))
+        except ValueError as e:
+            print(f"{e}; nothing was written to {outdir}", file=sys.stderr)
+            return 2
+        print(states_writer.states.plan_text())
+    replacer = None
+    if replace:
+        from .compose.replacing import Replacer
+        try:
+            replacer = Replacer(context, spec_)
+        except ValueError as e:
+            print(f"{e}; nothing was written to {outdir}", file=sys.stderr)
+            return 2
+    from .forces import lifecycle
     from .forces.loaded import diff_loaded, loaded_identity
     loaded = loaded_identity(context)
     loaded_diff = None
@@ -657,11 +731,28 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         # was missing fell through to the fresh-start branch and rewrote energies.csv with only its header.
         try:
             step, local_state, chk = _fp_check_resume(outdir, state_path, csv_path, legacy_chk, context, methods,
-                                                      _fp_identity(m, instance, idx, methods, sched))
+                                                      _fp_identity(m, instance, idx, methods, sched, patch, mts_rec))
+            saved_ = json.load(open(state_path))
+            mname = saved_.get("modules")   # 模块的内部状态(2026-12-23);没有有状态的模块时没有这个文件
+            mdata = _verify_file(os.path.join(outdir, mname), saved_.get("files", {}).get("modules"), "module states") if mname else b""
+            try:
+                if states_writer and step > 0:
+                    states_writer.check_header()
+                if replacer:
+                    replacer.resume(step, saved_.get("replaced"))
+                elif saved_.get("replaced"):
+                    raise ValueError(f"replace: this output replaced {saved_['replaced']}, the configuration no longer has it")
+            except (ValueError, RuntimeError) as e:
+                raise _ResumeError(str(e))
         except _ResumeError as e:
             print(f"cannot resume {outdir}: {e} (nothing in {outdir} was changed)", file=sys.stderr)
             return 1
         if not _first_evaluation(context, outdir):  # 2026-12-16 (P1.4): module errors before any output changes
+            return 1
+        try:  # after the evaluation above, so that it does not enter the history of a module that keeps one
+            lifecycle.load(context, mdata)
+        except ValueError as e:
+            print(f"cannot resume {outdir}: {e} (nothing in {outdir} was changed)", file=sys.stderr)
             return 1
         print(f"resuming from {state_path} at step {step} (a run always continues from the last checkpoint)")
         if os.path.isfile(csv_path):  # 丢掉 checkpoint 之后写的行（上次在写 csv 与存 checkpoint 之间中断）
@@ -669,6 +760,11 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
             keep = [lines[0]] + [ln for ln in lines[1:] if ln and int(ln.split(",")[0]) <= step]
             with open(csv_path, "w") as fh:
                 fh.write("\n".join(keep) + "\n")
+            if os.path.isfile(vir_path):
+                lines = open(vir_path).read().splitlines()
+                keep = [lines[0]] + [ln for ln in lines[1:] if ln and int(ln.split(",")[0]) <= step]
+                with open(vir_path, "w") as fh:
+                    fh.write("\n".join(keep) + "\n")
             if ev_path and os.path.isfile(ev_path):  # events after the resume point did not happen in this timeline
                 lines = open(ev_path).read().splitlines()
                 keep = [lines[0]] + [ln for ln in lines[1:] if ln and int(ln.split(",")[0]) <= step]
@@ -677,12 +773,12 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         else:
             print(f"NOTE: {csv_path} is missing; a new one starts at step {step}")
             with open(csv_path, "w") as fh:
-                fh.write("step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol\n")
+                fh.write(csv_head)
     else:
         try:  # 2026-12-16 (P1.4): setVelocitiesToTemperature evaluates forces; a module failing there was a traceback
             if "box" in bundle:
-                context.setPeriodicBoxVectors(*[mm.Vec3(*v) for v in np.asarray(bundle["box"], float)])
-            context.setPositions(np.asarray(bundle["positions"], float) * u.nanometer)
+                context.setPeriodicBoxVectors(*[mm.Vec3(*v) for v in units.nm(bundle["box"])])
+            context.setPositions(units.nm(bundle["positions"]) * u.nanometer)
             if bundle.get("temperature") is not None:
                 context.setVelocitiesToTemperature(float(bundle["temperature"]) * u.kelvin, int(bundle.get("seed", 0)))
         except Exception as e:  # noqa: BLE001
@@ -692,12 +788,18 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         if not _first_evaluation(context, outdir):
             return 1
         with open(csv_path, "w") as fh:
-            fh.write("step,time_ps,potential_kJmol,kinetic_kJmol,total_kJmol,module_kJmol\n")
+            fh.write(csv_head)
         if ev_path:
             with open(ev_path, "w") as fh:
                 fh.write("step,event,note\n")
+        if os.path.isfile(vir_path):  # a fresh start: rows of an earlier run in this directory do not belong to it
+            os.remove(vir_path)
         _write_file_atomic(os.path.join(outdir, "identity.json"),
-                           json.dumps(_fp_identity(m, instance, idx, methods, sched), indent=1, sort_keys=True).encode())
+                           json.dumps(_fp_identity(m, instance, idx, methods, sched, patch, mts_rec), indent=1, sort_keys=True).encode())
+        if patch is not None:
+            _write_file_atomic(os.path.join(outdir, "system_patch.json"), json.dumps(patch, indent=1).encode())
+    for write in after_checks:
+        write()
     try:
         for mt in methods:
             mt.start(context, outdir, step, None if local_state is None else local_state[mt.name],
@@ -705,26 +807,39 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
     except Exception as e:  # noqa: BLE001
         print(f"in-process method start failed: {e!r}", file=sys.stderr)
         return 1
+    if watcher:  # after every resume check: drops the rows and frames past the resume point
+        watcher.start(step)
+    if states_writer:
+        states_writer.start(step)
+    if buffer_writer:
+        buffer_writer.start(step)
     kj = u.kilojoule_per_mole
     meta = {"manifest": m.get("name"), "version": m.get("version"), "adapter": "openmm_force",
             "force_indices": idx, "force_group": group, "platform": platform_name,
             "properties": {k: context.getPlatform().getPropertyValue(context, k) for k in properties},
             "n_particles": system.getNumParticles(), "integrator": type(integrator).__name__,
             "step_size_ps": integrator.getStepSize().value_in_unit(u.picosecond), "report_interval": report,
-            "schedule": sched_spec,
+            "schedule": sched_spec, **({"mts": mts_rec} if mts_rec else {}),
             "total_steps": int(args.total_steps), "started_at_step": step, "admission": admission,
             "local_methods": [mt.name for mt in methods], "loaded": loaded,
             **({"loaded_diff_vs_admission": loaded_diff} if loaded_diff is not None else {})}
     t0, n_run, total = time.perf_counter(), 0, int(args.total_steps)
     check_scopes = commit_checks.scopes_of(context)
 
+    from .rows import Rows   # 2026-12-25: one open file per output for the whole run; opening it per row dominated the run time on NFS
+    csv_rows, vir_rows, ev_rows = Rows(csv_path), Rows(vir_path), Rows(ev_path) if ev_path else None
+    outputs = [r for r in (csv_rows, vir_rows, ev_rows, states_writer and states_writer.rows, watcher and watcher.rows) if r]
+
     def log_event(step_, name_, note=""):
-        if ev_path:
-            with open(ev_path, "a") as fh:
-                fh.write(f"{step_},{name_},{note}\n")
+        if ev_rows:
+            ev_rows.write(f"{step_},{name_},{note}\n")
 
     def save(step_, scheduled):
         lname, files = None, {}
+        mstate, mname_ = lifecycle.save(context), None
+        if mstate:
+            mname_ = f"modules_{step_}.npz"
+            files["modules"] = _write_file_atomic(os.path.join(outdir, mname_), mstate)
         if methods:
             import io
             lname = f"local_{step_}.npz"
@@ -733,13 +848,18 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
             files["local"] = _write_file_atomic(os.path.join(outdir, lname), buf.getvalue())
         name = f"checkpoint_{step_}.chk"
         files["checkpoint"] = _write_file_atomic(os.path.join(outdir, name), context.createCheckpoint())
+        for r in outputs:   # every row up to this step is on disk before state.json names the step
+            r.sync()
         with open(state_path + ".tmp", "w") as fh:
             json.dump({"step": step_, "checkpoint": name, "written": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                       **({"local": lname} if lname else {}), "files": files,
+                       **({"local": lname} if lname else {}), **({"modules": mname_} if mname_ else {}),
+                       **({"replaced": replacer.record()} if replacer and replacer.done else {}), "files": files,
                        **({} if scheduled else {"scheduled": False})}, fh)
         os.replace(state_path + ".tmp", state_path)
+        if buffer_writer:
+            buffer_writer.write(step_)
         for f in os.listdir(outdir):  # after state.json names the new one: the others are no resume point
-            if f not in (name, lname) and (f == "checkpoint.chk" or (f.startswith("checkpoint_") and f.endswith(".chk"))
+            if f not in (name, lname, mname_) and (f == "checkpoint.chk" or (f.startswith("modules_") and f.endswith(".npz")) or (f.startswith("checkpoint_") and f.endswith(".chk"))
                                            or (f.startswith("local_") and f.endswith(".npz"))):
                 os.remove(os.path.join(outdir, f))
 
@@ -751,7 +871,8 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
             step, n_run = nxt, n_run + (nxt - step)
             events = sched.events_at(step)
             if step == total and sched_spec is None:
-                events = ["report", "update", "save"]  # as before: the last partial segment is a full boundary
+                # as before: the last partial segment is a full boundary
+                events = ["report"] + [e for e in ("observe", "states") if e in events] + ["update"] + [e for e in events if e == "replace"] + ["save"]
             if not events and step != total:
                 continue
             commit_checks.run(check_scopes)  # 2026-12-08; only this Context's module checks (2026-12-16, P1.1)
@@ -760,15 +881,31 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
                 pe, ke = st.getPotentialEnergy().value_in_unit(kj), st.getKineticEnergy().value_in_unit(kj)
                 me = (context.getState(getEnergy=True, groups={group}).getPotentialEnergy().value_in_unit(kj)
                       if group is not None else "")
-                with open(csv_path, "a") as fh:
-                    fh.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},{me!r}\n"
-                             if me != "" else
-                             f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},\n")
+                csv_rows.write(f"{step},{st.getTime().value_in_unit(u.picosecond):.6f},{pe!r},{ke!r},{pe + ke!r},"
+                               + (repr(me) if me != "" else "") + (f",{step * mts_rec['every']}" if mts_rec else "") + "\n")
+                w = quantities.virial(context)   # of the evaluation just made for the energies
+                if w is not None:
+                    new = not os.path.isfile(vir_path)
+                    vir_rows.write(("step," + ",".join(f"dE_dh_{r}{c}_kJmol_nm" for r in "abc" for c in "xyz") + "\n" if new else "")
+                                   + f"{step}," + ",".join(repr(float(v)) for v in w.ravel()) + "\n")
                 log_event(step, "report")
+            if "observe" in events:
+                if watcher:   # its observation also takes the sample of the buffer statistics
+                    log_event(step, "observe", "selected" if watcher.observe(step) else "")
+                else:
+                    buffer_writer.observe()
+                    log_event(step, "observe")
+            if "states" in events:
+                states_writer.write(step)
+                log_event(step, "states")
             if "update" in events:
                 for mt in methods:  # new forces until the next update; state saved with the next save
                     mt.boundary(context, step)
                 log_event(step, "update")
+            if "replace" in events:
+                said = replacer.at(step)
+                print(f"step {step}: replaced {said}")
+                log_event(step, "replace", said.replace(",", ";"))
             if "save" in events:
                 save(step, True)
                 log_event(step, "save")
@@ -779,13 +916,27 @@ def _run_force_provider(m: dict, instance: dict, args) -> int:
         print(f"run failed at step {step}: {e!r} (the last checkpoint in {outdir} is intact; rerun the same command "
               "to resume)", file=sys.stderr)
         return 1
+    finally:
+        for r in outputs:
+            r.close()
     wall = time.perf_counter() - t0
     meta.update(finished_at_step=step, steps_this_call=n_run, wall_s=round(wall, 3),
                 ms_per_step=round(wall / n_run * 1e3, 4) if n_run else None)
+    if platform_name == "CUDA":  # 2026-12-22 (F5): measured use, for execution.gpu_memory.expected_mb of the next run
+        from .runtime.memory import device_memory
+        mem = device_memory(int(context.getPlatform().getPropertyValue(context, "DeviceIndex").split(",")[0]))
+        if mem:
+            meta["gpu_memory"] = {k: round(v) if v is not None else None for k, v in mem.items()}
+    from .forces import timings  # 2026-12-22 (F2): modules built with "profiling": true
+    tm = timings.collect(context)
+    if tm:
+        with open(os.path.join(outdir, "timings.json"), "w") as fh:
+            json.dump({"step": step, "steps_this_call": n_run, "forces": tm}, fh, indent=1)
+        print(timings.text(tm))
     with open(os.path.join(outdir, "run.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
     print(f"done: {m.get('name')} force(s) {idx} on {platform_name}, step {step}, "
-          f"{meta['ms_per_step']} ms/step this call; outputs in {outdir}/ (energies.csv, run.json, state.json, checkpoint_{step}.chk)")
+          f"{meta['ms_per_step']} ms/step this call{' (1 step = %d inner steps)' % mts_rec['every'] if mts_rec else ''}; outputs in {outdir}/ (energies.csv, run.json, state.json, checkpoint_{step}.chk)")
     return 0
 
 
@@ -884,6 +1035,20 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--system", default=None)
     sp.add_argument("--compare", default=None)
     sp.set_defaults(fn=cmd_benchmark)
+
+    sp = sub.add_parser("doctor", help="check libraries, exported models and environment before a run (read-only)")
+    from .doctor import add_arguments, run as doctor_run
+    add_arguments(sp)
+    sp.set_defaults(fn=doctor_run)
+
+    sp = sub.add_parser("sdk", help="write, build and check a force module of your own (docs/SDK_MODULE_GUIDE.md)")
+    from . import sdk
+    sdk.add_arguments(sp)
+    sp.set_defaults(fn=sdk.run)
+    from . import free_energy
+    sp = sub.add_parser("fe", help="free energy difference over lambda windows, e.g. MM -> ML/MM (docs/DESIGN_2026-12-23_FREE_ENERGY.md)")
+    free_energy.add_arguments(sp)
+    sp.set_defaults(fn=free_energy.run)
 
     sp = sub.add_parser("run")
     sp.add_argument("--manifest", required=True, help="v0.1/v0.2 module manifest (YAML/JSON)")
